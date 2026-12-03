@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS MOBILE</title>
+<style>
+body{background:#0b1425;color:white;font-family:Arial;text-align:center;padding:25px}
+main{max-width:500px;margin:auto}
+.panel{background:#172943;padding:22px;border-radius:16px;margin-top:20px}
+button{background:#1684ed;color:white;border:0;padding:16px;border-radius:12px;font-size:17px;margin:8px}
+#respuesta,#estado{padding:15px;background:#0b1425;border-radius:10px;margin-top:15px}
+</style>
+</head>
+<body>
+<main>
+<h1>JARVIS MOBILE</h1>
+<p>PELUC GLOBAL GROUP</p>
+<div class="panel">
+<h2>Hablar con JARVIS</h2>
+<p id="estado">Sistema preparado</p>
+<button onclick="escuchar()">🎙️ HABLAR</button>
+<button onclick="detener()">DETENER</button>
+<div id="respuesta">Estoy esperando tus instrucciones.</div>
+</div>
+</main>
+<script>
+let reconocimiento;
+function responder(texto){
+ let t=texto.toLowerCase(), r;
+ if(t.includes("hola"))r="Hola. Estoy aquí. ¿Qué necesitas?";
+ else if(t.includes("estado"))r="JARVIS está iniciado. El motor de inteligencia artificial todavía está pendiente de conexión.";
+ else if(t.includes("tareas"))r="Puedo ayudarte a organizar las tareas de PELUC GLOBAL GROUP.";
+ else if(t.includes("ayuda"))r="Puedes decir hola, estado, tareas o detener.";
+ else r="He escuchado: "+texto+". Esta es una versión de prueba.";
+ document.getElementById("respuesta").textContent=r;
+ hablar(r);
+}
+function hablar(texto){
+ if(!("speechSynthesis" in window))return;
+ speechSynthesis.cancel();
+ let voz=new SpeechSynthesisUtterance(texto);
+ voz.lang="es-ES";
+ speechSynthesis.speak(voz);
+}
+function escuchar(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){
+ document.getElementById("estado").textContent="Reconocimiento de voz no disponible en este navegador.";
+ return;
+ }
+ reconocimiento=new SR();
+ reconocimiento.lang="es-ES";
+ reconocimiento.onstart=()=>document.getElementById("estado").textContent="Te estoy escuchando...";
+ reconocimiento.onresult=e=>{
+ let texto=e.results[0][0].transcript;
+ document.getElementById("estado").textContent="Has dicho: "+texto;
+ responder(texto);
+ };
+ reconocimiento.onerror=e=>document.getElementById("estado").textContent="Error de voz: "+e.error;
+ reconocimiento.onend=()=>{};
+ reconocimiento.start();
+}
+function detener(){
+ if(reconocimiento)reconocimiento.stop();
+ if("speechSynthesis" in window)speechSynthesis.cancel();
+ document.getElementById("estado").textContent="Sistema detenido";
+}
+</script>
+</body>
+</html>

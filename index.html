@@ -1,72 +1,82 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JARVIS MOBILE</title>
+<meta name="theme-color" content="#07111f">
+<title>JARVIS MOBILE — PELUC GLOBAL GROUP</title>
 <style>
-body{background:#0b1425;color:white;font-family:Arial;text-align:center;padding:25px}
-main{max-width:500px;margin:auto}
-.panel{background:#172943;padding:22px;border-radius:16px;margin-top:20px}
-button{background:#1684ed;color:white;border:0;padding:16px;border-radius:12px;font-size:17px;margin:8px}
-#respuesta,#estado{padding:15px;background:#0b1425;border-radius:10px;margin-top:15px}
+:root{--bg:#07111f;--panel:#101f33;--panel2:#0b1728;--line:#1d4560;--cyan:#53e7f2;--text:#eaf7ff;--muted:#9bb2c6;--green:#73e0ad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#123c53 0,#07111f 45%);color:var(--text);font:15px Arial,sans-serif;min-height:100vh}
+header{padding:18px 16px 12px;text-align:center;border-bottom:1px solid var(--line);background:#07111fe8;position:sticky;top:0;z-index:5}
+.brand{font-size:23px;letter-spacing:4px;color:var(--cyan);font-weight:700}.sub{color:var(--muted);font-size:11px;letter-spacing:2px;margin-top:5px}
+nav{display:flex;gap:7px;overflow-x:auto;padding:10px;background:#081626;position:sticky;top:72px;z-index:4}
+nav button{white-space:nowrap;background:#10263b;color:var(--text);border:1px solid var(--line);border-radius:20px;padding:10px 13px}
+nav button.active{background:#124454;border-color:var(--cyan);color:#fff}
+main{max-width:850px;margin:auto;padding:16px}.page{display:none}.page.active{display:block}
+h1{font-size:22px;margin:6px 0 14px}h2{font-size:17px;color:var(--cyan);margin:0 0 12px}
+.card{background:linear-gradient(145deg,var(--panel),var(--panel2));border:1px solid var(--line);border-radius:15px;padding:16px;margin:12px 0;box-shadow:0 8px 25px #0003}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat{padding:14px;background:#0b1b2b;border:1px solid var(--line);border-radius:12px}.num{font-size:25px;color:var(--cyan);font-weight:bold}.small{font-size:12px;color:var(--muted);margin-top:5px}
+button,.btn{cursor:pointer}button.primary{background:#0d6874;color:white;border:1px solid var(--cyan);border-radius:9px;padding:11px 14px;font-weight:bold}button.secondary{background:#152c42;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px}
+input,textarea,select{width:100%;padding:12px;border-radius:9px;border:1px solid var(--line);background:#071625;color:var(--text);margin:6px 0 10px}label{color:var(--muted);font-size:13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+.task{padding:12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;background:#0a1929}.task.done{opacity:.65}.task.done .taskname{text-decoration:line-through}
+.pill{display:inline-block;padding:4px 8px;border-radius:20px;background:#12384a;color:var(--cyan);font-size:11px;margin:3px}
+.notice{color:var(--muted);font-size:12px;line-height:1.5}.voice{text-align:center}.orb{width:90px;height:90px;border:2px solid var(--cyan);border-radius:50%;margin:12px auto;display:grid;place-items:center;box-shadow:0 0 25px #38d7e755;font-size:30px}
+footer{text-align:center;color:#71899e;font-size:11px;padding:25px 10px}
+@media(min-width:650px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 </head>
 <body>
+<header><div class="brand">JARVIS</div><div class="sub">PELUC GLOBAL GROUP · MOBILE CONTROL</div></header>
+<nav id="nav">
+<button class="active" data-page="inicio">Inicio</button><button data-page="voz">Hablar</button><button data-page="tareas">Tareas</button><button data-page="proyectos">Proyectos</button><button data-page="departamentos">Departamentos</button><button data-page="informes">Informes</button>
+</nav>
 <main>
-<h1>JARVIS MOBILE</h1>
-<p>PELUC GLOBAL GROUP</p>
-<div class="panel">
-<h2>Hablar con JARVIS</h2>
-<p id="estado">Sistema preparado</p>
-<button onclick="escuchar()">🎙️ HABLAR</button>
-<button onclick="detener()">DETENER</button>
-<div id="respuesta">Estoy esperando tus instrucciones.</div>
+<section id="inicio" class="page active">
+<h1>Centro de control</h1>
+<div class="grid">
+<div class="stat"><div class="num" id="totalTasks">0</div><div class="small">Tareas guardadas</div></div>
+<div class="stat"><div class="num" id="pendingTasks">0</div><div class="small">Pendientes</div></div>
+<div class="stat"><div class="num" id="doneTasks">0</div><div class="small">Completadas</div></div>
+<div class="stat"><div class="num">0 €</div><div class="small">Presupuesto inicial</div></div>
 </div>
+<div class="card"><h2>Estado del sistema</h2><p><span class="pill">Interfaz publicada</span><span class="pill">Modo demostración</span></p><p class="notice">La interfaz funciona en el navegador y guarda las tareas en este dispositivo. El motor de IA, Google Drive y la coordinación automática todavía no están conectados.</p><button class="primary" onclick="showPage('voz')">Hablar con JARVIS</button></div>
+<div class="card"><h2>Prioridades activas</h2><p>• Canales automatizados</p><p>• Trabajos online</p><p class="notice">Alcance mundial · Sin gastos · Ninguna publicación sin autorización.</p></div>
+</section>
+<section id="voz" class="page">
+<h1>Hablar con JARVIS</h1><div class="card voice"><div class="orb">◉</div><p id="voiceStatus">Pulsa HABLAR y di un comando.</p><button class="primary" onclick="startVoice()">HABLAR</button> <button class="secondary" onclick="stopVoice()">DETENER</button><p class="notice">La disponibilidad del reconocimiento de voz depende del navegador y de los permisos del micrófono. También puedes escribir un comando:</p><input id="commandInput" placeholder="Ej.: abre tareas"><button class="secondary" onclick="runTypedCommand()">Enviar comando</button><div id="reply" class="notice" aria-live="polite"></div></div>
+</section>
+<section id="tareas" class="page">
+<h1>Gestión de tareas</h1><div class="card"><h2>Nueva tarea</h2><label for="taskInput">Descripción</label><input id="taskInput" placeholder="Escribe una tarea"><div class="row"><button class="primary" onclick="addTask()">Guardar tarea</button><button class="secondary" onclick="clearDone()">Limpiar completadas</button></div></div><div class="card"><h2>Lista de tareas</h2><div id="taskList"></div></div>
+</section>
+<section id="proyectos" class="page">
+<h1>Proyectos</h1><div class="card"><h2>JARVIS v1.0</h2><span class="pill">En preparación</span><p class="notice">Construcción del asistente móvil, interfaz, voz, memoria de trabajo e integraciones.</p></div><div class="card"><h2>PELUC KIDS</h2><span class="pill">En preparación</span><p class="notice">Proyecto registrado para desarrollo posterior.</p></div><p class="notice">Aún no existe sincronización automática entre dispositivos.</p>
+</section>
+<section id="departamentos" class="page">
+<h1>Departamentos</h1><div class="card"><h2>Estructura de PELUC GLOBAL GROUP</h2><div class="num">42</div><p class="notice">Departamentos contemplados en la visión global. El registro individual completo está pendiente de desarrollo.</p></div><div class="card"><h2>Prioridad de desarrollo</h2><p><b>Canales automatizados</b> <span class="pill">Prioridad alta</span></p><p><b>Trabajos online</b> <span class="pill">Prioridad alta</span></p><p class="notice">Preparar y publicar solo con autorización expresa. Presupuesto: 0 €.</p></div>
+</section>
+<section id="informes" class="page">
+<h1>Informes</h1><div class="card"><h2>Resumen actual</h2><p id="reportText">Cargando resumen…</p><p class="notice">Los datos de tareas se guardan localmente en este navegador; no se envían a un servidor.</p></div><div class="card"><h2>Conexiones</h2><p>Motor de IA: <span class="pill">Pendiente</span></p><p>Google Drive: <span class="pill">Pendiente</span></p><p>Coordinación real: <span class="pill">Pendiente</span></p></div></section>
 </main>
+<footer>JARVIS MOBILE · PELUC GLOBAL GROUP · Versión de interfaz 0.3</footer>
 <script>
-let reconocimiento;
-function responder(texto){
- let t=texto.toLowerCase(), r;
- if(t.includes("hola"))r="Hola. Estoy aquí. ¿Qué necesitas?";
- else if(t.includes("estado"))r="JARVIS está iniciado. El motor de inteligencia artificial todavía está pendiente de conexión.";
- else if(t.includes("tareas"))r="Puedo ayudarte a organizar las tareas de PELUC GLOBAL GROUP.";
- else if(t.includes("ayuda"))r="Puedes decir hola, estado, tareas o detener.";
- else r="He escuchado: "+texto+". Esta es una versión de prueba.";
- document.getElementById("respuesta").textContent=r;
- hablar(r);
-}
-function hablar(texto){
- if(!("speechSynthesis" in window))return;
- speechSynthesis.cancel();
- let voz=new SpeechSynthesisUtterance(texto);
- voz.lang="es-ES";
- speechSynthesis.speak(voz);
-}
-function escuchar(){
- const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
- if(!SR){
- document.getElementById("estado").textContent="Reconocimiento de voz no disponible en este navegador.";
- return;
- }
- reconocimiento=new SR();
- reconocimiento.lang="es-ES";
- reconocimiento.onstart=()=>document.getElementById("estado").textContent="Te estoy escuchando...";
- reconocimiento.onresult=e=>{
- let texto=e.results[0][0].transcript;
- document.getElementById("estado").textContent="Has dicho: "+texto;
- responder(texto);
- };
- reconocimiento.onerror=e=>document.getElementById("estado").textContent="Error de voz: "+e.error;
- reconocimiento.onend=()=>{};
- reconocimiento.start();
-}
-function detener(){
- if(reconocimiento)reconocimiento.stop();
- if("speechSynthesis" in window)speechSynthesis.cancel();
- document.getElementById("estado").textContent="Sistema detenido";
-}
+const KEY='peluc_jarvis_tasks_v03';
+let tasks=[];try{tasks=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){tasks=[]}
+function save(){localStorage.setItem(KEY,JSON.stringify(tasks));render()}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo(0,0);render()}
+document.getElementById('nav').addEventListener('click',e=>{const b=e.target.closest('button[data-page]');if(b)showPage(b.dataset.page)});
+function addTask(){const el=document.getElementById('taskInput'),v=el.value.trim();if(!v){el.focus();return}tasks.unshift({id:Date.now(),name:v,done:false});el.value='';save()}
+function toggleTask(id){const t=tasks.find(x=>x.id===id);if(t)t.done=!t.done;save()}
+function deleteTask(id){tasks=tasks.filter(x=>x.id!==id);save()}
+function clearDone(){tasks=tasks.filter(x=>!x.done);save()}
+function render(){const done=tasks.filter(t=>t.done).length;document.getElementById('totalTasks').textContent=tasks.length;document.getElementById('pendingTasks').textContent=tasks.length-done;document.getElementById('doneTasks').textContent=done;document.getElementById('taskList').innerHTML=tasks.length?tasks.map(t=>`<div class="task ${t.done?'done':''}"><div class="taskname">${escapeHtml(t.name)}</div><div class="row" style="margin-top:8px"><button class="secondary" onclick="toggleTask(${t.id})">${t.done?'Reabrir':'Completar'}</button><button class="secondary" onclick="deleteTask(${t.id})">Eliminar</button></div></div>`).join(''):'<p class="notice">Todavía no hay tareas. Añade la primera arriba.</p>';document.getElementById('reportText').textContent=`Tareas guardadas: ${tasks.length}. Pendientes: ${tasks.length-done}. Completadas: ${done}. Presupuesto inicial: 0 €. Publicaciones sin autorización: ninguna.`}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let recognition=null;
+function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){document.getElementById('voiceStatus').textContent='Este navegador no ofrece reconocimiento de voz. Usa el campo de texto.';return}try{recognition=new SR();recognition.lang='es-ES';recognition.continuous=false;recognition.interimResults=false;recognition.onstart=()=>document.getElementById('voiceStatus').textContent='Te escucho…';recognition.onresult=e=>handleCommand(e.results[0][0].transcript);recognition.onerror=e=>document.getElementById('voiceStatus').textContent='No se pudo usar el micrófono: '+e.error;recognition.onend=()=>{};recognition.start()}catch(e){document.getElementById('voiceStatus').textContent='No se pudo iniciar el micrófono. Comprueba los permisos.'}}
+function stopVoice(){if(recognition)recognition.stop();document.getElementById('voiceStatus').textContent='Escucha detenida.'}
+function runTypedCommand(){handleCommand(document.getElementById('commandInput').value)}
+function handleCommand(raw){const s=(raw||'').toLowerCase();let msg='He recibido: '+raw+'. En esta versión puedo abrir secciones y consultar el estado local.';if(s.includes('tarea')){showPage('tareas');msg='Abriendo tareas.'}else if(s.includes('proyecto')){showPage('proyectos');msg='Abriendo proyectos.'}else if(s.includes('departamento')){showPage('departamentos');msg='Abriendo departamentos.'}else if(s.includes('informe')){showPage('informes');msg='Abriendo informes.'}else if(s.includes('inicio')){showPage('inicio');msg='Abriendo inicio.'}else if(s.includes('hola'))msg='Hola. JARVIS MOBILE está operativo en modo demostración.';else if(s.includes('estado'))msg=`Estado: ${tasks.length} tareas, ${tasks.filter(t=>!t.done).length} pendientes y presupuesto inicial de cero euros.`;document.getElementById('voiceStatus').textContent=msg;document.getElementById('reply').textContent=msg;if('speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(msg))}}
+render();
 </script>
-</body>
-</html>
+</body></html>

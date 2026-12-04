@@ -35,7 +35,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 </style>
 </head>
 <body>
-<header><h1>JARVIS MOBILE v0.8.7</h1><p>Centro de coordinación de PELUC GLOBAL GROUP · Prototipo local</p></header>
+<header><h1>JARVIS MOBILE v0.8.8</h1><p>Centro de coordinación de PELUC GLOBAL GROUP · Prototipo local</p></header>
 <nav id="nav">
 <button type="button" data-view="inicio" onclick="showView('inicio')" class="active">Inicio</button><button type="button" data-view="resultados" onclick="showView('resultados')">Resultados</button><button type="button" data-view="hablar" onclick="showView('hablar')">Hablar</button><button type="button" data-view="tareas" onclick="showView('tareas')">Tareas</button><button type="button" data-view="planificador" onclick="showView('planificador')">Planificador</button><button type="button" data-view="departamentos" onclick="showView('departamentos')">Departamentos</button><button type="button" data-view="agentes" onclick="showView('agentes')">Agentes</button><button type="button" data-view="ideas" onclick="showView('ideas')">Laboratorio de ideas</button><button type="button" data-view="objetivos" onclick="showView('objetivos')">Objetivos</button><button type="button" data-view="memoria" onclick="showView('memoria')">Memoria</button><button type="button" data-view="decisiones" onclick="showView('decisiones')">Decisiones</button><button type="button" data-view="actividad" onclick="showView('actividad')">Actividad</button><button type="button" data-view="seguridad" onclick="showView('seguridad')">Seguridad</button><button type="button" data-view="informes" onclick="showView('informes')">Informes</button>
 </nav>
@@ -83,7 +83,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <div class="card"><h2>Permisos y límites</h2><p>Esta versión no ejecuta compras, pagos, publicaciones, mensajes externos, contrataciones ni compromisos. Tampoco crea cuentas de agentes ni permisos reales. Registra la estructura y las reglas de forma local.</p></div>
 </section>
 <section id="informes" class="view"><div class="card"><h2>Informe general</h2><div id="report"></div></div></section>
-</main><footer>JARVIS MOBILE v0.8.7 · Datos locales · No conectado a motor de IA ni a nube</footer>
+</main><footer>JARVIS MOBILE v0.8.8 · Datos locales · No conectado a motor de IA ni a nube</footer>
 <script>
 const KEYS={tasks:'peluc_jarvis_tasks_v03',departments:'peluc_jarvis_departments_v05',agents:'peluc_jarvis_agents_v05',memory:'peluc_jarvis_memory_v06',decisions:'peluc_jarvis_decisions_v06',ideas:'peluc_jarvis_ideas_v07',activity:'peluc_jarvis_activity_v07',objectives:'peluc_jarvis_objectives_v01'};
 function load(k){try{const value=JSON.parse(localStorage.getItem(KEYS[k])||'[]');return Array.isArray(value)?value:[]}catch(e){return []}}

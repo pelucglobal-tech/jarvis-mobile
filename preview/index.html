@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
-<title>JARVIS MOBILE v0.8.9</title>
+<title>JARVIS MOBILE v0.8.10</title>
 <style>
 :root{--bg:#0b1220;--panel:#121d30;--panel2:#18263d;--line:#293a55;--text:#edf4ff;--muted:#9eb0ca;--accent:#64b5f6;--good:#58d6a0;--warn:#ffd166}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0b1220,#101a2b);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -35,7 +35,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 </style>
 </head>
 <body>
-<header><h1>JARVIS MOBILE v0.8.9</h1><p>Centro de coordinación de PELUC GLOBAL GROUP · Prototipo local</p></header>
+<header><h1>JARVIS MOBILE v0.8.10</h1><p>Centro de coordinación de PELUC GLOBAL GROUP · Prototipo local</p></header>
 <nav id="nav">
 <button type="button" data-view="inicio" onclick="showView('inicio')" class="active">Inicio</button><button type="button" data-view="resultados" onclick="showView('resultados')">Resultados</button><button type="button" data-view="hablar" onclick="showView('hablar')">Hablar</button><button type="button" data-view="tareas" onclick="showView('tareas')">Tareas</button><button type="button" data-view="planificador" onclick="showView('planificador')">Planificador</button><button type="button" data-view="departamentos" onclick="showView('departamentos')">Departamentos</button><button type="button" data-view="agentes" onclick="showView('agentes')">Agentes</button><button type="button" data-view="ideas" onclick="showView('ideas')">Laboratorio de ideas</button><button type="button" data-view="objetivos" onclick="showView('objetivos')">Objetivos</button><button type="button" data-view="memoria" onclick="showView('memoria')">Memoria</button><button type="button" data-view="decisiones" onclick="showView('decisiones')">Decisiones</button><button type="button" data-view="actividad" onclick="showView('actividad')">Actividad</button><button type="button" data-view="seguridad" onclick="showView('seguridad')">Seguridad</button><button type="button" data-view="informes" onclick="showView('informes')">Informes</button>
 </nav>
@@ -83,7 +83,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <div class="card"><h2>Permisos y límites</h2><p>Esta versión no ejecuta compras, pagos, publicaciones, mensajes externos, contrataciones ni compromisos. Tampoco crea cuentas de agentes ni permisos reales. Registra la estructura y las reglas de forma local.</p></div>
 </section>
 <section id="informes" class="view"><div class="card"><h2>Informe general</h2><div id="report"></div></div></section>
-</main><footer>JARVIS MOBILE v0.8.9 · Datos locales · No conectado a motor de IA ni a nube</footer>
+</main><footer>JARVIS MOBILE v0.8.10 · Datos locales · No conectado a motor de IA ni a nube</footer>
 <script>
 const KEYS={tasks:'peluc_jarvis_tasks_v03',departments:'peluc_jarvis_departments_v05',agents:'peluc_jarvis_agents_v05',memory:'peluc_jarvis_memory_v06',decisions:'peluc_jarvis_decisions_v06',ideas:'peluc_jarvis_ideas_v07',activity:'peluc_jarvis_activity_v07',objectives:'peluc_jarvis_objectives_v01'};
 function load(k){try{const value=JSON.parse(localStorage.getItem(KEYS[k])||'[]');return Array.isArray(value)?value:[]}catch(e){return []}}
@@ -239,6 +239,22 @@ function toggleTaskStep(taskIndex,stepIndex,checked){
  log('Paso de tarea actualizado',(t.text||t.title||'Tarea')+' · '+items.filter(s=>s.done).length+'/'+items.length+' pasos');
  render();
 }
+function toggleTaskEditor(i){
+ const host=document.getElementById('taskEditor-'+i);if(!host)return;
+ if(!host.hidden){host.hidden=true;return;}
+ const t=tasks[i];if(!t)return;
+ host.innerHTML='<label>Descripción</label><input id="editTaskText-'+i+'" value="'+esc(t.text||t.title||'')+'"><label>Prioridad</label><select id="editTaskPriority-'+i+'">'+['Alta','Media','Baja'].map(p=>'<option '+((t.priority||t.prioridad||'Media')===p?'selected':'')+'>'+p+'</option>').join('')+'</select><label>Fecha límite</label><input id="editTaskDue-'+i+'" type="date" value="'+esc(t.dueDate||'')+'"><div class="actions"><button class="primary" onclick="saveTaskEdits('+i+')">Guardar cambios</button><button class="secondary" onclick="toggleTaskEditor('+i+')">Cancelar</button></div>';
+ host.hidden=false;
+}
+function saveTaskEdits(i){
+ const t=tasks[i];if(!t)return;
+ const textValue=document.getElementById('editTaskText-'+i)?.value.trim();
+ if(!textValue){alert('La descripción no puede estar vacía.');return;}
+ t.text=textValue;t.priority=document.getElementById('editTaskPriority-'+i)?.value||'Media';t.dueDate=document.getElementById('editTaskDue-'+i)?.value||'';
+ t.updatedAt=new Date().toISOString();
+ if(!save('tasks',tasks))return;
+ log('Tarea editada',textValue);render();
+}
 function renderTaskList(stepsOf){
  const search=(document.getElementById('taskSearch')?.value||'').trim().toLowerCase();
  const status=document.getElementById('taskFilterStatus')?.value||'all';
@@ -261,7 +277,7 @@ function renderTaskList(stepsOf){
  });
  const count=document.getElementById('taskFilterCount');if(count)count.textContent='Mostrando '+visible.length+' de '+tasks.length+' tareas';
  const host=document.getElementById('taskList');if(!host)return;
- host.innerHTML=visible.map(({t,i})=>`<div class="item"><strong>${esc(t.text||t.title||'Tarea')}</strong><span class="tag">${esc(t.status||t.estado||'Pendiente')}</span><span class="tag">${esc(t.priority||t.prioridad||'Media')}</span><p class="small">Departamento: ${esc(t.department||t.departamento||'Sin asignar')} · Agente: ${esc(t.agent||t.agente||'Sin asignar')}</p>${t.objectiveId?`<p class="small">Objetivo: ${esc(objectives.find(o=>String(o.id)===String(t.objectiveId))?.title||'Objetivo no disponible')}</p>`:''}<p class="small">Creada: ${esc(formatTaskDate(t.createdAt))} · Último cambio: ${esc(formatTaskDate(t.updatedAt))}</p><p class="small">${esc(taskDueLabel(t))}${isTaskOverdue(t)?" · Atrasada":""}</p>${renderTaskSteps(t,i)}<div class="actions"><button class="secondary" onclick="cycleTask(${i})">Cambiar estado</button><button class="secondary" onclick="toggleTaskHistory(${i})">Ver historial</button><button class="danger" onclick="removeItem('tasks',${i})">Eliminar</button></div><div id="taskHistory-${i}" hidden></div></div>`).join('')||'<p class="muted">Todavía no hay tareas.</p>';
+ host.innerHTML=visible.map(({t,i})=>`<div class="item"><strong>${esc(t.text||t.title||'Tarea')}</strong><span class="tag">${esc(t.status||t.estado||'Pendiente')}</span><span class="tag">${esc(t.priority||t.prioridad||'Media')}</span><p class="small">Departamento: ${esc(t.department||t.departamento||'Sin asignar')} · Agente: ${esc(t.agent||t.agente||'Sin asignar')}</p>${t.objectiveId?`<p class="small">Objetivo: ${esc(objectives.find(o=>String(o.id)===String(t.objectiveId))?.title||'Objetivo no disponible')}</p>`:''}<p class="small">Creada: ${esc(formatTaskDate(t.createdAt))} · Último cambio: ${esc(formatTaskDate(t.updatedAt))}</p><p class="small">${esc(taskDueLabel(t))}${isTaskOverdue(t)?" · Atrasada":""}</p>${renderTaskSteps(t,i)}<div class="actions"><button class="secondary" onclick="toggleTaskEditor(${i})">Editar tarea</button><button class="secondary" onclick="cycleTask(${i})">Cambiar estado</button><button class="secondary" onclick="toggleTaskHistory(${i})">Ver historial</button><button class="danger" onclick="removeItem('tasks',${i})">Eliminar</button></div><div id="taskEditor-${i}" class="item" hidden></div><div id="taskHistory-${i}" hidden></div></div>`).join('')||'<p class="muted">Todavía no hay tareas.</p>';
 
 }
 function render(){
@@ -304,7 +320,7 @@ setReply(reply,true);commandEl.value=''}
 function pendingCount(){return tasks.filter(t=>(t.status||t.estado||'Pendiente')!=='Completada').length}
 function startVoice(){const replyEl=document.getElementById('reply'),commandEl=document.getElementById('command');const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setReply('El reconocimiento de voz no está disponible en este navegador. Puedes escribir el comando.',false);return}try{if(recognition)recognition.abort();recognition=new SR();recognition.lang='es-ES';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onresult=e=>{const heard=e.results?.[0]?.[0]?.transcript||'';commandEl.value=heard;if(heard.trim())runCommand();else setReply('No he entendido la orden. Prueba de nuevo o escríbela.',false)};recognition.onerror=e=>setReply(e.error==='not-allowed'?'El micrófono no tiene permiso. Activa el permiso de micrófono para este sitio.':'No se pudo reconocer la voz. Puedes escribir el comando.',false);recognition.onend=()=>{};recognition.start();setReply('Te escucho. Di una orden local, por ejemplo: estado.',false)}catch(e){setReply('No se pudo iniciar el micrófono. Comprueba los permisos del navegador.',false)}}
 function stopVoice(){if(recognition){try{recognition.stop()}catch(e){}}}
-function exportBackup(){log('Copia de seguridad exportada','JSON');const data={app:'JARVIS MOBILE',version:'0.8.9',schemaVersion:4,exportedAt:new Date().toISOString(),data:{}};Object.keys(KEYS).forEach(k=>data.data[KEYS[k]]=load(k));const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='JARVIS_backup_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);render()}
+function exportBackup(){log('Copia de seguridad exportada','JSON');const data={app:'JARVIS MOBILE',version:'0.8.10',schemaVersion:4,exportedAt:new Date().toISOString(),data:{}};Object.keys(KEYS).forEach(k=>data.data[KEYS[k]]=load(k));const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='JARVIS_backup_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);render()}
 function importBackup(){const file=document.getElementById('backupFile').files[0];if(!file)return alert('Selecciona un archivo JSON.');const reader=new FileReader();reader.onload=()=>{let changed=[];try{const obj=JSON.parse(reader.result);if(!obj||!obj.data||typeof obj.data!=='object'||Array.isArray(obj.data))throw Error('Formato inválido');if(obj.app&&obj.app!=='JARVIS MOBILE')throw Error('El archivo no pertenece a JARVIS');for(const key of Object.values(KEYS)){if(Object.prototype.hasOwnProperty.call(obj.data,key)&&!Array.isArray(obj.data[key]))throw Error('Una categoría de datos no es válida');}const entries=Object.entries(KEYS).filter(([k,key])=>Array.isArray(obj.data[key]));if(!entries.length)throw Error('No hay datos compatibles');if(!confirm('¿Restaurar esta copia? Se reemplazarán solo las categorías incluidas en el archivo. Se recomienda exportar antes una copia actual.'))return;const previous=entries.map(([k,key])=>[key,localStorage.getItem(key)]);try{for(const [k,key] of entries){localStorage.setItem(key,JSON.stringify(obj.data[key]));changed.push(key)}}catch(writeError){for(const [key,value] of previous){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch(rollbackError){}}throw writeError}alert('Copia restaurada. JARVIS se actualizará ahora.');location.reload()}catch(e){alert('No se pudo restaurar la copia. JARVIS ha intentado conservar los datos anteriores. Comprueba el espacio disponible y vuelve a intentarlo.')}};reader.onerror=()=>alert('No se pudo leer el archivo seleccionado.');reader.readAsText(file)}
 render();
 </script>

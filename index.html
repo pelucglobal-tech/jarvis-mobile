@@ -45,7 +45,7 @@ footer{text-align:center;color:#71899e;font-size:11px;padding:25px 10px}
 <div class="card"><h2>Prioridades activas</h2><p>• Canales automatizados</p><p>• Trabajos online</p><p class="notice">Alcance mundial · Sin gastos · Ninguna publicación sin autorización.</p></div>
 </section>
 <section id="voz" class="page">
-<h1>Hablar con JARVIS</h1><div class="card voice"><div class="orb">◉</div><p id="voiceStatus">Pulsa HABLAR y di un comando.</p><button class="primary" onclick="startVoice()">HABLAR</button> <button class="secondary" onclick="stopVoice()">DETENER</button><p class="notice">La disponibilidad del reconocimiento de voz depende del navegador y de los permisos del micrófono. También puedes escribir un comando:</p><input id="commandInput" placeholder="Ej.: abre tareas"><button class="secondary" onclick="runTypedCommand()">Enviar comando</button><div id="reply" class="notice" aria-live="polite"></div></div>
+<h1>Hablar con JARVIS</h1><div class="card voice"><div class="orb">◉</div><p id="voiceStatus">Pulsa HABLAR y di un comando.</p><button class="primary" onclick="startVoice()">HABLAR</button> <button class="secondary" onclick="stopVoice()">DETENER</button><p class="notice">La disponibilidad del reconocimiento de voz depende del navegador y de los permisos del micrófono. También puedes escribir un comando:</p><input id="commandInput" placeholder="Ej.: añade tarea: preparar trabajos online"><button class="secondary" onclick="runTypedCommand()">Enviar comando</button><div id="reply" class="notice" aria-live="polite"></div></div>
 </section>
 <section id="tareas" class="page">
 <h1>Gestión de tareas</h1><div class="card"><h2>Nueva tarea</h2><label for="taskInput">Descripción</label><input id="taskInput" placeholder="Escribe una tarea"><div class="row"><button class="primary" onclick="addTask()">Guardar tarea</button><button class="secondary" onclick="clearDone()">Limpiar completadas</button></div></div><div class="card"><h2>Lista de tareas</h2><div id="taskList"></div></div>
@@ -59,7 +59,7 @@ footer{text-align:center;color:#71899e;font-size:11px;padding:25px 10px}
 <section id="informes" class="page">
 <h1>Informes</h1><div class="card"><h2>Resumen actual</h2><p id="reportText">Cargando resumen…</p><p class="notice">Los datos de tareas se guardan localmente en este navegador; no se envían a un servidor.</p></div><div class="card"><h2>Conexiones</h2><p>Motor de IA: <span class="pill">Pendiente</span></p><p>Google Drive: <span class="pill">Pendiente</span></p><p>Coordinación real: <span class="pill">Pendiente</span></p></div></section>
 </main>
-<footer>JARVIS MOBILE · PELUC GLOBAL GROUP · Versión de interfaz 0.3</footer>
+<footer>JARVIS MOBILE · PELUC GLOBAL GROUP · Versión de interfaz 0.4 (prueba de voz)</footer>
 <script>
 const KEY='peluc_jarvis_tasks_v03';
 let tasks=[];try{tasks=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){tasks=[]}
@@ -76,7 +76,33 @@ let recognition=null;
 function startVoice(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){document.getElementById('voiceStatus').textContent='Este navegador no ofrece reconocimiento de voz. Usa el campo de texto.';return}try{recognition=new SR();recognition.lang='es-ES';recognition.continuous=false;recognition.interimResults=false;recognition.onstart=()=>document.getElementById('voiceStatus').textContent='Te escucho…';recognition.onresult=e=>handleCommand(e.results[0][0].transcript);recognition.onerror=e=>document.getElementById('voiceStatus').textContent='No se pudo usar el micrófono: '+e.error;recognition.onend=()=>{};recognition.start()}catch(e){document.getElementById('voiceStatus').textContent='No se pudo iniciar el micrófono. Comprueba los permisos.'}}
 function stopVoice(){if(recognition)recognition.stop();document.getElementById('voiceStatus').textContent='Escucha detenida.'}
 function runTypedCommand(){handleCommand(document.getElementById('commandInput').value)}
-function handleCommand(raw){const s=(raw||'').toLowerCase();let msg='He recibido: '+raw+'. En esta versión puedo abrir secciones y consultar el estado local.';if(s.includes('tarea')){showPage('tareas');msg='Abriendo tareas.'}else if(s.includes('proyecto')){showPage('proyectos');msg='Abriendo proyectos.'}else if(s.includes('departamento')){showPage('departamentos');msg='Abriendo departamentos.'}else if(s.includes('informe')){showPage('informes');msg='Abriendo informes.'}else if(s.includes('inicio')){showPage('inicio');msg='Abriendo inicio.'}else if(s.includes('hola'))msg='Hola. JARVIS MOBILE está operativo en modo demostración.';else if(s.includes('estado'))msg=`Estado: ${tasks.length} tareas, ${tasks.filter(t=>!t.done).length} pendientes y presupuesto inicial de cero euros.`;document.getElementById('voiceStatus').textContent=msg;document.getElementById('reply').textContent=msg;if('speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(msg))}}
+function handleCommand(raw){
+const original=(raw||'').trim();
+const s=original.toLowerCase();
+let msg='He recibido: '+original+'. Puedo gestionar tareas locales, abrir secciones y consultar el estado.';
+const addMatch=original.match(/^(?:añade|agrega|crea|guarda|nueva)\s+(?:una\s+)?tarea\s*[:,-]?\s*(.+)$/i);
+if(addMatch&&addMatch[1].trim()){
+const name=addMatch[1].trim();
+tasks.unshift({id:Date.now(),name:name,done:false});
+save();showPage('tareas');msg='Tarea guardada: '+name;
+}else if(/(?:cu[aá]ntas tareas|total de tareas|n[uú]mero de tareas)/i.test(s)){
+const pending=tasks.filter(t=>!t.done).length;
+const done=tasks.filter(t=>t.done).length;
+msg='Tienes '+tasks.length+' tareas guardadas: '+pending+' pendientes y '+done+' completadas.';
+}else if(/(?:lista tareas|listar tareas|tareas pendientes|dime pendientes|qu[eé] tengo pendiente)/i.test(s)){
+const pending=tasks.filter(t=>!t.done);
+msg=pending.length?'Tus tareas pendientes son: '+pending.map((t,i)=>(i+1)+'. '+t.name).join('. '):'No tienes tareas pendientes.';
+}else if(s.includes('tarea')){showPage('tareas');msg='Abriendo tareas.'}
+else if(s.includes('proyecto')){showPage('proyectos');msg='Abriendo proyectos.'}
+else if(s.includes('departamento')){showPage('departamentos');msg='Abriendo departamentos.'}
+else if(s.includes('informe')){showPage('informes');msg='Abriendo informes.'}
+else if(s.includes('inicio')){showPage('inicio');msg='Abriendo inicio.'}
+else if(s.includes('hola'))msg='Hola. JARVIS MOBILE está operativo en modo demostración.';
+else if(s.includes('estado'))msg='Estado: '+tasks.length+' tareas, '+tasks.filter(t=>!t.done).length+' pendientes, '+tasks.filter(t=>t.done).length+' completadas y presupuesto inicial de cero euros.';
+document.getElementById('voiceStatus').textContent=msg;
+document.getElementById('reply').textContent=msg;
+if('speechSynthesis'in window){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(msg))}
+}
 render();
 </script>
 </body></html>

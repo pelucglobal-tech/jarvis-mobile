@@ -237,6 +237,7 @@ function renderTaskList(stepsOf){
  const host=document.getElementById('taskList');if(!host)return;
  host.innerHTML=visible.map(({t,i})=>`<div class="item"><strong>${esc(t.text||t.title||'Tarea')}</strong><span class="tag">${esc(t.status||t.estado||'Pendiente')}</span><span class="tag">${esc(t.priority||t.prioridad||'Media')}</span><p class="small">Departamento: ${esc(t.department||t.departamento||'Sin asignar')} · Agente: ${esc(t.agent||t.agente||'Sin asignar')}</p>${t.objectiveId?`<p class="small">Objetivo: ${esc(objectives.find(o=>String(o.id)===String(t.objectiveId))?.title||'Objetivo no disponible')}</p>`:''}<p class="small">Creada: ${esc(formatTaskDate(t.createdAt))} · Último cambio: ${esc(formatTaskDate(t.updatedAt))}</p><p class="small">${esc(taskDueLabel(t))}${isTaskOverdue(t)?" · Atrasada":""}</p>${stepsOf(t)?'<p class="small">'+stepsOf(t)+'</p>':''}<div class="actions"><button class="secondary" onclick="cycleTask(${i})">Cambiar estado</button><button class="secondary" onclick="toggleTaskHistory(${i})">Ver historial</button><button class="danger" onclick="removeItem('tasks',${i})">Eliminar</button></div><div id="taskHistory-${i}" hidden></div></div>`).join('')||'<p class="muted">Todavía no hay tareas.</p>';
 
+}
 function render(){
 updateTaskAssignmentOptions();
 updateTaskObjectiveOptions();

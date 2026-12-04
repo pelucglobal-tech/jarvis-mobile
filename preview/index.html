@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
-<title>REGI MOBILE v0.8.14</title>
+<title>REGI MOBILE v0.8.15</title>
 <style>
 :root{--bg:#0b1220;--panel:#121d30;--panel2:#18263d;--line:#293a55;--text:#edf4ff;--muted:#9eb0ca;--accent:#64b5f6;--good:#58d6a0;--warn:#ffd166}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0b1220,#101a2b);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -35,9 +35,9 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 </style>
 </head>
 <body>
-<header><h1>REGI MOBILE v0.8.14</h1><p>Centro de coordinación de PELUC GLOBAL GROUP · Prototipo local</p></header>
+<header><h1>REGI MOBILE v0.8.15</h1><p>Centro de coordinación de PELUC GLOBAL GROUP · Prototipo local</p></header>
 <nav id="nav">
-<button type="button" data-view="inicio" onclick="showView('inicio')" class="active">Inicio</button><button type="button" data-view="resultados" onclick="showView('resultados')">Resultados</button><button type="button" data-view="hablar" onclick="showView('hablar')">Hablar</button><button type="button" data-view="tareas" onclick="showView('tareas')">Tareas</button><button type="button" data-view="planificador" onclick="showView('planificador')">Planificador</button><button type="button" data-view="departamentos" onclick="showView('departamentos')">Departamentos</button><button type="button" data-view="agentes" onclick="showView('agentes')">Agentes</button><button type="button" data-view="ideas" onclick="showView('ideas')">Laboratorio de ideas</button><button type="button" data-view="objetivos" onclick="showView('objetivos')">Objetivos</button><button type="button" data-view="memoria" onclick="showView('memoria')">Memoria</button><button type="button" data-view="decisiones" onclick="showView('decisiones')">Decisiones</button><button type="button" data-view="actividad" onclick="showView('actividad')">Actividad</button><button type="button" data-view="seguridad" onclick="showView('seguridad')">Seguridad</button><button type="button" data-view="informes" onclick="showView('informes')">Informes</button>
+<button type="button" data-view="inicio" onclick="showView('inicio')" class="active">Inicio</button><button type="button" data-view="resultados" onclick="showView('resultados')">Resultados</button><button type="button" data-view="hablar" onclick="showView('hablar')">Hablar</button><button type="button" data-view="tareas" onclick="showView('tareas')">Tareas</button><button type="button" data-view="planificador" onclick="showView('planificador')">Planificador</button><button type="button" data-view="departamentos" onclick="showView('departamentos')">Departamentos</button><button type="button" data-view="agentes" onclick="showView('agentes')">Agentes</button><button type="button" data-view="ideas" onclick="showView('ideas')">Laboratorio de ideas</button><button type="button" data-view="objetivos" onclick="showView('objetivos')">Objetivos</button><button type="button" data-view="memoria" onclick="showView('memoria')">Memoria</button><button type="button" data-view="decisiones" onclick="showView('decisiones')">Decisiones</button><button type="button" data-view="actividad" onclick="showView('actividad')">Actividad</button><button type="button" data-view="conexiones" onclick="showView('conexiones')">Conexiones</button><button type="button" data-view="seguridad" onclick="showView('seguridad')">Seguridad</button><button type="button" data-view="informes" onclick="showView('informes')">Informes</button>
 </nav>
 <main>
 <section id="inicio" class="view active">
@@ -78,12 +78,20 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <section id="memoria" class="view"><div class="card"><h2>Memoria local</h2><label>Título</label><input id="memoryTitle" placeholder="Título del conocimiento"><label>Contenido</label><textarea id="memoryBody" placeholder="Información autorizada para conservar"></textarea><button class="primary" onclick="addMemory()">Guardar conocimiento</button></div><div class="card"><h2>Conocimientos guardados</h2><div id="memoryList"></div></div></section>
 <section id="decisiones" class="view"><div class="card"><h2>Reglas permanentes</h2><ul><li>El usuario conserva la decisión final.</li><li>No realizar gastos ni compras sin autorización expresa.</li><li>No publicar ni contactar externamente sin autorización.</li><li>No contratar ni aceptar compromisos en nombre de la empresa.</li><li>La automatización rutinaria requerirá IA conectada y reglas concretas autorizadas.</li></ul></div><div class="card"><h2>Registrar decisión o autorización</h2><textarea id="decisionText" placeholder="Escribe la decisión, alcance y límites de la autorización"></textarea><button class="primary" onclick="addDecision()">Guardar decisión</button></div><div class="card"><h2>Registro de decisiones</h2><div id="decisionList"></div></div></section>
 <section id="actividad" class="view"><div class="card"><h2>Historial de actividad</h2><p class="muted">Registro local de cambios realizados desde esta interfaz.</p><div id="activityList"></div></div></section>
+<section id="conexiones" class="view">
+<div class="card"><h2>Centro de conexiones de REGI</h2><p class="muted">Preparación para conectar servicios reales. Esta pantalla no activa conexiones ni envía datos.</p>
+<div class="item"><strong>Motor de inteligencia artificial</strong><span class="tag">Pendiente de servidor seguro</span><p class="small">La clave privada deberá guardarse en un servidor, nunca dentro de esta página ni en el navegador.</p></div>
+<div class="item"><strong>Memoria y sincronización en nube</strong><span class="tag">Pendiente</span><p class="small">Hace falta una base de datos con acceso privado y copias de seguridad.</p></div>
+<div class="item"><strong>Voz y micrófono</strong><span class="tag">Dependiente del navegador</span><p class="small">El reconocimiento y la lectura de voz pueden variar según Android y el navegador.</p><button class="secondary" onclick="checkVoiceSupport()">Comprobar voz en este dispositivo</button><p id="voiceDiagnostic" class="small">Todavía no se ha realizado la comprobación.</p></div>
+<div class="item"><strong>Herramientas y agentes</strong><span class="tag">Preparación local</span><p class="small">Los registros de agentes actuales son organizativos; todavía no ejecutan trabajos automáticamente.</p></div>
+<div class="notice">No pegues claves API, contraseñas ni tokens en REGI. Las conexiones reales se configurarán desde un servidor seguro. No se harán gastos, publicaciones ni mensajes externos sin autorización.</div>
+</div></section>
 <section id="seguridad" class="view">
 <div class="card"><h2>Copias de seguridad</h2><p>Exporta los datos de este navegador a un archivo JSON. Guarda ese archivo en un lugar seguro. Para trasladar REGI a otro dispositivo, importa allí la copia.</p><button class="primary" onclick="exportBackup()">Descargar copia de seguridad</button><label>Restaurar una copia JSON</label><input type="file" id="backupFile" accept=".json,application/json"><button class="secondary" onclick="importBackup()">Importar copia</button><p class="small">La importación sustituye los datos locales de las mismas categorías. Haz una copia antes de restaurar.</p></div>
 <div class="card"><h2>Permisos y límites</h2><p>Esta versión no ejecuta compras, pagos, publicaciones, mensajes externos, contrataciones ni compromisos. Tampoco crea cuentas de agentes ni permisos reales. Registra la estructura y las reglas de forma local.</p></div>
 </section>
 <section id="informes" class="view"><div class="card"><h2>Informe general</h2><div id="report"></div></div></section>
-</main><footer>REGI MOBILE v0.8.14 · Datos locales · No conectado a motor de IA ni a nube</footer>
+</main><footer>REGI MOBILE v0.8.15 · Datos locales · No conectado a motor de IA ni a nube</footer>
 <script>
 const KEYS={tasks:'peluc_jarvis_tasks_v03',departments:'peluc_jarvis_departments_v05',agents:'peluc_jarvis_agents_v05',memory:'peluc_jarvis_memory_v06',decisions:'peluc_jarvis_decisions_v06',ideas:'peluc_jarvis_ideas_v07',activity:'peluc_jarvis_activity_v07',objectives:'peluc_jarvis_objectives_v01'};
 function load(k){try{const value=JSON.parse(localStorage.getItem(KEYS[k])||'[]');return Array.isArray(value)?value:[]}catch(e){return []}}
@@ -127,6 +135,44 @@ function editDepartment(index){
  }
  log('Departamento actualizado',oldName+' → '+name);
  render();
+}
+function editAgent(index){
+ const agent=agents[index];if(!agent)return;
+ const oldName=String(agent.name||agent.nombre||'').trim();
+ const nextName=window.prompt('Nombre del agente:',oldName);if(nextName===null)return;
+ const name=nextName.trim();if(!name)return alert('El nombre no puede estar vacío.');
+ if(agents.some((a,i)=>i!==index&&String(a.name||a.nombre||'').trim().toLowerCase()===name.toLowerCase()))return alert('Ya existe otro agente con ese nombre.');
+ const oldDept=String(agent.department||agent.departamento||'');
+ const nextDept=window.prompt('Departamento del agente:',oldDept);if(nextDept===null)return;
+ const dept=nextDept.trim();
+ const oldRole=String(agent.role||agent.funcion||'');
+ const nextRole=window.prompt('Función principal:',oldRole);if(nextRole===null)return;
+ const role=nextRole.trim();
+ const snapshots={agents:JSON.stringify(agents),tasks:JSON.stringify(tasks)};
+ if('name' in agent||!('nombre' in agent))agent.name=name;
+ if('nombre' in agent)agent.nombre=name;
+ if('department' in agent||!('departamento' in agent))agent.department=dept;
+ if('departamento' in agent)agent.departamento=dept;
+ if('role' in agent||!('funcion' in agent))agent.role=role;
+ if('funcion' in agent)agent.funcion=role;
+ if(oldName!==name||oldDept!==dept){
+  tasks.forEach(t=>{
+   const linked=String(t.agent||t.agente||'').trim()===oldName;
+   if(linked){if('agent' in t||!('agente' in t))t.agent=name;if('agente' in t)t.agente=name;}
+   if(linked&&oldDept!==dept){if('department' in t||!('departamento' in t))t.department=dept;if('departamento' in t)t.departamento=dept;}
+  });
+ }
+ try{localStorage.setItem(KEYS.agents,JSON.stringify(agents));localStorage.setItem(KEYS.tasks,JSON.stringify(tasks));}
+ catch(e){agents=JSON.parse(snapshots.agents);tasks=JSON.parse(snapshots.tasks);try{localStorage.setItem(KEYS.agents,snapshots.agents);localStorage.setItem(KEYS.tasks,snapshots.tasks)}catch(rollbackError){}return alert('No se pudieron guardar los cambios. Se han restaurado los datos anteriores.');}
+ log('Agente actualizado',oldName+' → '+name);render();
+}
+function checkVoiceSupport(){
+ const recognition=!!(window.SpeechRecognition||window.webkitSpeechRecognition);
+ const synthesis=!!window.speechSynthesis;
+ const secure=window.isSecureContext?'Conexión segura detectada':'El navegador no informa de contexto seguro';
+ const msg='Reconocimiento de voz: '+(recognition?'disponible':'no disponible')+'. Lectura de voz: '+(synthesis?'disponible':'no disponible')+'. '+secure+'.';
+ const host=document.getElementById('voiceDiagnostic');if(host)host.textContent=msg;
+ log('Comprobación de voz',msg);
 }
 function addAgent(name,dept,role){let n=(name||document.getElementById('agentName').value).trim(),d=(dept||document.getElementById('agentDept').value).trim(),r=(role??document.getElementById('agentRole').value).trim();if(!n||!d)return alert('Indica el nombre y el departamento.');if(agents.some(a=>(a.name||a.nombre||'').toLowerCase()===n.toLowerCase()))return alert('Ya existe un agente con ese nombre.');agents.unshift({name:n,department:d,role:r,created:new Date().toISOString()});if(!save('agents',agents))return false;log('Agente registrado',n+' · '+d);document.getElementById('agentName').value='';document.getElementById('agentDept').value='';document.getElementById('agentRole').value='';render();return true}
 function addMemory(){const mt=document.getElementById('memoryTitle'),mb=document.getElementById('memoryBody'),t=mt.value.trim(),b=mb.value.trim();if(!t||!b)return alert('Completa título y contenido.');memory.unshift({title:t,body:b,date:new Date().toLocaleString()});if(!save('memory',memory))return;log('Conocimiento guardado',t);mt.value='';mb.value='';render()}
@@ -363,7 +409,7 @@ renderResultsPanel();
 renderWorkloadPanel();
 renderCoordinationPanel();
 renderObjectives();
-renderList(byId('deptList'),departments,'departments',(x,i)=>`<button class="secondary" onclick="editDepartment(${i})">Editar</button>`);renderList(byId('agentList'),agents,'agents');renderList(byId('ideaList'),ideas,'ideas',(x,i)=>`<button class="secondary" onclick="createTaskFromIdea(${i})">Convertir en tarea</button>`);renderList(byId('memoryList'),memory,'memory');renderList(byId('decisionList'),decisions,'decisions');
+renderList(byId('deptList'),departments,'departments',(x,i)=>`<button class="secondary" onclick="editDepartment(${i})">Editar</button>`);renderList(byId('agentList'),agents,'agents',(x,i)=>`<button class="secondary" onclick="editAgent(${i})">Editar</button>`);renderList(byId('ideaList'),ideas,'ideas',(x,i)=>`<button class="secondary" onclick="createTaskFromIdea(${i})">Convertir en tarea</button>`);renderList(byId('memoryList'),memory,'memory');renderList(byId('decisionList'),decisions,'decisions');
 byId('activityList').innerHTML=activity.length?activity.map(a=>`<div class="item"><strong>${esc(a.action||'Actividad')}</strong><div>${esc(a.detail||'')}</div><span class="small">${esc(a.date||'')}</span></div>`).join(''):'<p class="muted">Todavía no hay actividad registrada.</p>';
 byId('report').innerHTML=`<div class="grid"><div class="stat"><strong>${tasks.length}</strong><span>Tareas</span></div><div class="stat"><strong>${pending}</strong><span>Pendientes / en proceso</span></div><div class="stat"><strong>${tasks.length-pending}</strong><span>Completadas</span></div><div class="stat"><strong>${departments.length}</strong><span>Departamentos</span></div><div class="stat"><strong>${agents.length}</strong><span>Agentes registrados</span></div><div class="stat"><strong>${memory.length}</strong><span>Conocimientos</span></div><div class="stat"><strong>${decisions.length}</strong><span>Decisiones registradas</span></div><div class="stat"><strong>${ideas.length}</strong><span>Ideas</span></div><div class="stat"><strong>${objectives.length}</strong><span>Objetivos</span></div></div><p class="small">Presupuesto inicial: 0 €. Datos locales de este navegador. No hay sincronización ni ejecución autónoma.</p>`;
 }
@@ -389,7 +435,7 @@ setReply(reply,true);commandEl.value=''}
 function pendingCount(){return tasks.filter(t=>(t.status||t.estado||'Pendiente')!=='Completada').length}
 function startVoice(){const replyEl=document.getElementById('reply'),commandEl=document.getElementById('command');const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setReply('El reconocimiento de voz no está disponible en este navegador. Puedes escribir el comando.',false);return}try{if(recognition)recognition.abort();recognition=new SR();recognition.lang='es-ES';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onresult=e=>{const heard=e.results?.[0]?.[0]?.transcript||'';commandEl.value=heard;if(heard.trim())runCommand();else setReply('No he entendido la orden. Prueba de nuevo o escríbela.',false)};recognition.onerror=e=>setReply(e.error==='not-allowed'?'El micrófono no tiene permiso. Activa el permiso de micrófono para este sitio.':'No se pudo reconocer la voz. Puedes escribir el comando.',false);recognition.onend=()=>{};recognition.start();setReply('Te escucho. Di una orden local, por ejemplo: estado.',false)}catch(e){setReply('No se pudo iniciar el micrófono. Comprueba los permisos del navegador.',false)}}
 function stopVoice(){if(recognition){try{recognition.stop()}catch(e){}}}
-function exportBackup(){log('Copia de seguridad exportada','JSON');const data={app:'JARVIS MOBILE',version:'0.8.14',schemaVersion:4,exportedAt:new Date().toISOString(),data:{}};Object.keys(KEYS).forEach(k=>data.data[KEYS[k]]=load(k));const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='REGI_backup_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);render()}
+function exportBackup(){log('Copia de seguridad exportada','JSON');const data={app:'JARVIS MOBILE',version:'0.8.15',schemaVersion:4,exportedAt:new Date().toISOString(),data:{}};Object.keys(KEYS).forEach(k=>data.data[KEYS[k]]=load(k));const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='REGI_backup_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);render()}
 function importBackup(){const file=document.getElementById('backupFile').files[0];if(!file)return alert('Selecciona un archivo JSON.');const reader=new FileReader();reader.onload=()=>{let changed=[];try{const obj=JSON.parse(reader.result);if(!obj||!obj.data||typeof obj.data!=='object'||Array.isArray(obj.data))throw Error('Formato inválido');if(obj.app&&obj.app!=='JARVIS MOBILE')throw Error('El archivo no pertenece a REGI');for(const key of Object.values(KEYS)){if(Object.prototype.hasOwnProperty.call(obj.data,key)&&!Array.isArray(obj.data[key]))throw Error('Una categoría de datos no es válida');}const entries=Object.entries(KEYS).filter(([k,key])=>Array.isArray(obj.data[key]));if(!entries.length)throw Error('No hay datos compatibles');if(!confirm('¿Restaurar esta copia? Se reemplazarán solo las categorías incluidas en el archivo. Se recomienda exportar antes una copia actual.'))return;const previous=entries.map(([k,key])=>[key,localStorage.getItem(key)]);try{for(const [k,key] of entries){localStorage.setItem(key,JSON.stringify(obj.data[key]));changed.push(key)}}catch(writeError){for(const [key,value] of previous){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch(rollbackError){}}throw writeError}alert('Copia restaurada. REGI se actualizará ahora.');location.reload()}catch(e){alert('No se pudo restaurar la copia. REGI ha intentado conservar los datos anteriores. Comprueba el espacio disponible y vuelve a intentarlo.')}};reader.onerror=()=>alert('No se pudo leer el archivo seleccionado.');reader.readAsText(file)}
 render();
 </script>

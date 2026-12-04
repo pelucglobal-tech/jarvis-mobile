@@ -1,0 +1,19 @@
+{
+  "name": "REGI · PELUC GLOBAL GROUP",
+  "short_name": "REGI",
+  "description": "Centro de coordinación de PELUC GLOBAL GROUP",
+  "start_url": "./?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0b1220",
+  "theme_color": "#101827",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

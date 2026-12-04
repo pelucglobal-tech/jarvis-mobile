@@ -58,7 +58,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <p class="small">Órdenes: «crea departamento: nombre»; «crea agente: nombre, departamento, función»; «añade tarea: descripción»; «abre memoria»; «abre decisiones»; «abre laboratorio de ideas»; «estado».</p>
 </div></section>
 <section id="tareas" class="view">
-<div class="card"><h2>Nueva tarea</h2><label>Descripción</label><input id="taskText" placeholder="Qué hay que hacer"><div class="row"><div><label>Departamento</label><input id="taskDept" placeholder="Departamento"></div><div><label>Agente asignado</label><input id="taskAgent" placeholder="Agente"></div></div><div class="row"><div><label>Prioridad</label><select id="taskPriority"><option>Alta</option><option selected>Media</option><option>Baja</option></select></div><div><label>Estado</label><select id="taskStatus"><option>Pendiente</option><option>En proceso</option><option>Completada</option></select></div></div><label>Pasos de trabajo (uno por línea)</label><textarea id="taskSteps" placeholder="Paso 1&#10;Paso 2"></textarea><button class="primary" onclick="addTask()">Guardar tarea</button></div><div class="card"><h2>Lista de tareas</h2><div id="taskList"></div></div>
+<div class="card"><h2>Nueva tarea</h2><label>Descripción</label><input id="taskText" placeholder="Qué hay que hacer"><div class="row"><div><label>Departamento</label><select id="taskDept" onchange="updateTaskAgentOptions()"><option value="">Sin asignar</option></select></div><div><label>Agente asignado</label><select id="taskAgent"><option value="">Sin asignar</option></select></div></div><div class="row"><div><label>Prioridad</label><select id="taskPriority"><option>Alta</option><option selected>Media</option><option>Baja</option></select></div><div><label>Estado</label><select id="taskStatus"><option>Pendiente</option><option>En proceso</option><option>Completada</option></select></div></div><label>Pasos de trabajo (uno por línea)</label><textarea id="taskSteps" placeholder="Paso 1&#10;Paso 2"></textarea><button class="primary" onclick="addTask()">Guardar tarea</button></div><div class="card"><h2>Lista de tareas</h2><div id="taskList"></div></div>
 </section>
 <section id="planificador" class="view"><div class="card"><h2>Planificador</h2><p class="muted">Vista de las tareas y sus responsables. La asignación es organizativa; no activa agentes de IA.</p><div id="plannerList"></div></div></section>
 <section id="departamentos" class="view">
@@ -98,7 +98,27 @@ function removeItem(type,index){if(!confirm('¿Eliminar este elemento?'))return;
 function createTaskFromIdea(index){const idea=ideas[index];if(!idea)return;const now=new Date().toISOString();tasks.unshift({id:Date.now(),text:'Desarrollar idea: '+(idea.title||'Sin título'),department:'',agent:'',priority:'Media',status:'Pendiente',steps:[idea.body||'',idea.next?'Próximo paso: '+idea.next:''].filter(Boolean),createdAt:now,updatedAt:now,statusHistory:[{status:'Pendiente',at:now}]});if(!save('tasks',tasks))return;log('Idea convertida en tarea',idea.title||'Idea');render();showView('tareas')}
 function renderList(el,arr,type,fn){if(!el)return;el.innerHTML=arr.length?arr.map((x,i)=>{const title=x.title||x.name||x.nombre||x.text||x.body||'Registro';const body=type==='decisions'?'':(x.body||x.purpose||x.role||'');const meta=x.department||x.agent||x.date||x.created||'';return `<div class="item"><strong>${esc(title)}</strong>${body?`<div>${esc(body)}</div>`:''}${meta?`<div class="small">${esc(meta)}</div>`:''}${x.next?`<div class="small">Próximo paso: ${esc(x.next)}</div>`:''}<div class="actions">${fn?fn(x,i):''}<button class="danger" onclick="removeItem('${type}',${i})">Eliminar</button></div></div>`}).join(''):'<p class="muted">Todavía no hay registros.</p>'}
 function formatTaskDate(value){if(!value)return 'Fecha no registrada';const d=new Date(value);return Number.isNaN(d.getTime())?'Fecha no registrada':d.toLocaleString('es-ES')}
+function updateTaskAssignmentOptions(){
+const dept=document.getElementById('taskDept'),agent=document.getElementById('taskAgent');
+if(!dept||!agent)return;
+const currentDept=dept.value,currentAgent=agent.value;
+const deptNames=[...new Set(departments.map(d=>(d.name||d.nombre||'').trim()).filter(Boolean))];
+dept.innerHTML='<option value="">Sin asignar</option>'+deptNames.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+dept.value=deptNames.includes(currentDept)?currentDept:'';
+const agentNames=[...new Set(agents.filter(a=>!dept.value||(a.department||a.departamento||'')===dept.value).map(a=>(a.name||a.nombre||'').trim()).filter(Boolean))];
+agent.innerHTML='<option value="">Sin asignar</option>'+agentNames.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+agent.value=agentNames.includes(currentAgent)?currentAgent:'';
+}
+function updateTaskAgentOptions(){
+const dept=document.getElementById('taskDept'),agent=document.getElementById('taskAgent');
+if(!dept||!agent)return;
+const currentAgent=agent.value;
+const names=[...new Set(agents.filter(a=>!dept.value||(a.department||a.departamento||'')===dept.value).map(a=>(a.name||a.nombre||'').trim()).filter(Boolean))];
+agent.innerHTML='<option value="">Sin asignar</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+agent.value=names.includes(currentAgent)?currentAgent:'';
+}
 function render(){
+updateTaskAssignmentOptions();
 const byId=id=>document.getElementById(id);
 const pending=tasks.filter(t=>(t.status||t.estado||'Pendiente')!=='Completada').length;
 byId('sTasks').textContent=tasks.length;byId('sPending').textContent=pending;byId('sDepts').textContent=departments.length;byId('sAgents').textContent=agents.length;byId('sIdeas').textContent=ideas.length;

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101827">
-<title>JARVIS MOBILE v0.7.2</title>
+<title>JARVIS MOBILE v0.7.3</title>
 <style>
 :root{--bg:#0b1220;--panel:#121d30;--panel2:#18263d;--line:#293a55;--text:#edf4ff;--muted:#9eb0ca;--accent:#64b5f6;--good:#58d6a0;--warn:#ffd166}
 *{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#0b1220,#101a2b);color:var(--text);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
@@ -35,7 +35,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 </style>
 </head>
 <body>
-<header><h1>JARVIS MOBILE v0.7.2</h1><p>Centro de coordinación de PELUC GLOBAL GROUP · Prototipo local</p></header>
+<header><h1>JARVIS MOBILE v0.7.3</h1><p>Centro de coordinación de PELUC GLOBAL GROUP · Prototipo local</p></header>
 <nav id="nav">
 <button data-view="inicio" class="active">Inicio</button><button data-view="hablar">Hablar</button><button data-view="tareas">Tareas</button><button data-view="planificador">Planificador</button><button data-view="departamentos">Departamentos</button><button data-view="agentes">Agentes</button><button data-view="ideas">Laboratorio de ideas</button><button data-view="memoria">Memoria</button><button data-view="decisiones">Decisiones</button><button data-view="actividad">Actividad</button><button data-view="seguridad">Seguridad</button><button data-view="informes">Informes</button>
 </nav>
@@ -78,7 +78,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <div class="card"><h2>Permisos y límites</h2><p>Esta versión no ejecuta compras, pagos, publicaciones, mensajes externos, contrataciones ni compromisos. Tampoco crea cuentas de agentes ni permisos reales. Registra la estructura y las reglas de forma local.</p></div>
 </section>
 <section id="informes" class="view"><div class="card"><h2>Informe general</h2><div id="report"></div></div></section>
-</main><footer>JARVIS MOBILE v0.7.2 · Datos locales · No conectado a motor de IA ni a nube</footer>
+</main><footer>JARVIS MOBILE v0.7.3 · Datos locales · No conectado a motor de IA ni a nube</footer>
 <script>
 const KEYS={tasks:'peluc_jarvis_tasks_v03',departments:'peluc_jarvis_departments_v05',agents:'peluc_jarvis_agents_v05',memory:'peluc_jarvis_memory_v06',decisions:'peluc_jarvis_decisions_v06',ideas:'peluc_jarvis_ideas_v07',activity:'peluc_jarvis_activity_v07'};
 function load(k){try{const value=JSON.parse(localStorage.getItem(KEYS[k])||'[]');return Array.isArray(value)?value:[]}catch(e){return []}}
@@ -114,9 +114,9 @@ function speakText(text){if(!('speechSynthesis' in window)){return false}try{win
 function speakLastReply(){const replyEl=document.getElementById('reply');speakText(replyEl.textContent||lastReply)}
 function setReply(message,shouldSpeak=true){lastReply=message;const el=document.getElementById('reply');if(el)el.textContent=message;const toggle=document.getElementById('voiceOutput');if(shouldSpeak&&toggle&&toggle.checked)speakText(message)}
 function runCommand(){const commandEl=document.getElementById('command');let raw=commandEl.value.trim(),s=raw.toLowerCase();if(!raw)return;let reply='He recibido la orden. En esta versión puedo ejecutar los comandos locales indicados en pantalla; el motor de IA aún está pendiente.';
-if(s.startsWith('crea departamento:')||s.startsWith('crear departamento:')){let n=raw.slice(raw.indexOf(':')+1).trim();if(n&&!departments.some(d=>(d.name||d.nombre||'').toLowerCase()===n.toLowerCase())){addDepartment(n,'Creado mediante comando local');reply='Departamento creado: '+n}else reply='El nombre está vacío o el departamento ya existe.'}
-else if(s.startsWith('crea agente:')||s.startsWith('crear agente:')){let parts=raw.slice(raw.indexOf(':')+1).split(',').map(x=>x.trim());if(parts.length>=2&&parts[0]&&parts[1]){const ok=addAgent(parts[0],parts[1],parts.slice(2).join(', '));reply=ok===false?'No se pudo registrar el agente.':'Agente registrado: '+parts[0]}else reply='Formato: crea agente: nombre, departamento, función'}
-else if(s.startsWith('añade tarea:')||s.startsWith('agrega tarea:')||s.startsWith('nueva tarea:')||s.startsWith('crea tarea:')){let n=raw.slice(raw.indexOf(':')+1).trim();if(n){addTask(n);reply='Tarea guardada: '+n}}
+if(s.startsWith('crea departamento:')||s.startsWith('crear departamento:')){let n=raw.slice(raw.indexOf(':')+1).trim();if(!n)reply='Escribe el nombre del departamento.';else if(departments.some(d=>(d.name||d.nombre||'').toLowerCase()===n.toLowerCase()))reply='El departamento ya existe.';else{const ok=addDepartment(n,'Creado mediante comando local');reply=ok===true?'Departamento creado: '+n:'No se pudo guardar el departamento. Comprueba los datos y vuelve a intentarlo.'}}
+else if(s.startsWith('crea agente:')||s.startsWith('crear agente:')){let parts=raw.slice(raw.indexOf(':')+1).split(',').map(x=>x.trim());if(parts.length>=2&&parts[0]&&parts[1]){const ok=addAgent(parts[0],parts[1],parts.slice(2).join(', '));reply=ok===true?'Agente registrado: '+parts[0]:'No se pudo guardar el agente. Comprueba los datos y vuelve a intentarlo.'}else reply='Formato: crea agente: nombre, departamento, función'}
+else if(s.startsWith('añade tarea:')||s.startsWith('agrega tarea:')||s.startsWith('nueva tarea:')||s.startsWith('crea tarea:')){let n=raw.slice(raw.indexOf(':')+1).trim();if(n){const ok=addTask(n);reply=ok===true?'Tarea guardada: '+n:'No se pudo guardar la tarea. Comprueba los datos y vuelve a intentarlo.'}else reply='Escribe la descripción de la tarea.'}
 else if(s==='abre memoria'){showView('memoria');reply='Abriendo Memoria.'}
 else if(s==='abre decisiones'){showView('decisiones');reply='Abriendo Decisiones.'}
 else if(s==='abre laboratorio de ideas'||s==='abre ideas'){showView('ideas');reply='Abriendo Laboratorio de Ideas.'}
@@ -130,7 +130,7 @@ setReply(reply,true);commandEl.value=''}
 function pendingCount(){return tasks.filter(t=>(t.status||t.estado||'Pendiente')!=='Completada').length}
 function startVoice(){const replyEl=document.getElementById('reply'),commandEl=document.getElementById('command');const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){setReply('El reconocimiento de voz no está disponible en este navegador. Puedes escribir el comando.',false);return}try{if(recognition)recognition.abort();recognition=new SR();recognition.lang='es-ES';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onresult=e=>{const heard=e.results?.[0]?.[0]?.transcript||'';commandEl.value=heard;if(heard.trim())runCommand();else setReply('No he entendido la orden. Prueba de nuevo o escríbela.',false)};recognition.onerror=e=>setReply(e.error==='not-allowed'?'El micrófono no tiene permiso. Activa el permiso de micrófono para este sitio.':'No se pudo reconocer la voz. Puedes escribir el comando.',false);recognition.onend=()=>{};recognition.start();setReply('Te escucho. Di una orden local, por ejemplo: estado.',false)}catch(e){setReply('No se pudo iniciar el micrófono. Comprueba los permisos del navegador.',false)}}
 function stopVoice(){if(recognition){try{recognition.stop()}catch(e){}}}
-function exportBackup(){log('Copia de seguridad exportada','JSON');const data={app:'JARVIS MOBILE',version:'0.7.2',exportedAt:new Date().toISOString(),data:{}};Object.keys(KEYS).forEach(k=>data.data[KEYS[k]]=load(k));const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='JARVIS_backup_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);render()}
+function exportBackup(){log('Copia de seguridad exportada','JSON');const data={app:'JARVIS MOBILE',version:'0.7.3',exportedAt:new Date().toISOString(),data:{}};Object.keys(KEYS).forEach(k=>data.data[KEYS[k]]=load(k));const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='JARVIS_backup_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);render()}
 function importBackup(){const file=document.getElementById('backupFile').files[0];if(!file)return alert('Selecciona un archivo JSON.');const reader=new FileReader();reader.onload=()=>{let changed=[];try{const obj=JSON.parse(reader.result);if(!obj||!obj.data||typeof obj.data!=='object')throw Error('Formato inválido');const entries=Object.entries(KEYS).filter(([k,key])=>Array.isArray(obj.data[key]));if(!entries.length)throw Error('No hay datos compatibles');if(!confirm('¿Restaurar esta copia? Se reemplazarán solo las categorías incluidas en el archivo. Se recomienda exportar antes una copia actual.'))return;const previous=entries.map(([k,key])=>[key,localStorage.getItem(key)]);try{for(const [k,key] of entries){localStorage.setItem(key,JSON.stringify(obj.data[key]));changed.push(key)}}catch(writeError){for(const [key,value] of previous){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch(rollbackError){}}throw writeError}alert('Copia restaurada. JARVIS se actualizará ahora.');location.reload()}catch(e){alert('No se pudo restaurar la copia. JARVIS ha intentado conservar los datos anteriores. Comprueba el espacio disponible y vuelve a intentarlo.')}};reader.onerror=()=>alert('No se pudo leer el archivo seleccionado.');reader.readAsText(file)}
 render();
 </script>

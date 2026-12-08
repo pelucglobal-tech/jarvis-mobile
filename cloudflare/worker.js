@@ -1,20 +1,28 @@
 /**
- * REGI API — Cloudflare Worker bootstrap
- * Version: 0.1.0
+ * REGI API — secure multi-provider AI gateway
+ * Version: 0.2.0
  *
- * Safe starter only: health/status endpoints.
- * Google Drive/Sheets OAuth and owner-authenticated routes are NOT enabled yet.
+ * Provider credentials and owner token are Cloudflare Worker secrets.
+ * No keys are exposed to the browser. No autonomous external actions.
  */
 
-const VERSION = "0.1.0";
+const VERSION = "0.2.0";
 const ALLOWED_ORIGINS = new Set([
   "https://pelucglobal-tech.github.io",
 ]);
 
+const SYSTEM_RULES = [
+  "Eres un motor especializado que trabaja para REGI, coordinador de PELUC GLOBAL GROUP.",
+  "El propietario conserva siempre la decisión final.",
+  "No realices compras, gastos, publicaciones, contactos externos, contrataciones ni compromisos.",
+  "Prepara análisis y propuestas; no afirmes haber ejecutado acciones externas.",
+  "Separa hechos, supuestos y recomendaciones. Responde en español salvo que te pidan otro idioma."
+].join(" ");
+
 function corsHeaders(origin) {
   const headers = {
     "Vary": "Origin",
-    "Access-Control-Allow-Methods": "GET, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
   };
@@ -37,42 +45,195 @@ function json(data, status = 200, origin = "") {
   });
 }
 
+function configured(env, name) {
+  return typeof env[name] === "string" && env[name].length > 0;
+}
+
+function authorized(request, env) {
+  const expected = env.REGI_OWNER_TOKEN;
+  if (!expected || expected.length < 32) return false;
+  const header = request.headers.get("Authorization") || "";
+  const supplied = header.startsWith("Bearer ") ? header.slice(7) : "";
+  if (supplied.length !== expected.length) return false;
+  let diff = 0;
+  for (let i = 0; i < expected.length; i++) {
+    diff |= supplied.charCodeAt(i) ^ expected.charCodeAt(i);
+  }
+  return diff === 0;
+}
+
+async function readProviderError(response) {
+  try {
+    const data = await response.json();
+    return data?.error?.message || data?.message || "El proveedor rechazó la solicitud.";
+  } catch {
+    return "El proveedor devolvió una respuesta no válida.";
+  }
+}
+
+async function askOpenAI(env, message) {
+  const response = await fetch("https://api.openai.com/v1/responses", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${env.OPENAI_API_KEY}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: env.OPENAI_MODEL || "gpt-6.2-astra",
+      instructions: SYSTEM_RULES,
+      input: message,
+      max_output_tokens: 1200,
+    }),
+    signal: AbortSignal.timeout(45000),
+  });
+  if (!response.ok) throw new Error(await readProviderError(response));
+  const data = await response.json();
+  const output = (data.output || [])
+    .filter(item => item.type === "message")
+    .flatMap(item => item.content || [])
+    .filter(item => item.type === "output_text")
+    .map(item => item.text || "")
+    .join("\n");
+  if (!output) throw new Error("OpenAI no devolvió texto.");
+  return { provider: "openai", model: data.model || env.OPENAI_MODEL || "gpt-6.2-astra", text: output };
+}
+
+async function askGemini(env, message) {
+  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+    method: "POST",
+    headers: {
+      "x-goog-api-key": env.GEMINI_API_KEY,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: env.GEMINI_MODEL || "gemini-3.8-flash",
+      input: SYSTEM_RULES + "\n\nSolicitud del propietario: " + message,
+      store: false,
+    }),
+    signal: AbortSignal.timeout(45000),
+  });
+  if (!response.ok) throw new Error(await readProviderError(response));
+  const data = await response.json();
+  const output = data.output_text || (data.steps || [])
+    .filter(step => step.type === "model_output")
+    .flatMap(step => step.content || [])
+    .filter(part => part.type === "text")
+    .map(part => part.text || "")
+    .join("\n");
+  if (!output) throw new Error("Gemini no devolvió texto.");
+  return { provider: "gemini", model: data.model || env.GEMINI_MODEL || "gemini-3.8-flash", text: output };
+}
+
+async function askClaude(env, message) {
+  const response = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {
+      "x-api-key": env.ANTHROPIC_API_KEY,
+      "anthropic-version": "2023-06-01",
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      model: env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
+      system: SYSTEM_RULES,
+      max_tokens: 1200,
+      messages: [{ role: "user", content: message }],
+    }),
+    signal: AbortSignal.timeout(45000),
+  });
+  if (!response.ok) throw new Error(await readProviderError(response));
+  const data = await response.json();
+  const output = (data.content || [])
+    .filter(item => item.type === "text")
+    .map(item => item.text || "")
+    .join("\n");
+  if (!output) throw new Error("Claude no devolvió texto.");
+  return { provider: "claude", model: data.model || env.ANTHROPIC_MODEL || "claude-sonnet-5-5", text: output };
+}
+
 export default {
-  async fetch(request) {
+  async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin") || "";
 
-    if (request.method === "OPTIONS") {
-      return new Response(null, {
-        status: 204,
-        headers: corsHeaders(origin),
-      });
+    if (origin && !ALLOWED_ORIGINS.has(origin)) {
+      return json({ ok: false, error: "origin_not_allowed" }, 403, "");
     }
 
-    if (request.method !== "GET") {
-      return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: corsHeaders(origin) });
     }
 
     if (url.pathname === "/" || url.pathname === "/api/health") {
+      if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
       return json({
         ok: true,
         service: "REGI API",
         version: VERSION,
-        status: "bootstrap",
-        message: "Servidor activo. Integraciones aún no conectadas.",
+        status: "multi_ai_gateway_ready",
+        message: "Pasarela preparada; activa los proveedores añadiendo secretos.",
       }, 200, origin);
     }
 
+    if (url.pathname === "/api/ai/status") {
+      if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+      return json({
+        ok: true,
+        ownerAuthenticationConfigured: configured(env, "REGI_OWNER_TOKEN"),
+        providers: {
+          openai: configured(env, "OPENAI_API_KEY"),
+          gemini: configured(env, "GEMINI_API_KEY"),
+          claude: configured(env, "ANTHROPIC_API_KEY"),
+        },
+        note: "El estado indica si hay una clave configurada, no prueba que sea válida.",
+      }, 200, origin);
+    }
+
+    if (url.pathname === "/api/ai/chat") {
+      if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+      if (!authorized(request, env)) {
+        return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
+      }
+      let body;
+      try { body = await request.json(); } catch {
+        return json({ ok: false, error: "invalid_json" }, 400, origin);
+      }
+      const provider = body?.provider;
+      const message = typeof body?.message === "string" ? body.message.trim() : "";
+      if (!["openai", "gemini", "claude"].includes(provider)) {
+        return json({ ok: false, error: "invalid_provider", allowed: ["openai", "gemini", "claude"] }, 400, origin);
+      }
+      if (!message || message.length > 8000) {
+        return json({ ok: false, error: "message_must_be_between_1_and_8000_characters" }, 400, origin);
+      }
+      const keyName = { openai: "OPENAI_API_KEY", gemini: "GEMINI_API_KEY", claude: "ANTHROPIC_API_KEY" }[provider];
+      if (!configured(env, keyName)) {
+        return json({ ok: false, error: "provider_not_configured", provider }, 409, origin);
+      }
+      try {
+        const result = provider === "openai"
+          ? await askOpenAI(env, message)
+          : provider === "gemini"
+            ? await askGemini(env, message)
+            : await askClaude(env, message);
+        return json({ ok: true, result }, 200, origin);
+      } catch (error) {
+        return json({
+          ok: false,
+          error: "provider_request_failed",
+          provider,
+          message: String(error?.message || "Error del proveedor").slice(0, 300),
+        }, 502, origin);
+      }
+    }
+
     if (url.pathname === "/api/google/status") {
+      if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
       return json({
         ok: true,
         provider: "google",
         connected: false,
-        capabilities: {
-          drive: false,
-          sheets: false,
-        },
-        message: "Google OAuth todavía no está configurado.",
+        capabilities: { drive: false, sheets: false },
+        message: "Google Drive y Sheets OAuth todavía no están configurados.",
       }, 200, origin);
     }
 

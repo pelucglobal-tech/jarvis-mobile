@@ -28,4 +28,5 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: 7c122c64a774cebfbe0debed4f49f5c4
-          command: deploy --config cloudflare/wrangler.toml
+          workingDirectory: cloudflare
+          command: deploy --config wrangler.toml

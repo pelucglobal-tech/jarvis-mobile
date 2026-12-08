@@ -27,5 +27,5 @@ jobs:
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          accountId: 7c122c64a774cebfbe0debed4f49f5c4
           command: deploy --config cloudflare/wrangler.toml

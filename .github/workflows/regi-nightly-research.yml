@@ -34,27 +34,17 @@ jobs:
           import json, re, time
           from html.parser import HTMLParser
           from urllib.request import Request, urlopen
-          from urllib.error import URLError, HTTPError
 
           SOURCES = [
-            ("TELUS Digital AI Community — vacantes en España",
-             "https://jobs.telusdigital.com/search/cfm5/ai-community-artificial-intelligence/jobs/in/country/spain?ns_category=artificial-intelligence"),
-            ("Prolific — países admitidos para participantes",
-             "https://participant-help.prolific.com/en/articles/445007-who-can-participate-in-studies-on-prolific"),
-            ("OneForma — proyectos abiertos",
-             "https://www.oneforma.com/projects/"),
-            ("Clickworker — información oficial para trabajadores",
-             "https://www.clickworker.com/clickworker/"),
-            ("Outlier — países donde se permite trabajar",
-             "https://outlier.ai/legal/flexible-working-guidelines"),
-            ("Outlier — oportunidades disponibles",
-             "https://app.outlier.ai/opportunities"),
-            ("CrowdGen by Appen — criterios de asignación de proyectos",
-             "https://crowdgen.com/docs/project-faq/general-project-faq/project-allocation-criteria/"),
-            ("CrowdGen by Appen — información para colaboradores",
-             "https://crowdgen.com/experts/"),
-            ("RWS TrainAI — vacantes remotas",
-             "https://jobs.lever.co/rws/?workplaceType=remote"),
+            ("TELUS Digital AI Community — vacantes en España", "https://jobs.telusdigital.com/search/cfm5/ai-community-artificial-intelligence/jobs/in/country/spain?ns_category=artificial-intelligence"),
+            ("Prolific — países admitidos para participantes", "https://participant-help.prolific.com/en/articles/445007-who-can-participate-in-studies-on-prolific"),
+            ("OneForma — proyectos abiertos", "https://www.oneforma.com/projects/"),
+            ("Clickworker — información oficial para trabajadores", "https://www.clickworker.com/clickworker/"),
+            ("Outlier — países donde se permite trabajar", "https://outlier.ai/legal/flexible-working-guidelines"),
+            ("Outlier — oportunidades disponibles", "https://app.outlier.ai/opportunities"),
+            ("CrowdGen by Appen — criterios de asignación de proyectos", "https://crowdgen.com/docs/project-faq/general-project-faq/project-allocation-criteria/"),
+            ("CrowdGen by Appen — información para colaboradores", "https://crowdgen.com/experts/"),
+            ("RWS TrainAI — vacantes remotas", "https://jobs.lever.co/rws/?workplaceType=remote"),
           ]
 
           class TextExtractor(HTMLParser):
@@ -78,7 +68,7 @@ jobs:
                       raw=r.read(900000).decode("utf-8","replace")
                       item["http_status"]=r.status
                   p=TextExtractor(); p.feed(raw)
-                  item["excerpt"]=re.sub(r"\s+"," "," ".join(p.parts))[:1900]
+                  item["excerpt"]=re.sub(r"\\s+"," "," ".join(p.parts))[:450]
                   item["fetch_ok"]=True
               except Exception as e:
                   item["fetch_ok"]=False
@@ -89,22 +79,22 @@ jobs:
               json.dump(results,f,ensure_ascii=False,indent=2)
           with open("output/sources.txt","w",encoding="utf-8") as f:
               for x in results:
-                  f.write(f"SOURCE: {x['title']}\nURL: {x['url']}\nFETCH_OK: {x['fetch_ok']} HTTP: {x.get('http_status','n/a')}\nEXCERPT: {x['excerpt'] or x.get('error','No se pudo obtener contenido')}\n\n")
+                  f.write(f"SOURCE: {x['title']}\\nURL: {x['url']}\\nFETCH_OK: {x['fetch_ok']} HTTP: {x.get('http_status','n/a')}\\nEXCERPT: {x['excerpt'] or x.get('error','No se pudo obtener contenido')}\\n\\n")
           PY
 
-      - name: Ask REGI to analyze verified source extracts
+      - name: Ask REGI to analyze all source extracts
         env:
           REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
         run: |
           python3 - <<'PY'
-          import json, pathlib, os
+          import json, pathlib
           sources=pathlib.Path("output/sources.txt").read_text(encoding="utf-8")
-          prompt = """Eres REGI, coordinadora de PELUC GLOBAL GROUP. El propietario reside en España y busca trabajos online de alcance INTERNACIONAL, no limitados a España. Analiza las capturas de páginas oficiales incluidas abajo para identificar oportunidades globales a las que pueda acceder una persona que reside en España. Distingue claramente: (1) plataformas globales con elegibilidad confirmada para residentes en España, (2) oportunidades específicas de España, (3) oportunidades de otros países que no se pueden realizar desde España o cuya elegibilidad no está confirmada. Prioridades: tareas online sin captar clientes y sin inversión autorizada; presupuesto autorizado: 0 EUR.
-          REGLAS ESTRICTAS: usa solo lo que aparezca en las fuentes; cita nombre y URL junto a cada hecho; distingue hechos comprobados, inferencias y recomendaciones; si una fuente falla, dilo; no inventes pagos, vacantes, requisitos, países admitidos ni disponibilidad; no confundas el número total de proyectos con los proyectos disponibles en España; no afirmes que una plataforma es gratuita si la fuente no lo confirma; no prometas ingresos. Una página puede cambiar y la extracción puede estar incompleta. No registres cuentas, no solicites trabajos, no envíes mensajes, no publiques, no compres ni asumas compromisos.
-          No inventes la fecha: el sistema añadirá automáticamente la fecha y hora UTC de extracción al encabezado. Entrega: resumen ejecutivo; oportunidades internacionales accesibles desde España ordenadas por encaje; oportunidades solo españolas; países/idiomas y requisitos que consten en fuente; método de pago solo si está confirmado en fuente; costes o cuotas solo si están confirmados; riesgos y datos pendientes; tareas que REGI puede preparar sin autorización adicional; decisiones del propietario; plan del siguiente ciclo.
-          EXTRACTOS RECOGIDOS AUTOMÁTICAMENTE:
+          prompt = """Eres REGI, coordinadora de PELUC GLOBAL GROUP. El propietario reside en España. Analiza TODAS las fuentes oficiales incluidas abajo para oportunidades online internacionales accesibles desde España. Prioridad: tareas sin captar clientes, presupuesto autorizado 0 EUR.
+          Devuelve un informe COMPLETO y CONCISO de máximo 450 palabras. Debes mencionar individualmente las nueve fuentes por su nombre y URL, incluso cuando fallen o el extracto sea insuficiente. Separa: elegibilidad confirmada desde España; oportunidades que requieren comprobar proyecto/país; fuentes no verificables. Para cada plataforma indica solo hechos visibles en el extracto, requisitos, pago y costes únicamente si constan. No conviertas cifras globales en oportunidades españolas. Distingue hechos, dudas y recomendaciones. Si falta información, dilo expresamente; no inventes pagos, vacantes, requisitos, países, disponibilidad ni ingresos. No registres cuentas, no solicites trabajos, no envíes mensajes, no publiques, no compres ni asumas compromisos. Los extractos son parciales: no deduzcas información que no aparezca.
+          EXTRACTOS:
           """ + sources
-          if len(prompt)>7900: prompt=prompt[:7900]
+          if len(prompt)>7900:
+              raise SystemExit(f"Input too long ({len(prompt)} chars); refusing to silently truncate source evidence.")
           with open("output/request.json","w",encoding="utf-8") as f:
               json.dump({"provider":"gemini","message":prompt},f,ensure_ascii=False)
           PY
@@ -119,7 +109,7 @@ jobs:
             echo "# REGI — Informe de investigación autónoma"
             echo
             echo "- Fecha y hora de extracción UTC: $(date -u +'%Y-%m-%d %H:%M')"
-            echo "- Alcance: oportunidades internacionales accesibles desde España y oportunidades específicas de España"
+            echo "- Alcance: oportunidades internacionales accesibles desde España"
             echo "- Proveedor: $(jq -r '.result.provider // "no indicado"' output/response.json)"
             echo "- Modelo: $(jq -r '.result.model // "no indicado"' output/response.json)"
             echo

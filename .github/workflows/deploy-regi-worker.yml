@@ -31,6 +31,18 @@ jobs:
           workingDirectory: cloudflare
           command: deploy --config wrangler.toml
 
+      - name: Configure REGI owner authentication secret
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 7c122c64a774cebfbe0debed4f49f5c4
+          REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
+        run: |
+          if [ -n "$REGI_OWNER_TOKEN" ]; then
+            printf '%s' "$REGI_OWNER_TOKEN" | npx --yes wrangler@3.90.0 secret put REGI_OWNER_TOKEN --config wrangler.toml
+          else
+            echo "REGI_OWNER_TOKEN not set yet; owner authentication remains disabled."
+          fi
       - name: Configure Gemini API secret
         working-directory: cloudflare
         env:

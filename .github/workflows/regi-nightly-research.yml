@@ -1,6 +1,9 @@
 name: REGI - Autonomous Research Cycle
 
 on:
+  push:
+    paths:
+      - ".github/workflows/regi-nightly-research.yml"
   schedule:
     - cron: "0 */6 * * *"
   workflow_dispatch:
@@ -40,6 +43,8 @@ jobs:
              "https://participant-help.prolific.com/en/articles/445007-who-can-participate-in-studies-on-prolific"),
             ("OneForma — proyectos abiertos",
              "https://www.oneforma.com/projects/"),
+            ("Clickworker — información oficial para trabajadores",
+             "https://www.clickworker.com/clickworker/"),
           ]
 
           class TextExtractor(HTMLParser):

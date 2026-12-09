@@ -106,7 +106,7 @@ async function askGemini(env, message) {
       "Content-Type": "application/json",
     },
     body: JSON.stringify({
-      model: env.GEMINI_MODEL || "gemini-3.8-flash",
+      model: env.GEMINI_MODEL || "gemini-3.5-flash-lite",
       input: SYSTEM_RULES + "\n\nSolicitud del propietario: " + message,
       generation_config: { thinking_level: "low", max_output_tokens: 800 },
       store: false,
@@ -122,7 +122,7 @@ async function askGemini(env, message) {
     .map(part => part.text || "")
     .join("\n");
   if (!output) throw new Error("Gemini no devolvió texto.");
-  return { provider: "gemini", model: data.model || env.GEMINI_MODEL || "gemini-3.8-flash", text: output };
+  return { provider: "gemini", model: data.model || env.GEMINI_MODEL || "gemini-3.5-flash-lite", text: output };
 }
 
 async function askClaude(env, message) {

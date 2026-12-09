@@ -120,6 +120,8 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <div class="card"><h2>Taller de instrucciones de REGI</h2><p class="muted">Convierte un objetivo en una instrucción de trabajo clara y reutilizable para las herramientas de PELUC GLOBAL GROUP. Esta versión prepara el prompt; no ejecuta herramientas externas ni publica contenido.</p>
 <label>Línea de trabajo</label><select id="promptLine"><option value="Aula Digital con REGI">Aula Digital con REGI</option><option value="PELUC KIDS">PELUC KIDS</option><option value="PELUC GLOBAL GROUP (general)">PELUC GLOBAL GROUP (general)</option><option value="Trabajos Online">Trabajos Online</option></select>
 <label>Herramienta destinataria</label><select id="promptTool"><option>Gemini</option><option>Mistral</option><option>OpenRouter</option><option>HeyGen</option><option>Higgsfield</option><option>HyperFrames</option><option>Canva</option><option>Genérica / adaptable</option></select>
+<label>Especialidad creativa</label><select id="promptSpecialty"><option value="general">Asistente general</option><option value="ideas">Creative Idea Generator · ideas originales</option><option value="branding">Branding · identidad de marca</option><option value="moodboard">The Designer’s Mood Board · concepto visual</option></select>
+<p class="small">Las tres especialidades preparan instrucciones específicas reutilizables; no instalan ni ejecutan GPTs externos.</p>
 <label>Objetivo concreto</label><textarea id="promptObjective" placeholder="Ej.: preparar un guion educativo de 5 minutos sobre qué es la inteligencia artificial"></textarea>
 <label>Contexto o información de partida (opcional)</label><textarea id="promptContext" placeholder="Público, tema, fuentes, materiales disponibles..."></textarea>
 <label>Formato de entrega</label><select id="promptFormat"><option>Plan de trabajo paso a paso</option><option>Guion completo</option><option>Investigación con fuentes y evidencias</option><option>Storyboard y escenas</option><option>Vídeo listo para revisión</option><option>Informe con conclusiones y próximos pasos</option><option>Propuesta de mejora técnica</option></select>
@@ -558,14 +560,22 @@ function regiGeneratePrompt(){
  const objective=get('promptObjective');
  const status=document.getElementById('promptStatus');
  if(!objective){if(status)status.textContent='Escribe primero el objetivo concreto.';return;}
- const line=get('promptLine'),tool=get('promptTool'),context=get('promptContext'),format=get('promptFormat'),extra=get('promptConstraints');
+ const line=get('promptLine'),tool=get('promptTool'),specialty=get('promptSpecialty')||'general',context=get('promptContext'),format=get('promptFormat'),extra=get('promptConstraints');
+ const specialties={
+ ideas:{name:'Creative Idea Generator',role:'Actúa como estratega de innovación y facilitador de brainstorming. Genera varias ideas distintas, no simples variaciones; para cada una explica público, necesidad, propuesta de valor, originalidad, viabilidad con presupuesto cero, riesgos y primer experimento de validación. Prioriza ideas originales y evita copiar obras, personajes o marcas existentes.'},
+ branding:{name:'Branding',role:'Actúa como estratega de marca. Define posicionamiento, público, promesa, personalidad, valores, tono de voz, mensajes clave, posibles nombres y eslóganes. Propón una guía de estilo verbal y visual coherente; comprueba que las propuestas sean diferenciables y señala que nombres y marcas deben verificarse antes de usarse.'},
+ moodboard:{name:'The Designer’s Mood Board',role:'Actúa como director de arte. Describe un concepto visual con referencias descriptivas originales, paleta de colores en HEX, tipografías sugeridas, formas, texturas, composición, iluminación, ritmo visual y ejemplos de aplicación. No presentes referencias protegidas como si fueran recursos libres ni copies diseños de terceros.'},
+ general:{name:'Asistente general',role:'Actúa como especialista responsable de esta tarea. Trabaja con rigor, claridad y criterio; no inventes datos, resultados, fuentes ni capacidades.'}
+ };
+ const selected=specialties[specialty]||specialties.general;
  const prompt=[
  'INSTRUCCIÓN DE TRABAJO — PELUC GLOBAL GROUP / REGI',
+ 'Especialidad: '+selected.name,
  'Línea de trabajo: '+line,
  'Herramienta destinataria: '+tool,
  '',
  'ROL',
- 'Actúa como especialista responsable de esta tarea. Trabaja con rigor, claridad y criterio; no inventes datos, resultados, fuentes ni capacidades.',
+ selected.role,
  '',
  'OBJETIVO',
  objective,
@@ -582,6 +592,10 @@ function regiGeneratePrompt(){
  '3. Distingue hechos verificados, estimaciones, hipótesis y recomendaciones.',
  '4. Señala riesgos, limitaciones, dependencias, coste estimado y qué debe revisar una persona.',
  '5. Entrega un resultado original, útil y listo para revisión; incluye próximos pasos verificables.',
+ specialty==='ideas'?'6. Presenta al menos 10 ideas agrupadas por potencial y selecciona 3 para desarrollar, explicando por qué.':
+ specialty==='branding'?'6. Entrega una propuesta de identidad principal y dos rutas alternativas; incluye guía de uso y elementos que requieren comprobación legal.':
+ specialty==='moodboard'?'6. Entrega un moodboard descriptivo organizado por paleta, tipografía, composición, recursos gráficos y aplicaciones; añade prompts visuales originales si ayudan.':'',
+ line==='PELUC KIDS'?'7. Para contenido infantil, prioriza seguridad, adecuación a la edad, lenguaje respetuoso, valor educativo y ausencia de publicidad manipuladora.':'',
  '',
  'CONDICIONES ADICIONALES',
  extra||'Prioriza soluciones gratuitas o de coste cero y no presupongas suscripciones, créditos ni permisos.',
@@ -593,7 +607,7 @@ function regiGeneratePrompt(){
  'Indica qué has completado, qué queda pendiente, cómo se puede verificar y cuál es la siguiente acción segura. Si no puedes ejecutar una acción, no afirmes que la has realizado: prepara instrucciones para que el propietario decida.'
  ].join('\n');
  const out=document.getElementById('promptResult');if(out)out.value=prompt;
- try{localStorage.setItem('regi_prompt_lab_last_v1',JSON.stringify({line,tool,objective,format,prompt,createdAt:new Date().toISOString()}));}catch(e){}
+ try{localStorage.setItem('regi_prompt_lab_last_v1',JSON.stringify({line,tool,specialty,objective,format,prompt,createdAt:new Date().toISOString()}));}catch(e){}
  if(status)status.textContent='Instrucción generada y guardada localmente en este navegador. No se ha enviado a '+tool+'.';
 }
 async function regiCopyPrompt(){

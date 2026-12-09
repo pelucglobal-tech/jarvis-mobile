@@ -89,9 +89,9 @@ jobs:
           python3 - <<'PY'
           import json, pathlib, os
           sources=pathlib.Path("output/sources.txt").read_text(encoding="utf-8")
-          prompt = """Eres REGI, coordinadora de PELUC GLOBAL GROUP. Analiza las capturas de páginas oficiales incluidas abajo. Prioridades: oportunidades de tareas online para residente en España, sin inversión inicial ni captación de clientes; y preparar canales digitales sin publicar ni contactar. Presupuesto autorizado: 0 EUR.
-          REGLAS: usa solo lo que aparezca en las fuentes; cita el nombre y URL de cada fuente junto a cada hecho; distingue datos comprobados, datos no comprobados y recomendaciones; si una fuente falla, dilo; no inventes pagos, vacantes, requisitos ni disponibilidad; una página puede cambiar y la extracción puede estar incompleta. No registres cuentas, no solicites trabajos, no envíes mensajes, no publiques, no compres ni asumas compromisos.
-          Entrega: fecha; resumen ejecutivo; oportunidades en España ordenadas por encaje; requisitos y restricciones que consten en fuente; riesgos/estafas; tareas que REGI puede preparar sin autorización adicional; decisiones que debe tomar el propietario; plan del siguiente ciclo.
+          prompt = """Eres REGI, coordinadora de PELUC GLOBAL GROUP. El propietario reside en España y busca trabajos online de alcance INTERNACIONAL, no limitados a España. Analiza las capturas de páginas oficiales incluidas abajo para identificar oportunidades globales a las que pueda acceder una persona que reside en España. Distingue claramente: (1) plataformas globales con elegibilidad confirmada para residentes en España, (2) oportunidades específicas de España, (3) oportunidades de otros países que no se pueden realizar desde España o cuya elegibilidad no está confirmada. Prioridades: tareas online sin captar clientes y sin inversión autorizada; presupuesto autorizado: 0 EUR.
+          REGLAS ESTRICTAS: usa solo lo que aparezca en las fuentes; cita nombre y URL junto a cada hecho; distingue hechos comprobados, inferencias y recomendaciones; si una fuente falla, dilo; no inventes pagos, vacantes, requisitos, países admitidos ni disponibilidad; no confundas el número total de proyectos con los proyectos disponibles en España; no afirmes que una plataforma es gratuita si la fuente no lo confirma; no prometas ingresos. Una página puede cambiar y la extracción puede estar incompleta. No registres cuentas, no solicites trabajos, no envíes mensajes, no publiques, no compres ni asumas compromisos.
+          No inventes la fecha: el sistema añadirá automáticamente la fecha y hora UTC de extracción al encabezado. Entrega: resumen ejecutivo; oportunidades internacionales accesibles desde España ordenadas por encaje; oportunidades solo españolas; países/idiomas y requisitos que consten en fuente; método de pago solo si está confirmado en fuente; costes o cuotas solo si están confirmados; riesgos y datos pendientes; tareas que REGI puede preparar sin autorización adicional; decisiones del propietario; plan del siguiente ciclo.
           EXTRACTOS RECOGIDOS AUTOMÁTICAMENTE:
           """ + sources
           if len(prompt)>7900: prompt=prompt[:7900]
@@ -108,7 +108,8 @@ jobs:
           {
             echo "# REGI — Informe de investigación autónoma"
             echo
-            echo "- Fecha UTC: $(date -u +'%Y-%m-%d %H:%M')"
+            echo "- Fecha y hora de extracción UTC: $(date -u +'%Y-%m-%d %H:%M')"
+            echo "- Alcance: oportunidades internacionales accesibles desde España y oportunidades específicas de España"
             echo "- Proveedor: $(jq -r '.result.provider // "no indicado"' output/response.json)"
             echo "- Modelo: $(jq -r '.result.model // "no indicado"' output/response.json)"
             echo

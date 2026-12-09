@@ -90,7 +90,7 @@ jobs:
           import json, pathlib
           sources=pathlib.Path("output/sources.txt").read_text(encoding="utf-8")
           prompt = """Eres REGI, coordinadora de PELUC GLOBAL GROUP. El propietario reside en España. Analiza TODAS las fuentes oficiales incluidas abajo para oportunidades online internacionales accesibles desde España. Prioridad: tareas sin captar clientes, presupuesto autorizado 0 EUR.
-          Devuelve un informe COMPLETO y CONCISO de máximo 450 palabras. Debes mencionar individualmente las nueve fuentes por su nombre y URL, incluso cuando fallen o el extracto sea insuficiente. Separa: elegibilidad confirmada desde España; oportunidades que requieren comprobar proyecto/país; fuentes no verificables. Para cada plataforma indica solo hechos visibles en el extracto, requisitos, pago y costes únicamente si constan. No conviertas cifras globales en oportunidades españolas. Distingue hechos, dudas y recomendaciones. Si falta información, dilo expresamente; no inventes pagos, vacantes, requisitos, países, disponibilidad ni ingresos. No registres cuentas, no solicites trabajos, no envíes mensajes, no publiques, no compres ni asumas compromisos. Los extractos son parciales: no deduzcas información que no aparezca.
+          Devuelve un informe COMPLETO de máximo 220 palabras para caber en el límite de respuesta. Menciona las nueve fuentes por su nombre (sin repetir las URL, que ya están guardadas en sources.txt). Separa: elegibilidad confirmada desde España; plataformas que requieren comprobar proyecto/país; fuentes no verificables. Indica solo hechos visibles en los extractos, pagos y costes únicamente si constan. No conviertas cifras globales en oportunidades españolas. Distingue hechos y dudas; no inventes pagos, vacantes, requisitos, países, disponibilidad ni ingresos. Termina obligatoriamente con la línea exacta: FIN INFORME REGI. No registres cuentas, no solicites trabajos, no envíes mensajes, no publiques, no compres ni asumas compromisos.
           EXTRACTOS:
           """ + sources
           if len(prompt)>7900:
@@ -104,7 +104,7 @@ jobs:
             -H "Content-Type: application/json" --data-binary @output/request.json)
           echo "REGI API HTTP status: $http_code"
           test "$http_code" = "200" || { cat output/response.json; exit 1; }
-          jq -e '.ok == true and (.result.text | type == "string" and length > 0)' output/response.json >/dev/null
+          jq -e '.ok == true and (.result.text | type == "string" and length > 0 and endswith("FIN INFORME REGI"))' output/response.json >/dev/null || { echo "REGI report incomplete: end marker missing"; cat output/response.json; exit 1; }
           {
             echo "# REGI — Informe de investigación autónoma"
             echo

@@ -30,3 +30,13 @@ jobs:
           accountId: 7c122c64a774cebfbe0debed4f49f5c4
           workingDirectory: cloudflare
           command: deploy --config wrangler.toml
+
+      - name: Configure Gemini API secret
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 7c122c64a774cebfbe0debed4f49f5c4
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          test -n "$GEMINI_API_KEY" || { echo "GEMINI_API_KEY repository secret is missing"; exit 1; }
+          printf '%s' "$GEMINI_API_KEY" | npx --yes wrangler@3.90.0 secret put GEMINI_API_KEY --config wrangler.toml

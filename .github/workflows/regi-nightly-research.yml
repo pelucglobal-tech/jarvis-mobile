@@ -68,7 +68,22 @@ jobs:
                       raw=r.read(900000).decode("utf-8","replace")
                       item["http_status"]=r.status
                   p=TextExtractor(); p.feed(raw)
-                  item["excerpt"]=re.sub(r"\s+"," "," ".join(p.parts))[:450]
+                  full=re.sub(r"\s+"," "," ".join(p.parts))
+                  # Extract evidence around eligibility and Spain-related terms, not just the page header.
+                  terms=re.compile(r"Spain|Spanish|A Coruña|country|countries|location|eligible|eligibility|remote|project|payment|payout|fee|cost|age|residency",re.I)
+                  hits=[]
+                  for m in terms.finditer(full):
+                      start=max(0,m.start()-105); end=min(len(full),m.end()+115)
+                      snippet=full[start:end].strip()
+                      if snippet and all(abs(start-old_start)>100 for _,old_start,_ in hits):
+                          priority=0 if re.search(r"Spain|Spanish|A Coruña",snippet,re.I) else 1
+                          hits.append((priority,start,snippet))
+                  hits.sort(key=lambda x:(x[0],x[1]))
+                  selected=[]
+                  for _,_,snippet in hits:
+                      if len(selected)>=3: break
+                      selected.append(snippet)
+                  item["excerpt"]=" ... ".join(selected)[:480] if selected else full[:480]
                   item["fetch_ok"]=True
               except Exception as e:
                   item["fetch_ok"]=False
@@ -90,7 +105,7 @@ jobs:
           import json, pathlib
           sources=pathlib.Path("output/sources.txt").read_text(encoding="utf-8")
           prompt = """Eres REGI, coordinadora de PELUC GLOBAL GROUP. El propietario reside en España. Analiza TODAS las fuentes oficiales incluidas abajo para oportunidades online internacionales accesibles desde España. Prioridad: tareas sin captar clientes, presupuesto autorizado 0 EUR.
-          Devuelve un informe COMPLETO de máximo 220 palabras para caber en el límite de respuesta. Menciona las nueve fuentes por su nombre (sin repetir las URL, que ya están guardadas en sources.txt). Separa: elegibilidad confirmada desde España; plataformas que requieren comprobar proyecto/país; fuentes no verificables. Indica solo hechos visibles en los extractos, pagos y costes únicamente si constan. No conviertas cifras globales en oportunidades españolas. Distingue hechos y dudas; no inventes pagos, vacantes, requisitos, países, disponibilidad ni ingresos. Termina obligatoriamente con la línea exacta: FIN INFORME REGI. No registres cuentas, no solicites trabajos, no envíes mensajes, no publiques, no compres ni asumas compromisos.
+          Devuelve un informe COMPLETO de máximo 220 palabras. Menciona las nueve fuentes por su nombre. Separa: elegibilidad explícitamente confirmada desde España; plataformas cuyo acceso depende de proyecto/país; fuentes no verificables. No concluyas que España no está admitida si el extracto no permite comprobarlo: escribe "no confirmado en este extracto". No conviertas cifras globales en oportunidades españolas. Indica pagos y costes solo si constan. No inventes datos. Termina obligatoriamente con la línea exacta: FIN INFORME REGI. No registres cuentas, no solicites trabajos, no envíes mensajes, no publiques, no compres ni asumas compromisos.
           EXTRACTOS:
           """ + sources
           if len(prompt)>7900:

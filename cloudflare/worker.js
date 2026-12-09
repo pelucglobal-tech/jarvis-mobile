@@ -105,27 +105,36 @@ async function askGemini(env, message) {
   let lastError = null;
 
   for (const model of models) {
-    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-      method: "POST",
-      headers: {
-        "x-goog-api-key": env.GEMINI_API_KEY,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        model,
-        input: SYSTEM_RULES + "\n\nSolicitud del propietario: " + message,
-        generation_config: { thinking_level: "low", max_output_tokens: 800 },
-        store: false,
-      }),
-      signal: AbortSignal.timeout(60000),
-    });
+    let response;
+    try {
+      response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+        method: "POST",
+        headers: {
+          "x-goog-api-key": env.GEMINI_API_KEY,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          model,
+          input: SYSTEM_RULES + "\n\nSolicitud del propietario: " + message,
+          generation_config: { thinking_level: "low", max_output_tokens: 800 },
+          store: false,
+        }),
+        // Keep each attempt short enough to allow the fallback before the browser gives up.
+        signal: AbortSignal.timeout(18000),
+      });
+    } catch (error) {
+      lastError = error;
+      const timedOut = error?.name === "TimeoutError" || /timeout|aborted/i.test(String(error?.message || ""));
+      if (timedOut && model !== models[models.length - 1]) continue;
+      throw lastError;
+    }
 
     if (!response.ok) {
       const detail = await readProviderError(response);
       lastError = new Error(detail);
-      const capacityError = [429, 500, 503, 504].includes(response.status)
-        || /high demand|overloaded|capacity|temporarily unavailable|resource exhausted/i.test(detail);
-      if (capacityError && model !== models[models.length - 1]) continue;
+      const retryable = [408, 429, 500, 502, 503, 504].includes(response.status)
+        || /high demand|overloaded|capacity|temporarily unavailable|resource exhausted|timeout/i.test(detail);
+      if (retryable && model !== models[models.length - 1]) continue;
       throw lastError;
     }
 

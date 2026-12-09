@@ -1,51 +1,107 @@
-name: REGI - Nightly Research Cycle
+name: REGI - Autonomous Research Cycle
 
 on:
   schedule:
-    - cron: "0 2 * * *"
+    - cron: "0 */6 * * *"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: regi-nightly-research
+  group: regi-autonomous-research
   cancel-in-progress: false
 
 jobs:
   research:
-    name: Generate owner-only research report
+    name: Research official opportunities and prepare next actions
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
-      - name: Check required secrets
+      - name: Check required secret
         env:
           REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
         run: |
           test -n "$REGI_OWNER_TOKEN" || { echo "REGI_OWNER_TOKEN is missing"; exit 1; }
 
-      - name: Ask REGI to prepare the daily research report
+      - name: Fetch current information from official sources
+        run: |
+          mkdir -p output
+          python3 - <<'PY'
+          import json, re, time
+          from html.parser import HTMLParser
+          from urllib.request import Request, urlopen
+          from urllib.error import URLError, HTTPError
+
+          SOURCES = [
+            ("TELUS Digital AI Community — vacantes en España",
+             "https://jobs.telusdigital.com/search/cfm5/ai-community-artificial-intelligence/jobs/in/country/spain?ns_category=artificial-intelligence"),
+            ("Prolific — países admitidos para participantes",
+             "https://participant-help.prolific.com/en/articles/445007-who-can-participate-in-studies-on-prolific"),
+            ("OneForma — proyectos abiertos",
+             "https://www.oneforma.com/projects/"),
+          ]
+
+          class TextExtractor(HTMLParser):
+              def __init__(self):
+                  super().__init__(); self.parts=[]; self.skip=0
+              def handle_starttag(self, tag, attrs):
+                  if tag in ("script","style","noscript","svg"): self.skip += 1
+              def handle_endtag(self, tag):
+                  if tag in ("script","style","noscript","svg") and self.skip: self.skip -= 1
+              def handle_data(self, data):
+                  if not self.skip:
+                      s=" ".join(data.split())
+                      if s: self.parts.append(s)
+
+          results=[]
+          for title,url in SOURCES:
+              item={"title":title,"url":url,"checked_at_utc":time.strftime("%Y-%m-%d %H:%M UTC",time.gmtime())}
+              try:
+                  req=Request(url,headers={"User-Agent":"Mozilla/5.0 (compatible; REGIResearch/1.0)"})
+                  with urlopen(req,timeout=22) as r:
+                      raw=r.read(900000).decode("utf-8","replace")
+                      item["http_status"]=r.status
+                  p=TextExtractor(); p.feed(raw)
+                  item["excerpt"]=re.sub(r"\\s+"," "," ".join(p.parts))[:1900]
+                  item["fetch_ok"]=True
+              except Exception as e:
+                  item["fetch_ok"]=False
+                  item["error"]=str(e)[:180]
+                  item["excerpt"]=""
+              results.append(item)
+          with open("output/sources.json","w",encoding="utf-8") as f:
+              json.dump(results,f,ensure_ascii=False,indent=2)
+          with open("output/sources.txt","w",encoding="utf-8") as f:
+              for x in results:
+                  f.write(f"SOURCE: {x['title']}\\nURL: {x['url']}\\nFETCH_OK: {x['fetch_ok']} HTTP: {x.get('http_status','n/a')}\\nEXCERPT: {x['excerpt'] or x.get('error','No se pudo obtener contenido')}\\n\\n")
+          PY
+
+      - name: Ask REGI to analyze verified source extracts
         env:
           REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
         run: |
-          mkdir -p output
-          cat > output/request.json <<'JSON'
-          {
-            "provider": "gemini",
-            "message": "Eres REGI, coordinadora de PELUC GLOBAL GROUP. Prepara el informe diario de trabajo para el propietario. Prioridades: (1) oportunidades legítimas de tareas online que acepten residentes en España, sin inversión inicial y sin captación de clientes; (2) investigación y preparación de canales digitales automatizados sin publicar ni contactar a terceros. Presupuesto autorizado: 0 euros. No puedes registrarte, solicitar empleos, enviar mensajes, publicar, comprar, contratar ni asumir compromisos. No afirmes que has navegado por internet ni que has verificado información actual si no has consultado fuentes. No inventes salarios, disponibilidad, requisitos ni países admitidos. Separa: A) conocimientos generales; B) datos que requieren verificación en páginas oficiales; C) plan de trabajo concreto para el propietario; D) riesgos y señales de estafa; E) decisiones que requieren autorización. Prioriza comprobar TELUS Digital AI Community, Prolific, Clickworker y OneForma, pero no presentes ninguna condición como actual sin fuente oficial. Devuelve un informe en español con fecha, prioridades y una lista de tareas para la siguiente sesión. Si no puedes verificar datos actuales, dilo claramente y prepara una lista de enlaces oficiales que el propietario pueda revisar."
-          }
-          JSON
+          python3 - <<'PY'
+          import json, pathlib, os
+          sources=pathlib.Path("output/sources.txt").read_text(encoding="utf-8")
+          prompt = """Eres REGI, coordinadora de PELUC GLOBAL GROUP. Analiza las capturas de páginas oficiales incluidas abajo. Prioridades: oportunidades de tareas online para residente en España, sin inversión inicial ni captación de clientes; y preparar canales digitales sin publicar ni contactar. Presupuesto autorizado: 0 EUR.
+          REGLAS: usa solo lo que aparezca en las fuentes; cita el nombre y URL de cada fuente junto a cada hecho; distingue datos comprobados, datos no comprobados y recomendaciones; si una fuente falla, dilo; no inventes pagos, vacantes, requisitos ni disponibilidad; una página puede cambiar y la extracción puede estar incompleta. No registres cuentas, no solicites trabajos, no envíes mensajes, no publiques, no compres ni asumas compromisos.
+          Entrega: fecha; resumen ejecutivo; oportunidades en España ordenadas por encaje; requisitos y restricciones que consten en fuente; riesgos/estafas; tareas que REGI puede preparar sin autorización adicional; decisiones que debe tomar el propietario; plan del siguiente ciclo.
+          EXTRACTOS RECOGIDOS AUTOMÁTICAMENTE:
+          """ + sources
+          if len(prompt)>7900: prompt=prompt[:7900]
+          with open("output/request.json","w",encoding="utf-8") as f:
+              json.dump({"provider":"gemini","message":prompt},f,ensure_ascii=False)
+          PY
           http_code=$(curl --silent --show-error --output output/response.json --write-out "%{http_code}" \
-            --max-time 100 \
-            -X POST "https://regi-api.pelucglobal.workers.dev/api/ai/chat" \
+            --max-time 100 -X POST "https://regi-api.pelucglobal.workers.dev/api/ai/chat" \
             -H "Authorization: Bearer $REGI_OWNER_TOKEN" \
-            -H "Content-Type: application/json" \
-            --data-binary @output/request.json)
+            -H "Content-Type: application/json" --data-binary @output/request.json)
           echo "REGI API HTTP status: $http_code"
           test "$http_code" = "200" || { cat output/response.json; exit 1; }
           jq -e '.ok == true and (.result.text | type == "string" and length > 0)' output/response.json >/dev/null
           {
-            echo "# REGI — Informe de turno nocturno"
+            echo "# REGI — Informe de investigación autónoma"
             echo
             echo "- Fecha UTC: $(date -u +'%Y-%m-%d %H:%M')"
             echo "- Proveedor: $(jq -r '.result.provider // "no indicado"' output/response.json)"
@@ -55,12 +111,14 @@ jobs:
           } > output/informe-regi.md
           jq '{ok, result: {provider: .result.provider, model: .result.model}}' output/response.json > output/estado.json
 
-      - name: Save report as a private workflow artifact
+      - name: Save private report and source evidence
         uses: actions/upload-artifact@v4
         with:
-          name: regi-nightly-report-${{ github.run_id }}
+          name: regi-autonomous-report-${{ github.run_id }}
           path: |
             output/informe-regi.md
             output/estado.json
+            output/sources.json
+            output/sources.txt
           retention-days: 14
           if-no-files-found: error

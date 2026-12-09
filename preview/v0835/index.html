@@ -43,7 +43,7 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <header><h1>REGI MOBILE v0.8.35</h1><p>Centro de coordinación de PELUC GLOBAL GROUP · Prototipo local</p></header>
 <nav id="nav">
 <button type="button" data-view="inicio" onclick="showView('inicio')" class="active">Inicio</button><button type="button" data-view="resultados" onclick="showView('resultados')">Resultados</button><button type="button" data-view="hablar" onclick="showView('hablar')">Hablar</button><button type="button" data-view="tareas" onclick="showView('tareas')">Tareas</button><button type="button" data-view="planificador" onclick="showView('planificador')">Planificador</button><button type="button" data-view="departamentos" onclick="showView('departamentos')">Departamentos</button><button type="button" data-view="agentes" onclick="showView('agentes')">Agentes</button><button type="button" data-view="ideas" onclick="showView('ideas')">Laboratorio de ideas</button><button type="button" data-view="objetivos" onclick="showView('objetivos')">Objetivos</button><button type="button" data-view="memoria" onclick="showView('memoria')">Memoria</button><button type="button" data-view="decisiones" onclick="showView('decisiones')">Decisiones</button><button type="button" data-view="actividad" onclick="showView('actividad')">Actividad</button><button type="button" data-view="conexiones" onclick="showView('conexiones')">Conexiones</button><button type="button" data-view="propietario" onclick="showView('propietario')">Mi acceso</button><button type="button" data-view="gobierno" onclick="showView('gobierno')">Gobierno</button><button type="button" data-view="evolucion" onclick="showView('evolucion')">Evolución</button><button type="button" data-view="seguridad" onclick="showView('seguridad')">Seguridad</button><button type="button" data-view="informes" onclick="showView('informes')">Informes</button>
-<button type="button" data-view="diagnostico" onclick="showView('diagnostico')">Diagnóstico</button><button type="button" data-view="conocimiento" onclick="showView('conocimiento')">Conocimiento</button><button type="button" data-view="investigacion" onclick="showView('investigacion')">Investigación</button></nav>
+<button type="button" data-view="diagnostico" onclick="showView('diagnostico')">Diagnóstico</button><button type="button" data-view="conocimiento" onclick="showView('conocimiento')">Conocimiento</button><button type="button" data-view="tallerprompts" onclick="showView('tallerprompts')">Taller de instrucciones</button><button type="button" data-view="investigacion" onclick="showView('investigacion')">Investigación</button></nav>
 <main>
 <section id="inicio" class="view active">
 <div class="card"><h2>Centro de mando</h2><p class="muted">REGI organiza la información y prepara trabajo. Las funciones de IA real, nube y ejecución autónoma todavía no están conectadas.</p><p><button class="primary" onclick="showView('resultados')">Abrir panel Resultados</button></p><div class="grid">
@@ -116,6 +116,18 @@ footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
 <div class="card"><h2>Capacidades previstas de REGI</h2><p class="muted">Estas son líneas de desarrollo, no funciones autónomas ya conectadas.</p><div class="item"><strong>Inteligencia estratégica e investigación mundial</strong><span class="tag">Requiere motor IA y fuentes conectadas</span><p class="small">Analizar oportunidades, comparar plataformas y registrar fuentes y fechas.</p></div><div class="item"><strong>Planificación y supervisión</strong><span class="tag">Preparación local disponible</span><p class="small">Convertir objetivos en tareas, priorizar pendientes y señalar bloqueos con los datos registrados.</p></div><div class="item"><strong>Coordinación de agentes</strong><span class="tag">Requiere backend y agentes reales</span><p class="small">Asignar trabajo con permisos mínimos, revisar resultados y conservar auditoría.</p></div><div class="item"><strong>Seguridad y autorizaciones</strong><span class="tag">Registro local; control técnico pendiente</span><p class="small">Autenticación del propietario, permisos efectivos y aprobación reforzada de acciones sensibles.</p></div><div class="item"><strong>Control financiero</strong><span class="tag">Diseño pendiente</span><p class="small">Registrar ingresos y gastos reales, presupuestos y escenarios; nunca mover dinero ni reinvertir automáticamente.</p></div><div class="item"><strong>Memoria y aprendizaje supervisado</strong><span class="tag">Biblioteca local disponible</span><p class="small">Aprender solo de materiales autorizados, conservar procedencia y permitir corregir o borrar registros.</p></div><div class="item"><strong>Voz, nube y multidispositivo</strong><span class="tag">Pendiente</span><p class="small">Requiere servicios seguros, cuenta única del propietario y sincronización privada.</p></div><div class="notice">La biblioteca no sustituye una copia de seguridad. Exporta REGI periódicamente y no guardes aquí contraseñas, claves API, datos bancarios ni secretos.</div></div>
 </section>
 <section id="diagnostico" class="view"><div class="card"><h2>Diagnóstico general de REGI</h2><p>Comprueba navegación, almacenamiento y capacidades pendientes.</p><button class="primary" onclick="runSystemDiagnostic()">Ejecutar diagnóstico</button><p id="diagnosticSummary">Pendiente.</p><div id="diagnosticResults"></div></div></section><section id="informes" class="view"><div class="card"><h2>Informe general</h2><div id="report"></div></div></section>
+<section id="tallerprompts" class="view">
+<div class="card"><h2>Taller de instrucciones de REGI</h2><p class="muted">Convierte un objetivo en una instrucción de trabajo clara y reutilizable para las herramientas de PELUC GLOBAL GROUP. Esta versión prepara el prompt; no ejecuta herramientas externas ni publica contenido.</p>
+<label>Línea de trabajo</label><select id="promptLine"><option value="Aula Digital con REGI">Aula Digital con REGI</option><option value="PELUC KIDS">PELUC KIDS</option><option value="PELUC GLOBAL GROUP (general)">PELUC GLOBAL GROUP (general)</option><option value="Trabajos Online">Trabajos Online</option></select>
+<label>Herramienta destinataria</label><select id="promptTool"><option>Gemini</option><option>Mistral</option><option>OpenRouter</option><option>HeyGen</option><option>Higgsfield</option><option>HyperFrames</option><option>Canva</option><option>Genérica / adaptable</option></select>
+<label>Objetivo concreto</label><textarea id="promptObjective" placeholder="Ej.: preparar un guion educativo de 5 minutos sobre qué es la inteligencia artificial"></textarea>
+<label>Contexto o información de partida (opcional)</label><textarea id="promptContext" placeholder="Público, tema, fuentes, materiales disponibles..."></textarea>
+<label>Formato de entrega</label><select id="promptFormat"><option>Plan de trabajo paso a paso</option><option>Guion completo</option><option>Investigación con fuentes y evidencias</option><option>Storyboard y escenas</option><option>Vídeo listo para revisión</option><option>Informe con conclusiones y próximos pasos</option><option>Propuesta de mejora técnica</option></select>
+<label>Condiciones adicionales (opcional)</label><textarea id="promptConstraints" placeholder="Ej.: coste cero, español de España, lenguaje sencillo, duración máxima..."></textarea>
+<div class="notice">Reglas permanentes incluidas automáticamente: no gastar, comprar, publicar, contactar, contratar, aceptar compromisos ni compartir información externamente sin autorización expresa. El propietario conserva la decisión final.</div>
+<div class="actions"><button class="primary" type="button" onclick="regiGeneratePrompt()">Generar instrucción</button><button class="secondary" type="button" onclick="regiCopyPrompt()">Copiar instrucción</button><button class="secondary" type="button" onclick="regiClearPrompt()">Limpiar</button></div>
+<label>Instrucción preparada</label><textarea id="promptResult" readonly placeholder="Aquí aparecerá la instrucción optimizada..." style="min-height:260px"></textarea><p id="promptStatus" class="small">El resultado se puede copiar y utilizar en la herramienta elegida. No se envía automáticamente.</p>
+</div></section>
 <section id="investigacion" class="view">
 <div class="card"><h2>Centro de investigación y oportunidades</h2><p class="muted">Primera revisión mundial realizada el 7 de diciembre de 2026. Son oportunidades para verificar, no promesas de empleo ni de ingresos. Las condiciones, países y vacantes pueden cambiar.</p><div class="success">Objetivo: encontrar tareas online que paguen por trabajo aprobado y canales de contenido gratuitos. No se registra, solicita, publica ni contacta a nadie desde aquí.</div></div>
 <div class="card"><h2>Trabajos online y tareas remuneradas</h2>
@@ -541,6 +553,55 @@ function ensureStarterKnowledge(){
  knowledge.unshift(starter);
  return save('knowledge',knowledge);
 }
+function regiGeneratePrompt(){
+ const get=id=>(document.getElementById(id)?.value||'').trim();
+ const objective=get('promptObjective');
+ const status=document.getElementById('promptStatus');
+ if(!objective){if(status)status.textContent='Escribe primero el objetivo concreto.';return;}
+ const line=get('promptLine'),tool=get('promptTool'),context=get('promptContext'),format=get('promptFormat'),extra=get('promptConstraints');
+ const prompt=[
+ 'INSTRUCCIÓN DE TRABAJO — PELUC GLOBAL GROUP / REGI',
+ 'Línea de trabajo: '+line,
+ 'Herramienta destinataria: '+tool,
+ '',
+ 'ROL',
+ 'Actúa como especialista responsable de esta tarea. Trabaja con rigor, claridad y criterio; no inventes datos, resultados, fuentes ni capacidades.',
+ '',
+ 'OBJETIVO',
+ objective,
+ '',
+ 'CONTEXTO Y DATOS DE PARTIDA',
+ context||'No se ha proporcionado contexto adicional. Identifica qué información falta y declara cualquier supuesto.',
+ '',
+ 'ENTREGA SOLICITADA',
+ format,
+ '',
+ 'MÉTODO DE TRABAJO',
+ '1. Divide el objetivo en pasos concretos y ordenados.',
+ '2. Comprueba los datos relevantes y utiliza fuentes fiables cuando la tarea requiera información actual.',
+ '3. Distingue hechos verificados, estimaciones, hipótesis y recomendaciones.',
+ '4. Señala riesgos, limitaciones, dependencias, coste estimado y qué debe revisar una persona.',
+ '5. Entrega un resultado original, útil y listo para revisión; incluye próximos pasos verificables.',
+ '',
+ 'CONDICIONES ADICIONALES',
+ extra||'Prioriza soluciones gratuitas o de coste cero y no presupongas suscripciones, créditos ni permisos.',
+ '',
+ 'SEGURIDAD Y AUTORIZACIONES',
+ 'El propietario conserva la decisión final. No realices gastos, compras, publicaciones, programación de publicaciones, mensajes o contactos externos, registros, contrataciones, compromisos ni compartición externa de datos sin autorización expresa y específica. No solicites ni reveles contraseñas, claves API o tokens. Respeta privacidad, derechos de autor y políticas de las plataformas.',
+ '',
+ 'CRITERIO DE FINALIZACIÓN',
+ 'Indica qué has completado, qué queda pendiente, cómo se puede verificar y cuál es la siguiente acción segura. Si no puedes ejecutar una acción, no afirmes que la has realizado: prepara instrucciones para que el propietario decida.'
+ ].join('\n');
+ const out=document.getElementById('promptResult');if(out)out.value=prompt;
+ try{localStorage.setItem('regi_prompt_lab_last_v1',JSON.stringify({line,tool,objective,format,prompt,createdAt:new Date().toISOString()}));}catch(e){}
+ if(status)status.textContent='Instrucción generada y guardada localmente en este navegador. No se ha enviado a '+tool+'.';
+}
+async function regiCopyPrompt(){
+ const out=document.getElementById('promptResult'),status=document.getElementById('promptStatus'),value=out?.value||'';
+ if(!value){if(status)status.textContent='Genera primero una instrucción.';return;}
+ try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);if(status)status.textContent='Instrucción copiada al portapapeles.';}else{out.focus();out.select();if(status)status.textContent='Selecciona el texto y utiliza Copiar en tu dispositivo.';}}catch(e){out.focus();out.select();if(status)status.textContent='No se pudo copiar automáticamente. Selecciona el texto y cópialo.';}
+}
+function regiClearPrompt(){['promptObjective','promptContext','promptConstraints','promptResult'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});const status=document.getElementById('promptStatus');if(status)status.textContent='Formulario limpio. La instrucción anterior guardada localmente no se ha borrado.';}
 function render(){
 ensureStarterKnowledge();
 refreshDeviceProfile();

@@ -1,0 +1,66 @@
+name: REGI - Nightly Research Cycle
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regi-nightly-research
+  cancel-in-progress: false
+
+jobs:
+  research:
+    name: Generate owner-only research report
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check required secrets
+        env:
+          REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
+        run: |
+          test -n "$REGI_OWNER_TOKEN" || { echo "REGI_OWNER_TOKEN is missing"; exit 1; }
+
+      - name: Ask REGI to prepare the daily research report
+        env:
+          REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
+        run: |
+          mkdir -p output
+          cat > output/request.json <<'JSON'
+          {
+            "provider": "gemini",
+            "message": "Eres REGI, coordinadora de PELUC GLOBAL GROUP. Prepara el informe diario de trabajo para el propietario. Prioridades: (1) oportunidades legítimas de tareas online que acepten residentes en España, sin inversión inicial y sin captación de clientes; (2) investigación y preparación de canales digitales automatizados sin publicar ni contactar a terceros. Presupuesto autorizado: 0 euros. No puedes registrarte, solicitar empleos, enviar mensajes, publicar, comprar, contratar ni asumir compromisos. No afirmes que has navegado por internet ni que has verificado información actual si no has consultado fuentes. No inventes salarios, disponibilidad, requisitos ni países admitidos. Separa: A) conocimientos generales; B) datos que requieren verificación en páginas oficiales; C) plan de trabajo concreto para el propietario; D) riesgos y señales de estafa; E) decisiones que requieren autorización. Prioriza comprobar TELUS Digital AI Community, Prolific, Clickworker y OneForma, pero no presentes ninguna condición como actual sin fuente oficial. Devuelve un informe en español con fecha, prioridades y una lista de tareas para la siguiente sesión. Si no puedes verificar datos actuales, dilo claramente y prepara una lista de enlaces oficiales que el propietario pueda revisar."
+          }
+          JSON
+          http_code=$(curl --silent --show-error --output output/response.json --write-out "%{http_code}" \
+            --max-time 100 \
+            -X POST "https://regi-api.pelucglobal.workers.dev/api/ai/chat" \
+            -H "Authorization: Bearer $REGI_OWNER_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data-binary @output/request.json)
+          echo "REGI API HTTP status: $http_code"
+          test "$http_code" = "200" || { cat output/response.json; exit 1; }
+          jq -e '.ok == true and (.result.text | type == "string" and length > 0)' output/response.json >/dev/null
+          {
+            echo "# REGI — Informe de turno nocturno"
+            echo
+            echo "- Fecha UTC: $(date -u +'%Y-%m-%d %H:%M')"
+            echo "- Proveedor: $(jq -r '.result.provider // "no indicado"' output/response.json)"
+            echo "- Modelo: $(jq -r '.result.model // "no indicado"' output/response.json)"
+            echo
+            jq -r '.result.text' output/response.json
+          } > output/informe-regi.md
+          jq '{ok, result: {provider: .result.provider, model: .result.model}}' output/response.json > output/estado.json
+
+      - name: Save report as a private workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: regi-nightly-report-${{ github.run_id }}
+          path: |
+            output/informe-regi.md
+            output/estado.json
+          retention-days: 14
+          if-no-files-found: error

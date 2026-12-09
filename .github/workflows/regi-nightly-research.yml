@@ -63,7 +63,7 @@ jobs:
                       raw=r.read(900000).decode("utf-8","replace")
                       item["http_status"]=r.status
                   p=TextExtractor(); p.feed(raw)
-                  item["excerpt"]=re.sub(r"\\s+"," "," ".join(p.parts))[:1900]
+                  item["excerpt"]=re.sub(r"\s+"," "," ".join(p.parts))[:1900]
                   item["fetch_ok"]=True
               except Exception as e:
                   item["fetch_ok"]=False
@@ -74,7 +74,7 @@ jobs:
               json.dump(results,f,ensure_ascii=False,indent=2)
           with open("output/sources.txt","w",encoding="utf-8") as f:
               for x in results:
-                  f.write(f"SOURCE: {x['title']}\\nURL: {x['url']}\\nFETCH_OK: {x['fetch_ok']} HTTP: {x.get('http_status','n/a')}\\nEXCERPT: {x['excerpt'] or x.get('error','No se pudo obtener contenido')}\\n\\n")
+                  f.write(f"SOURCE: {x['title']}\nURL: {x['url']}\nFETCH_OK: {x['fetch_ok']} HTTP: {x.get('http_status','n/a')}\nEXCERPT: {x['excerpt'] or x.get('error','No se pudo obtener contenido')}\n\n")
           PY
 
       - name: Ask REGI to analyze verified source extracts

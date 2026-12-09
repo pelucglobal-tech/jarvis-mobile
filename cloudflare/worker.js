@@ -98,7 +98,7 @@ async function askOpenAI(env, message) {
   return { provider: "openai", model: data.model || env.OPENAI_MODEL || "gpt-6.2-astra", text: output };
 }
 
-async function askGemini(env, message) {
+async function askGeminiOnly(env, message) {
   // Try the general Flash model first; fall back to Flash-Lite only on capacity errors.
   const primaryModel = env.GEMINI_MODEL || "gemini-3.7-flash";
   const models = [...new Set([primaryModel, "gemini-3.5-flash-lite"])];
@@ -132,6 +132,7 @@ async function askGemini(env, message) {
     if (!response.ok) {
       const detail = await readProviderError(response);
       lastError = new Error(detail);
+      lastError.status = response.status;
       const retryable = [408, 429, 500, 502, 503, 504].includes(response.status)
         || /high demand|overloaded|capacity|temporarily unavailable|resource exhausted|timeout/i.test(detail);
       if (retryable && model !== models[models.length - 1]) continue;
@@ -150,6 +151,58 @@ async function askGemini(env, message) {
   }
 
   throw lastError || new Error("Gemini no está disponible temporalmente.");
+}
+
+
+async function askOpenRouter(env, message) {
+  const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
+    method: "POST",
+    headers: {
+      "Authorization": `Bearer ${env.OPENROUTER_API_KEY}`,
+      "Content-Type": "application/json",
+      "HTTP-Referer": "https://pelucglobal-tech.github.io",
+      "X-Title": "REGI - PELUC GLOBAL GROUP",
+    },
+    body: JSON.stringify({
+      model: env.OPENROUTER_MODEL || "openrouter/free",
+      messages: [
+        { role: "system", content: SYSTEM_RULES },
+        { role: "user", content: message },
+      ],
+      max_tokens: 1200,
+    }),
+    signal: AbortSignal.timeout(20000),
+  });
+  if (!response.ok) throw new Error(await readProviderError(response));
+  const data = await response.json();
+  const content = data?.choices?.[0]?.message?.content;
+  const output = typeof content === "string"
+    ? content
+    : Array.isArray(content)
+      ? content.filter(part => part.type === "text").map(part => part.text || "").join("\\n")
+      : "";
+  if (!output) throw new Error("OpenRouter no devolvió texto.");
+  return {
+    provider: "openrouter",
+    model: data.model || env.OPENROUTER_MODEL || "openrouter/free",
+    text: output,
+  };
+}
+
+async function askGemini(env, message) {
+  try {
+    return await askGeminiOnly(env, message);
+  } catch (error) {
+    const retryable = [408, 429, 500, 502, 503, 504].includes(error?.status)
+      || error?.name === "TimeoutError"
+      || /high demand|overloaded|capacity|temporarily unavailable|resource exhausted|timeout|aborted|rate.?limit/i.test(String(error?.message || ""));
+    if (!retryable || !configured(env, "OPENROUTER_API_KEY")) throw error;
+    try {
+      return await askOpenRouter(env, message);
+    } catch (fallbackError) {
+      throw new Error("Gemini no está disponible y OpenRouter tampoco pudo responder: " + String(fallbackError?.message || "error alternativo").slice(0, 180));
+    }
+  }
 }
 
 async function askClaude(env, message) {
@@ -211,6 +264,7 @@ export default {
           openai: configured(env, "OPENAI_API_KEY"),
           gemini: configured(env, "GEMINI_API_KEY"),
           claude: configured(env, "ANTHROPIC_API_KEY"),
+          openrouter: configured(env, "OPENROUTER_API_KEY"),
         },
         note: "El estado indica si hay una clave configurada, no prueba que sea válida.",
       }, 200, origin);

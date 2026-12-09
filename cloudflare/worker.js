@@ -265,6 +265,7 @@ export default {
           gemini: configured(env, "GEMINI_API_KEY"),
           claude: configured(env, "ANTHROPIC_API_KEY"),
           openrouter: configured(env, "OPENROUTER_API_KEY"),
+          scholarai: configured(env, "SCHOLARAI_API_KEY"),
         },
         note: "El estado indica si hay una clave configurada, no prueba que sea válida.",
       }, 200, origin);
@@ -305,6 +306,57 @@ export default {
           provider,
           message: String(error?.message || "Error del proveedor").slice(0, 300),
         }, 502, origin);
+      }
+    }
+
+    if (url.pathname === "/api/research/scholar") {
+      if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+      if (!authorized(request, env)) {
+        return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
+      }
+      if (!configured(env, "SCHOLARAI_API_KEY")) {
+        return json({ ok: false, error: "provider_not_configured", provider: "scholarai" }, 409, origin);
+      }
+      let body;
+      try { body = await request.json(); } catch {
+        return json({ ok: false, error: "invalid_json" }, 400, origin);
+      }
+      const query = typeof body?.query === "string" ? body.query.trim() : "";
+      const keywords = typeof body?.keywords === "string" ? body.keywords.trim() : "";
+      const sort = ["relevance", "cited_by_count", "publication_date"].includes(body?.sort) ? body.sort : "relevance";
+      const offset = Number.isInteger(body?.offset) && body.offset >= 0 && body.offset <= 100 ? body.offset : 0;
+      const startYear = Number.isInteger(body?.start_year) && body.start_year >= 1900 && body.start_year <= 2100 ? body.start_year : null;
+      const endYear = Number.isInteger(body?.end_year) && body.end_year >= 1900 && body.end_year <= 2100 ? body.end_year : null;
+      if (!query || query.length > 1200 || !keywords || keywords.length > 300) {
+        return json({ ok: false, error: "query_and_english_keywords_required" }, 400, origin);
+      }
+      if (startYear && endYear && startYear > endYear) {
+        return json({ ok: false, error: "invalid_year_range" }, 400, origin);
+      }
+      const params = new URLSearchParams({
+        query,
+        keywords,
+        sort,
+        offset: String(offset),
+        peer_reviewed_only: "true",
+        generative_mode: "true",
+      });
+      if (startYear) params.set("start_year", String(startYear));
+      if (endYear) params.set("end_year", String(endYear));
+      try {
+        const response = await fetch("https://api.scholarai.io/api/abstracts?" + params.toString(), {
+          method: "GET",
+          headers: { "x-scholarai-api-key": env.SCHOLARAI_API_KEY },
+          signal: AbortSignal.timeout(45000),
+        });
+        if (!response.ok) {
+          const detail = await readProviderError(response);
+          return json({ ok: false, error: "scholarai_request_failed", status: response.status, message: detail.slice(0, 240) }, 502, origin);
+        }
+        const data = await response.json();
+        return json({ ok: true, provider: "scholarai", result: data }, 200, origin);
+      } catch (error) {
+        return json({ ok: false, error: "scholarai_unavailable", message: String(error?.message || "Error de conexión").slice(0, 200) }, 502, origin);
       }
     }
 

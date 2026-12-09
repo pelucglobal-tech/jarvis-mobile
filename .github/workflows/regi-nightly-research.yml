@@ -39,12 +39,15 @@ jobs:
             ("TELUS Digital AI Community — vacantes en España", "https://jobs.telusdigital.com/search/cfm5/ai-community-artificial-intelligence/jobs/in/country/spain?ns_category=artificial-intelligence"),
             ("Prolific — países admitidos para participantes", "https://participant-help.prolific.com/en/articles/445007-who-can-participate-in-studies-on-prolific"),
             ("OneForma — proyectos abiertos", "https://www.oneforma.com/projects/"),
+            ("OneForma — proyectos de español", "https://www.oneforma.com/projects/language/spanish/?category=ai-training"),
             ("Clickworker — información oficial para trabajadores", "https://www.clickworker.com/clickworker/"),
             ("Outlier — países donde se permite trabajar", "https://outlier.ai/legal/flexible-working-guidelines"),
             ("Outlier — oportunidades disponibles", "https://app.outlier.ai/opportunities"),
             ("CrowdGen by Appen — criterios de asignación de proyectos", "https://crowdgen.com/docs/project-faq/general-project-faq/project-allocation-criteria/"),
             ("CrowdGen by Appen — información para colaboradores", "https://crowdgen.com/experts/"),
             ("RWS TrainAI — vacantes remotas", "https://jobs.lever.co/rws/?workplaceType=remote"),
+            ("RWS — Generative Audio Evaluation Spanish Spain", "https://jobs.lever.co/rws/131622c9-967d-40ca-b307-7995126f67c7"),
+            ("RWS — Search Engine Evaluator Spanish Spain", "https://jobs.lever.co/rws/05913cea-a24e-4994-a571-0b242216d767"),
           ]
 
           class TextExtractor(HTMLParser):
@@ -81,9 +84,9 @@ jobs:
                   hits.sort(key=lambda x:(x[0],x[1]))
                   selected=[]
                   for _,_,snippet in hits:
-                      if len(selected)>=3: break
+                      if len(selected)>=2: break
                       selected.append(snippet)
-                  item["excerpt"]=" ... ".join(selected)[:480] if selected else full[:480]
+                  item["excerpt"]=" ... ".join(selected)[:350] if selected else full[:350]
                   item["fetch_ok"]=True
               except Exception as e:
                   item["fetch_ok"]=False
@@ -104,8 +107,8 @@ jobs:
           python3 - <<'PY'
           import json, pathlib
           sources=pathlib.Path("output/sources.txt").read_text(encoding="utf-8")
-          prompt = """Eres REGI, coordinadora de PELUC GLOBAL GROUP. El propietario reside en España. Analiza TODAS las fuentes oficiales incluidas abajo para oportunidades online internacionales accesibles desde España. Prioridad: tareas sin captar clientes, presupuesto autorizado 0 EUR.
-          Devuelve un informe COMPLETO de máximo 220 palabras. Menciona las nueve fuentes por su nombre. Separa: elegibilidad explícitamente confirmada desde España; plataformas cuyo acceso depende de proyecto/país; fuentes no verificables. No concluyas que España no está admitida si el extracto no permite comprobarlo: escribe "no confirmado en este extracto". No conviertas cifras globales en oportunidades españolas. Indica pagos y costes solo si constan. No inventes datos. Termina obligatoriamente con la línea exacta: FIN INFORME REGI. No registres cuentas, no solicites trabajos, no envíes mensajes, no publiques, no compres ni asumas compromisos.
+          prompt = """Eres REGI, coordinadora de PELUC GLOBAL GROUP. El propietario reside en España y solo domina español. Analiza TODAS las fuentes oficiales para oportunidades remotas que pueda realizar una persona que solo domina español. Prioridad: tareas monolingües en español, sin captar clientes, sin cuotas ni inversión inicial.
+          Excluye como recomendación principal cualquier proyecto que exija inglés u otro idioma, traducción entre dos idiomas o interpretación bilingüe. Puedes mencionarlo como NO APTO y explicar el idioma que exige. Distingue claramente los puestos que solo piden español de los que piden inglés y español. Para cada candidato apto indica país, modalidad, requisitos, pago y enlace solo si constan. No conviertas cifras globales en oportunidades españolas. Si el extracto no basta, escribe "no confirmado". Informe completo de máximo 240 palabras. No registres cuentas, no solicites trabajos, no envíes mensajes, no publiques, no compres ni asumas compromisos. Termina obligatoriamente con la línea exacta: FIN INFORME REGI.
           EXTRACTOS:
           """ + sources
           if len(prompt)>7900:

@@ -99,30 +99,48 @@ async function askOpenAI(env, message) {
 }
 
 async function askGemini(env, message) {
-  const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
-    method: "POST",
-    headers: {
-      "x-goog-api-key": env.GEMINI_API_KEY,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: env.GEMINI_MODEL || "gemini-3.5-flash-lite",
-      input: SYSTEM_RULES + "\n\nSolicitud del propietario: " + message,
-      generation_config: { thinking_level: "low", max_output_tokens: 800 },
-      store: false,
-    }),
-    signal: AbortSignal.timeout(60000),
-  });
-  if (!response.ok) throw new Error(await readProviderError(response));
-  const data = await response.json();
-  const output = data.output_text || (data.steps || [])
-    .filter(step => step.type === "model_output")
-    .flatMap(step => step.content || [])
-    .filter(part => part.type === "text")
-    .map(part => part.text || "")
-    .join("\n");
-  if (!output) throw new Error("Gemini no devolvió texto.");
-  return { provider: "gemini", model: data.model || env.GEMINI_MODEL || "gemini-3.5-flash-lite", text: output };
+  // Try the general Flash model first; fall back to Flash-Lite only on capacity errors.
+  const primaryModel = env.GEMINI_MODEL || "gemini-3.7-flash";
+  const models = [...new Set([primaryModel, "gemini-3.5-flash-lite"])];
+  let lastError = null;
+
+  for (const model of models) {
+    const response = await fetch("https://generativelanguage.googleapis.com/v1beta/interactions", {
+      method: "POST",
+      headers: {
+        "x-goog-api-key": env.GEMINI_API_KEY,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        model,
+        input: SYSTEM_RULES + "\n\nSolicitud del propietario: " + message,
+        generation_config: { thinking_level: "low", max_output_tokens: 800 },
+        store: false,
+      }),
+      signal: AbortSignal.timeout(60000),
+    });
+
+    if (!response.ok) {
+      const detail = await readProviderError(response);
+      lastError = new Error(detail);
+      const capacityError = [429, 500, 503, 504].includes(response.status)
+        || /high demand|overloaded|capacity|temporarily unavailable|resource exhausted/i.test(detail);
+      if (capacityError && model !== models[models.length - 1]) continue;
+      throw lastError;
+    }
+
+    const data = await response.json();
+    const output = data.output_text || (data.steps || [])
+      .filter(step => step.type === "model_output")
+      .flatMap(step => step.content || [])
+      .filter(part => part.type === "text")
+      .map(part => part.text || "")
+      .join("\n");
+    if (!output) throw new Error("Gemini no devolvió texto.");
+    return { provider: "gemini", model: data.model || model, text: output };
+  }
+
+  throw lastError || new Error("Gemini no está disponible temporalmente.");
 }
 
 async function askClaude(env, message) {

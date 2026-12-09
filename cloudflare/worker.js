@@ -108,9 +108,11 @@ async function askGemini(env, message) {
     body: JSON.stringify({
       model: env.GEMINI_MODEL || "gemini-3.8-flash",
       input: SYSTEM_RULES + "\n\nSolicitud del propietario: " + message,
+      generation_config: { thinking_level: "low" },
+      max_output_tokens: 800,
       store: false,
     }),
-    signal: AbortSignal.timeout(45000),
+    signal: AbortSignal.timeout(60000),
   });
   if (!response.ok) throw new Error(await readProviderError(response));
   const data = await response.json();

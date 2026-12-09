@@ -45,6 +45,16 @@ jobs:
              "https://www.oneforma.com/projects/"),
             ("Clickworker — información oficial para trabajadores",
              "https://www.clickworker.com/clickworker/"),
+            ("Outlier — países donde se permite trabajar",
+             "https://outlier.ai/legal/flexible-working-guidelines"),
+            ("Outlier — oportunidades disponibles",
+             "https://app.outlier.ai/opportunities"),
+            ("CrowdGen by Appen — criterios de asignación de proyectos",
+             "https://crowdgen.com/docs/project-faq/general-project-faq/project-allocation-criteria/"),
+            ("CrowdGen by Appen — información para colaboradores",
+             "https://crowdgen.com/experts/"),
+            ("RWS TrainAI — vacantes remotas",
+             "https://jobs.lever.co/rws/?workplaceType=remote"),
           ]
 
           class TextExtractor(HTMLParser):

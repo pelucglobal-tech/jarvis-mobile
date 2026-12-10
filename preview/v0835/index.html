@@ -556,6 +556,61 @@ html.regi-background .regi-orb{filter:none!important;box-shadow:none!important}
 .regi-runtime-guard .runtime-pill.offline .runtime-dot{background:#ffbf69}
 .regi-runtime-guard .runtime-pill.warning .runtime-dot{background:#ff8c8c}
 
+
+/* REGI Mobile Header Repair v1: separar identidad, estado técnico y etiqueta de prototipo */
+.regi-header{
+ display:grid!important;
+ grid-template-columns:58px minmax(0,1fr);
+ grid-template-areas:"mark brand" "guard guard" "status status";
+ align-items:center;
+ column-gap:15px;
+ row-gap:0;
+ min-height:0;
+ padding:20px clamp(16px,4vw,30px) 13px;
+}
+.regi-mark{grid-area:mark;align-self:center}
+.regi-brand{grid-area:brand;min-width:0;width:100%}
+.regi-eyebrow{max-width:100%;overflow-wrap:normal;word-break:normal}
+.regi-brand h1{white-space:normal;overflow-wrap:normal}
+.regi-brand p{max-width:100%;overflow-wrap:normal}
+.regi-runtime-guard{
+ grid-area:guard;
+ display:flex;
+ width:100%;
+ min-width:0;
+ align-items:center;
+ justify-content:flex-start;
+ flex-wrap:wrap;
+ gap:7px;
+ margin:13px 0 0;
+ padding:0;
+ font-size:11px;
+}
+.regi-runtime-guard .runtime-pill{max-width:100%;min-width:0;white-space:normal;line-height:1.35;padding:5px 9px}
+.regi-runtime-guard .runtime-pill span{overflow-wrap:anywhere}
+.regi-status{
+ grid-area:status;
+ position:static!important;
+ justify-self:end;
+ align-self:center;
+ margin:9px 0 0;
+ font-size:9px;
+}
+@media(max-width:520px){
+ .regi-header{grid-template-columns:49px minmax(0,1fr);column-gap:12px;padding:17px 15px 12px}
+ .regi-mark{flex-basis:49px;width:49px;height:49px}
+ .regi-brand h1{font-size:30px;line-height:1.08}
+ .regi-eyebrow{font-size:9px;letter-spacing:.11em;line-height:1.45}
+ .regi-brand p{font-size:12px;margin-top:6px}
+ .regi-runtime-guard{margin-top:12px;gap:6px;font-size:10px}
+ .regi-runtime-guard .runtime-pill{padding:5px 8px}
+ .regi-status{margin-top:8px;font-size:8px}
+}
+@media(min-width:760px){
+ .regi-header{grid-template-columns:58px minmax(0,1fr);max-width:none}
+ .regi-runtime-guard{gap:9px}
+}
+
 </style>
 </head>
 <body>

@@ -548,6 +548,14 @@ html.regi-background .regi-orb{filter:none!important;box-shadow:none!important}
  .regi-nebula,.regi-liquid-ribbon,.regi-core-light,.regi-core-particle,.regi-wave i{animation:none!important}
 }
 
+
+/* REGI Runtime Guard v1 */
+.regi-runtime-guard{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:10px;color:#a9c2d9}
+.regi-runtime-guard .runtime-pill{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(126,185,225,.28);background:rgba(5,18,32,.42);border-radius:20px;padding:4px 8px}
+.regi-runtime-guard .runtime-dot{width:6px;height:6px;border-radius:50%;background:#65d6a5;box-shadow:0 0 7px currentColor}
+.regi-runtime-guard .runtime-pill.offline .runtime-dot{background:#ffbf69}
+.regi-runtime-guard .runtime-pill.warning .runtime-dot{background:#ff8c8c}
+
 </style>
 </head>
 <body>
@@ -1573,6 +1581,39 @@ regiRecommendAI();
  };
  document.addEventListener('visibilitychange',syncVisibility,{passive:true});
  syncVisibility();
+})();
+
+
+/* REGI Runtime Guard v1: diagnóstico de fallos y conectividad, sin reintentos inseguros */
+(function initRegiRuntimeGuard(){
+ const header=document.querySelector('header');
+ if(header&&!document.getElementById('regiRuntimeGuard')){
+  const guard=document.createElement('div');guard.id='regiRuntimeGuard';guard.className='regi-runtime-guard';
+  guard.innerHTML='<span class="runtime-pill" id="regiNetworkPill"><i class="runtime-dot"></i><span id="regiNetworkText">Comprobando conexión…</span></span><span class="runtime-pill" id="regiErrorPill"><i class="runtime-dot"></i><span id="regiErrorText">Sin errores registrados en esta sesión</span></span>';
+  header.appendChild(guard);
+ }
+ let errors=0,lastErrorKey='',lastErrorAt=0;
+ const setNetwork=()=>{
+  const online=navigator.onLine!==false,pill=document.getElementById('regiNetworkPill'),label=document.getElementById('regiNetworkText');
+  if(pill)pill.classList.toggle('offline',!online);
+  if(label)label.textContent=online?'Conexión disponible':'Sin conexión · modo local';
+ };
+ const reportError=(kind,message)=>{
+  const now=Date.now(),safe=String(message||'Error sin detalle').replace(/[\r\n]+/g,' ').slice(0,150),key=kind+':'+safe;
+  if(key===lastErrorKey&&now-lastErrorAt<5000)return;
+  lastErrorKey=key;lastErrorAt=now;errors++;
+  const pill=document.getElementById('regiErrorPill'),label=document.getElementById('regiErrorText');
+  if(pill)pill.classList.add('warning');
+  if(label)label.textContent=errors+' aviso(s) técnico(s) en esta sesión';
+  try{if(typeof log==='function')log('Aviso técnico de REGI',kind+' · '+safe)}catch(e){}
+ };
+ window.addEventListener('online',()=>{setNetwork();try{if(typeof log==='function')log('Conexión recuperada','El navegador informa de conexión disponible.')}catch(e){}});
+ window.addEventListener('offline',()=>{setNetwork();try{if(typeof log==='function')log('Conexión perdida','REGI permanece en modo local; las funciones de servidor pueden no estar disponibles.')}catch(e){}});
+ window.addEventListener('error',event=>reportError('JavaScript',event.message||'Error de ejecución'));
+ window.addEventListener('unhandledrejection',event=>{
+  const reason=event.reason;reportError('Promesa',reason&&reason.message?reason.message:String(reason||'Rechazo sin detalle'));
+ });
+ setNetwork();
 })();
 
 render();

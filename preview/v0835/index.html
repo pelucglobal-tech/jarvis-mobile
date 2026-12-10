@@ -221,6 +221,40 @@ input:focus,textarea:focus,select:focus{border-color:#72caff;box-shadow:0 0 0 3p
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* REGI live operations overview */
+.regi-overview{background:radial-gradient(ellipse at 100% 0%,rgba(68,151,225,.16),transparent 48%),linear-gradient(145deg,#142c48,#0e1c30 78%);border-color:rgba(112,195,255,.4)}
+.overview-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.overview-heading h2{margin:5px 0 3px}
+.overview-heading p{margin:0;font-size:13px}
+.overview-kicker{font-size:9px;font-weight:800;letter-spacing:.16em;color:#83cfff}
+.overview-pulse{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(112,195,255,.22);background:rgba(5,16,30,.4);border-radius:99px;padding:5px 8px;color:#a8c6df;font-size:9px;font-weight:800;letter-spacing:.12em}
+.overview-pulse i{width:6px;height:6px;border-radius:50%;background:#7bd7ff;box-shadow:0 0 10px #7bd7ff}
+.overview-layout{display:grid;grid-template-columns:minmax(130px,.75fr) minmax(0,1.25fr);gap:14px;align-items:center;margin-top:18px}
+.overview-progress{display:flex;flex-direction:column;align-items:center;gap:12px}
+.overview-ring{width:clamp(112px,28vw,150px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#70dcff var(--progress,0%),rgba(91,126,164,.2) 0);position:relative;box-shadow:0 0 25px rgba(66,164,224,.13)}
+.overview-ring:before{content:"";position:absolute;inset:8px;border-radius:50%;background:linear-gradient(145deg,#132944,#0d1b2e);border:1px solid rgba(123,181,222,.2)}
+.overview-ring>div{position:relative;display:flex;flex-direction:column;align-items:center}
+.overview-ring strong{font-size:29px;line-height:1.1;color:#effaff}
+.overview-ring span{font-size:10px;color:#a9c1d8}
+.overview-progress-copy{text-align:center;display:flex;flex-direction:column;gap:3px}
+.overview-progress-copy strong{font-size:13px;color:#e9f6ff}
+.overview-progress-copy span{font-size:11px;color:#9eb5cc;max-width:180px}
+.overview-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.overview-metric{display:flex;align-items:center;gap:9px;min-width:0;padding:11px 9px;border-radius:12px;background:rgba(5,17,31,.46);border:1px solid rgba(106,157,199,.23)}
+.overview-metric-icon{width:29px;height:29px;flex:0 0 29px;display:grid;place-items:center;border-radius:9px;background:rgba(66,134,188,.18);color:#8edbff;font-size:17px}
+.overview-metric>div{display:flex;flex-direction:column;min-width:0}
+.overview-metric strong{font-size:19px;line-height:1.2;color:#f0f8ff;overflow-wrap:anywhere}
+.overview-metric span:last-child{font-size:10px;color:#a8bed3;line-height:1.25}
+.overview-dept-track{margin-top:18px;padding-top:14px;border-top:1px solid rgba(117,166,205,.2)}
+.overview-dept-track>div:first-child{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:#b5c9dd}
+.overview-dept-track>div:first-child strong{color:#eaf7ff}
+.overview-track{height:7px;margin-top:9px;border-radius:99px;background:rgba(110,145,179,.2);overflow:hidden}
+.overview-track span{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,#4aa9e8,#8b9bff);box-shadow:0 0 12px rgba(95,181,245,.5);transition:width .3s ease}
+.overview-dept-track p{font-size:10px;color:#91a9c1;margin:7px 0 0}
+.overview-quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
+.overview-quick button{flex:1;min-width:115px;margin:0}
+@media(max-width:390px){.overview-layout{grid-template-columns:1fr}.overview-progress{flex-direction:row;justify-content:flex-start}.overview-ring{width:105px;flex:0 0 105px}.overview-progress-copy{text-align:left}.overview-metric{padding:9px 7px;gap:7px}.overview-metric-icon{width:25px;height:25px;flex-basis:25px}.overview-quick{display:grid;grid-template-columns:1fr 1fr}.overview-quick button:first-child{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -233,6 +267,22 @@ input:focus,textarea:focus,select:focus{border-color:#72caff;box-shadow:0 0 0 3p
 <div class="card"><h2>Centro de mando</h2><p class="muted">REGI organiza la información y prepara trabajo. Las funciones de IA real, nube y ejecución autónoma todavía no están conectadas.</p><p><button class="primary" onclick="showView('resultados')">Abrir panel Resultados</button></p><div class="grid">
 <div class="stat"><strong id="sTasks">0</strong><span>Tareas guardadas</span></div><div class="stat"><strong id="sPending">0</strong><span>Pendientes</span></div><div class="stat"><strong id="sDepts">0</strong><span>Departamentos</span></div><div class="stat"><strong id="sAgents">0</strong><span>Agentes registrados</span></div><div class="stat"><strong id="sIdeas">0</strong><span>Ideas guardadas</span></div><div class="stat"><strong>0 €</strong><span>Presupuesto inicial</span></div>
 </div></div>
+
+<div class="card regi-overview" id="regiOverviewPanel">
+ <div class="overview-heading"><div><span class="overview-kicker">VISIÓN GENERAL · EN TIEMPO LOCAL</span><h2>Estado de operaciones</h2><p class="muted">Resumen de los datos guardados en este dispositivo.</p></div><span class="overview-pulse"><i></i> LOCAL</span></div>
+ <div class="overview-layout">
+  <div class="overview-progress"><div class="overview-ring" id="overviewRing" role="img" aria-label="Porcentaje de tareas completadas"><div><strong id="overviewPercent">0%</strong><span>completadas</span></div></div><div class="overview-progress-copy"><strong id="overviewTaskHeadline">Todavía no hay tareas</strong><span id="overviewTaskSub">Añade una tarea para iniciar el seguimiento.</span></div></div>
+  <div class="overview-metrics">
+   <div class="overview-metric"><span class="overview-metric-icon">▤</span><div><strong id="overviewOpenTasks">0</strong><span>Tareas abiertas</span></div></div>
+   <div class="overview-metric"><span class="overview-metric-icon">⬡</span><div><strong id="overviewDeptCount">0 / 42</strong><span>Departamentos registrados</span></div></div>
+   <div class="overview-metric"><span class="overview-metric-icon">✧</span><div><strong id="overviewAgentCount">0</strong><span>Agentes registrados</span></div></div>
+   <div class="overview-metric"><span class="overview-metric-icon">◈</span><div><strong id="overviewIdeaCount">0</strong><span>Ideas guardadas</span></div></div>
+  </div>
+ </div>
+ <div class="overview-dept-track"><div><span>Plan organizativo</span><strong id="overviewDeptProgress">0 de 42 departamentos</strong></div><div class="overview-track"><span id="overviewDeptBar"></span></div><p>Los 42 son la meta prevista; solo se cuentan como creados los departamentos que realmente están registrados.</p></div>
+ <div class="overview-quick"><button class="primary" onclick="showView('tareas')">＋ Ver tareas</button><button class="secondary" onclick="showView('departamentos')">Ver departamentos</button><button class="secondary" onclick="showView('resultados')">Ver resultados</button></div>
+</div>
+
 <div class="card"><h2>Plan de arranque de PELUC GLOBAL GROUP</h2><p class="muted">Prepara de una vez los dos departamentos prioritarios, sus objetivos y seis primeras tareas organizadas. Solo guarda un plan local: no publica, no contacta a nadie ni realiza gastos.</p><div class="actions"><button class="primary" onclick="prepareLaunchPlan()">Preparar plan de arranque</button></div><p id="launchPlanStatus" class="small">Pendiente. Puedes revisar y modificar cada tarea después de crear el plan.</p></div>
 <div class="card"><h2>REGI en tu móvil</h2><p class="muted">Puedes instalar REGI como aplicación web en Android cuando Chrome ofrezca la instalación. También estamos preparando el uso básico sin conexión después de cargar la aplicación.</p><div class="actions"><button id="installRegiBtn" class="primary" onclick="installRegiApp()" hidden>Instalar REGI</button><button class="secondary" onclick="checkPwaStatus()">Comprobar instalación y modo sin conexión</button></div><p id="pwaStatus" class="small">Comprobando compatibilidad del dispositivo…</p></div>
 <div class="card"><h2>Capacidades y conexiones</h2><div class="grid">
@@ -847,6 +897,20 @@ updateObjectiveDepartmentOptions();
 const byId=id=>document.getElementById(id);
 const pending=tasks.filter(t=>(t.status||t.estado||'Pendiente')!=='Completada').length;
 byId('sTasks').textContent=tasks.length;byId('sPending').textContent=pending;byId('sDepts').textContent=departments.length;byId('sAgents').textContent=agents.length;byId('sIdeas').textContent=ideas.length;
+const completed=tasks.filter(t=>String(t.status||t.estado||'Pendiente').toLowerCase().includes('complet')).length;
+const pct=tasks.length?Math.round(completed/tasks.length*100):0;
+const setText=(id,value)=>{const el=byId(id);if(el)el.textContent=String(value)};
+setText('overviewPercent',pct+'%');
+setText('overviewOpenTasks',pending);
+setText('overviewDeptCount',departments.length+' / 42');
+setText('overviewAgentCount',agents.length);
+setText('overviewIdeaCount',ideas.length);
+setText('overviewTaskHeadline',tasks.length?(completed+' de '+tasks.length+' tareas completadas'):'Todavía no hay tareas');
+setText('overviewTaskSub',tasks.length?(pending+' tareas pendientes o en proceso'):'Añade una tarea para iniciar el seguimiento.');
+setText('overviewDeptProgress',Math.min(departments.length,42)+' de 42 departamentos');
+const ring=byId('overviewRing');if(ring){ring.style.setProperty('--progress',pct+'%');ring.setAttribute('aria-label',pct+' por ciento de tareas completadas');}
+const deptBar=byId('overviewDeptBar');if(deptBar)deptBar.style.width=Math.min(100,departments.length/42*100)+'%';
+
 const stepsOf=t=>Array.isArray(t.steps)?t.steps.map(esc).join(' · '):(typeof t.steps==='string'?esc(t.steps):'');
 renderTaskList(stepsOf);
 byId('plannerList').innerHTML=tasks.map(t=>`<div class="item"><strong>${esc(t.text||t.title||'Tarea')}</strong><span class="tag">${esc(t.priority||t.prioridad||'Media')}</span><span class="tag">${esc(t.status||t.estado||'Pendiente')}</span><p class="small">${esc(t.department||t.departamento||'Sin departamento')} · ${esc(t.agent||t.agente||'Sin agente')}</p></div>`).join('')||'<p class="muted">No hay tareas planificadas.</p>';

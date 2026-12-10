@@ -840,6 +840,19 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
 @media(max-width:440px){.dept-detail-columns{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.dept-detail-panel{animation:none}}
 
+
+/* Roadmap overview progress and clear status legend */
+.dept-roadmap-summary{flex-wrap:wrap}
+.dept-roadmap-summary b{margin-left:auto;font-size:12px;color:#e5c57f}
+.dept-roadmap-progress{height:9px;margin:9px 0 11px;border:1px solid rgba(115,159,197,.2);border-radius:20px;background:#17283d;overflow:hidden}
+.dept-roadmap-progress span{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#4db6e8,#73d7bd,#dfbd70);box-shadow:0 0 12px rgba(89,190,218,.35);transition:width .25s ease}
+.dept-roadmap-legend{display:flex;gap:14px;flex-wrap:wrap;margin:0 0 10px;color:#9eb4ca;font-size:10px}
+.dept-roadmap-legend span{display:flex;align-items:center;gap:6px}
+.dept-roadmap-legend i{width:8px;height:8px;border-radius:3px;display:inline-block}
+.dept-roadmap-legend .legend-registered{background:#61d3a8}
+.dept-roadmap-legend .legend-planned{border:1px dashed #8298b0;background:transparent}
+@media(prefers-reduced-motion:reduce){.dept-roadmap-progress span{transition:none}}
+
 </style>
 </head>
 <body>
@@ -892,7 +905,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
 </section>
 <section id="planificador" class="view"><div class="card"><h2>Planificador</h2><p class="muted">Vista de las tareas y sus responsables. La asignación es organizativa; no activa agentes de IA.</p><div id="plannerList"></div><div id="priorityPanel"></div><div id="workloadPanel"></div><div id="coordinationPanel"></div></div></section>
 <section id="departamentos" class="view">
-<div class="card"><h2>Crear departamento</h2><label>Nombre</label><input id="deptName" placeholder="Nombre del departamento"><label>Objetivo</label><textarea id="deptPurpose" placeholder="Objetivo principal"></textarea><button class="primary" onclick="addDepartment()">Crear departamento</button></div><div class="card"><h2>Departamentos registrados</h2><div id="deptList"></div></div><div class="card"><h2>Mapa organizativo · 42 departamentos</h2><p class="small">Plan de crecimiento: las casillas «Por definir» son plazas previstas, no departamentos creados. Solo cuentan como registrados los que aparecen en la lista superior.</p><div class="dept-roadmap-summary"><strong id="deptRoadmapCount">0 / 42</strong><span>departamentos registrados</span></div><div id="deptRoadmap" class="dept-roadmap" aria-label="Plan de 42 departamentos"></div><p id="deptRoadmapExtra" class="small"></p></div>
+<div class="card"><h2>Crear departamento</h2><label>Nombre</label><input id="deptName" placeholder="Nombre del departamento"><label>Objetivo</label><textarea id="deptPurpose" placeholder="Objetivo principal"></textarea><button class="primary" onclick="addDepartment()">Crear departamento</button></div><div class="card"><h2>Departamentos registrados</h2><div id="deptList"></div></div><div class="card"><h2>Mapa organizativo · 42 departamentos</h2><p class="small">Plan de crecimiento: las casillas «Por definir» son plazas previstas, no departamentos creados. Solo cuentan como registrados los que aparecen en la lista superior.</p><div class="dept-roadmap-summary"><strong id="deptRoadmapCount">0 / 42</strong><span>departamentos registrados</span><b id="deptRoadmapPercent">0%</b></div><div class="dept-roadmap-progress" role="progressbar" aria-label="Departamentos registrados de 42" aria-valuemin="0" aria-valuemax="42" aria-valuenow="0"><span id="deptRoadmapProgressFill"></span></div><div class="dept-roadmap-legend"><span><i class="legend-registered"></i>Registrados</span><span><i class="legend-planned"></i>Previstos</span></div><div id="deptRoadmap" class="dept-roadmap" aria-label="Plan de 42 departamentos"></div><p id="deptRoadmapExtra" class="small"></p></div>
 </section>
 <section id="agentes" class="view">
 <div class="card"><h2>Registrar agente</h2><label>Nombre</label><input id="agentName" placeholder="Nombre del agente"><label>Departamento</label><input id="agentDept" placeholder="Departamento al que pertenece"><label>Función principal</label><textarea id="agentRole" placeholder="Responsabilidad del agente"></textarea><button class="primary" onclick="addAgent()">Registrar agente</button></div><div class="card"><h2>Centro de agentes</h2><div id="agentList"></div></div>
@@ -1208,13 +1221,13 @@ function renderDepartmentCards(el){
   const done=related.filter(t=>taskStatusKey(t)==='done').length,doing=related.filter(t=>taskStatusKey(t)==='doing').length,pending=related.filter(t=>taskStatusKey(t)==='pending').length;
   const pct=tasksCount?Math.round(done/tasksCount*100):0;
   const state=tasksCount?(done===tasksCount?'Actividad completada':doing?'En marcha':'Pendiente de ejecución'):'Preparado · sin tareas';
-  return '<article class="department-tile dept-visual-card"><div class="department-tile-top"><span class="department-icon">'+iconFor(name)+'</span><span class="department-index">PELUC · DEP '+String(i+1).padStart(2,'0')+'</span></div><h3>'+esc(name)+'</h3><p class="department-purpose">'+esc(purpose)+'</p><div class="dept-status-line"><span class="dept-live-dot"></span>'+state+'</div><div class="department-metrics"><div><strong>'+tasksCount+'</strong><span>Tareas · '+done+' hechas</span></div><div><strong>'+agentsCount+'</strong><span>Agentes asignados</span></div></div><div class="dept-progress-track" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Tareas completadas"><span style="width:'+pct+'%"></span></div><div class="dept-progress-meta"><span>'+pct+'% completado</span><span>'+pending+' pendientes · '+doing+' en marcha</span></div><div class="department-actions"><button class="secondary" onclick="toggleDepartmentDetail('+i+')">Ver ficha</button><button class="secondary" onclick="editDepartment('+i+')">Editar</button><button class="danger" onclick="removeItem(\'departments\','+i+')">Eliminar</button></div><div class="dept-detail-panel" id="deptDetail'+i+'" hidden></div></article></article>';
+  return '<article class="department-tile dept-visual-card"><div class="department-tile-top"><span class="department-icon">'+iconFor(name)+'</span><span class="department-index">PELUC · DEP '+String(i+1).padStart(2,'0')+'</span></div><h3>'+esc(name)+'</h3><p class="department-purpose">'+esc(purpose)+'</p><div class="dept-status-line"><span class="dept-live-dot"></span>'+state+'</div><div class="department-metrics"><div><strong>'+tasksCount+'</strong><span>Tareas · '+done+' hechas</span></div><div><strong>'+agentsCount+'</strong><span>Agentes asignados</span></div></div><div class="dept-progress-track" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Tareas completadas"><span style="width:'+pct+'%"></span></div><div class="dept-progress-meta"><span>'+pct+'% completado</span><span>'+pending+' pendientes · '+doing+' en marcha</span></div><div class="department-actions"><button class="secondary" onclick="toggleDepartmentDetail('+i+')">Ver ficha</button><button class="secondary" onclick="editDepartment('+i+')">Editar</button><button class="danger" onclick="removeItem(\'departments\','+i+')">Eliminar</button></div><div class="dept-detail-panel" id="deptDetail'+i+'" hidden></div></article>';
  }).join('');
 }
 function renderDepartmentRoadmap(){
  const host=document.getElementById('deptRoadmap');if(!host)return;
  const names=departments.map(d=>String(d.name||d.nombre||'').trim()).filter(Boolean);
- const count=document.getElementById('deptRoadmapCount');if(count)count.textContent=names.length+' / 42';
+ const count=document.getElementById('deptRoadmapCount');if(count)count.textContent=names.length+' / 42';const pct=Math.min(100,Math.round(names.length/42*100));const pctEl=document.getElementById('deptRoadmapPercent');if(pctEl)pctEl.textContent=pct+'%';const fill=document.getElementById('deptRoadmapProgressFill');if(fill)fill.style.width=pct+'%';const progress=host.parentElement.querySelector('.dept-roadmap-progress');if(progress)progress.setAttribute('aria-valuenow',String(Math.min(42,names.length)));
  host.innerHTML=Array.from({length:42},(_,i)=>{
   const name=names[i];
   return '<div class="dept-slot '+(name?'is-registered':'is-planned')+'"><span class="dept-slot-number">'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(name||'Por definir')+'</strong><span class="dept-slot-state">'+(name?'Registrado':'Previsto')+'</span></div>';

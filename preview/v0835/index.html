@@ -39,6 +39,51 @@ button.primary{background:#2875b9;color:white}button.secondary{background:#263a5
 .actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 #reply{white-space:pre-wrap;background:#0c1726;border:1px solid var(--line);padding:12px;border-radius:10px;min-height:48px}
 footer{text-align:center;color:var(--muted);font-size:11px;padding:25px}
+
+/* REGI visual refresh: mobile-first navigation, clearer hierarchy and accessible touch targets. */
+:root{--bg:#08111f;--panel:#111e32;--panel2:#1a2b45;--line:#304563;--accent:#70c3ff;--muted:#a9bad1}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#1d3554 0%,#0b1424 48%,#080f1c 100%);font-size:16px;line-height:1.5}
+header{position:relative;top:auto;padding:20px clamp(16px,4vw,30px) 17px;background:linear-gradient(120deg,#172b46,#101c30);border-bottom:1px solid #344d6d}
+header h1{font-size:clamp(22px,5vw,30px);letter-spacing:-.035em;line-height:1.15}
+header p{font-size:14px;max-width:48rem;line-height:1.4;margin-top:7px}
+nav{position:sticky;top:0;z-index:20;display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;padding:11px 14px;background:rgba(9,18,32,.96);border-bottom:1px solid #344963;box-shadow:0 8px 22px rgba(0,0,0,.2);scrollbar-width:thin;scrollbar-color:#58799f #142238;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+nav button{flex:0 0 auto;min-height:44px;padding:10px 15px;border-radius:13px;font-size:14px;font-weight:600;letter-spacing:.01em;scroll-snap-align:start}
+nav button.active{background:linear-gradient(135deg,#286da5,#214b75);border-color:#83caff;box-shadow:0 0 0 1px rgba(112,195,255,.15) inset}
+main{width:min(100%,1040px);padding:clamp(13px,3vw,24px);margin:0 auto}
+.view{animation:regiViewIn .18s ease-out}
+@keyframes regiViewIn{from{opacity:.55;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+.card{background:linear-gradient(155deg,rgba(20,34,55,.98),rgba(15,27,45,.98));border:1px solid #304561;border-radius:18px;padding:clamp(16px,3.5vw,23px);margin-bottom:16px;box-shadow:0 10px 28px rgba(0,0,0,.13)}
+h2{font-size:clamp(18px,4vw,22px);line-height:1.25;letter-spacing:-.02em;margin:0 0 13px}
+h3{font-size:16px;line-height:1.3}
+.grid{gap:10px}
+.stat{background:linear-gradient(145deg,#1d304d,#172740);border-color:#354d6c;border-radius:15px;padding:15px}
+.stat strong{font-size:clamp(21px,5vw,27px);letter-spacing:-.025em}
+input,textarea,select{min-height:48px;padding:12px 13px;border-radius:12px;border-color:#3b5271;background:#0b1728;font-size:16px;line-height:1.35}
+textarea{min-height:110px}
+label{display:block;font-size:13px;font-weight:650;letter-spacing:.02em;margin-top:5px}
+button{min-height:42px;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+button:active{transform:scale(.98)}
+button.primary,button.secondary,button.danger{min-height:46px;padding:12px 16px;border-radius:12px;font-size:14px}
+button.primary{background:linear-gradient(135deg,#328bd0,#2468a6);box-shadow:0 5px 14px rgba(30,105,168,.2)}
+.item{background:#132239;border-color:#304763;border-radius:13px;padding:13px}
+.notice,.success{border-radius:11px;padding:12px 14px;line-height:1.45}
+:focus-visible{outline:3px solid #8bd0ff;outline-offset:2px}
+#finanzas .card:first-child{background:linear-gradient(145deg,#162b46,#111e32)}
+#finanzas .stat{min-width:0}
+footer{padding:28px 16px calc(28px + env(safe-area-inset-bottom))}
+@media(min-width:760px){
+ nav{flex-wrap:wrap;overflow:visible;justify-content:center;padding:12px 20px}
+ nav button{min-height:42px}
+ .grid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+}
+@media(max-width:420px){
+ main{padding:12px}
+ .row{display:grid;grid-template-columns:1fr;gap:0}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .stat{padding:12px}
+ nav{padding-left:12px;padding-right:12px}
+}
 </style>
 </head>
 <body>

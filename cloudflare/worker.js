@@ -190,19 +190,9 @@ async function askOpenRouter(env, message) {
 }
 
 async function askGemini(env, message) {
-  try {
-    return await askGeminiOnly(env, message);
-  } catch (error) {
-    const retryable = [408, 429, 500, 502, 503, 504].includes(error?.status)
-      || error?.name === "TimeoutError"
-      || /high demand|overloaded|capacity|temporarily unavailable|resource exhausted|timeout|aborted|rate.?limit/i.test(String(error?.message || ""));
-    if (!retryable || !configured(env, "OPENROUTER_API_KEY")) throw error;
-    try {
-      return await askOpenRouter(env, message);
-    } catch (fallbackError) {
-      throw new Error("Gemini no está disponible y OpenRouter tampoco pudo responder: " + String(fallbackError?.message || "error alternativo").slice(0, 180));
-    }
-  }
+  // Free-only safeguard: never switch to another provider automatically.
+  // If Gemini's free quota or capacity is unavailable, stop and report the error.
+  return await askGeminiOnly(env, message);
 }
 
 async function askClaude(env, message) {

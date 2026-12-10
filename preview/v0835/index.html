@@ -775,7 +775,7 @@ function buildTaskResumeText(t){
   ...(logs.length?logs.map(e=>'- '+formatTaskDate(e.at)+' · '+String(e.status||'')+' · '+String(e.progress||'')+(e.nextStep?' · Siguiente: '+e.nextStep:'')):['- Sin puntos de control']),
   '',
   'Instrucción: analiza este estado y propone únicamente el siguiente paso seguro. No marques trabajo como completado sin evidencia ni realices acciones externas.'
- ].join('\\n');
+ ].join('\n');
 }
 async function copyTaskResume(i){
  const t=tasks[i];if(!t)return;

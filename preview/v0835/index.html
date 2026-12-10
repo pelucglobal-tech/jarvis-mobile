@@ -710,10 +710,55 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
 .regi-mark,.regi-brand,.regi-status{position:relative!important;z-index:3!important}
 @media(max-width:520px){.peluc-watermark{left:60%!important;width:68vw!important;height:112px!important;opacity:.72!important}}
 
+
+/* Unified PELUC x REGI identity: the original crest is built into REGI's own mark */
+.regi-header{
+ background:
+  radial-gradient(ellipse at 18% 42%,rgba(75,166,224,.18),transparent 34%),
+  radial-gradient(ellipse at 82% 0%,rgba(210,169,78,.15),transparent 43%),
+  linear-gradient(112deg,#101a2b 0%,#102139 48%,#090f1c 100%)!important;
+}
+.regi-peluc-lockup{
+ flex:0 0 70px!important;width:70px!important;height:70px!important;
+ overflow:hidden!important;border-radius:20px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ background:linear-gradient(145deg,rgba(8,21,39,.98),rgba(22,51,75,.96))!important;
+ border:1px solid rgba(226,190,108,.94)!important;
+ box-shadow:0 0 0 3px rgba(215,180,95,.09),0 0 24px rgba(215,180,95,.22),0 0 28px rgba(67,167,235,.23),inset 0 0 18px rgba(255,255,255,.09)!important;
+}
+.regi-peluc-lockup .peluc-original-emblem{
+ position:absolute!important;inset:2px!important;width:calc(100% - 4px)!important;height:calc(100% - 4px)!important;
+ display:block!important;object-fit:contain!important;object-position:center!important;
+ opacity:.98!important;mix-blend-mode:screen!important;
+ filter:drop-shadow(0 0 5px rgba(88,183,240,.3))!important;
+}
+.regi-peluc-lockup .regi-letter-r{
+ position:absolute!important;right:3px!important;bottom:3px!important;z-index:2!important;
+ width:25px!important;height:25px!important;display:grid!important;place-items:center!important;
+ border-radius:8px!important;border:1px solid rgba(239,205,126,.95)!important;
+ background:linear-gradient(145deg,#244b68,#101b2c)!important;
+ color:#fff1c8!important;font-size:19px!important;font-weight:950!important;line-height:1!important;
+ text-shadow:0 0 9px rgba(215,180,95,.75),0 0 12px rgba(91,190,245,.5)!important;
+ box-shadow:0 0 12px rgba(215,180,95,.28)!important;
+}
+.regi-peluc-lockup i{z-index:3!important;right:5px!important;top:5px!important;width:5px!important;height:5px!important}
+.regi-brand{padding-left:2px}
+.regi-eyebrow{letter-spacing:.13em!important}
+.regi-brand h1{background:linear-gradient(100deg,#fff7df 0%,#e7c56e 24%,#f7f8fc 50%,#8dd8ff 100%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:0 0 20px rgba(91,179,245,.18)!important}
+.regi-brand p{color:#b7cce0!important}
+.regi-status{color:#c6d6e5!important}
+@media(max-width:520px){
+ .regi-header{gap:12px!important;min-height:112px!important;padding:15px 13px 14px!important}
+ .regi-peluc-lockup{flex-basis:58px!important;width:58px!important;height:58px!important;border-radius:16px!important}
+ .regi-peluc-lockup .regi-letter-r{width:22px!important;height:22px!important;font-size:16px!important}
+ .regi-eyebrow{font-size:8px!important;letter-spacing:.085em!important}
+ .regi-brand h1{font-size:29px!important}
+}
+
 </style>
 </head>
 <body>
-<header class="regi-header"><div class="regi-mark regi-r-mark" aria-label="REGI"><span>R</span><i></i></div><div class="peluc-watermark" aria-hidden="true"><img class="peluc-original-emblem" alt="" loading="eager"></div><div class="regi-brand"><div class="regi-eyebrow">PELUC GLOBAL GROUP <span>•</span> CENTRO DE OPERACIONES</div><h1>REGI <span class="regi-mobile">MOBILE</span></h1><p>Inteligencia y coordinación · <span>v0.8.35</span></p></div><div class="regi-status"><span class="regi-status-dot"></span> PROTOTIPO LOCAL</div></header>
+<header class="regi-header"><div class="regi-mark regi-r-mark regi-peluc-lockup" aria-label="REGI y PELUC GLOBAL GROUP"><img class="peluc-original-emblem" alt="" loading="eager"><span class="regi-letter-r">R</span><i></i></div><div class="regi-brand"><div class="regi-eyebrow">PELUC GLOBAL GROUP <span>•</span> CENTRO DE OPERACIONES</div><h1>REGI <span class="regi-mobile">MOBILE</span></h1><p>Inteligencia y coordinación · <span>v0.8.35</span></p></div><div class="regi-status"><span class="regi-status-dot"></span> PROTOTIPO LOCAL</div></header>
 <nav id="nav">
 <button type="button" data-view="inicio" onclick="showView('inicio')" class="active">Inicio</button><button type="button" data-view="resultados" onclick="showView('resultados')">Resultados</button><button type="button" data-view="hablar" onclick="showView('hablar')">Hablar</button><button type="button" data-view="tareas" onclick="showView('tareas')">Tareas</button><button type="button" data-view="planificador" onclick="showView('planificador')">Planificador</button><button type="button" data-view="departamentos" onclick="showView('departamentos')">Departamentos</button><button type="button" data-view="agentes" onclick="showView('agentes')">Agentes</button><button type="button" data-view="ideas" onclick="showView('ideas')">Laboratorio de ideas</button><button type="button" data-view="objetivos" onclick="showView('objetivos')">Objetivos</button><button type="button" data-view="memoria" onclick="showView('memoria')">Memoria</button><button type="button" data-view="decisiones" onclick="showView('decisiones')">Decisiones</button><button type="button" data-view="actividad" onclick="showView('actividad')">Actividad</button><button type="button" data-view="conexiones" onclick="showView('conexiones')">Conexiones</button><button type="button" data-view="propietario" onclick="showView('propietario')">Mi acceso</button><button type="button" data-view="gobierno" onclick="showView('gobierno')">Gobierno</button><button type="button" data-view="evolucion" onclick="showView('evolucion')">Evolución</button><button type="button" data-view="seguridad" onclick="showView('seguridad')">Seguridad</button><button type="button" data-view="informes" onclick="showView('informes')">Informes</button>
 <button type="button" data-view="diagnostico" onclick="showView('diagnostico')">Diagnóstico</button><button type="button" data-view="conocimiento" onclick="showView('conocimiento')">Conocimiento</button><button type="button" data-view="tallerprompts" onclick="showView('tallerprompts')">Taller de instrucciones</button><button type="button" data-view="coordia" onclick="showView('coordia')">Coordinación de IA</button><button type="button" data-view="produccion" onclick="showView('produccion')">Producción</button><button type="button" data-view="investigacion" onclick="showView('investigacion')">Investigación</button><button type="button" data-view="finanzas" onclick="showView('finanzas')">Finanzas</button></nav>

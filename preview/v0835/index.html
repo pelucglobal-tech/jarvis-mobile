@@ -791,7 +791,7 @@ function exportTaskRecord(i){
  const blob=new Blob([JSON.stringify(record,null,2)],{type:'application/json'});
  const url=URL.createObjectURL(blob);
  const a=document.createElement('a');
- const slug=String(t.text||t.title||'tarea').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48)||'tarea';
+ const slug=String(t.text||t.title||'tarea').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48)||'tarea';
  a.href=url;a.download='regi-tarea-'+slug+'.json';document.body.appendChild(a);a.click();a.remove();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
  log('Tarea exportada para continuidad',String(t.text||t.title||'Tarea').slice(0,100));

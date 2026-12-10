@@ -764,6 +764,21 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
 #regiAutonomyReadiness{margin-top:12px;padding:14px;border:1px solid rgba(218,180,92,.32);background:linear-gradient(130deg,rgba(18,39,62,.88),rgba(14,22,38,.94));border-radius:14px;box-shadow:inset 0 0 18px rgba(67,167,235,.07)}
 #regiAutonomyReadiness .stat{min-width:0}
 #regiAutonomyReadiness a{color:#e8c879}
+
+/* Unified department command cards */
+.dept-visual-card{background:radial-gradient(circle at 100% 0%,rgba(73,153,211,.13),transparent 42%),linear-gradient(145deg,rgba(23,43,66,.98),rgba(10,22,38,.99))!important;border-color:rgba(195,163,91,.38)!important;box-shadow:0 12px 26px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.055)!important}
+.dept-visual-card:before{background:linear-gradient(180deg,#e4c477,#63c9f5,#557dca)!important}
+.dept-visual-card .department-icon{background:linear-gradient(145deg,#244f70,#17283d)!important;border-color:rgba(223,190,115,.62)!important;color:#f0d48d!important;text-shadow:0 0 12px rgba(91,188,241,.55)!important}
+.dept-status-line{display:flex;align-items:center;gap:7px;margin-top:12px;color:#d9c58f;font-size:10px;font-weight:700;letter-spacing:.025em}
+.dept-live-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#76d6b1;box-shadow:0 0 9px rgba(118,214,177,.7)}
+.dept-progress-track{height:7px;margin-top:12px;border-radius:20px;overflow:hidden;background:rgba(5,14,26,.8);border:1px solid rgba(112,157,191,.25)}
+.dept-progress-track span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#4e9fdb,#76d6d1,#e1c276);box-shadow:0 0 10px rgba(92,185,224,.35);transition:width .35s ease}
+.dept-progress-meta{display:flex;justify-content:space-between;gap:6px;margin:6px 0 13px;color:#9eb8ce;font-size:9px}
+.dept-visual-card .department-purpose{min-height:44px}
+.dept-roadmap .dept-slot{border-color:rgba(196,166,103,.24)!important;background:linear-gradient(145deg,rgba(22,42,64,.85),rgba(11,23,39,.92))!important}
+.dept-roadmap .dept-slot.is-registered{border-color:rgba(105,195,181,.55)!important;box-shadow:inset 0 0 16px rgba(80,179,174,.08)}
+@media(max-width:420px){.dept-progress-meta{font-size:8px;flex-direction:column;gap:2px}.dept-status-line{font-size:9px}}
+
 </style>
 </head>
 <body>
@@ -1088,17 +1103,18 @@ function createTaskFromIdea(index){const idea=ideas[index];if(!idea)return;const
 function renderDepartmentCards(el){
  if(!el)return;
  if(!departments.length){el.innerHTML='<p class="muted">Todavía no hay departamentos registrados.</p>';return;}
- const iconFor=name=>{const n=String(name||'').toLowerCase();if(n.includes('canal')||n.includes('youtube'))return '▣';if(n.includes('trabajo')||n.includes('online'))return '↗';if(n.includes('investig'))return '⌕';if(n.includes('marketing'))return '✦';if(n.includes('finanz'))return '◈';if(n.includes('kids')||n.includes('infantil'))return '★';return '⬡';};
+ const iconFor=name=>{const n=String(name||'').toLowerCase();if(n.includes('canal')||n.includes('youtube')||n.includes('contenido'))return '▶';if(n.includes('trabajo')||n.includes('online')||n.includes('empleo'))return '↗';if(n.includes('investig')||n.includes('desarrollo'))return '⌕';if(n.includes('marketing')||n.includes('marca'))return '✦';if(n.includes('finanz')||n.includes('contab'))return '€';if(n.includes('kids')||n.includes('infantil')||n.includes('educa'))return '★';if(n.includes('tecnolog')||n.includes('sistemas')||n.includes('ia'))return '⌘';if(n.includes('legal')||n.includes('juríd'))return '⚖';if(n.includes('cliente')||n.includes('soporte'))return '◉';if(n.includes('diseño')||n.includes('creativ'))return '✧';return '⬡';};
  el.classList.add('department-grid');
  el.innerHTML=departments.map((d,i)=>{
-  const name=d.name||d.nombre||'Departamento';
-  const purpose=d.purpose||d.objetivo||'Objetivo pendiente de definir.';
-  const tasksCount=tasks.filter(t=>String(t.department||t.departamento||'').trim()===String(name).trim()).length;
-  const agentsCount=agents.filter(a=>String(a.department||a.departamento||'').trim()===String(name).trim()).length;
-  return '<article class="department-tile"><div class="department-tile-top"><span class="department-icon">'+iconFor(name)+'</span><span class="department-index">DEP · '+String(i+1).padStart(2,'0')+'</span></div><h3>'+esc(name)+'</h3><p class="department-purpose">'+esc(purpose)+'</p><div class="department-metrics"><div><strong>'+tasksCount+'</strong><span>Tareas</span></div><div><strong>'+agentsCount+'</strong><span>Agentes</span></div></div><div class="department-actions"><button class="secondary" onclick="editDepartment('+i+')">Editar</button><button class="danger" onclick="removeItem(\'departments\','+i+')">Eliminar</button></div></article>';
+  const name=d.name||d.nombre||'Departamento',purpose=d.purpose||d.objetivo||'Objetivo pendiente de definir.';
+  const related=tasks.filter(t=>String(t.department||t.departamento||'').trim().toLowerCase()===String(name).trim().toLowerCase());
+  const tasksCount=related.length,agentsCount=agents.filter(a=>String(a.department||a.departamento||'').trim().toLowerCase()===String(name).trim().toLowerCase()).length;
+  const done=related.filter(t=>taskStatusKey(t)==='done').length,doing=related.filter(t=>taskStatusKey(t)==='doing').length,pending=related.filter(t=>taskStatusKey(t)==='pending').length;
+  const pct=tasksCount?Math.round(done/tasksCount*100):0;
+  const state=tasksCount?(done===tasksCount?'Actividad completada':doing?'En marcha':'Pendiente de ejecución'):'Preparado · sin tareas';
+  return '<article class="department-tile dept-visual-card"><div class="department-tile-top"><span class="department-icon">'+iconFor(name)+'</span><span class="department-index">PELUC · DEP '+String(i+1).padStart(2,'0')+'</span></div><h3>'+esc(name)+'</h3><p class="department-purpose">'+esc(purpose)+'</p><div class="dept-status-line"><span class="dept-live-dot"></span>'+state+'</div><div class="department-metrics"><div><strong>'+tasksCount+'</strong><span>Tareas · '+done+' hechas</span></div><div><strong>'+agentsCount+'</strong><span>Agentes asignados</span></div></div><div class="dept-progress-track" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Tareas completadas"><span style="width:'+pct+'%"></span></div><div class="dept-progress-meta"><span>'+pct+'% completado</span><span>'+pending+' pendientes · '+doing+' en marcha</span></div><div class="department-actions"><button class="secondary" onclick="editDepartment('+i+')">Editar</button><button class="danger" onclick="removeItem(\'departments\','+i+')">Eliminar</button></div></article>';
  }).join('');
 }
-
 function renderDepartmentRoadmap(){
  const host=document.getElementById('deptRoadmap');if(!host)return;
  const names=departments.map(d=>String(d.name||d.nombre||'').trim()).filter(Boolean);

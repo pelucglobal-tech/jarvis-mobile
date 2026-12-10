@@ -512,6 +512,22 @@ input:focus,textarea:focus,select:focus{border-color:#72caff;box-shadow:0 0 0 3p
  .regi-orb,.regi-orb-wrap:before,.regi-orb-wrap:after{animation:none!important}
 }
 
+
+/* REGI Orb v7 — cristal óptico y respuesta real al volumen del micrófono */
+.regi-orb{position:relative;isolation:isolate;transform-style:preserve-3d;will-change:transform,filter,box-shadow}
+.regi-orb:before{content:"";position:absolute;z-index:3;inset:3%;border-radius:50%;pointer-events:none;background:radial-gradient(ellipse at 29% 15%,rgba(255,255,255,.92) 0%,rgba(229,252,255,.48) 7%,rgba(180,240,255,.12) 19%,transparent 34%),linear-gradient(145deg,rgba(255,255,255,.16),transparent 36% 62%,rgba(0,5,28,.32));box-shadow:inset 4px 5px 12px rgba(255,255,255,.22),inset -8px -10px 18px rgba(0,4,25,.34)}
+.regi-orb:after{content:"";position:absolute;z-index:4;left:15%;top:12%;width:24%;height:8%;border-radius:50%;transform:rotate(-35deg);background:rgba(255,255,255,.82);filter:blur(5px);opacity:.68;pointer-events:none}
+.regi-orb-wrap:before{inset:2px;border-width:2px;box-shadow:0 0 22px rgba(67,190,255,.32),inset 0 0 20px rgba(82,185,255,.16);animation-duration:9s}
+.regi-orb-wrap:after{inset:11px;border-style:solid;border-width:1px;border-color:rgba(169,220,255,.34);box-shadow:0 0 25px rgba(78,168,255,.2);animation-duration:18s}
+.regi-voice-panel.mic-active .regi-orb{box-shadow:0 0 0 4px rgba(151,226,255,calc(.12 + var(--voice-level)*.24)),0 0 calc(22px + var(--voice-level)*30px) calc(5px + var(--voice-level)*10px) rgba(76,208,255,calc(.38 + var(--voice-level)*.38)),0 0 calc(55px + var(--voice-level)*45px) rgba(52,142,255,.42),inset -17px -19px 30px rgba(0,4,22,.88),inset 11px 10px 22px rgba(236,255,255,.72),inset 0 0 34px rgba(117,231,255,.65)}
+.regi-voice-panel.mic-active .regi-orb-wrap:after{content:"";inset:calc(10px - var(--voice-level)*8px);border:1px dashed rgba(125,231,255,calc(.28 + var(--voice-level)*.58));box-shadow:0 0 calc(12px + var(--voice-level)*24px) rgba(74,190,255,calc(.18 + var(--voice-level)*.42));animation:regiOrbitSpin 5s linear infinite reverse}
+.regi-voice-panel.mic-active .regi-orb:after{opacity:calc(.5 + var(--voice-level)*.5);filter:blur(calc(5px - var(--voice-level)*2px))}
+.state-listening .regi-orb:before{background:radial-gradient(ellipse at 29% 15%,rgba(255,255,255,.98),rgba(174,255,226,.5) 12%,transparent 35%),linear-gradient(145deg,rgba(255,255,255,.18),transparent 36% 62%,rgba(0,30,27,.3))}
+.state-speaking .regi-orb:after{animation:regiGlintTravel 1.4s ease-in-out infinite alternate}
+@keyframes regiGlintTravel{from{left:10%;top:12%;opacity:.35}to{left:61%;top:24%;opacity:.95}}
+@media(max-width:560px){.regi-orb{width:138px;height:138px;flex-basis:138px}}
+@media(prefers-reduced-motion:reduce){.regi-orb:after,.regi-orb-wrap:before,.regi-orb-wrap:after{animation:none!important}}
+
 </style>
 </head>
 <body>

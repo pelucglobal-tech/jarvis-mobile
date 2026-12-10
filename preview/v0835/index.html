@@ -436,6 +436,7 @@ npx hyperframes --version
 npx hyperframes doctor
 npx hyperframes lint
 npx hyperframes check</code></pre>
+<div class="card" id="productionQualityGate"><h3>Control de calidad antes de producir</h3><p class="muted">Lista de revisión por marca. Los checks se guardan en este dispositivo. Superarla no autoriza la publicación: siempre hace falta revisión del propietario.</p><label for="productionBrand">Línea de contenido</label><select id="productionBrand" onchange="renderProductionGate()"><option value="aula">Aula Digital con REGI</option><option value="kids">PELUC KIDS</option></select><div id="productionGateChecks" class="item"></div><p id="productionGateStatus" class="small" aria-live="polite">Marca una casilla solo cuando hayas comprobado el punto.</p><div class="actions"><button class="primary" onclick="validateProductionGate()">Comprobar lista</button><button class="secondary" onclick="resetProductionGate()">Reiniciar lista</button></div><p class="small">No se envía información a terceros. Este control es local y no sustituye la revisión editorial, legal o de seguridad.</p></div>
 <p class="small">El motor y las listas de control están documentados en el repositorio. La app aún no renderiza vídeos ni coordina herramientas automáticamente.</p><p><a href="https://github.com/pelucglobal-tech/jarvis-mobile/blob/main/video-production/REGI_PRODUCTION_ENGINE.md" target="_blank" rel="noopener">Consultar el procedimiento completo de producción</a></p></div></section>
 <section id="investigacion" class="view">
 <div class="card"><h2>Centro de investigación y oportunidades</h2><p class="muted">Primera revisión mundial realizada el 7 de diciembre de 2026. Son oportunidades para verificar, no promesas de empleo ni de ingresos. Las condiciones, países y vacantes pueden cambiar.</p><div class="success">Objetivo: encontrar tareas online que paguen por trabajo aprobado y canales de contenido gratuitos. No se registra, solicita, publica ni contacta a nadie desde aquí.</div></div>
@@ -1072,10 +1073,58 @@ async function regiCopyPrompt(){
  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);if(status)status.textContent='Instrucción copiada al portapapeles.';}else{out.focus();out.select();if(status)status.textContent='Selecciona el texto y utiliza Copiar en tu dispositivo.';}}catch(e){out.focus();out.select();if(status)status.textContent='No se pudo copiar automáticamente. Selecciona el texto y cópialo.';}
 }
 function regiClearPrompt(){['promptObjective','promptContext','promptConstraints','promptResult'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';});const status=document.getElementById('promptStatus');if(status)status.textContent='Formulario limpio. La instrucción anterior guardada localmente no se ha borrado.';}
+const PRODUCTION_GATE_ITEMS={
+ aula:[
+  "Objetivo didáctico concreto y audiencia principiante definidos.",
+  "Datos y afirmaciones comprobados con fuentes fiables y actuales.",
+  "Pasos o demostraciones probados; no se presentan resultados inventados.",
+  "No aparecen contraseñas, claves API, datos personales ni pantallas privadas.",
+  "Guion, imágenes, música y recursos son originales o tienen licencia válida.",
+  "Audio, subtítulos, ortografía y legibilidad revisados."
+ ],
+ kids:[
+  "Edad objetivo y aprendizaje o valor positivo definidos.",
+  "Contenido apropiado para la edad, amable y emocionalmente seguro.",
+  "La enseñanza es real y correcta; no promete aprender algo que no enseña.",
+  "Historia clara con principio, desarrollo y final comprensible.",
+  "Sin retos peligrosos, burlas, miedo innecesario ni conductas negativas.",
+  "Personajes y recursos son originales o cuentan con derechos de uso.",
+  "Sin presión comercial, promoción excesiva ni estímulo a comprar."
+ ]
+};
+function getProductionGateState(){try{return JSON.parse(localStorage.getItem('regi_production_gate_v1')||'{}')}catch(e){return {};}}
+function renderProductionGate(){
+ const brand=document.getElementById('productionBrand')?.value||'aula';
+ const root=document.getElementById('productionGateChecks');if(!root)return;
+ const state=getProductionGateState();const checked=state[brand]||[];
+ root.innerHTML=PRODUCTION_GATE_ITEMS[brand].map((label,i)=>'<label style="display:block;margin:10px 0"><input type="checkbox" '+(checked.includes(i)?'checked':'')+' onchange="setProductionGateCheck(\''+brand+'\','+i+',this.checked)"> '+esc(label)+'</label>').join('');
+ const status=document.getElementById('productionGateStatus');
+ if(status)status.textContent=checked.length+' de '+PRODUCTION_GATE_ITEMS[brand].length+' puntos comprobados. Aún requiere revisión humana.';
+}
+function setProductionGateCheck(brand,index,checked){
+ const state=getProductionGateState();const items=new Set(state[brand]||[]);
+ if(checked)items.add(index);else items.delete(index);
+ state[brand]=Array.from(items).sort((a,b)=>a-b);
+ try{localStorage.setItem('regi_production_gate_v1',JSON.stringify(state));}catch(e){}
+ renderProductionGate();
+}
+function validateProductionGate(){
+ const brand=document.getElementById('productionBrand')?.value||'aula';
+ const state=getProductionGateState();const checked=state[brand]||[];
+ const total=PRODUCTION_GATE_ITEMS[brand].length;
+ const status=document.getElementById('productionGateStatus');
+ if(status)status.textContent=checked.length===total?'Lista técnica completada. Falta la revisión final del propietario; no se ha aprobado ni publicado nada.':('Faltan '+(total-checked.length)+' comprobaciones. No se puede dar por superada la lista.');
+}
+function resetProductionGate(){
+ const brand=document.getElementById('productionBrand')?.value||'aula';
+ const state=getProductionGateState();delete state[brand];
+ try{localStorage.setItem('regi_production_gate_v1',JSON.stringify(state));}catch(e){}
+ renderProductionGate();
+}
 function render(){
 ensureStarterKnowledge();
 refreshDeviceProfile();
-renderApprovals();renderFinanceLedger();
+renderApprovals();renderFinanceLedger();renderProductionGate();
 renderKnowledge();
 updateTaskAssignmentOptions();
 updateTaskObjectiveOptions();

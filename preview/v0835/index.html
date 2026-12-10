@@ -528,6 +528,26 @@ input:focus,textarea:focus,select:focus{border-color:#72caff;box-shadow:0 0 0 3p
 @media(max-width:560px){.regi-orb{width:138px;height:138px;flex-basis:138px}}
 @media(prefers-reduced-motion:reduce){.regi-orb:after,.regi-orb-wrap:before,.regi-orb-wrap:after{animation:none!important}}
 
+
+/* REGI EcoThermal v1 — ahorro de CPU/GPU y pausa real en segundo plano */
+html.regi-low-power .regi-nebula,
+html.regi-low-power .regi-liquid-ribbon,
+html.regi-low-power .regi-core-light,
+html.regi-low-power .regi-core-particle,
+html.regi-low-power .regi-orb-wrap:before,
+html.regi-low-power .regi-orb-wrap:after,
+html.regi-low-power .regi-orb:after,
+html.regi-low-power .regi-wave i{animation-duration:12s!important;filter:none!important;mix-blend-mode:normal!important}
+html.regi-low-power .regi-orb{box-shadow:0 0 0 4px rgba(89,174,231,.08),0 0 14px rgba(69,174,239,.18),inset 0 0 12px rgba(221,246,255,.2)!important}
+html.regi-low-power .regi-orb:before{opacity:.55!important}
+html.regi-background *,
+html.regi-background *:before,
+html.regi-background *:after{animation-play-state:paused!important;transition:none!important}
+html.regi-background .regi-orb{filter:none!important;box-shadow:none!important}
+@media(prefers-reduced-motion:reduce){
+ .regi-nebula,.regi-liquid-ribbon,.regi-core-light,.regi-core-particle,.regi-wave i{animation:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -1459,6 +1479,7 @@ function pendingCount(){return tasks.filter(t=>(t.status||t.estado||'Pendiente')
 let regiMicStream=null,regiMicContext=null,regiMicFrame=0,regiMicAnalyser=null;
 async function startRegiMicVisualizer(){
  stopRegiMicVisualizer();
+ if(window.regiLowPowerMode||document.visibilityState==='hidden')return;
  if(!navigator.mediaDevices?.getUserMedia)return;
  try{
   regiMicStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
@@ -1532,6 +1553,28 @@ function regiRecommendAI(){
 }
 regiRecommendAI();
 (function initRegiVoice(){const settings=getRegiVoiceSettings();const rate=document.getElementById('regiVoiceRate'),pitch=document.getElementById('regiVoicePitch'),profile=document.getElementById('regiVoiceProfile');if(rate)rate.value=String(settings.rate);if(pitch)pitch.value=String(settings.pitch);if(profile)profile.value=settings.profile;updateVoiceSettingLabels();refreshRegiVoices();if('speechSynthesis' in window)window.speechSynthesis.onvoiceschanged=refreshRegiVoices;})();
+
+/* REGI EcoThermal v1: detectar equipos modestos y dormir cuando la pestaña queda oculta */
+(function initRegiEcoThermal(){
+ const root=document.documentElement;
+ const memory=Number(navigator.deviceMemory||0);
+ const cores=Number(navigator.hardwareConcurrency||0);
+ const lowPower=(memory>0&&memory<=4)||(cores>0&&cores<=4);
+ window.regiLowPowerMode=lowPower;
+ if(lowPower)root.classList.add('regi-low-power');
+ const syncVisibility=()=>{
+  const hidden=document.visibilityState==='hidden';
+  root.classList.toggle('regi-background',hidden);
+  if(hidden&&typeof stopRegiMicVisualizer==='function'){
+   /* El reconocimiento de voz del navegador sigue siendo independiente.
+      Cerramos el segundo flujo de audio usado solo para animar la esfera. */
+   stopRegiMicVisualizer();
+  }
+ };
+ document.addEventListener('visibilitychange',syncVisibility,{passive:true});
+ syncVisibility();
+})();
+
 render();
 </script>
 </body></html>

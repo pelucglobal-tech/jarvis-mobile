@@ -272,6 +272,19 @@ input:focus,textarea:focus,select:focus{border-color:#72caff;box-shadow:0 0 0 3p
 .agent-empty strong{color:#e6f4ff}
 .agent-empty p{max-width:380px;margin:6px auto 0;color:#9eb4ca;font-size:12px}
 
+/* Agent visual cards v2: identity, assignment and workload at a glance */
+.agent-visual-card{position:relative;overflow:hidden;background:radial-gradient(ellipse at 92% 0%,rgba(44,150,206,.22),transparent 48%),linear-gradient(150deg,#1b3554 0%,#101d31 72%);border-color:rgba(105,174,218,.42)}
+.agent-visual-card:after{content:"";position:absolute;right:-28px;bottom:54px;width:92px;height:92px;border:1px solid rgba(103,190,224,.13);border-radius:50%;box-shadow:0 0 0 12px rgba(103,190,224,.035),0 0 0 25px rgba(103,190,224,.025);pointer-events:none}
+.agent-visual-card .agent-avatar{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,#286e9c,#343968);box-shadow:0 0 22px rgba(61,169,221,.18);font-size:23px}
+.agent-state{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:10px;font-weight:700;letter-spacing:.03em}
+.agent-state>span{width:7px;height:7px;border-radius:50%;background:#e5b95e;box-shadow:0 0 9px rgba(229,185,94,.55)}
+.agent-state-linked>span{background:#62d5b0;box-shadow:0 0 9px rgba(98,213,176,.55)}
+.agent-state-unlinked>span{background:#e5b95e}
+.agent-mini-metrics{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 13px;padding:9px 10px;border:1px solid rgba(116,166,205,.16);border-radius:10px;background:rgba(5,16,29,.28);font-size:10px;color:#a9bfd4}
+.agent-mini-metrics span{flex:1;min-width:85px}
+.agent-mini-metrics strong{color:#f0c978;font-size:13px;margin-right:3px}
+@media(max-width:390px){.agent-grid{grid-template-columns:1fr}.agent-visual-card{padding:14px}.agent-mini-metrics{gap:5px}}
+ 
 /* 42-department roadmap: planned slots are distinct from registered departments. */
 .dept-roadmap-summary{display:flex;align-items:baseline;gap:9px;margin:12px 0;color:#a9bfd4;font-size:12px}
 .dept-roadmap-summary strong{font-size:24px;letter-spacing:-.04em;color:#eaf7ff}
@@ -1129,12 +1142,16 @@ function renderDepartmentRoadmap(){
 function renderAgentCards(el){
  if(!el)return;
  if(!agents.length){el.innerHTML='<div class="agent-empty"><span>✧</span><strong>Centro de agentes preparado</strong><p>Aún no hay agentes registrados. Cuando crees uno aparecerá aquí con su departamento y responsabilidad.</p></div>';return;}
+ const iconFor=name=>{const n=String(name||'').toLowerCase();if(n.includes('canal')||n.includes('youtube')||n.includes('contenido'))return '▶';if(n.includes('trabajo')||n.includes('online'))return '↗';if(n.includes('investig'))return '⌕';if(n.includes('diseñ')||n.includes('creativ'))return '✧';if(n.includes('educa')||n.includes('kids'))return '★';if(n.includes('ia')||n.includes('sistema'))return '⌘';return '⬡';};
  el.classList.add('agent-grid');
  el.innerHTML=agents.map((a,i)=>{
   const name=a.name||a.nombre||'Agente';
   const dept=a.department||a.departamento||'Sin departamento asignado';
   const role=a.role||a.function||a.funcion||a.purpose||'Responsabilidad pendiente de definir.';
-  return '<article class="agent-tile"><div class="agent-tile-head"><span class="agent-avatar">✧</span><span class="agent-code">AGENTE · '+String(i+1).padStart(2,'0')+'</span></div><h3>'+esc(name)+'</h3><span class="agent-dept">'+esc(dept)+'</span><p>'+esc(role)+'</p><div class="agent-tile-actions"><button class="secondary" onclick="editAgent('+i+')">Editar</button><button class="danger" onclick="removeItem(\'agents\','+i+')">Eliminar</button></div></article>';
+  const linked=departments.some(d=>String(d.name||d.nombre||'').trim().toLowerCase()===String(dept).trim().toLowerCase());
+  const assigned=dept!=='Sin departamento asignado'&&linked;
+  const related=tasks.filter(t=>String(t.agent||t.agente||'').trim().toLowerCase()===String(name).trim().toLowerCase()).length;
+  return '<article class="agent-tile agent-visual-card"><div class="agent-tile-head"><span class="agent-avatar">'+iconFor(name)+'</span><span class="agent-code">REGI · AGENTE '+String(i+1).padStart(2,'0')+'</span></div><h3>'+esc(name)+'</h3><span class="agent-dept">'+esc(dept)+'</span><div class="agent-state '+(assigned?'agent-state-linked':'agent-state-unlinked')+'"><span></span>'+(assigned?'Departamento registrado':'Asignación por revisar')+'</div><p>'+esc(role)+'</p><div class="agent-mini-metrics"><span><strong>'+related+'</strong> tareas vinculadas</span><span><strong>'+(assigned?'OK':'—')+'</strong> asignación</span></div><div class="agent-tile-actions"><button class="secondary" onclick="editAgent('+i+')">Editar</button><button class="danger" onclick="removeItem(\'agents\','+i+')">Eliminar</button></div></article>';
  }).join('');
 }
 function renderList(el,arr,type,fn){if(!el)return;el.innerHTML=arr.length?arr.map((x,i)=>{const title=x.title||x.name||x.nombre||x.text||x.body||'Registro';const body=type==='decisions'?'':(x.body||x.purpose||x.role||'');const meta=x.department||x.agent||x.date||x.created||'';return `<div class="item"><strong>${esc(title)}</strong>${body?`<div>${esc(body)}</div>`:''}${meta?`<div class="small">${esc(meta)}</div>`:''}${x.next?`<div class="small">Próximo paso: ${esc(x.next)}</div>`:''}<div class="actions">${fn?fn(x,i):''}<button class="danger" onclick="removeItem('${type}',${i})">Eliminar</button></div></div>`}).join(''):'<p class="muted">Todavía no hay registros.</p>'}

@@ -749,6 +749,53 @@ function toggleTaskJournal(i){
  const rows=entries.slice().reverse().map((e,n)=>'<div class="item"><strong>Punto de control '+(entries.length-n)+'</strong><p class="small">'+esc(formatTaskDate(e.at))+' · Estado: '+esc(e.status||'No registrado')+'</p><p>'+esc(e.progress||'Sin descripción del avance')+'</p>'+(e.nextStep?'<p class="small"><strong>Para retomar:</strong> '+esc(e.nextStep)+'</p>':'')+'</div>').join('');
  host.innerHTML='<div class="item"><strong>Bitácora de ejecución y reanudación</strong>'+(rows||'<p class="small">Todavía no hay puntos de control. Registra el avance antes de pausar una tarea.</p>')+'</div>';
 }
+function buildTaskResumeText(t){
+ const title=String(t.text||t.title||'Tarea sin título');
+ const objective=objectives.find(o=>String(o.id)===String(t.objectiveId));
+ const steps=taskStepItems(t);
+ const completed=steps.filter(x=>x.done).length;
+ const logs=Array.isArray(t.executionLog)?t.executionLog.slice(-5):[];
+ const last=logs.length?logs[logs.length-1]:null;
+ return [
+  'REGI · RESUMEN PARA REANUDAR TAREA',
+  'Tarea: '+title,
+  'Estado: '+String(t.status||t.estado||'Pendiente'),
+  'Prioridad: '+String(t.priority||t.prioridad||'Media'),
+  'Departamento: '+String(taskDepartmentName(t)||'Sin asignar'),
+  'Agente asignado: '+String(taskAgentName(t)||'Sin asignar'),
+  'Objetivo: '+String(objective?.title||'No vinculado'),
+  'Fecha límite: '+String(t.dueDate||'Sin fecha'),
+  'Criterio de éxito: '+String(t.successCriteria||'Pendiente de definir'),
+  'Evidencia: '+String(t.evidence||'Pendiente de registrar'),
+  'Pasos: '+completed+'/'+steps.length+' completados',
+  ...steps.map((x,n)=>(x.done?'[x] ':'[ ] ')+(n+1)+'. '+x.text),
+  'Último avance: '+String(last?.progress||'No hay avance registrado'),
+  'Siguiente paso: '+String(last?.nextStep||'Por definir'),
+  'Últimos puntos de control:',
+  ...(logs.length?logs.map(e=>'- '+formatTaskDate(e.at)+' · '+String(e.status||'')+' · '+String(e.progress||'')+(e.nextStep?' · Siguiente: '+e.nextStep:'')):['- Sin puntos de control']),
+  '',
+  'Instrucción: analiza este estado y propone únicamente el siguiente paso seguro. No marques trabajo como completado sin evidencia ni realices acciones externas.'
+ ].join('\\n');
+}
+async function copyTaskResume(i){
+ const t=tasks[i];if(!t)return;
+ const summary=buildTaskResumeText(t);
+ try{
+  if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(summary);alert('Resumen copiado. Puedes pegarlo en REGI para continuar la tarea.');}
+  else{window.prompt('Copia este resumen para reanudar la tarea:',summary);}
+ }catch(e){window.prompt('No se pudo copiar automáticamente. Copia el resumen:',summary);}
+}
+function exportTaskRecord(i){
+ const t=tasks[i];if(!t)return;
+ const record={app:'REGI MOBILE',type:'task-handoff',schemaVersion:1,exportedAt:new Date().toISOString(),task:{...t},resumeSummary:buildTaskResumeText(t)};
+ const blob=new Blob([JSON.stringify(record,null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');
+ const slug=String(t.text||t.title||'tarea').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,48)||'tarea';
+ a.href=url;a.download='regi-tarea-'+slug+'.json';document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+ log('Tarea exportada para continuidad',String(t.text||t.title||'Tarea').slice(0,100));
+}
 function toggleTaskHistory(i){
 const t=tasks[i],host=document.getElementById('taskHistory-'+i);if(!t||!host)return;
 const opening=host.hidden;host.hidden=!opening;if(!opening)return;
@@ -833,7 +880,7 @@ function renderTaskList(stepsOf){
  });
  const count=document.getElementById('taskFilterCount');if(count)count.textContent='Mostrando '+visible.length+' de '+tasks.length+' tareas';
  const host=document.getElementById('taskList');if(!host)return;
- host.innerHTML=visible.map(({t,i})=>`<div class="item"><strong>${esc(t.text||t.title||'Tarea')}</strong><span class="tag">${esc(t.status||t.estado||'Pendiente')}</span><span class="tag">${esc(t.priority||t.prioridad||'Media')}</span><p class="small">Departamento: ${esc(t.department||t.departamento||'Sin asignar')} · Agente: ${esc(t.agent||t.agente||'Sin asignar')}</p>${t.objectiveId?`<p class="small">Objetivo: ${esc(objectives.find(o=>String(o.id)===String(t.objectiveId))?.title||'Objetivo no disponible')}</p>`:''}<p class="small">Creada: ${esc(formatTaskDate(t.createdAt))} · Último cambio: ${esc(formatTaskDate(t.updatedAt))}</p><p class="small">${esc(taskDueLabel(t))}${isTaskOverdue(t)?" · Atrasada":""}</p>${t.successCriteria?`<p class="small"><strong>Criterio de éxito:</strong> ${esc(t.successCriteria)}</p>`:'<p class="small">Criterio de éxito pendiente de definir.</p>'}${t.evidence?`<p class="small"><strong>Evidencia registrada:</strong> ${esc(t.evidence)}</p>`:'<p class="small">Evidencia pendiente de registrar.</p>'}${renderTaskSteps(t,i)}${(()=>{const log=Array.isArray(t.executionLog)?t.executionLog:[];const last=log[log.length-1];return '<p class="small"><strong>Bitácora:</strong> '+log.length+' punto(s) guardados'+(last?' · Último avance: '+esc(formatTaskDate(last.at))+' · '+esc(last.progress||''):' · Sin avances registrados')+'</p>';})()}<div class="actions"><button class="secondary" onclick="recordTaskCheckpoint(${i})">Registrar avance / reanudación</button><button class="secondary" onclick="toggleTaskJournal(${i})">Ver bitácora</button><button class="secondary" onclick="toggleTaskEditor(${i})">Editar tarea</button><button class="secondary" onclick="cycleTask(${i})">Cambiar estado</button><button class="secondary" onclick="toggleTaskHistory(${i})">Ver historial</button><button class="danger" onclick="removeItem('tasks',${i})">Eliminar</button></div><div id="taskEditor-${i}" class="item" hidden></div><div id="taskHistory-${i}" hidden></div><div id="taskJournal-${i}" hidden></div></div>`).join('')||'<p class="muted">Todavía no hay tareas.</p>';
+ host.innerHTML=visible.map(({t,i})=>`<div class="item"><strong>${esc(t.text||t.title||'Tarea')}</strong><span class="tag">${esc(t.status||t.estado||'Pendiente')}</span><span class="tag">${esc(t.priority||t.prioridad||'Media')}</span><p class="small">Departamento: ${esc(t.department||t.departamento||'Sin asignar')} · Agente: ${esc(t.agent||t.agente||'Sin asignar')}</p>${t.objectiveId?`<p class="small">Objetivo: ${esc(objectives.find(o=>String(o.id)===String(t.objectiveId))?.title||'Objetivo no disponible')}</p>`:''}<p class="small">Creada: ${esc(formatTaskDate(t.createdAt))} · Último cambio: ${esc(formatTaskDate(t.updatedAt))}</p><p class="small">${esc(taskDueLabel(t))}${isTaskOverdue(t)?" · Atrasada":""}</p>${t.successCriteria?`<p class="small"><strong>Criterio de éxito:</strong> ${esc(t.successCriteria)}</p>`:'<p class="small">Criterio de éxito pendiente de definir.</p>'}${t.evidence?`<p class="small"><strong>Evidencia registrada:</strong> ${esc(t.evidence)}</p>`:'<p class="small">Evidencia pendiente de registrar.</p>'}${renderTaskSteps(t,i)}${(()=>{const log=Array.isArray(t.executionLog)?t.executionLog:[];const last=log[log.length-1];return '<p class="small"><strong>Bitácora:</strong> '+log.length+' punto(s) guardados'+(last?' · Último avance: '+esc(formatTaskDate(last.at))+' · '+esc(last.progress||''):' · Sin avances registrados')+'</p>';})()}<div class="actions"><button class="secondary" onclick="recordTaskCheckpoint(${i})">Registrar avance / reanudación</button><button class="secondary" onclick="toggleTaskJournal(${i})">Ver bitácora</button><button class="secondary" onclick="copyTaskResume(${i})">Copiar resumen para REGI</button><button class="secondary" onclick="exportTaskRecord(${i})">Exportar tarea JSON</button><button class="secondary" onclick="toggleTaskEditor(${i})">Editar tarea</button><button class="secondary" onclick="cycleTask(${i})">Cambiar estado</button><button class="secondary" onclick="toggleTaskHistory(${i})">Ver historial</button><button class="danger" onclick="removeItem('tasks',${i})">Eliminar</button></div><div id="taskEditor-${i}" class="item" hidden></div><div id="taskHistory-${i}" hidden></div><div id="taskJournal-${i}" hidden></div></div>`).join('')||'<p class="muted">Todavía no hay tareas.</p>';
 
 }
 function runRegiDiagnostics(){

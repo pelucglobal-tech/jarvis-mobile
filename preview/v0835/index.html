@@ -84,10 +84,40 @@ footer{padding:28px 16px calc(28px + env(safe-area-inset-bottom))}
  .stat{padding:12px}
  nav{padding-left:12px;padding-right:12px}
 }
+
+/* REGI command-center identity */
+.regi-header{isolation:isolate;overflow:hidden;display:flex;align-items:center;gap:15px;min-height:132px;padding:19px clamp(16px,4vw,30px);position:relative;background:linear-gradient(112deg,#142944 0%,#102139 48%,#101a2d 100%);border-bottom:1px solid rgba(112,195,255,.35)}
+.regi-header:before{content:"";position:absolute;z-index:-1;width:230px;height:230px;right:-72px;top:-125px;border-radius:50%;border:1px solid rgba(101,194,255,.2);box-shadow:0 0 0 22px rgba(87,169,226,.035),0 0 0 48px rgba(87,169,226,.025),0 0 65px rgba(47,145,220,.16)}
+.regi-header:after{content:"";position:absolute;z-index:-1;left:0;right:0;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#67c7ff 35%,#9a8bff 70%,transparent);opacity:.75}
+.regi-mark{position:relative;flex:0 0 58px;width:58px;height:58px;display:grid;place-items:center;border-radius:18px;border:1px solid rgba(131,207,255,.65);background:linear-gradient(145deg,#2c77ad,#172f53 72%);box-shadow:0 0 26px rgba(67,167,235,.22),inset 0 1px rgba(255,255,255,.18)}
+.regi-mark span{font-size:30px;font-weight:850;letter-spacing:-.08em;color:#eaf8ff;text-shadow:0 0 14px rgba(123,211,255,.6)}
+.regi-mark i{position:absolute;width:8px;height:8px;right:8px;top:8px;border-radius:50%;background:#79d9ff;box-shadow:0 0 10px #79d9ff}
+.regi-brand{min-width:0;flex:1}
+.regi-eyebrow{font-size:9px;font-weight:750;letter-spacing:.16em;color:#8fb9dc;line-height:1.4;margin-bottom:5px}
+.regi-eyebrow span{color:#65caff;padding:0 3px}
+.regi-brand h1{font-size:clamp(27px,6vw,36px);line-height:1;letter-spacing:.055em;font-weight:850;margin:0;color:#f1f8ff;text-shadow:0 0 22px rgba(91,179,245,.16)}
+.regi-mobile{font-size:.48em;letter-spacing:.2em;color:#81cfff;vertical-align:middle;margin-left:5px}
+.regi-brand p{font-size:11px;line-height:1.35;color:#a8bed6;margin:7px 0 0;letter-spacing:.025em}
+.regi-brand p span{color:#d2e7fa}
+.regi-status{position:absolute;right:16px;bottom:12px;display:flex;align-items:center;gap:6px;color:#91aac4;font-size:8px;font-weight:750;letter-spacing:.12em}
+.regi-status-dot{width:6px;height:6px;border-radius:50%;background:#65b8ec;box-shadow:0 0 8px rgba(101,184,236,.65)}
+nav{scroll-snap-type:x proximity}
+nav button{background:linear-gradient(145deg,#1b2e49,#17263e);border-color:#304866;color:#dcecff;box-shadow:inset 0 1px rgba(255,255,255,.035)}
+nav button.active{background:linear-gradient(135deg,#287bb6,#214c79);border-color:#8ad3ff;box-shadow:0 0 18px rgba(61,158,222,.18),inset 0 1px rgba(255,255,255,.18)}
+.card{backdrop-filter:blur(8px)}
+@media(max-width:420px){
+ .regi-header{min-height:116px;gap:12px;padding:16px 15px 25px}
+ .regi-mark{flex-basis:49px;width:49px;height:49px;border-radius:15px}
+ .regi-mark span{font-size:26px}
+ .regi-eyebrow{font-size:8px;letter-spacing:.12em}
+ .regi-brand h1{font-size:30px}
+ .regi-status{right:15px;bottom:7px;font-size:7px}
+}
+@media(min-width:760px){.regi-header{padding-left:max(30px,calc((100vw - 980px)/2));padding-right:max(30px,calc((100vw - 980px)/2))}}
 </style>
 </head>
 <body>
-<header><h1>REGI MOBILE v0.8.35</h1><p>Centro de coordinación de PELUC GLOBAL GROUP · Prototipo local</p></header>
+<header class="regi-header"><div class="regi-mark" aria-hidden="true"><span>R</span><i></i></div><div class="regi-brand"><div class="regi-eyebrow">PELUC GLOBAL GROUP <span>•</span> CENTRO DE OPERACIONES</div><h1>REGI <span class="regi-mobile">MOBILE</span></h1><p>Inteligencia y coordinación · <span>v0.8.35</span></p></div><div class="regi-status"><span class="regi-status-dot"></span> PROTOTIPO LOCAL</div></header>
 <nav id="nav">
 <button type="button" data-view="inicio" onclick="showView('inicio')" class="active">Inicio</button><button type="button" data-view="resultados" onclick="showView('resultados')">Resultados</button><button type="button" data-view="hablar" onclick="showView('hablar')">Hablar</button><button type="button" data-view="tareas" onclick="showView('tareas')">Tareas</button><button type="button" data-view="planificador" onclick="showView('planificador')">Planificador</button><button type="button" data-view="departamentos" onclick="showView('departamentos')">Departamentos</button><button type="button" data-view="agentes" onclick="showView('agentes')">Agentes</button><button type="button" data-view="ideas" onclick="showView('ideas')">Laboratorio de ideas</button><button type="button" data-view="objetivos" onclick="showView('objetivos')">Objetivos</button><button type="button" data-view="memoria" onclick="showView('memoria')">Memoria</button><button type="button" data-view="decisiones" onclick="showView('decisiones')">Decisiones</button><button type="button" data-view="actividad" onclick="showView('actividad')">Actividad</button><button type="button" data-view="conexiones" onclick="showView('conexiones')">Conexiones</button><button type="button" data-view="propietario" onclick="showView('propietario')">Mi acceso</button><button type="button" data-view="gobierno" onclick="showView('gobierno')">Gobierno</button><button type="button" data-view="evolucion" onclick="showView('evolucion')">Evolución</button><button type="button" data-view="seguridad" onclick="showView('seguridad')">Seguridad</button><button type="button" data-view="informes" onclick="showView('informes')">Informes</button>
 <button type="button" data-view="diagnostico" onclick="showView('diagnostico')">Diagnóstico</button><button type="button" data-view="conocimiento" onclick="showView('conocimiento')">Conocimiento</button><button type="button" data-view="tallerprompts" onclick="showView('tallerprompts')">Taller de instrucciones</button><button type="button" data-view="coordia" onclick="showView('coordia')">Coordinación de IA</button><button type="button" data-view="produccion" onclick="showView('produccion')">Producción</button><button type="button" data-view="investigacion" onclick="showView('investigacion')">Investigación</button><button type="button" data-view="finanzas" onclick="showView('finanzas')">Finanzas</button></nav>

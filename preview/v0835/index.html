@@ -853,6 +853,25 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
 .dept-roadmap-legend .legend-planned{border:1px dashed #8298b0;background:transparent}
 @media(prefers-reduced-motion:reduce){.dept-roadmap-progress span{transition:none}}
 
+
+/* REGI Unified Workspace v1: shared identity and quick access across every module */
+.regi-module-banner{display:flex;align-items:center;gap:11px;margin:0 0 13px;padding:10px 12px;border:1px solid rgba(119,178,224,.24);border-radius:13px;background:linear-gradient(100deg,rgba(37,76,112,.38),rgba(17,31,50,.18))}
+.regi-module-symbol{flex:0 0 38px;width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#285f8b,#172c49);border:1px solid rgba(125,194,238,.5);color:#e4f6ff;font-size:19px;box-shadow:0 0 15px rgba(67,160,220,.13)}
+.regi-module-overline{display:block;color:#dfc078;font-size:9px;font-weight:850;letter-spacing:.15em;line-height:1.35}
+.regi-module-caption{display:block;color:#9eb5cf;font-size:11px;margin-top:3px}
+.view>.card:first-child{border-top:2px solid var(--regi-module-accent,#5caee8)}
+.view .card h2{scroll-margin-top:16px}
+.regi-launcher{border-color:rgba(207,174,103,.38);background:linear-gradient(145deg,rgba(27,43,65,.98),rgba(14,26,43,.98))}
+.regi-launcher-intro{margin:-3px 0 14px;color:#aabed4;font-size:12px}
+.regi-launcher-group{margin:14px 0 0}
+.regi-launcher-group h3{display:flex;align-items:center;gap:8px;color:#e5c779;font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.regi-launcher-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.regi-launcher-link{display:flex;align-items:center;gap:9px;min-width:0;min-height:48px;padding:9px 10px;text-align:left;border:1px solid #344d6a;border-radius:12px;background:linear-gradient(145deg,#1b304c,#14243b);color:#e8f4ff;font-size:12px;font-weight:700}
+.regi-launcher-link span:first-child{flex:0 0 26px;width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:#28577d;color:#d9f2ff;font-size:15px}
+.regi-launcher-link:active{border-color:#8bd0ff;background:#23466a}
+@media(min-width:650px){.regi-launcher-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:360px){.regi-launcher-grid{grid-template-columns:1fr}.regi-module-banner{padding:9px}.regi-module-symbol{width:34px;height:34px;flex-basis:34px}}
+@media(prefers-reduced-motion:reduce){.regi-launcher-link{transition:none}.regi-launcher-link:active{transform:none}}
 </style>
 </head>
 <body>
@@ -1978,6 +1997,61 @@ regiRecommendAI();
   const reason=event.reason;reportError('Promesa',reason&&reason.message?reason.message:String(reason||'Rechazo sin detalle'));
  });
  setNetwork();
+})();
+
+
+/* REGI Unified Workspace v1: consistent module identity and one-tap navigation */
+(function initRegiUnifiedWorkspace(){
+ const modules={
+  inicio:['⌂','CENTRO DE MANDO'],hablar:['◉','CONVERSACIÓN'],resultados:['▥','RESULTADOS'],tareas:['✓','TAREAS'],planificador:['◷','PLANIFICADOR'],
+  departamentos:['⬡','DEPARTAMENTOS'],agentes:['⌘','AGENTES'],ideas:['✦','LABORATORIO DE IDEAS'],objetivos:['◎','OBJETIVOS'],
+  memoria:['▤','MEMORIA'],decisiones:['⚖','DECISIONES'],actividad:['↻','ACTIVIDAD'],conexiones:['⌁','CONEXIONES'],
+  propietario:['♛','MI ACCESO'],gobierno:['⚑','GOBIERNO'],evolucion:['✧','EVOLUCIÓN'],seguridad:['⛨','SEGURIDAD'],
+  informes:['▧','INFORMES'],diagnostico:['⌕','DIAGNÓSTICO'],conocimiento:['▣','CONOCIMIENTO'],tallerprompts:['✎','TALLER DE INSTRUCCIONES'],
+  coordia:['⎇','COORDINACIÓN DE IA'],produccion:['▶','PRODUCCIÓN'],investigacion:['⌗','INVESTIGACIÓN'],finanzas:['€','FINANZAS']
+ };
+ const groups=[
+  ['DIRECCIÓN Y TRABAJO',[['inicio','Inicio'],['resultados','Resultados'],['tareas','Tareas'],['planificador','Planificador'],['objetivos','Objetivos'],['decisiones','Decisiones']]],
+  ['ORGANIZACIÓN',[['departamentos','Departamentos'],['agentes','Agentes'],['investigacion','Investigación']]],
+  ['CREACIÓN Y AUTOMATIZACIÓN',[['ideas','Laboratorio de ideas'],['produccion','Producción'],['tallerprompts','Taller de instrucciones'],['coordia','Coordinación de IA']]],
+  ['CONTROL Y CONOCIMIENTO',[['memoria','Memoria'],['conocimiento','Conocimiento'],['actividad','Actividad'],['finanzas','Finanzas'],['conexiones','Conexiones'],['propietario','Mi acceso'],['gobierno','Gobierno'],['seguridad','Seguridad'],['evolucion','Evolución'],['informes','Informes'],['diagnostico','Diagnóstico'],['hablar','Hablar con REGI']]]
+ ];
+ document.querySelectorAll('main .view').forEach(view=>{
+  const id=view.id,meta=modules[id],card=view.querySelector(':scope > .card');
+  if(!meta||!card)return;
+  const palette={departamentos:'#d6b66b',finanzas:'#69cda6',seguridad:'#72b9ee',produccion:'#9b9af5',investigacion:'#70c6d5',agentes:'#81b9ed',gobierno:'#d6b66b'};
+  view.style.setProperty('--regi-module-accent',palette[id]||'#5caee8');
+  if(!card.querySelector('.regi-module-banner')){
+   const banner=document.createElement('div');banner.className='regi-module-banner';
+   const symbol=document.createElement('span');symbol.className='regi-module-symbol';symbol.textContent=meta[0];symbol.setAttribute('aria-hidden','true');
+   const copy=document.createElement('div');const over=document.createElement('span');over.className='regi-module-overline';over.textContent='PELUC GLOBAL GROUP · '+meta[1];
+   const caption=document.createElement('span');caption.className='regi-module-caption';caption.textContent='Área de trabajo de REGI · datos y acciones según las conexiones disponibles';
+   copy.append(over,caption);banner.append(symbol,copy);
+   const heading=card.querySelector('h2');if(heading)card.insertBefore(banner,heading);else card.insertBefore(banner,card.firstChild);
+  }
+ });
+ const home=document.getElementById('inicio'),first=home&&home.querySelector(':scope > .card');
+ if(first&&!document.getElementById('regiQuickLauncher')){
+  const panel=document.createElement('section');panel.id='regiQuickLauncher';panel.className='card regi-launcher';
+  const heading=document.createElement('h2');heading.textContent='Acceso rápido a REGI';
+  const intro=document.createElement('p');intro.className='regi-launcher-intro';intro.textContent='Abre cualquier área directamente. Los indicadores y registros se mantienen sujetos a las funciones realmente disponibles.';
+  panel.append(heading,intro);
+  groups.forEach(([group,items])=>{
+   const wrap=document.createElement('div');wrap.className='regi-launcher-group';
+   const title=document.createElement('h3');title.textContent=group;wrap.append(title);
+   const grid=document.createElement('div');grid.className='regi-launcher-grid';
+   items.forEach(([id,label])=>{
+    if(!document.getElementById(id))return;
+    const meta=modules[id],button=document.createElement('button');button.type='button';button.className='regi-launcher-link';
+    const icon=document.createElement('span');icon.textContent=meta?meta[0]:'•';icon.setAttribute('aria-hidden','true');
+    const text=document.createElement('span');text.textContent=label;button.append(icon,text);
+    button.addEventListener('click',()=>{if(typeof showView==='function')showView(id);});
+    grid.append(button);
+   });
+   wrap.append(grid);panel.append(wrap);
+  });
+  first.insertAdjacentElement('afterend',panel);
+ }
 })();
 
 render();

@@ -114,6 +114,23 @@ nav button.active{background:linear-gradient(135deg,#287bb6,#214c79);border-colo
  .regi-status{right:15px;bottom:7px;font-size:7px}
 }
 @media(min-width:760px){.regi-header{padding-left:max(30px,calc((100vw - 980px)/2));padding-right:max(30px,calc((100vw - 980px)/2))}}
+
+/* Department cards: visual directory for the organization */
+.department-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:13px}
+.department-tile{position:relative;min-width:0;overflow:hidden;padding:17px;border-radius:17px;border:1px solid #365476;background:linear-gradient(145deg,rgba(26,48,76,.98),rgba(14,27,46,.98));box-shadow:0 10px 24px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.045)}
+.department-tile:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#75d4ff,#777cff);box-shadow:0 0 14px rgba(91,184,244,.5)}
+.department-tile-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.department-icon{width:39px;height:39px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#285d88,#1b3150);border:1px solid #4d83b1;color:#c7edff;font-size:21px;box-shadow:0 0 17px rgba(71,158,218,.13)}
+.department-index{font-size:9px;font-weight:800;letter-spacing:.13em;color:#81a7c8}
+.department-tile h3{margin:0 0 7px;font-size:16px;line-height:1.3;color:#edf7ff}
+.department-purpose{min-height:42px;margin:0;color:#aebfd3;font-size:12px;line-height:1.45}
+.department-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.department-metrics>div{display:flex;flex-direction:column;gap:2px;padding:9px 10px;border-radius:10px;background:rgba(7,18,33,.52);border:1px solid rgba(89,125,162,.3)}
+.department-metrics strong{font-size:19px;color:#e5f5ff;line-height:1.1}
+.department-metrics span{font-size:10px;color:#9eb4ca}
+.department-actions{display:flex;gap:8px;flex-wrap:wrap}
+.department-actions button{flex:1;min-width:85px;min-height:40px;padding:8px 10px;font-size:12px}
+@media(max-width:420px){.department-grid{grid-template-columns:1fr 1fr;gap:9px}.department-tile{padding:12px}.department-purpose{font-size:11px;min-height:56px}.department-tile h3{font-size:14px}.department-index{font-size:8px}.department-actions{flex-direction:column}.department-actions button{width:100%}}
 </style>
 </head>
 <body>
@@ -406,6 +423,19 @@ function renderObjectives(){
 function addIdea(){const it=document.getElementById('ideaTitle'),ib=document.getElementById('ideaBody'),inn=document.getElementById('ideaNext'),t=it.value.trim(),b=ib.value.trim();if(!t||!b)return alert('Completa el título y la descripción.');ideas.unshift({title:t,body:b,next:inn.value,date:new Date().toLocaleString()});if(!save('ideas',ideas))return;log('Idea guardada',t);it.value='';ib.value='';inn.value='';render()}
 function removeItem(type,index){if(!confirm('¿Eliminar este elemento?'))return;let arr=({tasks,departments,agents,memory,decisions,ideas,objectives,knowledge})[type];if(!Array.isArray(arr)||!arr[index])return;if(type==='objectives'){const removed=arr[index];const affected=tasks.filter(t=>String(t.objectiveId||'')===String(removed.id));affected.forEach(t=>{delete t.objectiveId});if(affected.length&&!save('tasks',tasks))return;}arr.splice(index,1);if(!save(type,arr))return;log('Elemento eliminado',type);render()}
 function createTaskFromIdea(index){const idea=ideas[index];if(!idea)return;const now=new Date().toISOString();tasks.unshift({id:Date.now(),text:'Desarrollar idea: '+(idea.title||'Sin título'),department:'',agent:'',priority:'Media',status:'Pendiente',steps:[idea.body||'',idea.next?'Próximo paso: '+idea.next:''].filter(Boolean),objectiveId:(objectives.find(o=>norm(o.title)===norm('Poner en marcha '+t.department))||{}).id||'',createdAt:now,updatedAt:now,statusHistory:[{status:'Pendiente',at:now}]});if(!save('tasks',tasks))return;log('Idea convertida en tarea',idea.title||'Idea');render();showView('tareas')}
+function renderDepartmentCards(el){
+ if(!el)return;
+ if(!departments.length){el.innerHTML='<p class="muted">Todavía no hay departamentos registrados.</p>';return;}
+ const iconFor=name=>{const n=String(name||'').toLowerCase();if(n.includes('canal')||n.includes('youtube'))return '▣';if(n.includes('trabajo')||n.includes('online'))return '↗';if(n.includes('investig'))return '⌕';if(n.includes('marketing'))return '✦';if(n.includes('finanz'))return '◈';if(n.includes('kids')||n.includes('infantil'))return '★';return '⬡';};
+ el.classList.add('department-grid');
+ el.innerHTML=departments.map((d,i)=>{
+  const name=d.name||d.nombre||'Departamento';
+  const purpose=d.purpose||d.objetivo||'Objetivo pendiente de definir.';
+  const tasksCount=tasks.filter(t=>String(t.department||t.departamento||'').trim()===String(name).trim()).length;
+  const agentsCount=agents.filter(a=>String(a.department||a.departamento||'').trim()===String(name).trim()).length;
+  return '<article class="department-tile"><div class="department-tile-top"><span class="department-icon">'+iconFor(name)+'</span><span class="department-index">DEP · '+String(i+1).padStart(2,'0')+'</span></div><h3>'+esc(name)+'</h3><p class="department-purpose">'+esc(purpose)+'</p><div class="department-metrics"><div><strong>'+tasksCount+'</strong><span>Tareas</span></div><div><strong>'+agentsCount+'</strong><span>Agentes</span></div></div><div class="department-actions"><button class="secondary" onclick="editDepartment('+i+')">Editar</button><button class="danger" onclick="removeItem(\'departments\','+i+')">Eliminar</button></div></article>';
+ }).join('');
+}
 function renderList(el,arr,type,fn){if(!el)return;el.innerHTML=arr.length?arr.map((x,i)=>{const title=x.title||x.name||x.nombre||x.text||x.body||'Registro';const body=type==='decisions'?'':(x.body||x.purpose||x.role||'');const meta=x.department||x.agent||x.date||x.created||'';return `<div class="item"><strong>${esc(title)}</strong>${body?`<div>${esc(body)}</div>`:''}${meta?`<div class="small">${esc(meta)}</div>`:''}${x.next?`<div class="small">Próximo paso: ${esc(x.next)}</div>`:''}<div class="actions">${fn?fn(x,i):''}<button class="danger" onclick="removeItem('${type}',${i})">Eliminar</button></div></div>`}).join(''):'<p class="muted">Todavía no hay registros.</p>'}
 function formatTaskDate(value){if(!value)return 'Fecha no registrada';const d=new Date(value);return Number.isNaN(d.getTime())?'Fecha no registrada':d.toLocaleString('es-ES')}
 function updateTaskAssignmentOptions(){
@@ -736,7 +766,7 @@ renderResultsPanel();
 renderWorkloadPanel();
 renderCoordinationPanel();
 renderObjectives();
-renderList(byId('deptList'),departments,'departments',(x,i)=>`<button class="secondary" onclick="editDepartment(${i})">Editar</button>`);renderList(byId('agentList'),agents,'agents',(x,i)=>`<button class="secondary" onclick="editAgent(${i})">Editar</button>`);renderList(byId('ideaList'),ideas,'ideas',(x,i)=>`<button class="secondary" onclick="createTaskFromIdea(${i})">Convertir en tarea</button>`);renderList(byId('memoryList'),memory,'memory');renderList(byId('decisionList'),decisions,'decisions');
+renderDepartmentCards(byId('deptList'));renderList(byId('agentList'),agents,'agents',(x,i)=>`<button class="secondary" onclick="editAgent(${i})">Editar</button>`);renderList(byId('ideaList'),ideas,'ideas',(x,i)=>`<button class="secondary" onclick="createTaskFromIdea(${i})">Convertir en tarea</button>`);renderList(byId('memoryList'),memory,'memory');renderList(byId('decisionList'),decisions,'decisions');
 byId('activityList').innerHTML=activity.length?activity.map(a=>`<div class="item"><strong>${esc(a.action||'Actividad')}</strong><div>${esc(a.detail||'')}</div><span class="small">${esc(a.date||'')}</span></div>`).join(''):'<p class="muted">Todavía no hay actividad registrada.</p>';
 byId('report').innerHTML=`<div class="grid"><div class="stat"><strong>${tasks.length}</strong><span>Tareas</span></div><div class="stat"><strong>${pending}</strong><span>Pendientes / en proceso</span></div><div class="stat"><strong>${tasks.length-pending}</strong><span>Completadas</span></div><div class="stat"><strong>${departments.length}</strong><span>Departamentos</span></div><div class="stat"><strong>${agents.length}</strong><span>Agentes registrados</span></div><div class="stat"><strong>${memory.length}</strong><span>Conocimientos</span></div><div class="stat"><strong>${decisions.length}</strong><span>Decisiones registradas</span></div><div class="stat"><strong>${ideas.length}</strong><span>Ideas</span></div><div class="stat"><strong>${objectives.length}</strong><span>Objetivos</span></div></div><p class="small">Presupuesto inicial: 0 €. Datos locales de este navegador. No hay sincronización ni ejecución autónoma.</p>`;
 }

@@ -255,6 +255,22 @@ input:focus,textarea:focus,select:focus{border-color:#72caff;box-shadow:0 0 0 3p
 .overview-quick{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}
 .overview-quick button{flex:1;min-width:115px;margin:0}
 @media(max-width:390px){.overview-layout{grid-template-columns:1fr}.overview-progress{flex-direction:row;justify-content:flex-start}.overview-ring{width:105px;flex:0 0 105px}.overview-progress-copy{text-align:left}.overview-metric{padding:9px 7px;gap:7px}.overview-metric-icon{width:25px;height:25px;flex-basis:25px}.overview-quick{display:grid;grid-template-columns:1fr 1fr}.overview-quick button:first-child{grid-column:1/-1}}
+
+/* Agent cards and clearer empty states */
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr));gap:12px}
+.agent-tile{min-width:0;padding:16px;border:1px solid rgba(106,161,205,.34);border-radius:16px;background:radial-gradient(ellipse at 100% 0%,rgba(90,151,213,.13),transparent 55%),linear-gradient(145deg,#19314e,#101f34);box-shadow:0 10px 24px rgba(0,0,0,.15)}
+.agent-tile-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.agent-avatar{width:38px;height:38px;display:grid;place-items:center;border-radius:12px;background:linear-gradient(145deg,#286e9c,#343968);border:1px solid rgba(126,199,244,.4);font-size:21px;color:#c6efff}
+.agent-code{font-size:9px;font-weight:800;letter-spacing:.13em;color:#82aaca}
+.agent-tile h3{margin:0 0 7px;font-size:16px;color:#eff8ff}
+.agent-dept{display:inline-block;padding:4px 8px;border-radius:99px;background:rgba(66,122,169,.2);border:1px solid rgba(113,173,218,.2);font-size:10px;color:#b9d8f1}
+.agent-tile p{min-height:42px;font-size:12px;line-height:1.45;color:#aabed2;margin:11px 0}
+.agent-tile-actions{display:flex;gap:7px}
+.agent-tile-actions button{flex:1;min-width:0}
+.agent-empty{padding:24px 16px;text-align:center;border:1px dashed rgba(116,170,211,.35);border-radius:15px;background:rgba(9,22,38,.3)}
+.agent-empty>span{display:block;font-size:27px;color:#80d2ff;margin-bottom:7px}
+.agent-empty strong{color:#e6f4ff}
+.agent-empty p{max-width:380px;margin:6px auto 0;color:#9eb4ca;font-size:12px}
 </style>
 </head>
 <body>
@@ -574,6 +590,18 @@ function renderDepartmentCards(el){
   const tasksCount=tasks.filter(t=>String(t.department||t.departamento||'').trim()===String(name).trim()).length;
   const agentsCount=agents.filter(a=>String(a.department||a.departamento||'').trim()===String(name).trim()).length;
   return '<article class="department-tile"><div class="department-tile-top"><span class="department-icon">'+iconFor(name)+'</span><span class="department-index">DEP · '+String(i+1).padStart(2,'0')+'</span></div><h3>'+esc(name)+'</h3><p class="department-purpose">'+esc(purpose)+'</p><div class="department-metrics"><div><strong>'+tasksCount+'</strong><span>Tareas</span></div><div><strong>'+agentsCount+'</strong><span>Agentes</span></div></div><div class="department-actions"><button class="secondary" onclick="editDepartment('+i+')">Editar</button><button class="danger" onclick="removeItem(\'departments\','+i+')">Eliminar</button></div></article>';
+ }).join('');
+}
+
+function renderAgentCards(el){
+ if(!el)return;
+ if(!agents.length){el.innerHTML='<div class="agent-empty"><span>✧</span><strong>Centro de agentes preparado</strong><p>Aún no hay agentes registrados. Cuando crees uno aparecerá aquí con su departamento y responsabilidad.</p></div>';return;}
+ el.classList.add('agent-grid');
+ el.innerHTML=agents.map((a,i)=>{
+  const name=a.name||a.nombre||'Agente';
+  const dept=a.department||a.departamento||'Sin departamento asignado';
+  const role=a.role||a.function||a.funcion||a.purpose||'Responsabilidad pendiente de definir.';
+  return '<article class="agent-tile"><div class="agent-tile-head"><span class="agent-avatar">✧</span><span class="agent-code">AGENTE · '+String(i+1).padStart(2,'0')+'</span></div><h3>'+esc(name)+'</h3><span class="agent-dept">'+esc(dept)+'</span><p>'+esc(role)+'</p><div class="agent-tile-actions"><button class="secondary" onclick="editAgent('+i+')">Editar</button><button class="danger" onclick="removeItem(\'agents\','+i+')">Eliminar</button></div></article>';
  }).join('');
 }
 function renderList(el,arr,type,fn){if(!el)return;el.innerHTML=arr.length?arr.map((x,i)=>{const title=x.title||x.name||x.nombre||x.text||x.body||'Registro';const body=type==='decisions'?'':(x.body||x.purpose||x.role||'');const meta=x.department||x.agent||x.date||x.created||'';return `<div class="item"><strong>${esc(title)}</strong>${body?`<div>${esc(body)}</div>`:''}${meta?`<div class="small">${esc(meta)}</div>`:''}${x.next?`<div class="small">Próximo paso: ${esc(x.next)}</div>`:''}<div class="actions">${fn?fn(x,i):''}<button class="danger" onclick="removeItem('${type}',${i})">Eliminar</button></div></div>`}).join(''):'<p class="muted">Todavía no hay registros.</p>'}
@@ -920,7 +948,7 @@ renderResultsPanel();
 renderWorkloadPanel();
 renderCoordinationPanel();
 renderObjectives();
-renderDepartmentCards(byId('deptList'));renderList(byId('agentList'),agents,'agents',(x,i)=>`<button class="secondary" onclick="editAgent(${i})">Editar</button>`);renderList(byId('ideaList'),ideas,'ideas',(x,i)=>`<button class="secondary" onclick="createTaskFromIdea(${i})">Convertir en tarea</button>`);renderList(byId('memoryList'),memory,'memory');renderList(byId('decisionList'),decisions,'decisions');
+renderDepartmentCards(byId('deptList'));renderAgentCards(byId('agentList'));renderList(byId('ideaList'),ideas,'ideas',(x,i)=>`<button class="secondary" onclick="createTaskFromIdea(${i})">Convertir en tarea</button>`);renderList(byId('memoryList'),memory,'memory');renderList(byId('decisionList'),decisions,'decisions');
 byId('activityList').innerHTML=activity.length?activity.map(a=>`<div class="item"><strong>${esc(a.action||'Actividad')}</strong><div>${esc(a.detail||'')}</div><span class="small">${esc(a.date||'')}</span></div>`).join(''):'<p class="muted">Todavía no hay actividad registrada.</p>';
 byId('report').innerHTML=`<div class="grid"><div class="stat"><strong>${tasks.length}</strong><span>Tareas</span></div><div class="stat"><strong>${pending}</strong><span>Pendientes / en proceso</span></div><div class="stat"><strong>${tasks.length-pending}</strong><span>Completadas</span></div><div class="stat"><strong>${departments.length}</strong><span>Departamentos</span></div><div class="stat"><strong>${agents.length}</strong><span>Agentes registrados</span></div><div class="stat"><strong>${memory.length}</strong><span>Conocimientos</span></div><div class="stat"><strong>${decisions.length}</strong><span>Decisiones registradas</span></div><div class="stat"><strong>${ideas.length}</strong><span>Ideas</span></div><div class="stat"><strong>${objectives.length}</strong><span>Objetivos</span></div></div><p class="small">Presupuesto inicial: 0 €. Datos locales de este navegador. No hay sincronización ni ejecución autónoma.</p>`;
 }

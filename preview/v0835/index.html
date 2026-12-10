@@ -271,6 +271,21 @@ input:focus,textarea:focus,select:focus{border-color:#72caff;box-shadow:0 0 0 3p
 .agent-empty>span{display:block;font-size:27px;color:#80d2ff;margin-bottom:7px}
 .agent-empty strong{color:#e6f4ff}
 .agent-empty p{max-width:380px;margin:6px auto 0;color:#9eb4ca;font-size:12px}
+
+/* 42-department roadmap: planned slots are distinct from registered departments. */
+.dept-roadmap-summary{display:flex;align-items:baseline;gap:9px;margin:12px 0;color:#a9bfd4;font-size:12px}
+.dept-roadmap-summary strong{font-size:24px;letter-spacing:-.04em;color:#eaf7ff}
+.dept-roadmap{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.dept-slot{min-width:0;min-height:77px;display:flex;flex-direction:column;justify-content:center;gap:4px;padding:9px;border-radius:11px;border:1px solid rgba(112,155,194,.24);background:rgba(7,19,34,.42)}
+.dept-slot-number{font-size:9px;font-weight:800;letter-spacing:.12em;color:#86a8c6}
+.dept-slot strong{font-size:11px;line-height:1.25;color:#e3effb;overflow-wrap:anywhere}
+.dept-slot-state{font-size:9px;color:#91a9c1}
+.dept-slot.is-registered{border-color:rgba(93,204,163,.42);background:linear-gradient(145deg,rgba(23,66,61,.55),rgba(9,27,36,.52))}
+.dept-slot.is-registered .dept-slot-state{color:#8de2bd}
+.dept-slot.is-planned{border-style:dashed;background:rgba(8,19,33,.25)}
+.dept-slot.is-planned strong{font-weight:550;color:#9eb0c4}
+@media(min-width:650px){.dept-roadmap{grid-template-columns:repeat(6,minmax(0,1fr));gap:9px}.dept-slot{min-height:82px;padding:10px}}
+@media(prefers-reduced-motion:no-preference){.dept-slot{transition:border-color .15s ease,background .15s ease}.dept-slot.is-registered:hover{border-color:rgba(115,230,190,.7)}}
 </style>
 </head>
 <body>
@@ -319,7 +334,7 @@ input:focus,textarea:focus,select:focus{border-color:#72caff;box-shadow:0 0 0 3p
 </section>
 <section id="planificador" class="view"><div class="card"><h2>Planificador</h2><p class="muted">Vista de las tareas y sus responsables. La asignación es organizativa; no activa agentes de IA.</p><div id="plannerList"></div><div id="priorityPanel"></div><div id="workloadPanel"></div><div id="coordinationPanel"></div></div></section>
 <section id="departamentos" class="view">
-<div class="card"><h2>Crear departamento</h2><label>Nombre</label><input id="deptName" placeholder="Nombre del departamento"><label>Objetivo</label><textarea id="deptPurpose" placeholder="Objetivo principal"></textarea><button class="primary" onclick="addDepartment()">Crear departamento</button></div><div class="card"><h2>Departamentos registrados</h2><div id="deptList"></div></div>
+<div class="card"><h2>Crear departamento</h2><label>Nombre</label><input id="deptName" placeholder="Nombre del departamento"><label>Objetivo</label><textarea id="deptPurpose" placeholder="Objetivo principal"></textarea><button class="primary" onclick="addDepartment()">Crear departamento</button></div><div class="card"><h2>Departamentos registrados</h2><div id="deptList"></div></div><div class="card"><h2>Mapa organizativo · 42 departamentos</h2><p class="small">Plan de crecimiento: las casillas «Por definir» son plazas previstas, no departamentos creados. Solo cuentan como registrados los que aparecen en la lista superior.</p><div class="dept-roadmap-summary"><strong id="deptRoadmapCount">0 / 42</strong><span>departamentos registrados</span></div><div id="deptRoadmap" class="dept-roadmap" aria-label="Plan de 42 departamentos"></div><p id="deptRoadmapExtra" class="small"></p></div>
 </section>
 <section id="agentes" class="view">
 <div class="card"><h2>Registrar agente</h2><label>Nombre</label><input id="agentName" placeholder="Nombre del agente"><label>Departamento</label><input id="agentDept" placeholder="Departamento al que pertenece"><label>Función principal</label><textarea id="agentRole" placeholder="Responsabilidad del agente"></textarea><button class="primary" onclick="addAgent()">Registrar agente</button></div><div class="card"><h2>Centro de agentes</h2><div id="agentList"></div></div>
@@ -593,6 +608,17 @@ function renderDepartmentCards(el){
  }).join('');
 }
 
+function renderDepartmentRoadmap(){
+ const host=document.getElementById('deptRoadmap');if(!host)return;
+ const names=departments.map(d=>String(d.name||d.nombre||'').trim()).filter(Boolean);
+ const count=document.getElementById('deptRoadmapCount');if(count)count.textContent=names.length+' / 42';
+ host.innerHTML=Array.from({length:42},(_,i)=>{
+  const name=names[i];
+  return '<div class="dept-slot '+(name?'is-registered':'is-planned')+'"><span class="dept-slot-number">'+String(i+1).padStart(2,'0')+'</span><strong>'+esc(name||'Por definir')+'</strong><span class="dept-slot-state">'+(name?'Registrado':'Previsto')+'</span></div>';
+ }).join('');
+ const extra=document.getElementById('deptRoadmapExtra');
+ if(extra)extra.textContent=names.length>42?'Hay '+(names.length-42)+' departamentos adicionales registrados fuera de las 42 plazas iniciales.':'Objetivo de planificación: 42. Pendientes de definir: '+Math.max(0,42-names.length)+'.';
+}
 function renderAgentCards(el){
  if(!el)return;
  if(!agents.length){el.innerHTML='<div class="agent-empty"><span>✧</span><strong>Centro de agentes preparado</strong><p>Aún no hay agentes registrados. Cuando crees uno aparecerá aquí con su departamento y responsabilidad.</p></div>';return;}
@@ -948,7 +974,7 @@ renderResultsPanel();
 renderWorkloadPanel();
 renderCoordinationPanel();
 renderObjectives();
-renderDepartmentCards(byId('deptList'));renderAgentCards(byId('agentList'));renderList(byId('ideaList'),ideas,'ideas',(x,i)=>`<button class="secondary" onclick="createTaskFromIdea(${i})">Convertir en tarea</button>`);renderList(byId('memoryList'),memory,'memory');renderList(byId('decisionList'),decisions,'decisions');
+renderDepartmentCards(byId('deptList'));renderDepartmentRoadmap();renderAgentCards(byId('agentList'));renderList(byId('ideaList'),ideas,'ideas',(x,i)=>`<button class="secondary" onclick="createTaskFromIdea(${i})">Convertir en tarea</button>`);renderList(byId('memoryList'),memory,'memory');renderList(byId('decisionList'),decisions,'decisions');
 byId('activityList').innerHTML=activity.length?activity.map(a=>`<div class="item"><strong>${esc(a.action||'Actividad')}</strong><div>${esc(a.detail||'')}</div><span class="small">${esc(a.date||'')}</span></div>`).join(''):'<p class="muted">Todavía no hay actividad registrada.</p>';
 byId('report').innerHTML=`<div class="grid"><div class="stat"><strong>${tasks.length}</strong><span>Tareas</span></div><div class="stat"><strong>${pending}</strong><span>Pendientes / en proceso</span></div><div class="stat"><strong>${tasks.length-pending}</strong><span>Completadas</span></div><div class="stat"><strong>${departments.length}</strong><span>Departamentos</span></div><div class="stat"><strong>${agents.length}</strong><span>Agentes registrados</span></div><div class="stat"><strong>${memory.length}</strong><span>Conocimientos</span></div><div class="stat"><strong>${decisions.length}</strong><span>Decisiones registradas</span></div><div class="stat"><strong>${ideas.length}</strong><span>Ideas</span></div><div class="stat"><strong>${objectives.length}</strong><span>Objetivos</span></div></div><p class="small">Presupuesto inicial: 0 €. Datos locales de este navegador. No hay sincronización ni ejecución autónoma.</p>`;
 }

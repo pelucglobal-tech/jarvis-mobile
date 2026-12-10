@@ -611,6 +611,22 @@ html.regi-background .regi-orb{filter:none!important;box-shadow:none!important}
  .regi-runtime-guard{gap:9px}
 }
 
+
+/* PELUC GLOBAL GROUP — restrained navy / gold / electric-blue refinement */
+:root{--accent:#79c9ff;--line:#344965;--panel:#111d30;--panel2:#172840;--peluc-gold:#d7b45f;--peluc-gold-soft:rgba(215,180,95,.18)}
+body{background:radial-gradient(ellipse at 50% -12%,rgba(36,91,139,.18),transparent 42%),linear-gradient(180deg,#080f1c,#0d1728 58%,#090f1a)}
+.card{border-color:rgba(113,151,190,.25);box-shadow:inset 0 1px 0 rgba(255,255,255,.025),0 8px 22px rgba(0,0,0,.12)}
+.card h2,.card h3{color:#f0e5c7}
+.card h2:after{content:"";display:block;width:42px;height:2px;margin-top:7px;border-radius:2px;background:linear-gradient(90deg,var(--peluc-gold),rgba(215,180,95,0))}
+.stat{border-color:rgba(105,157,205,.24);background:linear-gradient(145deg,rgba(28,53,81,.9),rgba(18,31,49,.96))}
+nav{background:rgba(9,17,30,.97);border-bottom-color:rgba(215,180,95,.22)}
+nav button{background:linear-gradient(145deg,#1a2c44,#142237);border-color:#344b67}
+nav button.active{background:linear-gradient(120deg,#244c70,#3b4a57 72%,#65532d);border-color:var(--peluc-gold);box-shadow:0 0 12px rgba(90,169,224,.13),inset 0 1px rgba(255,255,255,.1)}
+button.primary{background:linear-gradient(120deg,#287bb5,#235c85 72%,#80652e);border:1px solid rgba(215,180,95,.55);box-shadow:0 5px 16px rgba(31,108,163,.18)}
+button.secondary{border:1px solid rgba(111,157,198,.24)}
+input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!important;box-shadow:0 0 0 3px rgba(215,180,95,.1)}
+.item{box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+@media(prefers-reduced-motion:no-preference){nav button,.card,button.primary{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}nav button:active,button.primary:active{transform:translateY(1px)}}
 </style>
 </head>
 <body>

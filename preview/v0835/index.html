@@ -25,6 +25,8 @@ p{line-height:1.45}.muted{color:var(--muted)}.small{font-size:12px;color:var(--m
 .stat{background:var(--panel2);padding:13px;border-radius:12px;border:1px solid var(--line)}
 .stat strong{font-size:22px;display:block}.stat span{font-size:12px;color:var(--muted)}
 input,textarea,select{width:100%;padding:11px;border-radius:10px;border:1px solid var(--line);background:#0d1727;color:var(--text);margin:5px 0 10px;font:inherit}
+/* Finance form: keep native controls above adjacent sticky/navigation layers on touch devices. */
+#finanzas{position:relative;z-index:8;isolation:isolate}#finanzas .card{position:relative;z-index:1}#finanzas input,#finanzas select,#finanzas textarea{position:relative;z-index:9;display:block;pointer-events:auto!important;touch-action:manipulation;user-select:text;-webkit-user-select:text}#finanzas label{display:block;position:relative;z-index:9;pointer-events:auto}
 textarea{min-height:90px;resize:vertical}label{font-size:13px;color:var(--muted)}
 button.primary,button.secondary,button.danger{border:0;border-radius:10px;padding:11px 14px;font-weight:650;margin:3px 4px 3px 0}
 button{touch-action:manipulation;cursor:pointer;pointer-events:auto;-webkit-tap-highlight-color:transparent}button:disabled{opacity:.55;cursor:wait}

@@ -819,6 +819,27 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
 @media(max-width:620px){.production-visual-board{padding:13px}.production-brand-grid{grid-template-columns:1fr}.production-brand-card p{min-height:0}.production-pipeline{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:360px){.production-pipeline{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+/* Department detail cards: real local records only */
+.dept-detail-panel{margin-top:12px;padding:13px;border:1px solid rgba(112,177,216,.25);border-radius:13px;background:rgba(5,16,29,.48);animation:deptDetailIn .18s ease-out}
+.dept-detail-panel[hidden]{display:none}
+.dept-detail-heading{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.dept-detail-heading strong{font-size:12px;color:#e8f4ff}.dept-detail-heading>span{font-size:9px;color:#8fd7bd;text-transform:uppercase;letter-spacing:.8px}
+.dept-detail-purpose{font-size:11px;line-height:1.5;color:#b8cce0;margin:8px 0 12px}
+.dept-detail-columns{display:grid;grid-template-columns:1.3fr 1fr;gap:13px}
+.dept-detail-columns>div>b{display:block;font-size:10px;color:#e4c47f;margin-bottom:7px}
+.dept-detail-row{display:flex;align-items:center;gap:7px;padding:6px 0;border-top:1px solid rgba(132,166,197,.12);font-size:10px;color:#d4e2ef}
+.dept-detail-row>span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.dept-detail-row small{font-size:9px;color:#91a7bd;white-space:nowrap}
+.dept-detail-state{width:7px;height:7px;border-radius:50%;flex:none;background:#e4b85e}
+.dept-detail-state.is-done{background:#63d7ac}.dept-detail-state.is-doing{background:#72c9f4}
+.dept-detail-empty,.dept-detail-more{font-size:10px;color:#8fa6be;margin:5px 0}
+.dept-agent-list{display:flex;gap:6px;flex-wrap:wrap}
+.dept-agent-chip{padding:6px 8px;border:1px solid rgba(109,170,213,.22);border-radius:20px;background:rgba(37,74,108,.3);font-size:10px;color:#c5e7ff}
+@keyframes deptDetailIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:440px){.dept-detail-columns{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.dept-detail-panel{animation:none}}
+
 </style>
 </head>
 <body>
@@ -1162,6 +1183,19 @@ function renderObjectives(){
 function addIdea(){const it=document.getElementById('ideaTitle'),ib=document.getElementById('ideaBody'),inn=document.getElementById('ideaNext'),t=it.value.trim(),b=ib.value.trim();if(!t||!b)return alert('Completa el título y la descripción.');ideas.unshift({title:t,body:b,next:inn.value,date:new Date().toLocaleString()});if(!save('ideas',ideas))return;log('Idea guardada',t);it.value='';ib.value='';inn.value='';render()}
 function removeItem(type,index){if(!confirm('¿Eliminar este elemento?'))return;let arr=({tasks,departments,agents,memory,decisions,ideas,objectives,knowledge})[type];if(!Array.isArray(arr)||!arr[index])return;if(type==='objectives'){const removed=arr[index];const affected=tasks.filter(t=>String(t.objectiveId||'')===String(removed.id));affected.forEach(t=>{delete t.objectiveId});if(affected.length&&!save('tasks',tasks))return;}arr.splice(index,1);if(!save(type,arr))return;log('Elemento eliminado',type);render()}
 function createTaskFromIdea(index){const idea=ideas[index];if(!idea)return;const now=new Date().toISOString();tasks.unshift({id:Date.now(),text:'Desarrollar idea: '+(idea.title||'Sin título'),department:'',agent:'',priority:'Media',status:'Pendiente',steps:[idea.body||'',idea.next?'Próximo paso: '+idea.next:''].filter(Boolean),objectiveId:(objectives.find(o=>norm(o.title)===norm('Poner en marcha '+t.department))||{}).id||'',createdAt:now,updatedAt:now,statusHistory:[{status:'Pendiente',at:now}]});if(!save('tasks',tasks))return;log('Idea convertida en tarea',idea.title||'Idea');render();showView('tareas')}
+
+function toggleDepartmentDetail(index){
+ const host=document.getElementById('deptDetail'+index),d=departments[index];
+ if(!host||!d)return;
+ if(!host.hidden){host.hidden=true;return;}
+ const name=d.name||d.nombre||'Departamento';
+ const related=tasks.filter(t=>String(t.department||t.departamento||'').trim().toLowerCase()===String(name).trim().toLowerCase());
+ const assigned=agents.filter(a=>String(a.department||a.departamento||'').trim().toLowerCase()===String(name).trim().toLowerCase());
+ const taskRows=related.length?related.slice(0,8).map(t=>'<div class="dept-detail-row"><span class="dept-detail-state '+(taskStatusKey(t)==='done'?'is-done':taskStatusKey(t)==='doing'?'is-doing':'is-pending')+'"></span><span>'+esc(t.title||t.name||t.text||'Tarea sin título')+'</span><small>'+esc(t.status||'Pendiente')+'</small></div>').join(''):'<p class="dept-detail-empty">Todavía no hay tareas vinculadas.</p>';
+ const agentRows=assigned.length?assigned.map(a=>'<span class="dept-agent-chip">✧ '+esc(a.name||a.nombre||'Agente')+'</span>').join(''):'<p class="dept-detail-empty">Todavía no hay agentes asignados.</p>';
+ host.innerHTML='<div class="dept-detail-heading"><strong>Ficha del departamento</strong><span>Datos registrados</span></div><p class="dept-detail-purpose">'+esc(d.purpose||d.objetivo||'Objetivo pendiente de definir.')+'</p><div class="dept-detail-columns"><div><b>Actividad reciente</b>'+taskRows+(related.length>8?'<small class="dept-detail-more">Se muestran las 8 primeras tareas.</small>':'')+'</div><div><b>Equipo asignado</b><div class="dept-agent-list">'+agentRows+'</div></div></div>';
+ host.hidden=false;
+}
 function renderDepartmentCards(el){
  if(!el)return;
  if(!departments.length){el.innerHTML='<p class="muted">Todavía no hay departamentos registrados.</p>';return;}
@@ -1174,7 +1208,7 @@ function renderDepartmentCards(el){
   const done=related.filter(t=>taskStatusKey(t)==='done').length,doing=related.filter(t=>taskStatusKey(t)==='doing').length,pending=related.filter(t=>taskStatusKey(t)==='pending').length;
   const pct=tasksCount?Math.round(done/tasksCount*100):0;
   const state=tasksCount?(done===tasksCount?'Actividad completada':doing?'En marcha':'Pendiente de ejecución'):'Preparado · sin tareas';
-  return '<article class="department-tile dept-visual-card"><div class="department-tile-top"><span class="department-icon">'+iconFor(name)+'</span><span class="department-index">PELUC · DEP '+String(i+1).padStart(2,'0')+'</span></div><h3>'+esc(name)+'</h3><p class="department-purpose">'+esc(purpose)+'</p><div class="dept-status-line"><span class="dept-live-dot"></span>'+state+'</div><div class="department-metrics"><div><strong>'+tasksCount+'</strong><span>Tareas · '+done+' hechas</span></div><div><strong>'+agentsCount+'</strong><span>Agentes asignados</span></div></div><div class="dept-progress-track" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Tareas completadas"><span style="width:'+pct+'%"></span></div><div class="dept-progress-meta"><span>'+pct+'% completado</span><span>'+pending+' pendientes · '+doing+' en marcha</span></div><div class="department-actions"><button class="secondary" onclick="editDepartment('+i+')">Editar</button><button class="danger" onclick="removeItem(\'departments\','+i+')">Eliminar</button></div></article>';
+  return '<article class="department-tile dept-visual-card"><div class="department-tile-top"><span class="department-icon">'+iconFor(name)+'</span><span class="department-index">PELUC · DEP '+String(i+1).padStart(2,'0')+'</span></div><h3>'+esc(name)+'</h3><p class="department-purpose">'+esc(purpose)+'</p><div class="dept-status-line"><span class="dept-live-dot"></span>'+state+'</div><div class="department-metrics"><div><strong>'+tasksCount+'</strong><span>Tareas · '+done+' hechas</span></div><div><strong>'+agentsCount+'</strong><span>Agentes asignados</span></div></div><div class="dept-progress-track" role="progressbar" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100" aria-label="Tareas completadas"><span style="width:'+pct+'%"></span></div><div class="dept-progress-meta"><span>'+pct+'% completado</span><span>'+pending+' pendientes · '+doing+' en marcha</span></div><div class="department-actions"><button class="secondary" onclick="toggleDepartmentDetail('+i+')">Ver ficha</button><button class="secondary" onclick="editDepartment('+i+')">Editar</button><button class="danger" onclick="removeItem(\'departments\','+i+')">Eliminar</button></div><div class="dept-detail-panel" id="deptDetail'+i+'" hidden></div></article></article>';
  }).join('');
 }
 function renderDepartmentRoadmap(){

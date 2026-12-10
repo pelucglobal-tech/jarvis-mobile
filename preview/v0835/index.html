@@ -872,6 +872,15 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
 @media(min-width:650px){.regi-launcher-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:360px){.regi-launcher-grid{grid-template-columns:1fr}.regi-module-banner{padding:9px}.regi-module-symbol{width:34px;height:34px;flex-basis:34px}}
 @media(prefers-reduced-motion:reduce){.regi-launcher-link{transition:none}.regi-launcher-link:active{transform:none}}
+
+/* REGI Workspace v2: searchable mobile-first module directory */
+.regi-launcher-search{display:flex;align-items:center;gap:8px;margin:12px 0 7px;padding:0 11px;min-height:44px;border:1px solid rgba(112,177,222,.38);border-radius:12px;background:rgba(7,19,34,.72)}
+.regi-launcher-search span{color:#8fc9ef;font-size:16px}
+.regi-launcher-search input{width:100%;min-width:0;border:0!important;outline:none!important;background:transparent!important;color:#f0f7ff!important;font-size:14px!important;box-shadow:none!important}
+.regi-launcher-search input::placeholder{color:#91a9c1}
+.regi-launcher-count{color:#91aac4;font-size:10px;margin:0 0 8px}
+.regi-launcher-empty{padding:12px;border:1px dashed #49627c;border-radius:11px;color:#b9c9d9;font-size:12px;text-align:center}
+.regi-launcher-link:focus-visible,.regi-launcher-search:focus-within{outline:2px solid #8bd0ff;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -2048,8 +2057,15 @@ regiRecommendAI();
  if(first&&!document.getElementById('regiQuickLauncher')){
   const panel=document.createElement('section');panel.id='regiQuickLauncher';panel.className='card regi-launcher';
   const heading=document.createElement('h2');heading.textContent='Acceso rápido a REGI';
-  const intro=document.createElement('p');intro.className='regi-launcher-intro';intro.textContent='Abre cualquier área directamente. Los indicadores y registros se mantienen sujetos a las funciones realmente disponibles.';
-  panel.append(heading,intro);
+  const intro=document.createElement('p');intro.className='regi-launcher-intro';intro.textContent='Encuentra y abre cualquier área. Los datos y las acciones dependen de las funciones realmente disponibles.';
+  const searchWrap=document.createElement('label');searchWrap.className='regi-launcher-search';
+  const magnify=document.createElement('span');magnify.textContent='⌕';magnify.setAttribute('aria-hidden','true');
+  const search=document.createElement('input');search.type='search';search.id='regiModuleSearch';search.placeholder='Buscar un módulo…';search.setAttribute('aria-label','Buscar un módulo de REGI');
+  searchWrap.append(magnify,search);
+  const count=document.createElement('p');count.className='regi-launcher-count';count.id='regiModuleCount';count.textContent='24 áreas disponibles en este prototipo';
+  const empty=document.createElement('p');empty.className='regi-launcher-empty';empty.id='regiModuleEmpty';empty.textContent='No hay módulos que coincidan con esa búsqueda.';empty.hidden=true;
+  panel.append(heading,intro,searchWrap,count,empty);
+  const launcherGroups=[];
   groups.forEach(([group,items])=>{
    const wrap=document.createElement('div');wrap.className='regi-launcher-group';
    const title=document.createElement('h3');title.textContent=group;wrap.append(title);
@@ -2062,8 +2078,23 @@ regiRecommendAI();
     button.addEventListener('click',()=>{if(typeof showView==='function')showView(id);});
     grid.append(button);
    });
-   wrap.append(grid);panel.append(wrap);
+   wrap.append(grid);panel.append(wrap);launcherGroups.push({wrap,buttons:Array.from(grid.querySelectorAll('button'))});
   });
+  const updateSearch=()=>{
+   const q=search.value.trim().toLocaleLowerCase('es');
+   let visible=0;
+   launcherGroups.forEach(group=>{
+    let groupVisible=0;
+    group.buttons.forEach(button=>{
+     const match=!q||button.textContent.toLocaleLowerCase('es').includes(q);
+     button.hidden=!match;if(match){visible++;groupVisible++;}
+    });
+    group.wrap.hidden=groupVisible===0;
+   });
+   count.textContent=visible+' de 24 áreas disponibles';
+   empty.hidden=visible!==0;
+  };
+  search.addEventListener('input',updateSearch);
   first.insertAdjacentElement('afterend',panel);
  }
 })();

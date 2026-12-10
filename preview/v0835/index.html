@@ -131,6 +131,96 @@ nav button.active{background:linear-gradient(135deg,#287bb6,#214c79);border-colo
 .department-actions{display:flex;gap:8px;flex-wrap:wrap}
 .department-actions button{flex:1;min-width:85px;min-height:40px;padding:8px 10px;font-size:12px}
 @media(max-width:420px){.department-grid{grid-template-columns:1fr 1fr;gap:9px}.department-tile{padding:12px}.department-purpose{font-size:11px;min-height:56px}.department-tile h3{font-size:14px}.department-index{font-size:8px}.department-actions{flex-direction:column}.department-actions button{width:100%}}
+
+/* REGI command-centre refinement — visual system, readability and mobile polish */
+:root{
+ --regi-cyan:#70dcff;--regi-blue:#4c9fff;--regi-violet:#9b8cff;
+ --regi-glow:rgba(67,177,255,.18);--regi-surface:rgba(17,31,51,.94);
+}
+body{
+ background:
+  radial-gradient(ellipse at 82% 4%,rgba(62,107,185,.15),transparent 34rem),
+  radial-gradient(ellipse at 8% 35%,rgba(36,155,190,.08),transparent 30rem),
+  linear-gradient(180deg,#07111f 0%,#0a1424 54%,#08111e 100%);
+}
+body:before{
+ content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.13;
+ background-image:linear-gradient(rgba(117,180,225,.12) 1px,transparent 1px),linear-gradient(90deg,rgba(117,180,225,.12) 1px,transparent 1px);
+ background-size:34px 34px;
+ mask-image:linear-gradient(to bottom,black,transparent 78%);
+}
+.regi-header{
+ min-height:126px;
+ background:linear-gradient(112deg,rgba(18,43,69,.98),rgba(12,25,44,.98) 62%,rgba(25,27,57,.96));
+ box-shadow:0 12px 35px rgba(0,0,0,.2);
+}
+.regi-mark{border-radius:17px;background:linear-gradient(145deg,#287eb4,#202e61 76%);box-shadow:0 0 0 5px rgba(101,193,255,.055),0 0 30px rgba(68,177,255,.25),inset 0 1px rgba(255,255,255,.22)}
+.regi-brand h1{letter-spacing:.075em;text-shadow:0 0 25px rgba(100,196,255,.25)}
+.regi-status{padding:5px 9px;border:1px solid rgba(112,195,255,.2);border-radius:99px;background:rgba(5,16,30,.42)}
+nav{
+ background:rgba(6,15,28,.94);border-bottom-color:rgba(112,195,255,.2);
+ box-shadow:0 9px 28px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.025);
+ backdrop-filter:blur(16px);
+}
+nav button{border-radius:11px;letter-spacing:.015em}
+nav button.active{background:linear-gradient(115deg,#226fa8,#3c5e9d 72%,#594e9b);box-shadow:0 0 0 1px rgba(133,211,255,.22),0 5px 18px rgba(41,135,205,.22)}
+main{padding-top:clamp(16px,3vw,28px);padding-bottom:36px}
+.card{
+ position:relative;overflow:hidden;
+ background:linear-gradient(145deg,rgba(19,35,57,.97),rgba(12,24,41,.97));
+ border-color:rgba(104,145,185,.3);
+ box-shadow:0 12px 30px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035);
+}
+.card h2{display:flex;align-items:center;gap:9px}
+.card h2:before{content:"";width:3px;height:19px;flex:0 0 3px;border-radius:4px;background:linear-gradient(180deg,var(--regi-cyan),var(--regi-violet));box-shadow:0 0 12px rgba(112,195,255,.45)}
+#inicio>.card:first-child{
+ background:radial-gradient(ellipse at 100% 0%,rgba(61,142,207,.18),transparent 48%),linear-gradient(145deg,#152d49,#101d32 72%);
+ border-color:rgba(106,185,235,.42);
+}
+#inicio>.card:first-child:after{
+ content:"REGI  /  OPERATIONS";position:absolute;right:17px;top:17px;
+ color:rgba(151,196,229,.48);font-size:9px;font-weight:800;letter-spacing:.16em;
+}
+.stat{
+ position:relative;overflow:hidden;
+ background:linear-gradient(145deg,rgba(29,53,82,.96),rgba(17,35,58,.96));
+ border-color:rgba(107,158,203,.34);
+ box-shadow:inset 0 1px rgba(255,255,255,.035);
+}
+.stat:after{content:"";position:absolute;width:62px;height:62px;right:-30px;bottom:-37px;border:1px solid rgba(112,195,255,.18);border-radius:50%;box-shadow:0 0 0 10px rgba(112,195,255,.025),0 0 0 20px rgba(112,195,255,.02)}
+.stat strong{color:#f0f8ff;text-shadow:0 0 18px rgba(104,192,255,.12)}
+.stat span{letter-spacing:.025em}
+.department-tile{
+ background:radial-gradient(ellipse at 100% 0%,rgba(64,151,213,.14),transparent 55%),linear-gradient(145deg,#1a3554,#101f35 75%);
+ border-color:rgba(105,166,210,.38);
+ transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;
+}
+.department-tile:after{content:"";position:absolute;top:0;right:0;width:90px;height:90px;background:radial-gradient(circle,rgba(102,195,255,.11),transparent 68%);pointer-events:none}
+.department-tile h3{letter-spacing:.005em}
+.department-icon{background:linear-gradient(145deg,#246b99,#28345e);border-color:rgba(119,203,255,.45)}
+.department-metrics>div{background:rgba(5,16,29,.48);border-color:rgba(103,155,198,.23)}
+.department-actions button{position:relative;z-index:1}
+.item{border-color:rgba(100,148,190,.27);background:linear-gradient(145deg,rgba(20,39,63,.95),rgba(13,27,45,.95))}
+.tag{background:rgba(54,91,129,.48);border:1px solid rgba(126,180,222,.18)}
+button.primary{background:linear-gradient(115deg,#287fc0,#365f9f);border:1px solid rgba(146,213,255,.2)}
+button.secondary{border:1px solid rgba(115,158,198,.2)}
+input:focus,textarea:focus,select:focus{border-color:#72caff;box-shadow:0 0 0 3px rgba(87,177,239,.13);outline:none}
+.view.active{animation:regiViewIn .2s ease-out}
+@media(hover:hover){
+ .card,.department-tile,.stat{transition:border-color .18s ease,box-shadow .18s ease,transform .18s ease}
+ .card:hover{border-color:rgba(115,190,237,.42)}
+ .department-tile:hover{transform:translateY(-2px);border-color:rgba(126,207,255,.62);box-shadow:0 15px 32px rgba(0,0,0,.25),0 0 22px rgba(62,156,218,.08)}
+ nav button:hover{border-color:rgba(130,205,255,.65)}
+}
+@media(max-width:520px){
+ .regi-header{min-height:119px}
+ #inicio>.card:first-child:after{top:12px;right:12px;font-size:7px;letter-spacing:.1em}
+ .department-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .department-tile{min-height:100%}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
 </style>
 </head>
 <body>

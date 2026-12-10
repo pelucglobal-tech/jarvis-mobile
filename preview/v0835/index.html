@@ -695,10 +695,25 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
 .regi-mark,.regi-brand,.regi-status,.regi-runtime-guard{z-index:3!important;position:relative}
 @media(max-width:520px){.peluc-watermark{width:72vw!important;height:90px!important;opacity:.30!important}.peluc-crown{font-size:24px}.peluc-monogram{font-size:36px}.peluc-caption{font-size:7px;letter-spacing:.16em}}
 
+
+/* Exact user-supplied PELUC crest asset */
+.peluc-watermark{
+ position:absolute!important;z-index:1!important;left:58%!important;top:50%!important;
+ transform:translate(-50%,-50%)!important;width:min(300px,68vw)!important;height:145px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ opacity:.78!important;pointer-events:none!important;background:transparent!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ filter:drop-shadow(0 0 12px rgba(67,173,239,.36)) drop-shadow(0 0 10px rgba(226,185,91,.32))!important;
+}
+.peluc-original-emblem{display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;object-position:center!important;mix-blend-mode:screen!important}
+.regi-header{position:relative!important;isolation:isolate!important;overflow:hidden!important}
+.regi-mark,.regi-brand,.regi-status{position:relative!important;z-index:3!important}
+@media(max-width:520px){.peluc-watermark{left:60%!important;width:68vw!important;height:112px!important;opacity:.72!important}}
+
 </style>
 </head>
 <body>
-<header class="regi-header"><div class="regi-mark regi-r-mark" aria-label="REGI"><span>R</span><i></i></div><div class="peluc-watermark" aria-hidden="true"><span class="peluc-crown">♛</span><span class="peluc-monogram">PL</span><span class="peluc-caption">PELUC GLOBAL GROUP</span></div><div class="regi-brand"><div class="regi-eyebrow">PELUC GLOBAL GROUP <span>•</span> CENTRO DE OPERACIONES</div><h1>REGI <span class="regi-mobile">MOBILE</span></h1><p>Inteligencia y coordinación · <span>v0.8.35</span></p></div><div class="regi-status"><span class="regi-status-dot"></span> PROTOTIPO LOCAL</div></header>
+<header class="regi-header"><div class="regi-mark regi-r-mark" aria-label="REGI"><span>R</span><i></i></div><div class="peluc-watermark" aria-hidden="true"><img class="peluc-original-emblem" alt="" loading="eager"></div><div class="regi-brand"><div class="regi-eyebrow">PELUC GLOBAL GROUP <span>•</span> CENTRO DE OPERACIONES</div><h1>REGI <span class="regi-mobile">MOBILE</span></h1><p>Inteligencia y coordinación · <span>v0.8.35</span></p></div><div class="regi-status"><span class="regi-status-dot"></span> PROTOTIPO LOCAL</div></header>
 <nav id="nav">
 <button type="button" data-view="inicio" onclick="showView('inicio')" class="active">Inicio</button><button type="button" data-view="resultados" onclick="showView('resultados')">Resultados</button><button type="button" data-view="hablar" onclick="showView('hablar')">Hablar</button><button type="button" data-view="tareas" onclick="showView('tareas')">Tareas</button><button type="button" data-view="planificador" onclick="showView('planificador')">Planificador</button><button type="button" data-view="departamentos" onclick="showView('departamentos')">Departamentos</button><button type="button" data-view="agentes" onclick="showView('agentes')">Agentes</button><button type="button" data-view="ideas" onclick="showView('ideas')">Laboratorio de ideas</button><button type="button" data-view="objetivos" onclick="showView('objetivos')">Objetivos</button><button type="button" data-view="memoria" onclick="showView('memoria')">Memoria</button><button type="button" data-view="decisiones" onclick="showView('decisiones')">Decisiones</button><button type="button" data-view="actividad" onclick="showView('actividad')">Actividad</button><button type="button" data-view="conexiones" onclick="showView('conexiones')">Conexiones</button><button type="button" data-view="propietario" onclick="showView('propietario')">Mi acceso</button><button type="button" data-view="gobierno" onclick="showView('gobierno')">Gobierno</button><button type="button" data-view="evolucion" onclick="showView('evolucion')">Evolución</button><button type="button" data-view="seguridad" onclick="showView('seguridad')">Seguridad</button><button type="button" data-view="informes" onclick="showView('informes')">Informes</button>
 <button type="button" data-view="diagnostico" onclick="showView('diagnostico')">Diagnóstico</button><button type="button" data-view="conocimiento" onclick="showView('conocimiento')">Conocimiento</button><button type="button" data-view="tallerprompts" onclick="showView('tallerprompts')">Taller de instrucciones</button><button type="button" data-view="coordia" onclick="showView('coordia')">Coordinación de IA</button><button type="button" data-view="produccion" onclick="showView('produccion')">Producción</button><button type="button" data-view="investigacion" onclick="showView('investigacion')">Investigación</button><button type="button" data-view="finanzas" onclick="showView('finanzas')">Finanzas</button></nav>
@@ -1756,5 +1771,14 @@ regiRecommendAI();
 })();
 
 render();
+</script>
+<script>
+/* Load the exact crown-and-PL emblem supplied by the owner */
+(function(){
+ const load=()=>{const img=document.querySelector(".peluc-original-emblem");if(!img)return;
+ fetch("./peluc-emblem.webp.b64",{cache:"no-cache"}).then(r=>{if(!r.ok)throw new Error("Emblema no disponible");return r.text()}).then(b=>{img.src="data:image/webp;base64,"+b.trim()}).catch(()=>{img.alt="Emblema PELUC no disponible";});
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",load,{once:true});else load();
+})();
 </script>
 </body></html>

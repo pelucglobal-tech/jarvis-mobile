@@ -382,6 +382,39 @@ input:focus,textarea:focus,select:focus{border-color:#72caff;box-shadow:0 0 0 3p
 @media(max-width:420px){.regi-voice-panel{min-height:160px}.talk-actions{display:grid;grid-template-columns:1fr 1fr}.talk-actions button{width:100%;margin:0}.talk-heading{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){.regi-voice-panel:before,.regi-orb:before,.regi-orb:after{animation:none}}
 
+
+/* REGI Soul Core v2 — esfera holográfica multicapa, CSS ligero para móvil. */
+.regi-voice-panel{min-height:218px;background:radial-gradient(ellipse at 50% 43%,rgba(36,111,173,.22),rgba(7,17,31,.78) 68%);perspective:900px}
+.regi-voice-panel:before{width:278px;height:278px;border-color:rgba(95,197,255,.19);box-shadow:0 0 0 13px rgba(85,165,222,.035),0 0 0 31px rgba(85,165,222,.025),0 0 55px rgba(38,142,213,.1),inset 0 0 38px rgba(85,180,245,.08);animation:regiOrbit 28s linear infinite}
+.regi-orb-wrap{width:156px;height:150px;flex:0 0 150px;transform-style:preserve-3d;filter:drop-shadow(0 10px 24px rgba(0,0,0,.24))}
+.regi-orb-wrap:before,.regi-orb-wrap:after{content:"";position:absolute;left:50%;top:50%;width:140px;height:48px;border:1px solid rgba(94,211,255,.46);border-radius:50%;pointer-events:none;transform-style:preserve-3d;box-shadow:0 0 12px rgba(73,190,255,.22),inset 0 0 12px rgba(73,190,255,.08)}
+.regi-orb-wrap:before{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(-24deg);animation:regiHaloA 8s linear infinite}
+.regi-orb-wrap:after{width:130px;height:62px;border-color:rgba(157,135,255,.42);transform:translate(-50%,-50%) rotateY(68deg) rotateZ(35deg);animation:regiHaloB 11s linear infinite}
+.regi-orb{width:100px;height:100px;isolation:isolate;transform-style:preserve-3d;overflow:visible;background:radial-gradient(circle at 32% 24%,#fff 0%,#d9fbff 3%,#77eaff 9%,#35b9ef 17%,#2466b5 34%,#292d78 57%,#101a43 76%,#050c20 100%);border:1px solid rgba(205,248,255,.95);box-shadow:0 0 0 5px rgba(86,191,255,.11),0 0 18px rgba(49,176,255,.5),0 0 42px rgba(59,104,255,.38),0 0 88px rgba(46,156,255,.2),inset -13px -16px 27px rgba(2,8,27,.82),inset 8px 9px 22px rgba(230,253,255,.55),inset 0 0 34px rgba(95,211,255,.25);animation:regiCoreFloat 5.2s ease-in-out infinite}
+.regi-orb:before{inset:-9px;border:1px solid rgba(141,229,255,.76);border-left-color:rgba(141,229,255,.08);border-right-color:rgba(141,229,255,.12);box-shadow:0 0 10px rgba(93,193,255,.35),inset 0 0 13px rgba(93,193,255,.18);transform:rotateX(72deg) rotateZ(0deg);animation:regiRingA 5s linear infinite}
+.regi-orb:after{inset:-17px;border:1px dashed rgba(177,159,255,.65);border-top-color:rgba(177,159,255,.08);box-shadow:0 0 18px rgba(139,133,255,.22);transform:rotateY(70deg) rotateZ(0deg);animation:regiRingB 9s linear infinite}
+.regi-orb span{position:relative;z-index:2;font-size:36px;font-weight:900;letter-spacing:-.08em;color:#f5feff;text-shadow:0 0 8px #fff,0 0 18px #83eaff,0 0 34px #48baff}
+.regi-orb span:after{content:"";position:absolute;left:50%;top:50%;width:122px;height:122px;transform:translate(-50%,-50%);border-radius:50%;background:conic-gradient(from 0deg,transparent 0 22%,rgba(110,239,255,.16) 27%,transparent 34% 62%,rgba(167,142,255,.19) 70%,transparent 77%);filter:blur(5px);z-index:-1;animation:regiCoreAura 7s linear infinite}
+.regi-voice-copy{margin-top:0}
+.state-listening .regi-orb{animation:regiCoreListen 1.15s ease-in-out infinite;filter:hue-rotate(70deg) saturate(1.2)}
+.state-listening .regi-orb-wrap:before{border-color:rgba(83,255,190,.7);box-shadow:0 0 20px rgba(83,255,190,.4)}
+.state-thinking .regi-orb{animation:regiCoreThink 2.4s ease-in-out infinite;filter:hue-rotate(35deg)}
+.state-thinking .regi-orb-wrap:after{border-color:rgba(181,163,255,.85)}
+.state-speaking .regi-orb{animation:regiCoreSpeak .62s ease-in-out infinite alternate;filter:saturate(1.35) brightness(1.13)}
+.state-speaking .regi-orb-wrap:before{border-color:rgba(102,218,255,.9);box-shadow:0 0 24px rgba(80,190,255,.5)}
+.state-error .regi-orb{filter:hue-rotate(125deg) saturate(.8)}
+@keyframes regiHaloA{to{transform:translate(-50%,-50%) rotateX(68deg) rotateZ(336deg)}}
+@keyframes regiHaloB{to{transform:translate(-50%,-50%) rotateY(68deg) rotateZ(395deg)}}
+@keyframes regiRingA{to{transform:rotateX(72deg) rotateZ(360deg)}}
+@keyframes regiRingB{to{transform:rotateY(70deg) rotateZ(-360deg)}}
+@keyframes regiCoreFloat{0%,100%{transform:translateY(0) rotateZ(-3deg)}50%{transform:translateY(-4px) rotateZ(3deg)}}
+@keyframes regiCoreAura{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes regiCoreListen{0%,100%{transform:scale(1.02);box-shadow:0 0 0 7px rgba(83,255,190,.15),0 0 32px rgba(83,255,190,.6),0 0 82px rgba(83,255,190,.3),inset 0 0 32px rgba(180,255,235,.5)}50%{transform:scale(1.1);box-shadow:0 0 0 13px rgba(83,255,190,.12),0 0 48px rgba(83,255,190,.78),0 0 105px rgba(83,255,190,.34),inset 0 0 40px rgba(180,255,235,.6)}}
+@keyframes regiCoreThink{0%,100%{transform:scale(.97) rotateZ(-5deg)}50%{transform:scale(1.04) rotateZ(5deg)}}
+@keyframes regiCoreSpeak{from{transform:scale(1.02)}to{transform:scale(1.13)}}
+@media(max-width:420px){.regi-voice-panel{min-height:202px}.regi-orb-wrap{width:142px;height:136px;flex-basis:136px}.regi-orb{width:88px;height:88px}.regi-orb-wrap:before{width:124px;height:42px}.regi-orb-wrap:after{width:116px;height:54px}.regi-orb span{font-size:32px}}
+@media(prefers-reduced-motion:reduce){.regi-orb,.regi-orb:before,.regi-orb:after,.regi-orb-wrap:before,.regi-orb-wrap:after,.regi-orb span:after{animation:none!important}}
+
 </style>
 </head>
 <body>

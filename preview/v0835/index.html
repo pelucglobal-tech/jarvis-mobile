@@ -415,6 +415,29 @@ input:focus,textarea:focus,select:focus{border-color:#72caff;box-shadow:0 0 0 3p
 @media(max-width:420px){.regi-voice-panel{min-height:202px}.regi-orb-wrap{width:142px;height:136px;flex-basis:136px}.regi-orb{width:88px;height:88px}.regi-orb-wrap:before{width:124px;height:42px}.regi-orb-wrap:after{width:116px;height:54px}.regi-orb span{font-size:32px}}
 @media(prefers-reduced-motion:reduce){.regi-orb,.regi-orb:before,.regi-orb:after,.regi-orb-wrap:before,.regi-orb-wrap:after,.regi-orb span:after{animation:none!important}}
 
+
+/* REGI Living Plasma Core v3 — profundidad, flujo interno y pulsación orgánica. */
+.regi-voice-panel{background:radial-gradient(ellipse at 50% 45%,rgba(31,130,198,.27),rgba(8,19,37,.82) 62%,rgba(5,12,25,.96));}
+.regi-voice-panel:before{width:300px;height:300px;border-color:rgba(102,218,255,.24);box-shadow:0 0 0 10px rgba(85,165,222,.04),0 0 0 25px rgba(85,165,222,.03),0 0 0 48px rgba(85,165,222,.018),0 0 70px rgba(38,142,213,.16),inset 0 0 48px rgba(85,180,245,.1);animation:regiOrbit 34s linear infinite}
+.regi-orb-wrap{filter:drop-shadow(0 0 18px rgba(35,178,255,.28)) drop-shadow(0 12px 22px rgba(0,0,0,.32))}
+.regi-orb{background:radial-gradient(ellipse at 31% 21%,rgba(255,255,255,.98) 0%,rgba(203,250,255,.94) 2.5%,transparent 12%),radial-gradient(ellipse at 67% 72%,rgba(148,68,255,.72) 0%,transparent 34%),radial-gradient(ellipse at 27% 68%,rgba(0,226,255,.76) 0%,transparent 38%),radial-gradient(ellipse at 70% 27%,rgba(69,147,255,.8) 0%,transparent 40%),conic-gradient(from 20deg at 50% 50%,#102454,#1768a6,#352a8d,#071b43,#0c9cc1,#162b65,#102454);background-size:100% 100%,165% 165%,175% 175%,160% 160%,100% 100%;background-position:center,15% 20%,85% 80%,70% 15%,center;background-blend-mode:screen,screen,screen,screen,normal;border-color:rgba(218,252,255,.98);box-shadow:0 0 0 4px rgba(86,191,255,.15),0 0 20px rgba(49,196,255,.62),0 0 52px rgba(59,104,255,.48),0 0 100px rgba(46,156,255,.28),inset -15px -18px 30px rgba(1,7,26,.84),inset 9px 10px 24px rgba(230,253,255,.62),inset 0 0 42px rgba(95,211,255,.36);animation:regiPlasmaFlow 8s ease-in-out infinite,regiCoreFloat 5.2s ease-in-out infinite}
+.regi-orb span{font-size:35px;letter-spacing:-.1em}
+.regi-orb span:before{content:"";position:absolute;left:50%;top:50%;width:82px;height:20px;transform:translate(-50%,-50%) rotate(-42deg);border-radius:50%;background:linear-gradient(90deg,transparent,rgba(236,255,255,.06) 24%,rgba(239,255,255,.55) 49%,rgba(151,235,255,.16) 65%,transparent);filter:blur(3px);opacity:.72;animation:regiCoreFlare 4.8s ease-in-out infinite;pointer-events:none}
+.regi-orb span:after{width:142px;height:142px;background:conic-gradient(from 0deg,transparent 0 12%,rgba(110,239,255,.26) 17%,transparent 25% 48%,rgba(167,142,255,.25) 55%,transparent 64% 82%,rgba(96,229,255,.17) 90%,transparent 96%);filter:blur(7px);opacity:.9;animation:regiCoreAura 9s linear infinite}
+.regi-orb-wrap:before{width:150px;height:54px;border-width:1.5px;border-color:rgba(105,225,255,.62);box-shadow:0 0 18px rgba(73,190,255,.3),inset 0 0 16px rgba(73,190,255,.12);animation:regiHaloA 7s linear infinite}
+.regi-orb-wrap:after{width:142px;height:66px;border-color:rgba(177,154,255,.56);box-shadow:0 0 17px rgba(139,133,255,.28);animation:regiHaloB 9s linear infinite}
+.state-listening .regi-orb{animation:regiListenPlasma 1.05s ease-in-out infinite;filter:hue-rotate(78deg) saturate(1.3) brightness(1.12)}
+.state-thinking .regi-orb{animation:regiThinkPlasma 2.2s ease-in-out infinite;filter:hue-rotate(35deg) saturate(1.2)}
+.state-speaking .regi-orb{animation:regiSpeakPlasma .55s ease-in-out infinite alternate;filter:saturate(1.5) brightness(1.2)}
+.state-error .regi-orb{filter:hue-rotate(130deg) saturate(.8) brightness(.9)}
+@keyframes regiPlasmaFlow{0%,100%{background-position:center,15% 20%,85% 80%,70% 15%,center;filter:saturate(1.12) brightness(1)}35%{background-position:center,80% 65%,20% 30%,25% 85%,center;filter:saturate(1.35) brightness(1.08)}70%{background-position:center,40% 90%,70% 10%,90% 50%,center;filter:saturate(1.2) brightness(1.03)}}
+@keyframes regiCoreFlare{0%,100%{opacity:.22;transform:translate(-50%,-50%) rotate(-42deg) scale(.8)}48%{opacity:.9;transform:translate(-50%,-50%) rotate(-42deg) scale(1.16)}}
+@keyframes regiListenPlasma{0%,100%{transform:scale(1.02);box-shadow:0 0 0 7px rgba(83,255,190,.18),0 0 38px rgba(83,255,190,.72),0 0 92px rgba(83,255,190,.35),inset 0 0 38px rgba(180,255,235,.58)}50%{transform:scale(1.13);box-shadow:0 0 0 14px rgba(83,255,190,.14),0 0 58px rgba(83,255,190,.9),0 0 118px rgba(83,255,190,.42),inset 0 0 48px rgba(180,255,235,.7)}}
+@keyframes regiThinkPlasma{0%,100%{transform:scale(.97) rotateZ(-5deg);filter:hue-rotate(15deg)}50%{transform:scale(1.06) rotateZ(5deg);filter:hue-rotate(65deg)}}
+@keyframes regiSpeakPlasma{from{transform:scale(1.02)}to{transform:scale(1.15)}}
+@media(max-width:420px){.regi-orb{background-size:100% 100%,165% 165%,175% 175%,160% 160%,100% 100%}.regi-orb span:after{width:126px;height:126px}.regi-orb-wrap:before{width:130px;height:46px}.regi-orb-wrap:after{width:122px;height:58px}}
+@media(prefers-reduced-motion:reduce){.regi-orb,.regi-orb span:before,.regi-orb span:after,.regi-orb-wrap:before,.regi-orb-wrap:after{animation:none!important}}
+
 </style>
 </head>
 <body>

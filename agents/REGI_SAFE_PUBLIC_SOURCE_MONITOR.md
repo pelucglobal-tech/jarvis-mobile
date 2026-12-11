@@ -6,13 +6,14 @@
 - Extrae fragmentos breves con términos relacionados con país, idioma, elegibilidad, proyectos y pagos.
 - Guarda un informe Markdown y un JSON con URL, fecha, resultado y extracto.
 - Limita cada descarga a 700 KB y cada conexión a 15 segundos.
+- Registra si una respuesta fue truncada por el límite de tamaño.
 
 ## Qué no hace
 - No llama a Gemini ni a ningún otro proveedor de IA.
 - No usa claves, tokens, cookies, login ni datos personales.
 - No crea cuentas, no solicita empleos, no envía mensajes y no publica.
 - No confirma por sí solo que una vacante esté abierta, que el usuario sea elegible o que un pago esté garantizado.
-- No navega fuera de la lista de fuentes aprobadas.
+- Solo sigue redirecciones HTTPS que permanezcan en el mismo host de la fuente inicial; bloquea redirecciones a otros hosts.
 
 ## Ejecución
 Workflow: `.github/workflows/regi-safe-public-source-research.yml`  

@@ -69,6 +69,17 @@ def parse_srt(path: Path) -> list[tuple[int, int, str]]:
     return cues
 
 
+def parse_preview_cues(source: str) -> list[tuple[int, int, str]]:
+    """Read the lightweight cue objects embedded in the preview JavaScript."""
+    pattern = re.compile(r"\\{t:(\\d+),s:(\\d+),c:'((?:\\\\.|[^'])*)'\\}")
+    matches = pattern.findall(source)
+    cues: list[tuple[int, int, str]] = []
+    for timestamp, scene, caption in matches:
+        caption = caption.replace("\\\\'", "'").replace("\\\\\\\\", "\\\\")
+        cues.append((int(timestamp), int(scene), caption))
+    return cues
+
+
 def main() -> int:
     errors: list[str] = []
     if not HTML.is_file() or not SRT.is_file():
@@ -101,9 +112,18 @@ def main() -> int:
     else:
         if len(cues) != 10:
             errors.append("Expected ten timed subtitle cues")
-        for _, _, caption_text in cues:
-            if caption_text not in source:
-                errors.append(f"Preview is missing subtitle text: {caption_text}")
+        preview_cues = parse_preview_cues(source)
+        expected_cues = [(start // 1000, index // 5, caption) for index, (start, _, caption) in enumerate(cues)]
+        if len(preview_cues) != len(cues):
+            errors.append(
+                f"Expected {len(cues)} preview cue objects; found {len(preview_cues)}"
+            )
+        elif preview_cues != expected_cues:
+            errors.append("Preview cue timestamps, scene assignments or text do not match the SRT")
+        if any(scene not in (0, 1, 2) for _, scene, _ in preview_cues):
+            errors.append("Preview cue references an invalid scene")
+        if any(preview_cues[i][1] < preview_cues[i - 1][1] for i in range(1, len(preview_cues))):
+            errors.append("Preview scene assignments move backwards")
 
     if errors:
         for error in errors:

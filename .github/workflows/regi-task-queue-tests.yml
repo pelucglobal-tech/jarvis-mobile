@@ -1,0 +1,28 @@
+name: REGI Task Queue Tests
+
+on:
+  push:
+    paths:
+      - "preview/v0835/regi-task-queue.js"
+      - "preview/v0835/test-regi-task-queue.js"
+      - ".github/workflows/regi-task-queue-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check queue module syntax
+        run: node --check preview/v0835/regi-task-queue.js
+      - name: Run queue tests
+        run: node preview/v0835/test-regi-task-queue.js

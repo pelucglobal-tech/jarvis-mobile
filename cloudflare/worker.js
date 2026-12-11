@@ -272,22 +272,24 @@ export default {
       }
       const provider = body?.provider;
       const message = typeof body?.message === "string" ? body.message.trim() : "";
-      if (!["openai", "gemini", "claude"].includes(provider)) {
-        return json({ ok: false, error: "invalid_provider", allowed: ["openai", "gemini", "claude"] }, 400, origin);
+      // Free-only safeguard: block paid-provider routes even if secrets exist.
+      if (provider !== "gemini") {
+        return json({
+          ok: false,
+          error: "provider_blocked_by_free_only_policy",
+          message: "REGI no permite proveedores que puedan generar cargos. Solo se permite Gemini; verifica su cuota gratuita antes de usarlo.",
+          allowed: ["gemini"]
+        }, 403, origin);
       }
       if (!message || message.length > 8000) {
         return json({ ok: false, error: "message_must_be_between_1_and_8000_characters" }, 400, origin);
       }
-      const keyName = { openai: "OPENAI_API_KEY", gemini: "GEMINI_API_KEY", claude: "ANTHROPIC_API_KEY" }[provider];
+      const keyName = "GEMINI_API_KEY";
       if (!configured(env, keyName)) {
         return json({ ok: false, error: "provider_not_configured", provider }, 409, origin);
       }
       try {
-        const result = provider === "openai"
-          ? await askOpenAI(env, message)
-          : provider === "gemini"
-            ? await askGemini(env, message)
-            : await askClaude(env, message);
+        const result = await askGemini(env, message);
         return json({ ok: true, result }, 200, origin);
       } catch (error) {
         return json({

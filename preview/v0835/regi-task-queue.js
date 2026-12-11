@@ -17,9 +17,19 @@
     if (!store) throw new Error("storage_unavailable");
 
     function read() {
-      const raw = store.getItem(STORAGE_KEY);
+      let raw;
+      try {
+        raw = store.getItem(STORAGE_KEY);
+      } catch (_) {
+        throw new Error("queue_storage_unavailable");
+      }
       if (!raw) return { version: 1, tasks: [] };
-      const data = JSON.parse(raw);
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch (_) {
+        throw new Error("queue_data_invalid");
+      }
       if (!data || data.version !== 1 || !Array.isArray(data.tasks) || data.tasks.length > MAX_TASKS) {
         throw new Error("queue_data_invalid");
       }

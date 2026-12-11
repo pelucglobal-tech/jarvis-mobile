@@ -1,5 +1,5 @@
 /**
- * REGI API — secure multi-provider AI gateway
+ * REGI API — Gemini-only gateway with owner authentication
  * Version: 0.2.0
  *
  * Provider credentials and owner token are Cloudflare Worker secrets.
@@ -71,33 +71,6 @@ async function readProviderError(response) {
   }
 }
 
-async function askOpenAI(env, message) {
-  const response = await fetch("https://api.openai.com/v1/responses", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${env.OPENAI_API_KEY}`,
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: env.OPENAI_MODEL || "gpt-6.2-astra",
-      instructions: SYSTEM_RULES,
-      input: message,
-      max_output_tokens: 1200,
-    }),
-    signal: AbortSignal.timeout(45000),
-  });
-  if (!response.ok) throw new Error(await readProviderError(response));
-  const data = await response.json();
-  const output = (data.output || [])
-    .filter(item => item.type === "message")
-    .flatMap(item => item.content || [])
-    .filter(item => item.type === "output_text")
-    .map(item => item.text || "")
-    .join("\n");
-  if (!output) throw new Error("OpenAI no devolvió texto.");
-  return { provider: "openai", model: data.model || env.OPENAI_MODEL || "gpt-6.2-astra", text: output };
-}
-
 async function askGeminiOnly(env, message) {
   // Try the general Flash model first; fall back to Flash-Lite only on capacity errors.
   const primaryModel = env.GEMINI_MODEL || "gemini-3.7-flash";
@@ -154,71 +127,10 @@ async function askGeminiOnly(env, message) {
 }
 
 
-async function askOpenRouter(env, message) {
-  const response = await fetch("https://openrouter.ai/api/v1/chat/completions", {
-    method: "POST",
-    headers: {
-      "Authorization": `Bearer ${env.OPENROUTER_API_KEY}`,
-      "Content-Type": "application/json",
-      "HTTP-Referer": "https://pelucglobal-tech.github.io",
-      "X-Title": "REGI - PELUC GLOBAL GROUP",
-    },
-    body: JSON.stringify({
-      model: env.OPENROUTER_MODEL || "openrouter/free",
-      messages: [
-        { role: "system", content: SYSTEM_RULES },
-        { role: "user", content: message },
-      ],
-      max_tokens: 1200,
-    }),
-    signal: AbortSignal.timeout(20000),
-  });
-  if (!response.ok) throw new Error(await readProviderError(response));
-  const data = await response.json();
-  const content = data?.choices?.[0]?.message?.content;
-  const output = typeof content === "string"
-    ? content
-    : Array.isArray(content)
-      ? content.filter(part => part.type === "text").map(part => part.text || "").join("\\n")
-      : "";
-  if (!output) throw new Error("OpenRouter no devolvió texto.");
-  return {
-    provider: "openrouter",
-    model: data.model || env.OPENROUTER_MODEL || "openrouter/free",
-    text: output,
-  };
-}
-
 async function askGemini(env, message) {
   // Free-only safeguard: never switch to another provider automatically.
   // If Gemini's free quota or capacity is unavailable, stop and report the error.
   return await askGeminiOnly(env, message);
-}
-
-async function askClaude(env, message) {
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "x-api-key": env.ANTHROPIC_API_KEY,
-      "anthropic-version": "2023-06-01",
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      model: env.ANTHROPIC_MODEL || "claude-sonnet-5-5",
-      system: SYSTEM_RULES,
-      max_tokens: 1200,
-      messages: [{ role: "user", content: message }],
-    }),
-    signal: AbortSignal.timeout(45000),
-  });
-  if (!response.ok) throw new Error(await readProviderError(response));
-  const data = await response.json();
-  const output = (data.content || [])
-    .filter(item => item.type === "text")
-    .map(item => item.text || "")
-    .join("\n");
-  if (!output) throw new Error("Claude no devolvió texto.");
-  return { provider: "claude", model: data.model || env.ANTHROPIC_MODEL || "claude-sonnet-5-5", text: output };
 }
 
 export default {
@@ -240,8 +152,8 @@ export default {
         ok: true,
         service: "REGI API",
         version: VERSION,
-        status: "multi_ai_gateway_ready",
-        message: "Pasarela preparada; activa los proveedores añadiendo secretos.",
+        status: "gemini_only_gateway_ready",
+        message: "Pasarela limitada a Gemini. Los proveedores con coste potencial están bloqueados.",
       }, 200, origin);
     }
 

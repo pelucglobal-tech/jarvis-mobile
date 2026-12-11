@@ -138,3 +138,16 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Documentada una estrategia segura para evitar duplicados, pérdida de campos y confundir «preparada» con «aprobada»: `agents/REGI_TASK_QUEUE_INTEGRATION_DESIGN.md`.
 - [ ] Diseñar y probar un adaptador idempotente antes de cualquier migración o cambio en la interfaz.
 - [ ] No iniciar migración, ejecución en segundo plano ni acciones externas sin aprobación expresa y pruebas de recuperación.
+
+
+### Integración inicial de cola supervisada (11-12-2026)
+- [x] Cargado `regi-task-queue.js` antes del script principal en la vista previa v0.8.35.
+- [x] Añadido panel de cola supervisada y acción manual por tarea para enlazarla por su ID original.
+- [x] La cola secundaria conserva vínculo, estado y prioridad de origen; impide enlazar dos veces el mismo ID.
+- [x] La integración no importa tareas en bloque, no cambia el almacén original `peluc_jarvis_tasks_v03`, no reclama tareas ni ejecuta trabajos.
+- [x] El enlace inicial clasifica la tarea como registro interno de planificación; no equivale a autorización para acciones externas.
+- [x] Añadida validación explícita de tipo de entrada, ámbito y título en el módulo de cola.
+- [x] Añadido workflow GitHub Actions `.github/workflows/regi-task-queue-tests.yml` para comprobar sintaxis y ejecutar pruebas Node.js.
+- [ ] Esperar resultado del workflow automático; las pruebas aún no se han confirmado como ejecutadas.
+- [ ] Prueba visual en Android pendiente.
+- [ ] No se ha modificado el index raíz de producción ni el Worker de Cloudflare.

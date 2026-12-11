@@ -75,3 +75,16 @@
 
 ## Definición de «REGI trabaja sola»
 REGI solo se considerará autónoma cuando exista un planificador activo y verificado, una cola persistente, un ejecutor con permisos mínimos, memoria recuperable, registro de actividad y una rutina segura que haya completado ejecuciones reales sin supervisión inmediata. La documentación y los workflows manuales actuales son preparación, no autonomía completa.
+
+
+## Prioridad 1D — Aprendizaje aplicado y comunicación
+- [x] Seleccionar material oficial sobre agentes duraderos, Workflows, voz web, subtítulos y WhatsApp Business Platform.
+- [x] Documentar ruta de aprendizaje y aplicación a REGI.
+- [ ] Auditar el canal de texto actual de REGI y registrar funciones probadas.
+- [ ] Implementar voz en la vista previa: pulsar para hablar, transcripción editable, respuesta hablada y fallback de texto.
+- [ ] Diseñar contrato de tareas persistentes: crear, consultar, aprobar, cancelar y recuperar.
+- [ ] Diseñar cola, almacenamiento, auditoría y recuperación antes de crear recursos cloud.
+- [ ] Ejecutar QA real del piloto Aula Digital y preparar render gratuito de prueba.
+- [ ] Verificar costes y requisitos de WhatsApp Business Platform antes de cualquier conexión.
+
+Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNING_AND_COMMUNICATION_ROADMAP_2026-12-11.md).

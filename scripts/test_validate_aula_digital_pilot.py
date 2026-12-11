@@ -57,11 +57,9 @@ class PilotSynchronizationTests(unittest.TestCase):
         self.assertEqual(len(preview_cues), 10)
         self.assertEqual(preview_cues, expected)
 
-    def test_rejects_a_preview_with_a_missing_cue(self) -> None:
-        source = qa.HTML.read_text(encoding="utf-8")
-        cues = qa.parse_preview_cues(source)
-        self.assertEqual(len(cues[:-1]), 9)
-        self.assertNotEqual(len(cues[:-1]), len(qa.parse_srt(qa.SRT)))
+    def test_preview_parser_ignores_incomplete_objects(self) -> None:
+        source = "const cues=[{t:0,s:0,c:'Inicio'},{t:4,s:0},{s:1,c:'texto'}];"
+        self.assertEqual(qa.parse_preview_cues(source), [(0, 0, "Inicio")])
 
 
 if __name__ == "__main__":

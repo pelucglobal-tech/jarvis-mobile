@@ -2035,7 +2035,7 @@ regiRecommendAI();
    const copy=document.createElement('div');const over=document.createElement('span');over.className='regi-module-overline';over.textContent='PELUC GLOBAL GROUP · '+meta[1];
    const caption=document.createElement('span');caption.className='regi-module-caption';caption.textContent='Área de trabajo de REGI · datos y acciones según las conexiones disponibles';
    copy.append(over,caption);banner.append(symbol,copy);
-   const heading=card.querySelector('h2');if(heading)card.insertBefore(banner,heading);else card.insertBefore(banner,card.firstChild);
+   const heading=card.querySelector('h2');let anchor=heading;if(anchor){while(anchor.parentNode&&anchor.parentNode!==card)anchor=anchor.parentNode;}if(anchor&&anchor.parentNode===card)card.insertBefore(banner,anchor);else card.insertBefore(banner,card.firstChild);
   }
  });
  const home=document.getElementById('inicio'),first=home&&home.querySelector(':scope > .card');

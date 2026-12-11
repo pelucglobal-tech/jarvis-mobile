@@ -8,7 +8,8 @@ import sys
 import time
 from html.parser import HTMLParser
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import HTTPRedirectHandler, Request, build_opener
+from urllib.parse import urlparse
 from pathlib import Path
 
 MAX_BYTES = 700_000
@@ -32,6 +33,23 @@ TERMS = re.compile(
     r"project|payment|payout|fee|cost|age|residency|language|assessment",
     re.I,
 )
+
+
+class SameHostHTTPSRedirectHandler(HTTPRedirectHandler):
+    """Allow redirects only to HTTPS on the same host as the current request."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        previous = urlparse(req.full_url)
+        target = urlparse(newurl)
+        if (
+            target.scheme != "https"
+            or target.hostname != previous.hostname
+            or target.username is not None
+            or target.password is not None
+            or target.port not in (None, 443)
+        ):
+            return None
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
 class VisibleText(HTMLParser):
@@ -80,14 +98,16 @@ def fetch(title: str, url: str) -> dict[str, object]:
     }
     try:
         request = Request(url, headers={"User-Agent": "REGI-PublicSourceMonitor/1.0"})
-        with urlopen(request, timeout=TIMEOUT) as response:
+        opener = build_opener(SameHostHTTPSRedirectHandler())
+        with opener.open(request, timeout=TIMEOUT) as response:
             if response.status != 200:
                 raise RuntimeError(f"HTTP {response.status}")
             content_type = response.headers.get("Content-Type", "")
             if "text/html" not in content_type and "application/xhtml" not in content_type:
                 raise RuntimeError(f"Unexpected content type: {content_type[:80]}")
             raw = response.read(MAX_BYTES + 1)
-            if len(raw) > MAX_BYTES:
+            record["truncated"] = len(raw) > MAX_BYTES
+            if record["truncated"]:
                 raw = raw[:MAX_BYTES]
             record["http_status"] = response.status
             record["excerpt"] = extract_excerpt(raw)

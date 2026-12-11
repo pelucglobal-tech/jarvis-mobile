@@ -29,7 +29,8 @@ assert.equal(queue.claimNext(), null);
 assert.equal(queue.list().find(task => task.id === external.id).status, "queued");
 assert.equal(queue.setApproval(external.id, "approved").approval, "approved");
 assert.equal(queue.claimNext().id, external.id);
-assert.throws(() => queue.updateStatus(external.id, "queued"), /transition_not_allowed/);
+assert.equal(queue.updateStatus(external.id, "completed").status, "completed");
+assert.throws(() => queue.updateStatus(external.id, "in_progress"), /transition_not_allowed/);
 
 assert.equal(storage.getItem(storageKey) !== null, true);
 assert.equal(maxTasks, 100);

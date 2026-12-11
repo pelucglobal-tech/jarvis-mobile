@@ -1,0 +1,26 @@
+name: REGI - Aula Digital Pilot QA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regi-aula-digital-qa
+  cancel-in-progress: true
+
+jobs:
+  static-qa:
+    name: Validate pilot source files
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run dependency-free checks
+        run: python scripts/validate_aula_digital_pilot.py

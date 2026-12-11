@@ -113,8 +113,10 @@ def main() -> int:
         if len(cues) != 10:
             errors.append("Expected ten timed subtitle cues")
         preview_cues = parse_preview_cues(source)
-        expected_scenes = [0, 0, 0, 1, 1, 1, 1, 2, 2, 2]
-        expected_cues = [(start // 1000, expected_scenes[index], caption) for index, (start, _, caption) in enumerate(cues)]
+        expected_cues = [
+            (start // 1000, 0 if start < 12_000 else 1 if start < 30_000 else 2, caption)
+            for start, _, caption in cues
+        ]
         if len(preview_cues) != len(cues):
             errors.append(
                 f"Expected {len(cues)} preview cue objects; found {len(preview_cues)}"

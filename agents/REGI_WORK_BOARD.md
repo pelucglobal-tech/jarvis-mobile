@@ -1,0 +1,45 @@
+# REGI — Panel de trabajo y continuidad
+**Actualizado:** 2026-12-11  
+**Propósito:** mantener el foco en REGI como prioridad de infraestructura, sin perder las dos líneas de contenido.
+
+## Prioridad 1 — REGI debe poder trabajar de forma segura
+| Tarea | Estado | Siguiente paso |
+|---|---|---|
+| Definir autonomía por fases y límites | DOCUMENTADO | Revisar el plan con el propietario |
+| Definir catálogo de tareas internas permitidas | DOCUMENTADO | Convertirlo en cola ejecutable cuando exista planificador |
+| Política de memoria y continuidad | DOCUMENTADO | Probar copia/restauración en la vista previa |
+| Ciclo Gemini | MANUAL, NO EJECUTADO | No ejecutar hasta confirmar coste cero y autorización |
+| Investigación de metadatos de vídeo | MANUAL, NO EJECUTADA | Ejecutar workflow manual y revisar artefacto |
+| QA de Aula Digital | MANUAL, NO EJECUTADO | Ejecutar workflow manual |
+| Trabajo programado sin IA | NO ACTIVADO | Requiere aprobación expresa para reactivar horarios |
+| Sincronización entre dispositivos | NO DISPONIBLE | Diseñar backend y seguridad antes de crear recursos |
+| Agentes autónomos persistentes | NO IMPLEMENTADOS | Diseñar cola, asignación, aislamiento y auditoría |
+
+## Prioridad 2 — Aula Digital con REGI
+- [x] Guion, storyboard y locución borrador.
+- [x] Vista previa de tres escenas.
+- [x] Diez subtítulos sincronizados con la vista previa.
+- [x] Script QA y workflow manual.
+- [ ] Ejecutar QA y revisar artefacto.
+- [ ] Revisar el guion con el propietario.
+- [ ] Preparar entorno local gratuito y producir MP4 de prueba.
+- [ ] Revisión audiovisual y autorización antes de publicar.
+
+## Prioridad 3 — PELUC KIDS
+- [x] Brief con tres conceptos.
+- [x] Estándar interno de seguridad y privacidad.
+- [x] Matriz comparativa de conceptos.
+- [ ] El propietario decide rango de edad.
+- [ ] El propietario elige una dirección editorial.
+- [ ] Preparar personaje y piloto solo después de esa decisión.
+
+## Límites que no cambian
+- Coste inicial 0 €; nada de tarjetas, suscripciones, créditos ni servicios con overage.
+- No ejecutar IA de pago ni Gemini mientras el nivel de facturación no esté confirmado.
+- No publicar, enviar, contactar, solicitar empleos, comprar ni aceptar compromisos.
+- No modificar `index.html` raíz ni desplegar el Worker sin autorización expresa.
+- No crear recursos Cloudflare ni bases de datos sin aprobación.
+- No presentar un documento, prototipo o workflow preparado como si ya estuviera ejecutándose.
+
+## Definición de «REGI trabaja sola»
+REGI solo se considerará autónoma cuando exista un planificador activo y verificado, una cola persistente, un ejecutor con permisos mínimos, memoria recuperable, registro de actividad y una rutina segura que haya completado ejecuciones reales sin supervisión inmediata. La documentación y los workflows manuales actuales son preparación, no autonomía completa.

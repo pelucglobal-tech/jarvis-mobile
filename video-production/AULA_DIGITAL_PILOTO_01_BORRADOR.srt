@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:04,000
+¿Qué es la inteligencia artificial?
+
+2
+00:00:04,000 --> 00:00:08,000
+La inteligencia artificial puede parecer complicada,
+
+3
+00:00:08,000 --> 00:00:12,000
+pero son sistemas que realizan tareas inteligentes.
+
+4
+00:00:12,000 --> 00:00:16,000
+Por ejemplo, puede ayudarte a resumir
+
+5
+00:00:16,000 --> 00:00:20,000
+un tema para estudiar.
+
+6
+00:00:20,000 --> 00:00:25,000
+También puede organizar las tareas de un proyecto.
+
+7
+00:00:25,000 --> 00:00:30,000
+Tú decides qué compartir y revisas el resultado.
+
+8
+00:00:30,000 --> 00:00:35,000
+La inteligencia artificial también puede equivocarse.
+
+9
+00:00:35,000 --> 00:00:41,000
+Comprueba la información y protege tus datos.
+
+10
+00:00:41,000 --> 00:00:48,000
+Úsala como apoyo, no como sustituto de tu criterio.

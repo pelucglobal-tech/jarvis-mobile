@@ -7,8 +7,12 @@
 - [x] Definir piloto educativo breve.
 - [x] Preparar storyboard original de tres escenas.
 - [x] Preparar locución y textos temporizados.
+- [x] Sincronizar los diez subtítulos de la vista previa con el archivo SRT.
+- [x] Preparar comprobador estático de calidad y flujo manual de GitHub Actions.
+- [ ] Ejecutar el flujo QA manual y revisar su resultado.
 - [ ] Revisión del propietario del guion y storyboard.
 - [ ] Elegir método local de montaje que no requiera suscripción, tarjeta ni API de pago.
+- [ ] Verificar instalación y compatibilidad del motor local en un ordenador.
 - [ ] Verificar herramientas y licencias antes de instalarlas o usarlas.
 - [ ] Montar una primera versión local.
 - [ ] Control de calidad: audio, subtítulos, ortografía, contraste, ritmo y derechos.

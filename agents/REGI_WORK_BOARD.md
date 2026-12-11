@@ -16,6 +16,7 @@
 | Agentes autónomos persistentes | NO IMPLEMENTADOS | Diseñar cola, asignación, aislamiento y auditoría |
 
 ## Mejoras técnicas recientes
+- [x] Documentar pruebas de recuperación de memoria sin tocar datos reales ni incluir secretos.
 - [x] Corregir el orden de validación de subtítulos en el QA de Aula Digital.
 - [x] Comparar automáticamente los diez tiempos, textos y escenas del preview con el SRT.
 - [x] Restringir redirecciones del monitor a HTTPS en el mismo host de cada fuente.
@@ -43,6 +44,11 @@
 - [ ] El propietario decide rango de edad.
 - [ ] El propietario elige una dirección editorial.
 - [ ] Preparar personaje y piloto solo después de esa decisión.
+
+## Próximas verificaciones de fiabilidad
+- [ ] Confirmar que la vista previa y el exportador actual implementan exactamente las exclusiones descritas en el plan de backup.
+- [ ] Ejecutar pruebas de restauración solo en un perfil aislado, con datos ficticios y aprobación para la prueba.
+- [ ] No declarar backup fiable ni sincronización multi-dispositivo hasta disponer de evidencias reproducibles.
 
 ## Límites que no cambian
 - Coste inicial 0 €; nada de tarjetas, suscripciones, créditos ni servicios con overage.

@@ -109,3 +109,11 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [ ] Diseñar exportación/importación de la cola y recuperación; por ahora los datos quedan solo en el almacenamiento local de ese navegador/dispositivo.
 
 **Límites de esta entrega:** el módulo no ejecuta tareas, no llama a IA, no sincroniza dispositivos y no modifica el `index.html` raíz ni el Worker. Es una primera pieza de infraestructura, no un agente 24/7.
+
+
+### Refuerzo de seguridad de la cola local (11-12-2026)
+- [x] Validación del esquema al leer la cola: rechaza registros corruptos o estados desconocidos.
+- [x] Manejo específico de almacenamiento lleno (`QuotaExceededError`), sin ocultar el error al usuario.
+- [x] Pruebas añadidas para aprobación rechazada, JSON corrupto y registros inválidos.
+- [ ] Ejecutar las pruebas con Node.js; los archivos están guardados pero no se ha confirmado su ejecución.
+- [ ] Integrar el módulo nuevo con la interfaz de Tareas. La interfaz actual ya tiene una cola organizativa propia (`queueState`); el módulo versionado es todavía independiente y no debe confundirse con esa cola existente.

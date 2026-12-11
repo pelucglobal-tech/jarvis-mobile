@@ -35,7 +35,7 @@ assert.equal(rejectedQueue.claimNext(), null);
 
 const corruptStorage = memoryStorage();
 corruptStorage.setItem(storageKey, "{not-json");
-assert.throws(() => createQueue(corruptStorage).list());
+assert.throws(() => createQueue(corruptStorage).list(), /queue_data_invalid/);
 
 const invalidStorage = memoryStorage();
 invalidStorage.setItem(storageKey, JSON.stringify({ version: 1, tasks: [{ id: "x", title: "x", status: "unknown" }] }));
@@ -80,6 +80,12 @@ duplicateIdStorage.setItem(storageKey, JSON.stringify({
   tasks: [storedTask(), storedTask()]
 }));
 assert.throws(() => createQueue(duplicateIdStorage).list(), /queue_data_invalid/);
+
+const unreadableStorage = {
+  getItem: () => { throw new Error("storage denied"); },
+  setItem: () => {}
+};
+assert.throws(() => createQueue(unreadableStorage).list(), /queue_storage_unavailable/);
 
 const quotaStorage = {
   getItem: () => null,

@@ -11,9 +11,16 @@
 | Ciclo Gemini | MANUAL, NO EJECUTADO | No ejecutar hasta confirmar coste cero y autorización |
 | Investigación de metadatos de vídeo | MANUAL, NO EJECUTADA | Ejecutar workflow manual y revisar artefacto |
 | Recopilación de fuentes públicas sin IA | PROGRAMADA CADA 6 HORAS (UTC) | Revisar la primera ejecución y el informe generado |
-| QA de Aula Digital | MANUAL, NO EJECUTADO | Ejecutar workflow manual |
+| QA de Aula Digital | SCRIPT CORREGIDO; WORKFLOW MANUAL, NO EJECUTADO | Ejecutar QA manual y revisar resultado |
 | Sincronización entre dispositivos | NO DISPONIBLE | Diseñar backend y seguridad antes de crear recursos |
 | Agentes autónomos persistentes | NO IMPLEMENTADOS | Diseñar cola, asignación, aislamiento y auditoría |
+
+## Mejoras técnicas recientes
+- [x] Corregir el orden de validación de subtítulos en el QA de Aula Digital.
+- [x] Restringir redirecciones del monitor a HTTPS en el mismo host de cada fuente.
+- [x] Registrar cuándo una página supera el límite de descarga de 700 KB.
+- [ ] Verificar una primera ejecución programada del monitor.
+- [ ] Ejecutar QA manual de Aula Digital y revisar el resultado.
 
 ## Prioridad 2 — Aula Digital con REGI
 - [x] Guion, storyboard y locución borrador.

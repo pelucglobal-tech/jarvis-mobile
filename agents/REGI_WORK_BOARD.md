@@ -26,6 +26,11 @@
 - [ ] Verificar una primera ejecución programada del monitor.
 - [ ] Ejecutar QA manual de Aula Digital y revisar el resultado.
 
+## Prioridad 1B — Trabajos Online
+- [x] Verificar requisitos y condiciones de Prolific, Clickworker y TELUS mediante páginas oficiales para España.
+- [x] Guardar informe inicial con fuentes, mínimos de pago, comisiones y limitaciones.
+- [ ] Revisar vacantes individuales y disponibilidad de cuenta solo cuando el propietario lo autorice.
+
 ## Prioridad 2 — Aula Digital con REGI
 - [x] Guion, storyboard y locución borrador.
 - [x] Vista previa de tres escenas.

@@ -69,7 +69,7 @@ jobs:
                       raw=r.read(900000).decode("utf-8","replace")
                       item["http_status"]=r.status
                   p=TextExtractor(); p.feed(raw)
-                  full=re.sub(r"\\s+"," "," ".join(p.parts))
+                  full=re.sub(r"\s+"," "," ".join(p.parts))
                   terms=re.compile(r"Spain|Spanish|A Coruña|country|countries|location|eligible|eligibility|remote|project|payment|payout|fee|cost|age|residency",re.I)
                   hits=[]
                   for m in terms.finditer(full):
@@ -94,7 +94,7 @@ jobs:
               json.dump(results,f,ensure_ascii=False,indent=2)
           with open("output/sources.txt","w",encoding="utf-8") as f:
               for x in results:
-                  f.write(f"SOURCE: {x['title']}\\nURL: {x['url']}\\nFETCH_OK: {x['fetch_ok']} HTTP: {x.get('http_status','n/a')}\\nEXCERPT: {x['excerpt'] or x.get('error','No se pudo obtener contenido')}\\n\\n")
+                  f.write(f"SOURCE: {x['title']}\nURL: {x['url']}\nFETCH_OK: {x['fetch_ok']} HTTP: {x.get('http_status','n/a')}\nEXCERPT: {x['excerpt'] or x.get('error','No se pudo obtener contenido')}\n\n")
           PY
 
       - name: Ask REGI to analyze all source extracts
@@ -113,9 +113,9 @@ jobs:
           with open("output/request.json","w",encoding="utf-8") as f:
               json.dump({"provider":"gemini","message":prompt},f,ensure_ascii=False)
           PY
-          http_code=$(curl --silent --show-error --output output/response.json --write-out "%{http_code}" \\
-            --max-time 100 -X POST "https://regi-api.pelucglobal.workers.dev/api/ai/chat" \\
-            -H "Authorization: Bearer $REGI_OWNER_TOKEN" \\
+          http_code=$(curl --silent --show-error --output output/response.json --write-out "%{http_code}" \
+            --max-time 100 -X POST "https://regi-api.pelucglobal.workers.dev/api/ai/chat" \
+            -H "Authorization: Bearer $REGI_OWNER_TOKEN" \
             -H "Content-Type: application/json" --data-binary @output/request.json)
           echo "REGI API HTTP status: $http_code"
           test "$http_code" = "200" || { cat output/response.json; exit 1; }

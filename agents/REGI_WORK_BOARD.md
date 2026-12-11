@@ -81,7 +81,7 @@ REGI solo se considerará autónoma cuando exista un planificador activo y verif
 - [x] Seleccionar material oficial sobre agentes duraderos, Workflows, voz web, subtítulos y WhatsApp Business Platform.
 - [x] Documentar ruta de aprendizaje y aplicación a REGI.
 - [ ] Auditar el canal de texto actual de REGI y registrar funciones probadas.
-- [ ] Implementar voz en la vista previa: pulsar para hablar, transcripción editable, respuesta hablada y fallback de texto.
+- [x] Implementar transcripción de voz revisable antes de ejecutar órdenes en la vista previa; quedan pendientes la prueba en Android y la verificación de lectura hablada.
 - [ ] Diseñar contrato de tareas persistentes: crear, consultar, aprobar, cancelar y recuperar.
 - [ ] Diseñar cola, almacenamiento, auditoría y recuperación antes de crear recursos cloud.
 - [ ] Ejecutar QA real del piloto Aula Digital y preparar render gratuito de prueba.
@@ -96,5 +96,5 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Verificado que el ciclo de investigación Gemini está en modo manual (workflow_dispatch), sin programación automática; no ejecutar hasta confirmar tier y coste cero.
 - [x] Mejorada la voz de la vista previa: ahora transcribe la frase y espera a que el propietario revise y pulse «Enviar» antes de ejecutar el comando. Esto evita que un error de reconocimiento ejecute una orden local accidentalmente.
 - [ ] Probar micrófono, transcripción, botón Enviar y lectura de respuesta en el Android del propietario.
-- [ ] Confirmar que GitHub Pages ha publicado la última revisión de la vista previa; el código está guardado en el repositorio, pero aún no se ha probado desde el móvil.
+- [x] Confirmada la publicación de GitHub Pages: ejecución `48855837393` terminó con `success` el 2026-12-11 (UTC). La prueba funcional desde Android sigue pendiente.
 - [ ] No hay ejecución continua 24/7 ni agentes persistentes desplegados. El monitor de fuentes está programado cada seis horas; eso no equivale a REGI autónoma continua.

@@ -887,7 +887,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
 .regi-runtime-guard #regiErrorPill:not(.warning) .runtime-dot{background:#65d6a5}
 .regi-runtime-guard #regiErrorPill.warning .runtime-dot{background:#ff8c8c}
 .regi-runtime-guard .regi-error-detail{flex-basis:100%;padding:9px 11px;border:1px solid rgba(255,140,140,.35);border-radius:10px;background:rgba(40,18,28,.72);color:#ffdada;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
-</style>
+.regi-focus-panel{border:1px solid rgba(103,185,225,.3);background:linear-gradient(145deg,rgba(18,48,78,.94),rgba(12,28,52,.96))}.regi-focus-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.regi-focus-item{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1px solid rgba(139,177,208,.2);border-radius:16px;background:rgba(8,22,42,.48);min-width:0}.regi-focus-icon{display:grid;place-items:center;flex:0 0 34px;height:34px;border-radius:11px;background:rgba(101,177,221,.15);color:#9edbff;font-weight:800}.regi-focus-copy{min-width:0}.regi-focus-copy strong{display:block;color:#f1e5b7}.regi-focus-copy p{margin:6px 0 10px;color:#b9c9dc;font-size:.92rem;line-height:1.45}.regi-focus-item.attention{border-color:rgba(239,125,133,.48)}.regi-focus-item.attention .regi-focus-icon{background:rgba(239,125,133,.16);color:#ffabb0}.regi-focus-item.good{border-color:rgba(99,190,154,.4)}.regi-focus-item.good .regi-focus-icon{color:#8ce0b8;background:rgba(99,190,154,.14)}@media(max-width:620px){.regi-focus-grid{grid-template-columns:1fr}.regi-focus-item{padding:12px}.regi-focus-copy button{min-height:42px}}@media(prefers-reduced-motion:reduce){.regi-focus-panel *{scroll-behavior:auto!important;transition:none!important}}</style>
 </head>
 <body>
 <header class="regi-header"><div class="regi-mark regi-r-mark regi-peluc-lockup" aria-label="REGI y PELUC GLOBAL GROUP"><img class="peluc-original-emblem" alt="" loading="eager"><span class="regi-letter-r">R</span><i></i></div><div class="regi-brand"><div class="regi-eyebrow">PELUC GLOBAL GROUP <span>•</span> CENTRO DE OPERACIONES</div><h1>REGI <span class="regi-mobile">MOBILE</span></h1><p>Inteligencia y coordinación · <span>v0.8.35</span></p></div><div class="regi-status"><span class="regi-status-dot"></span> PROTOTIPO LOCAL</div></header>
@@ -915,6 +915,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
  <div class="overview-quick"><button class="primary" onclick="showView('tareas')">＋ Ver tareas</button><button class="secondary" onclick="showView('departamentos')">Ver departamentos</button><button class="secondary" onclick="showView('resultados')">Ver resultados</button></div>
 </div>
 
+<div class="card regi-focus-panel" id="regiFocusPanel"><div class="overview-heading"><div><span class="overview-kicker">CENTRO DE PRIORIDADES</span><h2>Qué necesita atención</h2><p class="muted">Sugerencias calculadas a partir de tus datos locales. No ejecutan acciones por sí solas.</p></div><span class="overview-pulse"><i></i> ACTUAL</span></div><div id="regiFocusItems" class="regi-focus-grid"><p class="muted">Calculando prioridades…</p></div></div>
 <div class="card"><h2>Plan de arranque de PELUC GLOBAL GROUP</h2><p class="muted">Prepara de una vez los dos departamentos prioritarios, sus objetivos y seis primeras tareas organizadas. Solo guarda un plan local: no publica, no contacta a nadie ni realiza gastos.</p><div class="actions"><button class="primary" onclick="prepareLaunchPlan()">Preparar plan de arranque</button></div><p id="launchPlanStatus" class="small">Pendiente. Puedes revisar y modificar cada tarea después de crear el plan.</p></div>
 <div class="card"><h2>REGI en tu móvil</h2><p class="muted">Puedes instalar REGI como aplicación web en Android cuando Chrome ofrezca la instalación. También estamos preparando el uso básico sin conexión después de cargar la aplicación.</p><div class="actions"><button id="installRegiBtn" class="primary" onclick="installRegiApp()" hidden>Instalar REGI</button><button class="secondary" onclick="checkPwaStatus()">Comprobar instalación y modo sin conexión</button></div><p id="pwaStatus" class="small">Comprobando compatibilidad del dispositivo…</p></div>
 <div class="card"><h2>Capacidades y conexiones</h2><div class="grid">
@@ -1805,6 +1806,22 @@ function resetProductionGate(){
  try{localStorage.setItem('regi_production_gate_v1',JSON.stringify(state));}catch(e){}
  renderProductionGate();
 }
+function updateRegiFocusPanel(){
+ const host=document.getElementById('regiFocusItems');if(!host)return;
+ const pending=tasks.filter(t=>taskStatusKey(t)==='pending');
+ const overdue=tasks.filter(t=>isTaskOverdue(t));
+ const unassigned=tasks.filter(t=>!String(t.department||t.departamento||'').trim());
+ const noDeptTasks=departments.filter(d=>{const n=String(d.name||d.nombre||'').trim().toLowerCase();return !tasks.some(t=>String(t.department||t.departamento||'').trim().toLowerCase()===n)});
+ const activeObjectives=objectives.filter(o=>(o.status||'Activo')==='Activo');
+ const items=[];
+ if(overdue.length)items.push({level:'attention',icon:'!',title:overdue.length+' tarea(s) atrasada(s)',detail:'Conviene revisar fechas y actualizar su estado.',view:'tareas',action:'Revisar tareas'});
+ if(unassigned.length)items.push({level:'review',icon:'↗',title:unassigned.length+' tarea(s) sin departamento',detail:'Asignarlas facilita el seguimiento por áreas.',view:'tareas',action:'Organizar tareas'});
+ if(!objectives.length)items.push({level:'review',icon:'◎',title:'Todavía no hay objetivos registrados',detail:'Define un resultado medible para orientar el trabajo.',view:'objetivos',action:'Crear objetivos'});
+ if(!departments.length)items.push({level:'review',icon:'⬡',title:'No hay departamentos registrados',detail:'Registra primero las áreas prioritarias.',view:'departamentos',action:'Ver departamentos'});
+ else if(noDeptTasks.length)items.push({level:'info',icon:'◇',title:noDeptTasks.length+' departamento(s) sin tareas',detail:'Puedes preparar tareas para las áreas que aún no tienen trabajo asignado.',view:'departamentos',action:'Ver departamentos'});
+ if(!items.length)items.push({level:'good',icon:'✓',title:'No hay alertas prioritarias detectadas',detail:pending.length+' tareas siguen pendientes o en proceso. Consulta el panel de tareas para continuar.',view:'tareas',action:'Abrir tareas'});
+ host.innerHTML=items.slice(0,4).map(x=>'<article class="regi-focus-item '+x.level+'"><span class="regi-focus-icon" aria-hidden="true">'+x.icon+'</span><div class="regi-focus-copy"><strong>'+esc(x.title)+'</strong><p>'+esc(x.detail)+'</p><button class="secondary" onclick="showView(\''+x.view+'\')">'+esc(x.action)+'</button></div></article>').join('');
+}
 function render(){
 ensureStarterKnowledge();
 refreshDeviceProfile();
@@ -1824,6 +1841,7 @@ setText('overviewOpenTasks',pending);
 setText('overviewDeptCount',departments.length+' / 42');
 setText('overviewAgentCount',agents.length);
 setText('overviewIdeaCount',ideas.length);
+updateRegiFocusPanel();
 setText('overviewTaskHeadline',tasks.length?(completed+' de '+tasks.length+' tareas completadas'):'Todavía no hay tareas');
 setText('overviewTaskSub',tasks.length?(pending+' tareas pendientes o en proceso'):'Añade una tarea para iniciar el seguimiento.');
 setText('overviewDeptProgress',Math.min(departments.length,42)+' de 42 departamentos');

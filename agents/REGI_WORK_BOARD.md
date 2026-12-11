@@ -112,8 +112,16 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 
 
 ### Refuerzo de seguridad de la cola local (11-12-2026)
-- [x] Validación del esquema al leer la cola: rechaza registros corruptos o estados desconocidos.
+- [x] Validación estricta del esquema al leer: campos, longitudes, fechas, estados, historial, identificadores únicos y coherencia de permisos.
 - [x] Manejo específico de almacenamiento lleno (`QuotaExceededError`), sin ocultar el error al usuario.
-- [x] Pruebas añadidas para aprobación rechazada, JSON corrupto y registros inválidos.
+- [x] Pruebas preparadas para aprobación rechazada, JSON corrupto, historial inválido, permisos incoherentes, IDs duplicados y cuota agotada.
 - [ ] Ejecutar las pruebas con Node.js; los archivos están guardados pero no se ha confirmado su ejecución.
-- [ ] Integrar el módulo nuevo con la interfaz de Tareas. La interfaz actual ya tiene una cola organizativa propia (`queueState`); el módulo versionado es todavía independiente y no debe confundirse con esa cola existente.
+- [ ] Integrar el módulo nuevo con la interfaz de Tareas. La interfaz actual ya tiene una cola organizativa propia (`queueState`); el módulo versionado sigue aislado para evitar duplicar o migrar datos sin una estrategia verificada.
+
+
+### Refuerzo de integridad de la cola (11-12-2026)
+- [x] El lector rechaza IDs duplicados, fechas inválidas, historiales vacíos o mal formados, campos fuera de límite y discrepancias entre tipo de tarea y autorización.
+- [x] Las tareas externas no pueden aparecer como iniciadas sin aprobación; una aprobación rechazada solo puede permanecer cancelada.
+- [x] Ampliadas las pruebas offline para cubrir historial corrupto, incoherencia de permisos, IDs duplicados y almacenamiento lleno.
+- [ ] Ejecutar el conjunto de pruebas en Node.js y comprobar el resultado real.
+- [ ] No conectar aún este módulo a la interfaz: la aplicación ya tiene su propio modelo de tareas y bitácora. Primero hay que decidir una migración sin pérdida ni duplicación.

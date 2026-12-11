@@ -19,6 +19,7 @@
 - [x] Corregir el orden de validación de subtítulos en el QA de Aula Digital.
 - [x] Restringir redirecciones del monitor a HTTPS en el mismo host de cada fuente.
 - [x] Registrar cuándo una página supera el límite de descarga de 700 KB.
+- [x] Añadir pruebas offline de extracción y redirecciones antes de cada ciclo programado.
 - [ ] Verificar una primera ejecución programada del monitor.
 - [ ] Ejecutar QA manual de Aula Digital y revisar el resultado.
 

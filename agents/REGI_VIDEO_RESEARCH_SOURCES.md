@@ -67,6 +67,24 @@ Estos son candidatos visibles en los canales oficiales al preparar esta lista. L
 - No usar Gemini ni otro modelo de pago para resumir. Si no hay un motor gratuito confirmado, dejar la ficha de vídeo pendiente de análisis humano.
 - La automatización debe poder ejecutarse manualmente y detenerse sin pérdida de datos.
 
-## Próximo paso técnico
+## Prototipo de monitor creado
 
-Comprobar el acceso a los feeds desde el runner, validar la política de minutos del repositorio y crear un informe audiovisual de solo lectura. No activar cron ni añadir secretos hasta completar esas comprobaciones.
+Archivo: [scripts/regi_video_monitor.py](../scripts/regi_video_monitor.py)
+
+- Consulta únicamente los tres identificadores de canal de la lista aprobada.
+- Usa Python estándar; no requiere paquetes, API key, cuenta ni llamada a un modelo de IA.
+- Solo lee metadatos públicos: ID, título, enlace, fecha y descripción disponible.
+- Limita cada respuesta a 1 MB y cada petición a 18 segundos.
+- Escribe un informe Markdown y un JSON; si un feed falla, registra el error y no intenta sortear el bloqueo.
+- Incluye una prueba local sin conexión: `python3 scripts/regi_video_monitor.py --self-test`.
+- Ejecución de consulta real: `python3 scripts/regi_video_monitor.py`.
+- No está conectado a un horario ni se ha ejecutado contra YouTube desde GitHub Actions.
+
+**Precaución sobre los feeds:** el endpoint público de YouTube no tiene una garantía de disponibilidad documentada de forma clara. Hay fuentes técnicas recientes que describen el formato Atom, pero también informes contradictorios sobre su disponibilidad. Por eso el monitor es de mejor esfuerzo y debe validar la respuesta antes de dar por buena una fuente. No usa proxies ni métodos alternativos para eludir errores.
+
+## Coste y automatización
+
+El repositorio está marcado como **público** en GitHub. La documentación oficial de GitHub indica que los runners estándar alojados por GitHub son gratuitos e ilimitados en repositorios públicos; el almacenamiento de artefactos tiene límites separados. Esto no hace gratuitas las llamadas a Gemini ni a otros proveedores externos.
+
+El workflow anterior de investigación sigue teniendo un horario cada seis horas y llama al Worker Gemini. No se ha cambiado ni ampliado en este paso. Antes de mantener esa llamada periódica hay que confirmar el nivel gratuito y la facturación de la clave Gemini; de lo contrario, no se puede garantizar el requisito de coste cero.
+

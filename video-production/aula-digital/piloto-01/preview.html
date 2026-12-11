@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aula Digital con REGI · Piloto 01 · Vista previa</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1523;--panel:#17263a;--ink:#f5f8fc;--muted:#c0ccda;--accent:#78e0c7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:20px}
+main{width:min(100%,1000px)}.kicker{color:var(--accent);font-weight:700;letter-spacing:.1em;text-transform:uppercase;font-size:.78rem}
+h1{font-size:clamp(1.4rem,3vw,2rem);margin:.35rem 0}.screen{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:20px;background:linear-gradient(135deg,#203d59,#285c68);display:grid;place-items:center;padding:8%;text-align:center;border:1px solid #40566d}
+.scene{position:absolute;inset:0;display:grid;place-items:center;padding:8%;opacity:0;transform:translateY(12px);transition:opacity .6s ease,transform .6s ease}
+.scene.active{opacity:1;transform:none}.scene h2{font-size:clamp(1.8rem,5.2vw,4.2rem);line-height:1.08;max-width:16ch;margin:0;text-wrap:balance}
+.scene p{font-size:clamp(1rem,2.1vw,1.4rem);color:#e1f3f2;margin:1.1rem 0 0}
+.scene:nth-child(2){background:linear-gradient(135deg,#3b315e,#285d68)}.scene:nth-child(3){background:linear-gradient(135deg,#51422c,#315b54)}
+.orb{position:absolute;width:18vw;height:18vw;max-width:150px;max-height:150px;border:2px solid #a6f1dc88;border-radius:50%;right:9%;top:12%;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translate(-12px,15px) scale(1.08)}}
+.controls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:999px;padding:11px 18px;font:inherit;font-weight:700;background:var(--accent);color:#10202a}
+button.secondary{background:#263950;color:var(--ink);border:1px solid #52677e}
+#time{font-variant-numeric:tabular-nums;color:var(--muted);margin-left:auto}
+.track{height:7px;background:#263950;border-radius:9px;overflow:hidden;margin-top:12px}.progress{height:100%;width:0;background:var(--accent)}
+.caption{min-height:3.2em;margin:15px 0 0;padding:13px 16px;text-align:center;background:var(--panel);border-radius:12px;font-size:clamp(1rem,2vw,1.25rem)}
+.note{color:var(--muted);font-size:.9rem;margin-top:16px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head>
+<body><main>
+<div class="kicker">PELUC GLOBAL GROUP · Aula Digital con REGI</div>
+<h1>Piloto 01 · ¿Qué es la inteligencia artificial?</h1>
+<div class="screen" aria-label="Vista previa animada de tres escenas">
+<section class="scene active"><div class="orb"></div><div><h2>¿Qué es la inteligencia artificial?</h2><p>Una tecnología que puede ayudarnos a aprender y crear.</p></div></section>
+<section class="scene"><div><h2>Aprender · Crear · Organizar</h2><p>Resumir un tema. Ordenar las tareas de un proyecto.</p></div></section>
+<section class="scene"><div><h2>La IA ayuda. Tu criterio decide.</h2><p>Comprueba · Protege tus datos · Decide</p></div></section>
+</div>
+<div class="track" aria-hidden="true"><div class="progress" id="progress"></div></div>
+<div class="caption" id="caption" aria-live="polite">¿Qué es la inteligencia artificial?</div>
+<div class="controls"><button id="play">Reproducir vista previa</button><button class="secondary" id="reset">Volver al inicio</button><span id="time">00:00 / 00:48</span></div>
+<p class="note">Prototipo visual original ejecutado en el navegador. No contiene audio ni genera un MP4. Es una vista previa editorial, pendiente de revisión del propietario.</p>
+</main>
+<script>
+(()=>{const duration=48;const scenes=[...document.querySelectorAll('.scene')];const caption=document.querySelector('#caption');const progress=document.querySelector('#progress');const time=document.querySelector('#time');const play=document.querySelector('#play');const cues=[{t:0,s:0,c:'¿Qué es la inteligencia artificial?'},{t:4,s:0,c:'Sistemas que realizan tareas que requieren capacidades inteligentes.'},{t:12,s:1,c:'Puede ayudarte a resumir un tema para estudiar.'},{t:20,s:1,c:'También puede organizar las tareas de un proyecto.'},{t:30,s:2,c:'La inteligencia artificial también puede equivocarse.'},{t:39,s:2,c:'Comprueba la información y protege tus datos.'},{t:43,s:2,c:'Úsala como apoyo, no como sustituto de tu criterio.'}];let elapsed=0,started=0,raf=0,running=false;function render(){const cue=[...cues].reverse().find(x=>elapsed>=x.t)||cues[0];scenes.forEach((s,i)=>s.classList.toggle('active',i===cue.s));caption.textContent=cue.c;progress.style.width=(elapsed/duration*100)+'%';time.textContent='00:'+String(Math.floor(elapsed)).padStart(2,'0')+' / 00:48'}function stop(){running=false;cancelAnimationFrame(raf);play.textContent='Reproducir vista previa'}function tick(now){if(!running)return;elapsed=Math.min(duration,(now-started)/1000);render();if(elapsed>=duration){stop();return}raf=requestAnimationFrame(tick)}play.addEventListener('click',()=>{if(running){stop();return}if(elapsed>=duration)elapsed=0;running=true;started=performance.now()-elapsed*1000;play.textContent='Pausar';raf=requestAnimationFrame(tick)});document.querySelector('#reset').addEventListener('click',()=>{stop();elapsed=0;render()});render()})();
+</script></body></html>

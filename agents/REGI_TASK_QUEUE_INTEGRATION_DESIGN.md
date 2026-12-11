@@ -1,0 +1,39 @@
+# REGI Task Queue Integration Design
+
+Date: 2026-12-11
+Status: design only; no migration or UI integration performed.
+
+## Current architecture confirmed
+
+- The preview UI stores its task records under `peluc_jarvis_tasks_v03` (the `KEYS.tasks` entry in `preview/v0835/index.html`).
+- The UI task record includes fields such as `id`, `text`, `department`, `agent`, `priority`, `status`, `steps`, `successCriteria`, `evidence`, `dueDate`, `objectiveId`, `createdAt`, `updatedAt`, and `statusHistory`.
+- Its existing local queue uses `queueState` values `ready`, `paused`, and `cancelled`, plus `queueUpdatedAt` and `executionLog`.
+- The separate module `regi-task-queue.js` stores a second task list under `regi_task_queue_v1`, with a stricter execution-state model.
+
+## Main risk
+
+Connecting both stores as independent task sources would create duplicate tasks and inconsistent status. A bulk migration could also lose UI-only fields, alter task order, or accidentally treat an old task as externally approved.
+
+## Safe integration direction
+
+1. Keep `peluc_jarvis_tasks_v03` as the sole source of truth for task content until a tested migration is designed.
+2. Do not copy all UI tasks into `regi_task_queue_v1` automatically.
+3. Treat legacy tasks as planning records only. Never infer approval from `queueState: "ready"`; it only means locally prepared.
+4. If a future adapter is added, map task identity and metadata without discarding existing fields. Preserve `steps`, `successCriteria`, `evidence`, `dueDate`, `objectiveId`, `statusHistory`, and `executionLog`.
+5. Require an explicit owner action for every external action. A legacy task must default to internal/planning-only unless the owner explicitly classifies and approves it.
+6. Make migration idempotent, produce a preview/count of records before writing, back up both stores, and support rollback.
+7. Do not add a background executor. The queue is an organizer until a separately reviewed, authorized execution service exists.
+
+## Acceptance checks before implementation
+
+- Existing task count and IDs are unchanged after adapter initialization.
+- No task is duplicated when initialization runs more than once.
+- All existing UI fields survive a round-trip.
+- `ready` never becomes an execution approval.
+- External work cannot be claimed without explicit approval.
+- Storage failure leaves the original task data intact.
+- Tests cover empty, populated, malformed, quota-full, and rollback cases.
+
+## Current outcome
+
+No migration, data write, UI change, background execution, or external action was performed as part of this design note.

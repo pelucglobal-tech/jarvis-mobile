@@ -130,3 +130,11 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [ ] No conectar aún este módulo a la interfaz: la aplicación ya tiene su propio modelo de tareas y bitácora. Primero hay que decidir una migración sin pérdida ni duplicación.
 
 - [x] Añadidas pruebas para JSON corrupto con código esperado y almacenamiento de solo lectura/no disponible.
+
+
+### Diseño de integración de la cola (11-12-2026)
+- [x] Inspeccionado el esquema real de tareas de la vista previa: almacén principal `peluc_jarvis_tasks_v03`, con pasos, criterios de éxito, evidencias, vencimiento, objetivo e historial.
+- [x] Confirmado que la interfaz ya mantiene `queueState` y `executionLog`; la cola nueva `regi_task_queue_v1` es un segundo almacén independiente.
+- [x] Documentada una estrategia segura para evitar duplicados, pérdida de campos y confundir «preparada» con «aprobada»: `agents/REGI_TASK_QUEUE_INTEGRATION_DESIGN.md`.
+- [ ] Diseñar y probar un adaptador idempotente antes de cualquier migración o cambio en la interfaz.
+- [ ] No iniciar migración, ejecución en segundo plano ni acciones externas sin aprobación expresa y pruebas de recuperación.

@@ -10,9 +10,8 @@
 | Política de memoria y continuidad | DOCUMENTADO | Probar copia/restauración en la vista previa |
 | Ciclo Gemini | MANUAL, NO EJECUTADO | No ejecutar hasta confirmar coste cero y autorización |
 | Investigación de metadatos de vídeo | MANUAL, NO EJECUTADA | Ejecutar workflow manual y revisar artefacto |
-| Recopilación de fuentes públicas sin IA | SCRIPT + WORKFLOW MANUAL PREPARADOS | Ejecutar manualmente y revisar informe; horario pendiente de aprobación |
+| Recopilación de fuentes públicas sin IA | PROGRAMADA CADA 6 HORAS (UTC) | Revisar la primera ejecución y el informe generado |
 | QA de Aula Digital | MANUAL, NO EJECUTADO | Ejecutar workflow manual |
-| Trabajo programado sin IA | NO ACTIVADO | Requiere aprobación expresa para reactivar horarios |
 | Sincronización entre dispositivos | NO DISPONIBLE | Diseñar backend y seguridad antes de crear recursos |
 | Agentes autónomos persistentes | NO IMPLEMENTADOS | Diseñar cola, asignación, aislamiento y auditoría |
 

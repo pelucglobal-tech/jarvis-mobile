@@ -1,7 +1,7 @@
 # REGI Task Queue Integration Design
 
 Date: 2026-12-11
-Status: design only; no migration or UI integration performed.
+Status: initial manual-link integration implemented in preview; bulk migration and execution remain disabled.
 
 ## Current architecture confirmed
 
@@ -36,4 +36,4 @@ Connecting both stores as independent task sources would create duplicate tasks 
 
 ## Current outcome
 
-No migration, data write, UI change, background execution, or external action was performed as part of this design note.
+An explicit per-task link action and a read-only supervised queue panel have now been added to the preview. The original task store remains the sole source of truth for task content; no bulk migration or task rewrite occurs. Duplicate source IDs are rejected. The queue module is loaded before the preview app script. An automated Node.js test workflow has been added, but its first run has not yet been confirmed. No background executor or external action was added. Android visual testing remains pending.

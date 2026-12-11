@@ -14,6 +14,11 @@ const storage = memoryStorage();
 const queue = createQueue(storage);
 const internal = queue.add({ title: "Revisar subtítulos", department: "Aula Digital" });
 assert.equal(queue.list().length, 1);
+const linked = queue.add({ title: "Revisar piloto", sourceTaskId: "legacy-123", sourceStatus: "Pendiente", priority: "Alta" });
+assert.equal(queue.findBySourceTaskId("legacy-123").id, linked.id);
+assert.throws(() => queue.add({ title: "Duplicada", sourceTaskId: "legacy-123" }), /source_task_already_queued/);
+assert.throws(() => queue.add({ title: "Inválida", scope: "unknown" }), /scope_invalid/);
+assert.throws(() => queue.add({ title: 42 }), /title_invalid/);
 assert.equal(queue.claimNext().status, "in_progress");
 assert.equal(queue.updateStatus(internal.id, "completed").status, "completed");
 

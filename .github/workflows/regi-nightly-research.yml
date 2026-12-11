@@ -5,7 +5,7 @@ on:
     paths:
       - ".github/workflows/regi-nightly-research.yml"
   schedule:
-    - cron: "0 */6 * * *"
+    - cron: "23 */6 * * *"
   workflow_dispatch:
 
 permissions:

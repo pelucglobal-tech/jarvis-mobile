@@ -247,17 +247,16 @@ export default {
 
     if (url.pathname === "/api/ai/status") {
       if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+      if (!authorized(request, env)) {
+        return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
+      }
       return json({
         ok: true,
-        ownerAuthenticationConfigured: configured(env, "REGI_OWNER_TOKEN"),
+        ownerAuthenticationConfigured: true,
         providers: {
-          openai: configured(env, "OPENAI_API_KEY"),
           gemini: configured(env, "GEMINI_API_KEY"),
-          claude: configured(env, "ANTHROPIC_API_KEY"),
-          openrouter: configured(env, "OPENROUTER_API_KEY"),
-          scholarai: configured(env, "SCHOLARAI_API_KEY"),
         },
-        note: "El estado indica si hay una clave configurada, no prueba que sea válida.",
+        note: "Solo se informa del proveedor permitido; la configuración no garantiza cuota ni disponibilidad.",
       }, 200, origin);
     }
 

@@ -31,6 +31,13 @@
 - [x] Guardar informe inicial con fuentes, mínimos de pago, comisiones y limitaciones.
 - [ ] Revisar vacantes individuales y disponibilidad de cuenta solo cuando el propietario lo autorice.
 
+## Prioridad 1C — Altas y oportunidades online
+- [x] Recuperar que OneForma ya tiene cuenta; evitar duplicados.
+- [x] Comparar Prolific, Clickworker, RWS y Outlier con requisitos reales para España y español.
+- [x] Documentar pasos de alta, verificaciones y límites de privacidad.
+- [ ] El propietario debe completar identidad, teléfono, datos fiscales y aceptaciones personales cuando decida registrarse.
+- [ ] No enviar solicitudes, aceptar NDA/contratos ni declarar disponibilidad o capacidad de facturación sin confirmación específica.
+
 ## Prioridad 2 — Aula Digital con REGI
 - [x] Guion, storyboard y locución borrador.
 - [x] Vista previa de tres escenas.

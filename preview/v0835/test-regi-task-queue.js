@@ -18,7 +18,7 @@ assert.equal(queue.claimNext().status, "in_progress");
 assert.equal(queue.updateStatus(internal.id, "completed").status, "completed");
 
 const external = queue.add({ title: "Enviar mensaje", scope: "external" });
-assert.throws(() => queue.claimNext(), /owner_approval_required|transition_not_allowed/);
+assert.equal(queue.claimNext(), null);
 assert.equal(queue.list().find(task => task.id === external.id).status, "queued");
 assert.equal(queue.setApproval(external.id, "approved").approval, "approved");
 assert.equal(queue.claimNext().id, external.id);

@@ -105,6 +105,13 @@ def main() -> int:
     except (OSError, ValueError) as exc:
         errors.append(f"SRT: {exc}")
 
+    else:
+        if len(cues) != 10:
+            errors.append("Expected ten timed subtitle cues")
+        for _, _, caption_text in cues:
+            if caption_text not in source:
+                errors.append(f"Preview is missing subtitle text: {caption_text}")
+
     if errors:
         for error in errors:
             print(f"FAIL: {error}")

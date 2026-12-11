@@ -93,6 +93,11 @@ def main() -> int:
         errors.append("Play control label is missing")
     if "No contiene audio ni genera un MP4" not in source:
         errors.append("Preview must disclose that it is not an MP4/audio render")
+    if len(cues) != 10:
+        errors.append("Expected ten timed subtitle cues")
+    for _, _, caption_text in cues:
+        if caption_text not in source:
+            errors.append(f"Preview is missing subtitle text: {caption_text}")
 
     try:
         cues = parse_srt(SRT)

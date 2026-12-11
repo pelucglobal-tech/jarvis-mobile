@@ -71,7 +71,7 @@ def parse_srt(path: Path) -> list[tuple[int, int, str]]:
 
 def parse_preview_cues(source: str) -> list[tuple[int, int, str]]:
     """Read the lightweight cue objects embedded in the preview JavaScript."""
-    pattern = re.compile(r"\\{t:(\\d+),s:(\\d+),c:'((?:\\\\.|[^'])*)'\\}")
+    pattern = re.compile(r"\{t:(\d+),s:(\d+),c:'((?:\\.|[^'])*)'\}")
     matches = pattern.findall(source)
     cues: list[tuple[int, int, str]] = []
     for timestamp, scene, caption in matches:
@@ -113,7 +113,8 @@ def main() -> int:
         if len(cues) != 10:
             errors.append("Expected ten timed subtitle cues")
         preview_cues = parse_preview_cues(source)
-        expected_cues = [(start // 1000, index // 5, caption) for index, (start, _, caption) in enumerate(cues)]
+        expected_scenes = [0, 0, 0, 1, 1, 1, 1, 2, 2, 2]
+        expected_cues = [(start // 1000, expected_scenes[index], caption) for index, (start, _, caption) in enumerate(cues)]
         if len(preview_cues) != len(cues):
             errors.append(
                 f"Expected {len(cues)} preview cue objects; found {len(preview_cues)}"

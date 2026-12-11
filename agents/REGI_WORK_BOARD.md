@@ -123,7 +123,10 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] El lector rechaza IDs duplicados, fechas inválidas, historiales vacíos o mal formados, campos fuera de límite y discrepancias entre tipo de tarea y autorización.
 - [x] Las tareas externas no pueden aparecer como iniciadas sin aprobación; una aprobación rechazada solo puede permanecer cancelada.
 - [x] Historial limitado a los últimos 100 eventos por tarea para evitar crecimiento indefinido del almacenamiento.
+- [x] Errores de lectura normalizados: JSON corrupto y almacenamiento inaccesible se identifican con códigos claros, sin exponer errores internos del navegador.
 - [x] Ampliadas las pruebas offline para cubrir historial corrupto, incoherencia de permisos, IDs duplicados y almacenamiento lleno.
 - [ ] Ejecutar el conjunto de pruebas en Node.js y comprobar el resultado real.
 - [ ] Confirmar publicación de los últimos cambios en Pages; la consulta de ejecuciones por commit no devolvió una ejecución asociada.
 - [ ] No conectar aún este módulo a la interfaz: la aplicación ya tiene su propio modelo de tareas y bitácora. Primero hay que decidir una migración sin pérdida ni duplicación.
+
+- [x] Añadidas pruebas para JSON corrupto con código esperado y almacenamiento de solo lectura/no disponible.

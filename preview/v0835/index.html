@@ -881,6 +881,12 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
 .regi-launcher-count{color:#91aac4;font-size:10px;margin:0 0 8px}
 .regi-launcher-empty{padding:12px;border:1px dashed #49627c;border-radius:11px;color:#b9c9d9;font-size:12px;text-align:center}
 .regi-launcher-link:focus-visible,.regi-launcher-search:focus-within{outline:2px solid #8bd0ff;outline-offset:2px}
+
+/* REGI Runtime Status v3 styling */
+.regi-runtime-guard #regiErrorPill{appearance:none;-webkit-appearance:none;color:inherit;font:inherit;cursor:pointer}
+.regi-runtime-guard #regiErrorPill:not(.warning) .runtime-dot{background:#65d6a5}
+.regi-runtime-guard #regiErrorPill.warning .runtime-dot{background:#ff8c8c}
+.regi-runtime-guard .regi-error-detail{flex-basis:100%;padding:9px 11px;border:1px solid rgba(255,140,140,.35);border-radius:10px;background:rgba(40,18,28,.72);color:#ffdada;white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px}
 </style>
 </head>
 <body>
@@ -1976,8 +1982,30 @@ regiRecommendAI();
 })();
 
 
-/* REGI Network Status v1: indicador discreto de conexión */
-(function(){const h=document.querySelector('header');if(!h)return;const g=document.createElement('div');g.id='regiRuntimeGuard';g.className='regi-runtime-guard';g.innerHTML='<span class="runtime-pill" id="regiNetworkPill"><i class="runtime-dot"></i><span id="regiNetworkText">Comprobando conexión…</span></span>';h.appendChild(g);const u=()=>{const on=navigator.onLine!==false,p=document.getElementById('regiNetworkPill'),t=document.getElementById('regiNetworkText');if(p)p.classList.toggle('offline',!on);if(t)t.textContent=on?'Conexión disponible':'Sin conexión · modo local'};window.addEventListener('online',u);window.addEventListener('offline',u);u()})();
+/* REGI Runtime Status v3: estado verde en reposo y aviso rojo solo ante errores reales */
+(function initRegiRuntimeStatus(){
+ const header=document.querySelector('header');if(!header)return;
+ const guard=document.createElement('div');guard.id='regiRuntimeGuard';guard.className='regi-runtime-guard';
+ guard.innerHTML='<span class="runtime-pill" id="regiNetworkPill"><i class="runtime-dot"></i><span id="regiNetworkText">Comprobando conexión…</span></span><button type="button" class="runtime-pill" id="regiErrorPill" aria-expanded="false" aria-controls="regiErrorDetail"><i class="runtime-dot"></i><span id="regiErrorText">Sin errores registrados en esta sesión</span></button><div id="regiErrorDetail" hidden class="regi-error-detail"></div>';
+ header.appendChild(guard);
+ const setNetwork=()=>{const online=navigator.onLine!==false,p=document.getElementById('regiNetworkPill'),t=document.getElementById('regiNetworkText');if(p)p.classList.toggle('offline',!online);if(t)t.textContent=online?'Conexión disponible':'Sin conexión · modo local'};
+ let errors=0,lastKey='',lastAt=0;
+ const report=(kind,message,source)=>{
+  const now=Date.now(),safe=String(message||'Error sin detalle').replace(/[\\r\\n]+/g,' ').slice(0,220),where=String(source||'').replace(/[\\r\\n]+/g,' ').slice(0,180),key=kind+':'+safe+':'+where;
+  if(key===lastKey&&now-lastAt<5000)return;lastKey=key;lastAt=now;errors++;
+  const pill=document.getElementById('regiErrorPill'),label=document.getElementById('regiErrorText'),detail=document.getElementById('regiErrorDetail');
+  if(pill){pill.classList.add('warning');pill.setAttribute('aria-expanded','false')}
+  if(label)label.textContent=errors+' aviso(s) técnico(s) · Ver detalle';
+  if(detail){detail.textContent=kind+': '+safe+(where?'\\nOrigen: '+where:'');detail.hidden=true}
+  try{if(typeof log==='function')log('Aviso técnico de REGI',kind+': '+safe+(where?' · '+where:''))}catch(e){}
+ };
+ const pill=document.getElementById('regiErrorPill'),detail=document.getElementById('regiErrorDetail');
+ pill.addEventListener('click',()=>{detail.hidden=!detail.hidden;pill.setAttribute('aria-expanded',String(!detail.hidden))});
+ window.addEventListener('online',setNetwork);window.addEventListener('offline',setNetwork);
+ window.addEventListener('error',event=>{if(event.target&&event.target!==window)return;const source=event.filename?event.filename.split('/').pop()+':'+event.lineno+':'+event.colno:'';report('JavaScript',event.message||'Error de ejecución',source)});
+ window.addEventListener('unhandledrejection',event=>{const reason=event.reason,name=reason&&reason.name?String(reason.name):'';if(name==='AbortError')return;const msg=reason&&reason.message?reason.message:String(reason||'Rechazo sin detalle'),source=reason&&reason.stack?String(reason.stack).split('\\n').slice(0,2).join(' '):name;report('Promesa',msg,source)});
+ setNetwork();
+})();
 
 
 /* REGI Unified Workspace v1: consistent module identity and one-tap navigation */

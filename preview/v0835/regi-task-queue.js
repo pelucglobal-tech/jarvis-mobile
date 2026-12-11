@@ -23,14 +23,30 @@
       if (!data || data.version !== 1 || !Array.isArray(data.tasks) || data.tasks.length > MAX_TASKS) {
         throw new Error("queue_data_invalid");
       }
-      const valid = data.tasks.every(task =>
-        task && typeof task.id === "string" && typeof task.title === "string" &&
-        STATUSES.includes(task.status) && typeof task.createdAt === "string" &&
-        typeof task.updatedAt === "string" && Array.isArray(task.history) &&
-        typeof task.requiresApproval === "boolean" &&
-        (task.approval === "pending" || task.approval === "approved" ||
-         task.approval === "rejected" || task.approval === "not_required")
-      );
+      const seenIds = new Set();
+      const valid = data.tasks.every(task => {
+        if (!task || typeof task.id !== "string" || !task.id || task.id.length > 100 ||
+            seenIds.has(task.id) || typeof task.title !== "string" || !task.title.trim() ||
+            task.title.length > 120 || typeof task.description !== "string" ||
+            task.description.length > 1000 || typeof task.department !== "string" ||
+            task.department.length > 80 || !["internal", "external"].includes(task.scope) ||
+            !STATUSES.includes(task.status) || typeof task.createdAt !== "string" ||
+            Number.isNaN(Date.parse(task.createdAt)) || typeof task.updatedAt !== "string" ||
+            Number.isNaN(Date.parse(task.updatedAt)) || typeof task.requiresApproval !== "boolean" ||
+            !Array.isArray(task.history) || task.history.length < 1 || task.history.length > 100 ||
+            !task.history.every(entry => entry && typeof entry.at === "string" &&
+              !Number.isNaN(Date.parse(entry.at)) && typeof entry.event === "string" &&
+              entry.event.length > 0 && entry.event.length <= 80)) return false;
+        seenIds.add(task.id);
+        const external = task.scope === "external";
+        if (task.requiresApproval !== external) return false;
+        if (external) {
+          if (!["pending", "approved", "rejected"].includes(task.approval)) return false;
+          if (task.status === "in_progress" && task.approval !== "approved") return false;
+          if (task.approval === "rejected" && task.status !== "cancelled") return false;
+        } else if (task.approval !== "not_required") return false;
+        return true;
+      });
       if (!valid) throw new Error("queue_data_invalid");
       return data;
     }

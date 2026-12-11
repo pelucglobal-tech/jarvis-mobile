@@ -21,6 +21,7 @@
 - [x] Restringir redirecciones del monitor a HTTPS en el mismo host de cada fuente.
 - [x] Registrar cuándo una página supera el límite de descarga de 700 KB.
 - [x] Añadir pruebas offline de extracción y redirecciones antes de cada ciclo programado.
+- [x] Añadir seis pruebas unitarias offline al QA de Aula Digital y ejecutarlas antes del validador estático.
 - [ ] Verificar una primera ejecución programada del monitor.
 - [ ] Ejecutar QA manual de Aula Digital y revisar el resultado.
 
@@ -29,6 +30,7 @@
 - [x] Vista previa de tres escenas.
 - [x] Diez subtítulos sincronizados con la vista previa.
 - [x] Script QA y workflow manual.
+- [x] Seis pruebas unitarias offline para el parser SRT y la sincronización de subtítulos.
 - [ ] Ejecutar QA y revisar artefacto.
 - [ ] Revisar el guion con el propietario.
 - [ ] Preparar entorno local gratuito y producir MP4 de prueba.

@@ -41,12 +41,16 @@ class SameHostHTTPSRedirectHandler(HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
         previous = urlparse(req.full_url)
         target = urlparse(newurl)
+        try:
+            target_port = target.port
+        except ValueError:
+            return None
         if (
             target.scheme != "https"
             or target.hostname != previous.hostname
             or target.username is not None
             or target.password is not None
-            or target.port not in (None, 443)
+            or target_port not in (None, 443)
         ):
             return None
         return super().redirect_request(req, fp, code, msg, headers, newurl)

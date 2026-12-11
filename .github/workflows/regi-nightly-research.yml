@@ -1,9 +1,6 @@
 name: REGI - Autonomous Research Cycle
 
 on:
-  push:
-    paths:
-      - ".github/workflows/regi-nightly-research.yml"
   workflow_dispatch:
 
 permissions:

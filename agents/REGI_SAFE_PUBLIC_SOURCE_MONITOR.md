@@ -6,6 +6,7 @@
 - Extrae fragmentos breves con términos relacionados con país, idioma, elegibilidad, proyectos y pagos.
 - Guarda un informe Markdown y un JSON con URL, fecha, resultado y extracto.
 - Limita cada descarga a 700 KB y cada conexión a 15 segundos.
+- Ejecuta primero pruebas offline de extracción y redirecciones; si fallan, no inicia la recopilación web.
 - Registra si una respuesta fue truncada por el límite de tamaño.
 
 ## Qué no hace
@@ -17,7 +18,8 @@
 
 ## Ejecución
 Workflow: `.github/workflows/regi-safe-public-source-research.yml`  
-Script: `scripts/regi_safe_source_research.py`
+Script: `scripts/regi_safe_source_research.py`  
+Pruebas offline: `scripts/test_regi_safe_source_research.py`
 
 El workflow conserva `workflow_dispatch` y añade el horario `23 */6 * * *` (cada seis horas, UTC). La activación fue autorizada expresamente por el propietario. GitHub Actions puede retrasar el inicio de ejecuciones programadas; el horario no garantiza el minuto exacto. La modificación del horario no ejecutó manualmente el workflow ni verificó todavía una primera recopilación.
 

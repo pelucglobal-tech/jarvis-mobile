@@ -26,4 +26,19 @@ assert.throws(() => queue.updateStatus(external.id, "queued"), /transition_not_a
 
 assert.equal(storage.getItem(storageKey) !== null, true);
 assert.equal(maxTasks, 100);
+
+const rejectedStorage = memoryStorage();
+const rejectedQueue = createQueue(rejectedStorage);
+const rejected = rejectedQueue.add({ title: "Publicar contenido", scope: "external" });
+assert.equal(rejectedQueue.setApproval(rejected.id, "rejected").status, "cancelled");
+assert.equal(rejectedQueue.claimNext(), null);
+
+const corruptStorage = memoryStorage();
+corruptStorage.setItem(storageKey, "{not-json");
+assert.throws(() => createQueue(corruptStorage).list());
+
+const invalidStorage = memoryStorage();
+invalidStorage.setItem(storageKey, JSON.stringify({ version: 1, tasks: [{ id: "x", title: "x", status: "unknown" }] }));
+assert.throws(() => createQueue(invalidStorage).list(), /queue_data_invalid/);
+
 console.log("REGI task queue: all checks passed");

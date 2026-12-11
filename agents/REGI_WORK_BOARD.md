@@ -98,3 +98,14 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [ ] Probar micrófono, transcripción, botón Enviar y lectura de respuesta en el Android del propietario.
 - [x] Confirmada la publicación de GitHub Pages: ejecución `48855837393` terminó con `success` el 2026-12-11 (UTC). La prueba funcional desde Android sigue pendiente.
 - [ ] No hay ejecución continua 24/7 ni agentes persistentes desplegados. El monitor de fuentes está programado cada seis horas; eso no equivale a REGI autónoma continua.
+
+
+## Cola local de tareas — primera implementación
+- [x] Añadido módulo aislado `preview/v0835/regi-task-queue.js`: persistencia local versionada en el navegador, límite de 100 tareas, historial por tarea y estados controlados.
+- [x] Separadas las tareas internas de las externas; las externas quedan bloqueadas hasta una decisión expresa del propietario.
+- [x] Añadidas pruebas offline en `preview/v0835/test-regi-task-queue.js` para alta, persistencia, transiciones y puerta de aprobación.
+- [ ] Ejecutar las pruebas en un entorno Node compatible y revisar el resultado.
+- [ ] Integrar el módulo en la interfaz de la vista previa tras completar pruebas y revisar compatibilidad móvil.
+- [ ] Diseñar exportación/importación de la cola y recuperación; por ahora los datos quedan solo en el almacenamiento local de ese navegador/dispositivo.
+
+**Límites de esta entrega:** el módulo no ejecuta tareas, no llama a IA, no sincroniza dispositivos y no modifica el `index.html` raíz ni el Worker. Es una primera pieza de infraestructura, no un agente 24/7.

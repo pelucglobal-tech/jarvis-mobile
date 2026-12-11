@@ -110,6 +110,7 @@
       task.status = nextStatus;
       task.updatedAt = now;
       task.history.push({ at: now, event: "status:" + nextStatus });
+      task.history = task.history.slice(-100);
       write(data);
       return task;
     }
@@ -125,6 +126,7 @@
       if (decision === "rejected") task.status = "cancelled";
       task.updatedAt = now;
       task.history.push({ at: now, event: "approval:" + decision });
+      task.history = task.history.slice(-100);
       write(data);
       return task;
     }

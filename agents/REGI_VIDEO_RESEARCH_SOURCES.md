@@ -88,3 +88,16 @@ El repositorio está marcado como **público** en GitHub. La documentación ofic
 
 El workflow anterior de investigación sigue teniendo un horario cada seis horas y llama al Worker Gemini. No se ha cambiado ni ampliado en este paso. Antes de mantener esa llamada periódica hay que confirmar el nivel gratuito y la facturación de la clave Gemini; de lo contrario, no se puede garantizar el requisito de coste cero.
 
+
+
+## Ejecución manual disponible
+
+Se ha añadido el workflow `.github/workflows/regi-video-feed-monitor.yml`, visible en [GitHub Actions](https://github.com/pelucglobal-tech/jarvis-mobile/actions/workflows/regi-video-feed-monitor.yml).
+
+- Solo se ejecuta cuando el propietario lo inicia manualmente (`workflow_dispatch`).
+- Comprueba primero el parser sin conexión y después consulta los tres feeds aprobados.
+- No usa claves, secretos, Gemini, servicios de terceros de pago ni programación recurrente.
+- Conserva el informe como artefacto durante siete días.
+- Si un feed falla, deja constancia del error; no utiliza proxies ni intenta eludir restricciones.
+
+La ejecución real todavía no se ha lanzado. El monitor no se considera operativo hasta que una ejecución manual termine correctamente y se inspeccione el artefacto.

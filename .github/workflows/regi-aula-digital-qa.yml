@@ -22,5 +22,7 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Run offline unit tests
+        run: python scripts/test_validate_aula_digital_pilot.py
       - name: Run dependency-free checks
         run: python scripts/validate_aula_digital_pilot.py

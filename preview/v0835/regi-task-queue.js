@@ -20,15 +20,31 @@
       const raw = store.getItem(STORAGE_KEY);
       if (!raw) return { version: 1, tasks: [] };
       const data = JSON.parse(raw);
-      if (!data || data.version !== 1 || !Array.isArray(data.tasks)) {
+      if (!data || data.version !== 1 || !Array.isArray(data.tasks) || data.tasks.length > MAX_TASKS) {
         throw new Error("queue_data_invalid");
       }
+      const valid = data.tasks.every(task =>
+        task && typeof task.id === "string" && typeof task.title === "string" &&
+        STATUSES.includes(task.status) && typeof task.createdAt === "string" &&
+        typeof task.updatedAt === "string" && Array.isArray(task.history) &&
+        typeof task.requiresApproval === "boolean" &&
+        (task.approval === "pending" || task.approval === "approved" ||
+         task.approval === "rejected" || task.approval === "not_required")
+      );
+      if (!valid) throw new Error("queue_data_invalid");
       return data;
     }
 
     function write(data) {
       if (data.tasks.length > MAX_TASKS) throw new Error("queue_limit_reached");
-      store.setItem(STORAGE_KEY, JSON.stringify(data));
+      try {
+        store.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (error) {
+        if (error && (error.name === "QuotaExceededError" || error.code === 22)) {
+          throw new Error("queue_storage_full");
+        }
+        throw error;
+      }
     }
 
     function cleanText(value, max) {

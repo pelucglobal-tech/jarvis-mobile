@@ -11,7 +11,9 @@ Fecha de actualización: 2026-12-11
 5. La presencia de `GEMINI_API_KEY` no demuestra que el proyecto esté en nivel gratuito, que tenga cuota disponible o que no exista facturación.
 6. El workflow `.github/workflows/regi-video-feed-monitor.yml` está configurado para ejecución manual, consulta solo metadatos de feeds públicos de canales oficiales y no usa IA ni secretos.
 7. El workflow `.github/workflows/regi-aula-digital-qa.yml` está configurado para ejecución manual, con permisos de solo lectura y comprobaciones locales sin dependencias externas.
-8. No se ha ejecutado en esta revisión ninguno de esos workflows. No se han consumido créditos Gemini.
+8. Se ha añadido `.github/workflows/regi-safe-public-source-research.yml`: ejecución manual, lista fija de fuentes públicas, sin IA, sin secretos y con artefactos de siete días.
+9. Ningún workflow nuevo se ha ejecutado en esta actualización; los artefactos y los resultados de red no se han probado.
+10. No se ha ejecutado en esta revisión ninguno de esos workflows. No se han consumido créditos Gemini.
 
 ## Coste y límites
 

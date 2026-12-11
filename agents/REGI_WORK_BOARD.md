@@ -88,3 +88,13 @@ REGI solo se considerará autónoma cuando exista un planificador activo y verif
 - [ ] Verificar costes y requisitos de WhatsApp Business Platform antes de cualquier conexión.
 
 Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNING_AND_COMMUNICATION_ROADMAP_2026-12-11.md).
+
+
+## Estado operativo actualizado — 2026-12-11
+- [x] Verificado que el monitor público sin IA mantiene programación cada seis horas UTC, además de ejecución manual; ejecuta pruebas offline antes de recopilar fuentes y no usa secretos ni proveedores IA.
+- [ ] Primera ejecución del monitor público sin IA: todavía no aparece confirmada en el historial consultado.
+- [x] Verificado que el ciclo de investigación Gemini está en modo manual (workflow_dispatch), sin programación automática; no ejecutar hasta confirmar tier y coste cero.
+- [x] Mejorada la voz de la vista previa: ahora transcribe la frase y espera a que el propietario revise y pulse «Enviar» antes de ejecutar el comando. Esto evita que un error de reconocimiento ejecute una orden local accidentalmente.
+- [ ] Probar micrófono, transcripción, botón Enviar y lectura de respuesta en el Android del propietario.
+- [ ] Confirmar que GitHub Pages ha publicado la última revisión de la vista previa; el código está guardado en el repositorio, pero aún no se ha probado desde el móvil.
+- [ ] No hay ejecución continua 24/7 ni agentes persistentes desplegados. El monitor de fuentes está programado cada seis horas; eso no equivale a REGI autónoma continua.

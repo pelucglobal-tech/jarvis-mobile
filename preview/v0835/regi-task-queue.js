@@ -34,12 +34,15 @@
         throw new Error("queue_data_invalid");
       }
       const seenIds = new Set();
+      const seenSources = new Set();
       const valid = data.tasks.every(task => {
         if (!task || typeof task.id !== "string" || !task.id || task.id.length > 100 ||
             seenIds.has(task.id) || typeof task.title !== "string" || !task.title.trim() ||
             task.title.length > 120 || typeof task.description !== "string" ||
             task.description.length > 1000 || typeof task.department !== "string" ||
-            task.department.length > 80 || !["internal", "external"].includes(task.scope) ||
+            task.department.length > 80 || (task.sourceTaskId !== null && task.sourceTaskId !== undefined &&
+              (typeof task.sourceTaskId !== "string" || !task.sourceTaskId || task.sourceTaskId.length > 100 ||
+               seenSources.has(task.sourceTaskId))) || !["internal", "external"].includes(task.scope) ||
             !STATUSES.includes(task.status) || typeof task.createdAt !== "string" ||
             Number.isNaN(Date.parse(task.createdAt)) || typeof task.updatedAt !== "string" ||
             Number.isNaN(Date.parse(task.updatedAt)) || typeof task.requiresApproval !== "boolean" ||
@@ -48,6 +51,7 @@
               !Number.isNaN(Date.parse(entry.at)) && typeof entry.event === "string" &&
               entry.event.length > 0 && entry.event.length <= 80)) return false;
         seenIds.add(task.id);
+        if (task.sourceTaskId) seenSources.add(task.sourceTaskId);
         const external = task.scope === "external";
         if (task.requiresApproval !== external) return false;
         if (external) {
@@ -81,10 +85,25 @@
       return read().tasks.slice().sort((a, b) => a.createdAt.localeCompare(b.createdAt));
     }
 
+    function findBySourceTaskId(sourceTaskId) {
+      if (typeof sourceTaskId !== "string" || !sourceTaskId) return null;
+      return read().tasks.find(task => task.sourceTaskId === sourceTaskId) || null;
+    }
+
     function add(input) {
-      const title = cleanText(input && input.title, 120);
+      if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("input_invalid");
+      if (input.scope !== undefined && !["internal", "external"].includes(input.scope)) throw new Error("scope_invalid");
+      if (input.title !== undefined && typeof input.title !== "string") throw new Error("title_invalid");
+      if (input.sourceTaskId !== undefined && input.sourceTaskId !== null &&
+          (typeof input.sourceTaskId !== "string" || !input.sourceTaskId.trim() || input.sourceTaskId.length > 100)) {
+        throw new Error("source_task_id_invalid");
+      }
+      const title = cleanText(input.title, 120);
       if (!title) throw new Error("title_required");
       const data = read();
+      if (input.sourceTaskId && data.tasks.some(task => task.sourceTaskId === input.sourceTaskId)) {
+        throw new Error("source_task_already_queued");
+      }
       if (data.tasks.length >= MAX_TASKS) throw new Error("queue_limit_reached");
       const scope = input && input.scope === "external" ? "external" : "internal";
       const now = new Date().toISOString();
@@ -93,7 +112,10 @@
         id,
         title,
         description: cleanText(input && input.description, 1000),
-        department: cleanText(input && input.department, 80),
+        department: cleanText(input.department, 80),
+        sourceTaskId: input.sourceTaskId || null,
+        sourceStatus: cleanText(input.sourceStatus, 40),
+        priority: cleanText(input.priority, 20),
         scope,
         requiresApproval: scope === "external",
         approval: scope === "external" ? "pending" : "not_required",
@@ -147,7 +169,7 @@
       return next ? updateStatus(next.id, "in_progress") : null;
     }
 
-    return { add, list, updateStatus, setApproval, claimNext, storageKey: STORAGE_KEY };
+    return { add, list, findBySourceTaskId, updateStatus, setApproval, claimNext, storageKey: STORAGE_KEY };
   }
 
   const api = { createQueue, storageKey: STORAGE_KEY, maxTasks: MAX_TASKS };

@@ -41,4 +41,50 @@ const invalidStorage = memoryStorage();
 invalidStorage.setItem(storageKey, JSON.stringify({ version: 1, tasks: [{ id: "x", title: "x", status: "unknown" }] }));
 assert.throws(() => createQueue(invalidStorage).list(), /queue_data_invalid/);
 
+
+function storedTask(overrides = {}) {
+  const now = new Date().toISOString();
+  return {
+    id: "task_valid",
+    title: "Tarea válida",
+    description: "",
+    department: "",
+    scope: "internal",
+    requiresApproval: false,
+    approval: "not_required",
+    status: "queued",
+    createdAt: now,
+    updatedAt: now,
+    history: [{ at: now, event: "created" }],
+    ...overrides
+  };
+}
+
+const malformedHistoryStorage = memoryStorage();
+malformedHistoryStorage.setItem(storageKey, JSON.stringify({
+  version: 1,
+  tasks: [storedTask({ history: [{ at: "fecha-invalida", event: "created" }] })]
+}));
+assert.throws(() => createQueue(malformedHistoryStorage).list(), /queue_data_invalid/);
+
+const approvalMismatchStorage = memoryStorage();
+approvalMismatchStorage.setItem(storageKey, JSON.stringify({
+  version: 1,
+  tasks: [storedTask({ scope: "external", requiresApproval: false, approval: "not_required" })]
+}));
+assert.throws(() => createQueue(approvalMismatchStorage).list(), /queue_data_invalid/);
+
+const duplicateIdStorage = memoryStorage();
+duplicateIdStorage.setItem(storageKey, JSON.stringify({
+  version: 1,
+  tasks: [storedTask(), storedTask()]
+}));
+assert.throws(() => createQueue(duplicateIdStorage).list(), /queue_data_invalid/);
+
+const quotaStorage = {
+  getItem: () => null,
+  setItem: () => { const error = new Error("full"); error.name = "QuotaExceededError"; throw error; }
+};
+assert.throws(() => createQueue(quotaStorage).add({ title: "Guardar" }), /queue_storage_full/);
+
 console.log("REGI task queue: all checks passed");

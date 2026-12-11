@@ -151,3 +151,11 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [ ] Esperar resultado del workflow automático; las pruebas aún no se han confirmado como ejecutadas.
 - [ ] Prueba visual en Android pendiente.
 - [ ] No se ha modificado el index raíz de producción ni el Worker de Cloudflare.
+
+
+## Cola supervisada — verificación adicional (2026-12-11)
+- [x] Revisar la primera ejecución de `REGI Task Queue Tests`: la comprobación de sintaxis pasó y falló una aserción que esperaba que `in_progress → queued` fuera una transición inválida, aunque el diseño permite devolver una tarea a `queued`.
+- [x] Corregir la prueba para comprobar una transición realmente inválida (`completed → in_progress`), sin alterar la lógica de la cola.
+- [ ] Confirmar una nueva ejecución satisfactoria de GitHub Actions para el commit `f7e57502188e3f1b78d82fd28297c59fbbbe071e`.
+- [ ] Confirmar publicación de Pages y probar el panel desde Android.
+- La cola continúa sin ejecutor automático, sin sincronización cloud y sin ejecución en segundo plano.

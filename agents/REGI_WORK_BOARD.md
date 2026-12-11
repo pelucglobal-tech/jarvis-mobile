@@ -29,23 +29,19 @@
 ## Prioridad 1B — Trabajos Online
 - [x] Verificar requisitos y condiciones de Prolific, Clickworker y TELUS mediante páginas oficiales para España.
 - [x] Guardar informe inicial con fuentes, mínimos de pago, comisiones y limitaciones.
-- [ ] Revisar vacantes individuales y disponibilidad de cuenta solo cuando el propietario lo autorice.
-
-## Prioridad 1C — Altas y oportunidades online
-- [x] Recuperar que OneForma ya tiene cuenta; evitar duplicados.
-- [x] Comparar Prolific, Clickworker, RWS y Outlier con requisitos reales para España y español.
-- [x] Documentar pasos de alta, verificaciones y límites de privacidad.
-- [ ] El propietario debe completar identidad, teléfono, datos fiscales y aceptaciones personales cuando decida registrarse.
+- [ ] Revisar si el propietario ya tiene cuentas de Prolific y Clickworker; no crear duplicados.
+- [ ] Revisar proyectos y método de pago en la cuenta OneForma existente.
+- [ ] El propietario debe completar verificaciones personales y aceptar condiciones directamente en cada plataforma.
 - [ ] No enviar solicitudes, aceptar NDA/contratos ni declarar disponibilidad o capacidad de facturación sin confirmación específica.
 
 ## Prioridad 2 — Aula Digital con REGI
 - [x] Guion, storyboard y locución borrador.
 - [x] Vista previa de tres escenas.
-- [x] Diez subtítulos sincronizados con la vista previa.
+- [x] Diez subtítulos comparados y sincronizados con el SRT en revisión estática.
 - [x] Script QA y workflow manual.
-- [x] Seis pruebas unitarias offline para el parser SRT y la sincronización de subtítulos.
-- [ ] Ejecutar QA y revisar artefacto.
-- [ ] Revisar el guion con el propietario.
+- [x] Seis pruebas unitarias offline preparadas para el parser SRT y la sincronización de subtítulos.
+- [ ] Ejecutar las pruebas y QA; revisar el resultado real.
+- [ ] El propietario revisa el guion, storyboard y subtítulos.
 - [ ] Preparar entorno local gratuito y producir MP4 de prueba.
 - [ ] Revisión audiovisual y autorización antes de publicar.
 
@@ -56,6 +52,13 @@
 - [ ] El propietario decide rango de edad.
 - [ ] El propietario elige una dirección editorial.
 - [ ] Preparar personaje y piloto solo después de esa decisión.
+
+## Prioridad 4 — Canal de atención
+- [x] WhatsApp Business instalado y perfil inicial preparado por el propietario.
+- [ ] Confirmar que el número y las conversaciones están correctamente migrados y que el propietario conserva acceso.
+- [ ] Investigar requisitos, elegibilidad y costes de la conexión oficial de WhatsApp Business Platform.
+- [ ] Diseñar respuestas y pruebas internas antes de cualquier atención automatizada.
+- [ ] No conectar servicios de pago, enviar mensajes ni iniciar conversaciones sin aprobación expresa.
 
 ## Próximas verificaciones de fiabilidad
 - [ ] Confirmar que la vista previa y el exportador actual implementan exactamente las exclusiones descritas en el plan de backup.

@@ -33,3 +33,22 @@ assert.ok(resume.rows.find(x=>x.item.id==="q8").reasons.some(x=>x.includes("No h
 assert.equal(resume.rows.find(x=>x.item.id==="q9").ageDays,-1);
 assert.ok(resume.rows.find(x=>x.item.id==="q9").reasons.some(x=>x.includes("fecha futura")));
 assert.equal(resume.rows.some(x=>x.item.id==="q7"),false);
+
+const dependencyTasks=[
+ {id:"done-prereq",text:"Base completada",status:"Completada"},
+ {id:"first",text:"Primera tarea",status:"Pendiente",department:"Aula Digital",steps:[{text:"Paso",done:false}],successCriteria:"OK",dependsOn:["done-prereq"]},
+ {id:"second",text:"Segunda tarea",status:"Pendiente",department:"Aula Digital",steps:[{text:"Paso",done:false}],successCriteria:"OK",dependsOn:["first"]},
+ {id:"waiting",text:"En espera",status:"Pendiente",department:"Aula Digital",steps:[{text:"Paso",done:false}],successCriteria:"OK",dependsOn:["first"]},
+ {id:"missing-dep",text:"Dependencia ausente",status:"Pendiente",department:"Aula Digital",steps:[{text:"Paso",done:false}],successCriteria:"OK",dependsOn:["not-here"]},
+ {id:"cycle-a",text:"Ciclo A",status:"Pendiente",department:"Aula Digital",steps:[{text:"Paso",done:false}],successCriteria:"OK",dependsOn:["cycle-b"]},
+ {id:"cycle-b",text:"Ciclo B",status:"Pendiente",department:"Aula Digital",steps:[{text:"Paso",done:false}],successCriteria:"OK",dependsOn:["cycle-a"]},
+ {id:"define",text:"Falta definición",status:"Pendiente",department:"Aula Digital",steps:[],successCriteria:"",dependsOn:[]}
+];
+const depPlan=p.dependencyPlan(dependencyTasks,today,context);
+assert.equal(depPlan.total,7);assert.equal(depPlan.ready,2);assert.equal(depPlan.waiting,1);assert.equal(depPlan.invalid,3);assert.equal(depPlan.needsDefinition,1);
+assert.deepEqual(depPlan.ordered.map(x=>x.id),["first","second"]);
+assert.equal(depPlan.rows.find(x=>x.id==="waiting").waitingDependencies[0],"Primera tarea");
+assert.equal(depPlan.rows.find(x=>x.id==="missing-dep").missingDependencies[0],"not-here");
+assert.equal(depPlan.rows.find(x=>x.id==="cycle-a").cycle,true);
+assert.equal(depPlan.rows.find(x=>x.id==="define").kind,"needs_definition");
+assert.equal(dependencyTasks[1].status,"Pendiente");

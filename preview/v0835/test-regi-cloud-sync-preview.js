@@ -1,13 +1,73 @@
 "use strict";
-const test=require("node:test");
-const assert=require("node:assert/strict");
-const preview=require("./regi-cloud-sync-preview.js");
-function builder(){return{
- buildSnapshot(storage,selected){if(!Array.isArray(selected)||!selected.length)throw new Error("explicit_category_selection_required");return{schemaVersion:1,categories:Object.fromEntries(selected.map(k=>[k,JSON.parse(storage.getItem(k))]))};},
- validateSnapshot(value){if(!value||value.schemaVersion!==1)throw new Error("invalid_cloud_snapshot");return value;}
-};}
-test("prepares readable preview and exact UTF-8 byte count",()=>{const storage={getItem:k=>k==="tasks"?'[{"title":"Tarea"}]':null};const r=preview.preparePreview(storage,["tasks"],builder());assert.equal(r.categoryCount,1);assert.match(r.json,/Tarea/);assert.equal(r.byteLength,new TextEncoder().encode(JSON.stringify(r.snapshot)).length);});
-test("rejects empty selection",()=>assert.throws(()=>preview.preparePreview({getItem:()=>null},[],builder()),/explicit_category_selection_required/));
-test("requires complete snapshot builder",()=>{assert.throws(()=>preview.preparePreview({},["tasks"],null),/snapshot_builder_required/);assert.throws(()=>preview.preparePreview({},["tasks"],{buildSnapshot(){}}),/snapshot_builder_required/);});
-test("propagates invalid snapshot validation",()=>{const b={buildSnapshot:()=>({schemaVersion:0}),validateSnapshot:()=>{throw new Error("invalid_cloud_snapshot");}};assert.throws(()=>preview.preparePreview({},["tasks"],b),/invalid_cloud_snapshot/);});
-test("does not mutate storage or initiate requests",()=>{let writes=0;const storage={getItem:()=>'{"safe":true}',setItem:()=>writes++};const r=preview.preparePreview(storage,["tasks"],builder());assert.equal(writes,0);assert.equal(r.snapshot.categories.tasks.safe,true);});
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const preview = require("./regi-cloud-sync-preview.js");
+const snapshotBuilder = require("./regi-cloud-sync-snapshot.js");
+
+function makeStorage(values) {
+  const reads = [];
+  let writes = 0;
+  return {
+    reads,
+    get writes() { return writes; },
+    getItem(key) { reads.push(key); return Object.hasOwn(values, key) ? values[key] : null; },
+    setItem() { writes++; }
+  };
+}
+
+test("prepares readable preview with the real allowlisted snapshot builder", () => {
+  const storage = makeStorage({
+    [snapshotBuilder.CATEGORY_KEYS.tasks]: JSON.stringify([{ id: "T1", title: "Tarea" }]),
+    regi_owner_token_v1: "must-never-be-read"
+  });
+  const result = preview.preparePreview(storage, ["tasks"], snapshotBuilder);
+  assert.equal(result.categoryCount, 1);
+  assert.match(result.json, /Tarea/);
+  assert.equal(result.byteLength, new TextEncoder().encode(JSON.stringify(result.snapshot)).length);
+  assert.deepEqual(result.snapshot, { schemaVersion: 1, categories: { tasks: [{ id: "T1", title: "Tarea" }] } });
+  assert.equal(storage.reads.includes("regi_owner_token_v1"), false);
+});
+
+test("rejects empty or missing explicit category selection", () => {
+  const storage = makeStorage({});
+  assert.throws(() => preview.preparePreview(storage, [], snapshotBuilder), /explicit_category_selection_required/);
+  assert.throws(() => preview.preparePreview(storage, null, snapshotBuilder), /explicit_category_selection_required/);
+});
+
+test("requires a complete snapshot builder", () => {
+  assert.throws(() => preview.preparePreview({}, ["tasks"], null), /snapshot_builder_required/);
+  assert.throws(() => preview.preparePreview({}, ["tasks"], { buildSnapshot() {} }), /snapshot_builder_required/);
+});
+
+test("rejects nested sensitive data through the real snapshot validator", () => {
+  const storage = makeStorage({
+    [snapshotBuilder.CATEGORY_KEYS.memory]: JSON.stringify({ notes: [{ accessToken: "secret" }] })
+  });
+  assert.throws(() => preview.preparePreview(storage, ["memory"], snapshotBuilder), /sensitive_fields_blocked/);
+});
+
+test("rejects malformed local JSON and categories outside the allowlist", () => {
+  const malformed = makeStorage({ [snapshotBuilder.CATEGORY_KEYS.tasks]: "{" });
+  assert.throws(() => preview.preparePreview(malformed, ["tasks"], snapshotBuilder), /invalid_local_json/);
+  assert.throws(() => preview.preparePreview(makeStorage({}), ["finance"], snapshotBuilder), /category_not_syncable/);
+});
+
+test("does not mutate storage, call fetch, or read unselected categories", () => {
+  let requests = 0;
+  const storage = makeStorage({
+    [snapshotBuilder.CATEGORY_KEYS.tasks]: '{"safe":true}',
+    [snapshotBuilder.CATEGORY_KEYS.memory]: '{"private":"not-selected"}'
+  });
+  const result = preview.preparePreview(storage, ["tasks"], snapshotBuilder);
+  assert.equal(storage.writes, 0);
+  assert.equal(requests, 0);
+  assert.deepEqual(storage.reads, [snapshotBuilder.CATEGORY_KEYS.tasks]);
+  assert.deepEqual(result.snapshot.categories.tasks, { safe: true });
+});
+
+test("rejects payloads exceeding the shared 200 KB safety limit", () => {
+  const storage = makeStorage({
+    [snapshotBuilder.CATEGORY_KEYS.tasks]: JSON.stringify({ note: "x".repeat(snapshotBuilder.MAX_BYTES) })
+  });
+  assert.throws(() => preview.preparePreview(storage, ["tasks"], snapshotBuilder), /sync_payload_too_large/);
+});

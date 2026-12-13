@@ -24,5 +24,17 @@
  }
  return {thresholdDays:days,total:rows.length,readyForReview:rows.filter(x=>x.kind==="resume_review").length,notStarted:rows.filter(x=>x.kind==="not_started").length,blocked:rows.filter(x=>x.kind==="blocked"||x.kind==="missing_source").length,rows};
 }
-return {analyzeTask,summarize,validateDependencies,dependencyCycle,rankTasks,workloadReport,stalledTaskReport,departmentObjectiveReport,resumeTaskReport};});
+function dependencyPlan(tasks,today,context){
+ const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"):[],all=list,byId=new Map(list.filter(t=>t.id!==undefined&&t.id!==null).map(t=>[String(t.id),t])),rows=[],completedIds=new Set(list.filter(done).filter(t=>t.id!==undefined&&t.id!==null).map(t=>String(t.id))),open=list.filter(t=>!done(t)),openIds=new Set(open.filter(t=>t.id!==undefined&&t.id!==null).map(t=>String(t.id)));
+ for(const task of open){
+  const id=task.id===undefined||task.id===null?"":String(task.id),deps=Array.isArray(task.dependsOn)?[...new Set(task.dependsOn.map(String))]:[],missing=deps.filter(dep=>!byId.has(dep)),waiting=deps.filter(dep=>byId.has(dep)&&!completedIds.has(dep)),cycle=!!(id&&dependencyCycle(id,all)),analysis=analyzeTask(task,today,{...(context||{}),tasks:all}),invalid=missing.length>0||cycle,definitionIssues=analysis.missing.filter(x=>x!=="revisar dependencias");
+  const kind=invalid?"invalid":waiting.length?"waiting":definitionIssues.length?"needs_definition":"ready";
+  rows.push({task,id,title:String(task.text||task.title||"Tarea sin título"),kind,missingDependencies:missing,waitingDependencies:waiting.map(dep=>String(byId.get(dep).text||byId.get(dep).title||dep)),definitionIssues,cycle,dependencyCount:deps.length});
+ }
+ const byTaskId=new Map(rows.filter(r=>r.id).map(r=>[r.id,r]));
+ const ordered=[],remaining=new Set(rows.filter(r=>r.kind==="ready").map(r=>r.id));
+ while(remaining.size){let moved=false;for(const row of rows){if(!remaining.has(row.id))continue;const deps=Array.isArray(row.task.dependsOn)?row.task.dependsOn.map(String):[];if(deps.every(dep=>completedIds.has(dep)||ordered.some(x=>x.id===dep))){ordered.push(row);remaining.delete(row.id);moved=true;}}if(!moved)break;}
+ return {total:rows.length,ready:rows.filter(r=>r.kind==="ready").length,waiting:rows.filter(r=>r.kind==="waiting").length,needsDefinition:rows.filter(r=>r.kind==="needs_definition").length,invalid:rows.filter(r=>r.kind==="invalid").length,ordered:ordered.map((r,index)=>({...r,sequence:index+1})),rows};
+}
+return {analyzeTask,summarize,validateDependencies,dependencyCycle,rankTasks,workloadReport,stalledTaskReport,departmentObjectiveReport,resumeTaskReport,dependencyPlan};});
 // Stalled-task reporting is advisory only; it never mutates task records.

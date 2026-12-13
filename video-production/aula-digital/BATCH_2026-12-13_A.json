@@ -10,7 +10,9 @@
       "stage": "script",
       "publish_authorized": false,
       "external_actions": false,
-      "production_package": "video-production/aula-digital/piloto-02/AULA_002_PAQUETE_PREPRODUCCION.md"
+      "production_package": "video-production/aula-digital/piloto-02/AULA_002_PAQUETE_PREPRODUCCION.md",
+      "subtitle_file": "video-production/aula-digital/piloto-02/AULA_002.srt",
+      "narration_file": "video-production/aula-digital/piloto-02/AULA_002_LOCUCION.txt"
     },
     {
       "id": "AULA-003",
@@ -19,7 +21,9 @@
       "stage": "script",
       "publish_authorized": false,
       "external_actions": false,
-      "production_package": "video-production/aula-digital/piloto-03/AULA_003_PAQUETE_PREPRODUCCION.md"
+      "production_package": "video-production/aula-digital/piloto-03/AULA_003_PAQUETE_PREPRODUCCION.md",
+      "subtitle_file": "video-production/aula-digital/piloto-03/AULA_003.srt",
+      "narration_file": "video-production/aula-digital/piloto-03/AULA_003_LOCUCION.txt"
     },
     {
       "id": "AULA-004",
@@ -28,7 +32,9 @@
       "stage": "script",
       "publish_authorized": false,
       "external_actions": false,
-      "production_package": "video-production/aula-digital/piloto-04/AULA_004_PAQUETE_PREPRODUCCION.md"
+      "production_package": "video-production/aula-digital/piloto-04/AULA_004_PAQUETE_PREPRODUCCION.md",
+      "subtitle_file": "video-production/aula-digital/piloto-04/AULA_004.srt",
+      "narration_file": "video-production/aula-digital/piloto-04/AULA_004_LOCUCION.txt"
     }
   ]
 }

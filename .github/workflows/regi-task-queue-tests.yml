@@ -4,7 +4,7 @@ name: REGI Task Queue Tests
 on:
   push:
     paths:
-      - "preview/v0835/regi-task-queue.js"
+      - "preview/v0835/regi-production-pipeline.js"\n      - "preview/v0835/test-regi-production-pipeline.js"\n      - "preview/v0835/regi-task-queue.js"
       - "preview/v0835/regi-task-planner.js"
       - "preview/v0835/test-regi-task-planner.js"
       - "preview/v0835/test-regi-task-queue.js"
@@ -28,7 +28,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Check queue module syntax
+      - name: Check production pipeline syntax\n        run: node --check preview/v0835/regi-production-pipeline.js\n      - name: Run production pipeline tests\n        run: node preview/v0835/test-regi-production-pipeline.js\n      - name: Check queue module syntax
         run: node --check preview/v0835/regi-task-queue.js
       - name: Check preview inline JavaScript syntax
         run: |

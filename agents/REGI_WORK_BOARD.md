@@ -285,3 +285,14 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [ ] Publicación Pages del mismo commit pendiente de confirmación.
 - [ ] Prueba funcional en Android pendiente.
 - Regla permanente: ninguna propuesta se aprueba automáticamente; el propietario autoriza cada agente individualmente.
+
+## Catálogo de departamentos y agentes preautorizados — 2026-12-13
+- [x] El propietario autoriza a REGI a registrar en bloque los departamentos y agentes que ya estaban definidos en el proyecto, sin pedir confirmación individual para cada uno.
+- [x] La vista previa incorpora controles separados para crear los departamentos previstos y los agentes previstos; solo añade elementos que falten y evita duplicados.
+- [x] Catálogo de departamentos: seis prioritarios del blueprint, cuatro en reserva y tres áreas iniciales heredadas del plan operativo.
+- [x] Catálogo de agentes: los tres agentes iniciales (Canales Automatizados, Trabajos Online e Investigación) y los dos agentes de producción propuestos para Aula Digital y PELUC KIDS.
+- [x] Los agentes creados quedan `registered_not_active`, sin permisos operativos ni credenciales.
+- [x] Los 29 espacios restantes del mapa de 42 siguen «Por definir»: el repositorio no contiene nombres y misiones aprobados para ellos, así que no se inventan.
+- [x] Nuevos departamentos/agentes fuera del catálogo requieren autorización expresa individual.
+- [ ] CI y despliegue Pages de este cambio pendientes de confirmación.
+- [ ] La creación efectiva de registros locales solo ocurrirá cuando el propietario pulse los controles en su navegador; los datos locales de su móvil no se pueden escribir remotamente desde GitHub.

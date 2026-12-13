@@ -21,10 +21,13 @@ Fecha: 2026-12-13
 
 ## Coste y límites (verificados en documentación oficial consultada el 2026-12-13)
 - Cloudflare D1 está disponible en Workers Free.
-- Workers Free incluye 5 millones de filas leídas al día, 100.000 escritas al día y 5 GB de almacenamiento total.
+- Workers Free incluye hasta 10 bases D1 por cuenta, 5 millones de filas leídas al día, 100.000 filas escritas al día y 5 GB de almacenamiento total compartido.
+- D1 está disponible en Workers Free y Workers Paid. Una única base `regi-shared-state` cabe dentro de la cuota gratuita de 10 bases si la cuenta está realmente en Workers Free y no ha agotado esa cuota.
+- En Workers Free, superar los límites diarios detiene las consultas hasta el reinicio a las 00:00 UTC; Cloudflare no las convierte automáticamente en consumo de pago. Al alcanzar el límite de almacenamiento, no se podrán añadir datos ni crear/modificar estructuras hasta liberar espacio.
+- En Workers Paid se incluyen 100.000 bases; cada base adicional cuesta 0,10 USD/mes incluso vacía. No activar ese plan ni aceptar ese coste.
 - Al exceder los límites diarios Free, las consultas dejan de funcionar hasta el reinicio diario; no se convierten automáticamente en uso de pago.
 - Workers Free tiene 100.000 solicitudes al día. Al alcanzar el límite, las solicitudes dejan de funcionar; no se debe cambiar a Workers Paid.
-- No se ha comprobado el plan real ni el estado de facturación de la cuenta del proyecto. Antes de crear la base, verificar en el panel que la cuenta está en Workers Free y que no existe un plan de pago activo.
+- La documentación oficial confirma que D1 tiene cuota Workers Free, pero no se ha comprobado el plan real, la cuota de bases disponible ni el estado de facturación de la cuenta del proyecto. Antes de crear la base, verificar en el panel que la cuenta está en Workers Free, que quedan bases gratuitas disponibles y que no existe un plan de pago activo.
 - No introducir tarjeta, activar Workers Paid, aumentar límites ni aceptar cargos. Si el panel solicita upgrade o forma de pago para continuar, detener el proceso.
 
 Fuentes oficiales:
@@ -32,7 +35,7 @@ Fuentes oficiales:
 - https://developers.cloudflare.com/workers/platform/limits/
 - https://developers.cloudflare.com/workers/platform/pricing/
 
-## Seguridad y límites
+## Estado de la interfaz (actualización 2026-12-13)\n- La vista previa `preview/v0835` ya permite seleccionar categorías permitidas y generar una vista previa local validada.\n- La vista previa no hace `fetch`, no sube datos y no lee categorías no seleccionadas.\n- El cliente de sincronización sigue sin conectarse a la interfaz; no activar `pull`/`push` hasta tener D1 y binding probados.\n\n## Seguridad y límites
 - No se sincronizan secretos, tokens de propietario, contraseñas ni claves API.
 - Solo se expone el endpoint al propietario autenticado.
 - No se crean cuentas, no se publican contenidos, no se contacta con terceros y no se realizan compras.

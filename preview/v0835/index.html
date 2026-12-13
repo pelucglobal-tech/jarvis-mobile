@@ -1134,27 +1134,29 @@ const APPROVED_PROJECT_AGENTS=[
  {name:'Agente de Producción Aula Digital',department:'Producción Aula Digital',role:'Preparar esquemas, guiones, storyboards, subtítulos y controles de calidad para revisión.'},
  {name:'Agente de Producción PELUC KIDS',department:'Producción PELUC KIDS',role:'Preparar propuestas editoriales y materiales infantiles originales sujetos a controles de seguridad y revisión adulta.'}
 ];
-function createApprovedProjectStructure(){createApprovedDepartments();createApprovedAgents();}
-function createApprovedDepartments(){
+function createApprovedProjectStructure(options){const silent=options===true||options?.silent===true;const departmentsCreated=createApprovedDepartments(silent);const agentsCreated=createApprovedAgents(silent);return {departmentsCreated,agentsCreated};}
+function createApprovedDepartments(silent=false){
  const missing=APPROVED_PROJECT_DEPARTMENTS.filter(d=>!departments.some(x=>String(x.name||x.nombre||'').trim().toLowerCase()===d.name.toLowerCase()));
- if(!missing.length){alert('Todos los departamentos con nombre ya previstos están registrados. Las plazas restantes hasta 42 siguen pendientes de definición.');return;}
+ if(!missing.length){if(!silent)alert('Todos los departamentos con nombre ya previstos están registrados. Las plazas restantes hasta 42 siguen pendientes de definición.');return 0;}
  const previous=localStorage.getItem(KEYS.departments);
  const now=new Date().toISOString();
  const next=[...missing.map(d=>({...d,created:now,createdFromApprovedProjectPlan:true,ownerApprovedAt:now})),...departments];
  if(!save('departments',next))return;
  departments=next;log('Departamentos previstos creados',missing.map(d=>d.name).join(' · '));render();
- alert('REGI ha registrado '+missing.length+' departamentos previstos. Ya existían '+(APPROVED_PROJECT_DEPARTMENTS.length-missing.length)+'. No se han inventado nombres para las plazas restantes hasta 42.');
+ if(!silent)alert('REGI ha registrado '+missing.length+' departamentos previstos. Ya existían '+(APPROVED_PROJECT_DEPARTMENTS.length-missing.length)+'. No se han inventado nombres para las plazas restantes hasta 42.');
+ return missing.length;
 }
-function createApprovedAgents(){
+function createApprovedAgents(silent=false){
  const missing=APPROVED_PROJECT_AGENTS.filter(a=>!agents.some(x=>String(x.name||x.nombre||'').trim().toLowerCase()===a.name.toLowerCase()));
- if(!missing.length){alert('Todos los agentes ya previstos están registrados.');return;}
+ if(!missing.length){if(!silent)alert('Todos los agentes ya previstos están registrados.');return 0;}
  const absentDepartments=missing.filter(a=>!departments.some(d=>String(d.name||d.nombre||'').trim().toLowerCase()===a.department.toLowerCase())).map(a=>a.department);
- if(absentDepartments.length){alert('Primero registra los departamentos previstos. Faltan: '+[...new Set(absentDepartments)].join(', '));return;}
+ if(absentDepartments.length){if(!silent)alert('Primero registra los departamentos previstos. Faltan: '+[...new Set(absentDepartments)].join(', '));return 0;}
  const now=new Date().toISOString();
  const next=[...missing.map(a=>({...a,created:now,createdFromApprovedProjectPlan:true,ownerApprovedAt:now,status:'registered_not_active',permissions:{readTasks:false,editTasks:false,useAI:false,externalContact:false,publish:false,spend:false}})),...agents];
  if(!save('agents',next))return;
  agents=next;log('Agentes previstos creados con autorización del propietario',missing.map(a=>a.name).join(' · '));render();
- alert('REGI ha registrado '+missing.length+' agentes previstos. Quedan inactivos y sin permisos operativos; no ejecutan tareas ni acceden a cuentas.');
+ if(!silent)alert('REGI ha registrado '+missing.length+' agentes previstos. Quedan inactivos y sin permisos operativos; no ejecutan tareas ni acceden a cuentas.');
+ return missing.length;
 }
 function addDepartment(name,purpose){let n=(name||document.getElementById('deptName').value).trim();if(!n)return alert('Escribe el nombre del departamento.');if(departments.some(d=>(d.name||d.nombre||'').toLowerCase()===n.toLowerCase()))return alert('Ese departamento ya existe.');departments.unshift({name:n,purpose:purpose??document.getElementById('deptPurpose').value,created:new Date().toISOString()});if(!save('departments',departments))return false;log('Departamento creado',n);document.getElementById('deptName').value='';document.getElementById('deptPurpose').value='';render();return true}
 function editDepartment(index){
@@ -2385,6 +2387,9 @@ regiRecommendAI();
  }
 })();
 
+// Registrar en este dispositivo solo la estructura departamental y los agentes que el propietario ya aprobó.
+// La operación es idempotente; los agentes quedan inactivos y sin permisos. No crea los 28 departamentos aún por definir.
+createApprovedProjectStructure({silent:true});
 render();
 </script>
 <script>

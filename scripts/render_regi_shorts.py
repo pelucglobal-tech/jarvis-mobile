@@ -25,16 +25,16 @@ def read_batch():
     return batch
 
 def section_for(md, ident):
-    m=re.search(r"(?ms)^## "+re.escape(ident)+r" — .*?(?=^## AULA-|^---\\s*$|\\Z)",md)
+    m=re.search(r"(?ms)^## "+re.escape(ident)+r" — .*?(?=^## AULA-|^---\s*$|\Z)",md)
     if not m: raise ValueError("Missing source section: "+ident)
     return m.group(0)
 
 def extract_cues(md, ident):
     sec=section_for(md,ident)
-    m=re.search(r"(?s)\\*\\*Subtítulos SRT\\*\\*.*?\\x60\\x60\\x60srt\\s*(.*?)\\x60\\x60\\x60",sec)
+    m=re.search(r"(?s)\*\*Subtítulos SRT\*\*.*?\x60\x60\x60srt\s*(.*?)\x60\x60\x60",sec)
     if not m: raise ValueError("Missing SRT: "+ident)
     cues=[]
-    for block in re.split(r"\\n\\s*\\n",m.group(1).strip()):
+    for block in re.split(r"\n\s*\n",m.group(1).strip()):
         lines=block.splitlines()
         if len(lines)<3 or "-->" not in lines[1]: continue
         def secs(s):
@@ -43,9 +43,9 @@ def extract_cues(md, ident):
         start,end=[x.strip() for x in lines[1].split("-->")]
         duration=secs(end)-secs(start)
         if duration<=0: raise ValueError("Invalid subtitle timing: "+ident)
-        cues.append({"start":start,"end":end,"duration":duration,"text":"\\n".join(lines[2:]).strip()})
+        cues.append({"start":start,"end":end,"duration":duration,"text":"\n".join(lines[2:]).strip()})
     if not cues: raise ValueError("No subtitle cues: "+ident)
-    return cues,m.group(1).strip()+"\\n"
+    return cues,m.group(1).strip()+"\n"
 
 def getfont(size,bold=False):
     p="/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf" if bold else "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"
@@ -101,7 +101,7 @@ def render(item,cues):
             run(["ffmpeg","-y","-loglevel","error","-loop","1","-framerate",str(FPS),"-i",str(png),"-t",f"{cue['duration']:.3f}","-vf",f"scale={W}:{H},format=yuv420p","-r",str(FPS),"-an","-c:v","libx264","-preset","veryfast","-crf","25",str(mp4)])
             parts.append(mp4)
         listing=tmp/"concat.txt"
-        listing.write_text("".join("file '"+p.as_posix()+"'\\n" for p in parts),encoding="utf-8")
+        listing.write_text("".join("file '"+p.as_posix()+"'\n" for p in parts),encoding="utf-8")
         target=OUT/f"{item['id']}.mp4"
         run(["ffmpeg","-y","-loglevel","error","-f","concat","-safe","0","-i",str(listing),"-c","copy",str(target)])
     return target
@@ -114,7 +114,7 @@ def main():
         video=render(item,cues); sub=OUT/f"{item['id']}.srt"; sub.write_text(srt,encoding="utf-8")
         results.append({"id":item["id"],"video":video.name,"subtitles":sub.name,"duration_target_seconds":item["durationSeconds"],"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"audio":False,"published":False,"owner_review_required":True})
     manifest={"batch_id":batch["batchId"],"format":"720x1280_vertical_9_16","status":"draft_silent_owner_review_required","items":results,"publishing_authorized":False,"external_actions":False}
-    (OUT/"render-manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    (OUT/"render-manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Rendered {len(results)} silent vertical draft videos for owner review")
 
 if __name__=="__main__": main()

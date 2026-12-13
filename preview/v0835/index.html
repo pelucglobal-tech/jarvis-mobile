@@ -2425,17 +2425,16 @@ render();
 <script src="./regi-cloud-sync-snapshot.js"></script>
 <script src="./regi-cloud-sync-client.js"></script>
 <script src="./regi-cloud-sync-workflow.js"></script>
+<script src="./regi-cloud-sync-preview.js"></script>
 <script>
 function regiPrepareCloudSyncPreview(){
  const status=document.getElementById('regiCloudSyncPreviewStatus');
  const output=document.getElementById('regiCloudSyncPreview');
  try{
   const selected=Array.from(document.querySelectorAll('.regi-sync-category:checked')).map(el=>el.value);
-  const snapshot=window.REGI_CLOUD_SYNC_SNAPSHOT.buildSnapshot(localStorage,selected);
-  window.REGI_CLOUD_SYNC_SNAPSHOT.validateSnapshot(snapshot);
-  const json=JSON.stringify(snapshot,null,2);
-  if(output) output.textContent=json;
-  if(status) status.textContent='Vista previa válida · '+selected.length+' categorías · '+new TextEncoder().encode(JSON.stringify(snapshot)).length+' bytes. No se ha enviado nada.';
+  const prepared=window.REGI_CLOUD_SYNC_PREVIEW.preparePreview(localStorage,selected,window.REGI_CLOUD_SYNC_SNAPSHOT);
+  if(output) output.textContent=prepared.json;
+  if(status) status.textContent='Vista previa válida · '+prepared.categoryCount+' categorías · '+prepared.byteLength+' bytes. No se ha enviado nada.';
  }catch(error){
   if(output) output.textContent='';
   if(status) status.textContent='No se pudo preparar la vista previa: '+String(error.message||error);

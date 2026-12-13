@@ -7,6 +7,10 @@ on:
     paths:
       - "preview/v0835/regi-job-engine.js"
       - "preview/v0835/test-regi-job-engine.js"
+      - "preview/v0835/regi-job-task-bridge.js"
+      - "preview/v0835/test-regi-job-task-bridge.js"
+      - "preview/v0835/regi-job-task-ui.js"
+      - "preview/v0835/index.html"
       - ".github/workflows/regi-job-engine-qa.yml"
   workflow_dispatch:
 
@@ -19,7 +23,7 @@ concurrency:
 
 jobs:
   test:
-    name: Test resumable supervised job engine
+    name: Test resumable supervised job engine and task integration
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -29,5 +33,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check JavaScript syntax
+        run: |
+          node --check preview/v0835/regi-job-engine.js
+          node --check preview/v0835/regi-job-task-bridge.js
+          node --check preview/v0835/regi-job-task-ui.js
       - name: Run job engine tests
         run: node --test preview/v0835/test-regi-job-engine.js
+      - name: Run task bridge tests
+        run: node --test preview/v0835/test-regi-job-task-bridge.js

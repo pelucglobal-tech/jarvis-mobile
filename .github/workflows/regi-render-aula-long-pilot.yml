@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "scripts/render_regi_long_pilot.py"
+      - "scripts/qa_regi_long_pilot.py"
       - "scripts/regi_espeak_tts.py"
       - "video-production/aula-digital/LONG_PILOT_2026-12-13.json"
       - ".github/workflows/regi-render-aula-long-pilot.yml"
@@ -37,6 +38,8 @@ jobs:
           test -s /tmp/regi-long-voice.wav
       - name: Render long-form pilot
         run: python scripts/render_regi_long_pilot.py
+      - name: Verify rendered pilot before packaging
+        run: python scripts/qa_regi_long_pilot.py
       - name: Upload owner-review draft
         uses: actions/upload-artifact@v4
         with:

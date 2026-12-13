@@ -11,17 +11,34 @@
     if (!client || typeof client.pull !== "function" || typeof client.push !== "function") {
       throw new Error("sync_client_required");
     }
-    if (!snapshotBuilder || typeof snapshotBuilder.buildSnapshot !== "function") {
-      throw new Error("snapshot_builder_required");
+    if (!snapshotBuilder || typeof snapshotBuilder.buildSnapshot !== "function"
+        || typeof snapshotBuilder.validateSnapshot !== "function") {
+      throw new Error("complete_snapshot_builder_required");
+    }
+
+    function buildValidatedSnapshot(storage, selectedCategories) {
+      const snapshot = snapshotBuilder.buildSnapshot(storage, selectedCategories);
+      snapshotBuilder.validateSnapshot(snapshot);
+      return snapshot;
     }
 
     return Object.freeze({
       prepareUpload(storage, selectedCategories) {
-        return snapshotBuilder.buildSnapshot(storage, selectedCategories);
+        return buildValidatedSnapshot(storage, selectedCategories);
       },
       upload(storage, token, expectedRevision, selectedCategories) {
-        const snapshot = snapshotBuilder.buildSnapshot(storage, selectedCategories);
-        return client.push(token, expectedRevision, snapshot);
+        if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0
+            || expectedRevision === Number.MAX_SAFE_INTEGER) {
+          return Promise.reject(new Error("invalid_expected_revision"));
+        }
+        const snapshot = buildValidatedSnapshot(storage, selectedCategories);
+        return client.push(token, expectedRevision, snapshot).then(result => {
+          if (!result || result.revision !== expectedRevision + 1
+              || !Number.isSafeInteger(result.revision)) {
+            throw new Error("invalid_upload_revision");
+          }
+          return result;
+        });
       },
       download(token) {
         // Returns cloud data only. Applying it to localStorage is deliberately

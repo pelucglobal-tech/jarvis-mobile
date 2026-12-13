@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   static-qa:
-    name: Validate pilot source files
+    name: Validate pilot source files and supervised batch
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -26,5 +26,7 @@ jobs:
         run: python scripts/test_validate_aula_digital_pilot.py
       - name: Run video batch safety tests
         run: python -m unittest discover -s scripts -p 'test_regi_video_batch_guard.py'
-      - name: Run dependency-free checks
+      - name: Validate supervised video batch manifest
+        run: python scripts/regi_video_batch_guard.py video-production/aula-digital/BATCH_2026-12-13_A.json
+      - name: Run dependency-free pilot checks
         run: python scripts/validate_aula_digital_pilot.py

@@ -16,8 +16,11 @@ const internal = queue.add({ title: "Revisar subtítulos", department: "Aula Dig
 assert.equal(queue.list().length, 1);
 const linkedStorage = memoryStorage();
 const linkedQueue = createQueue(linkedStorage);
-const linked = linkedQueue.add({ title: "Revisar piloto", sourceTaskId: "legacy-123", sourceStatus: "Pendiente", priority: "Alta" });
+const linked = linkedQueue.add({ title: "Revisar piloto", sourceTaskId: "legacy-123", sourceStatus: "Pendiente", priority: "Alta", sourceSteps: [{text:"Preparar guion",done:true},{text:"Revisar audio",done:false}], sourceSuccessCriteria:"Audio claro", sourceEvidence:"Borrador v1", sourceDueDate:"2026-12-20", sourceObjectiveId:"obj-1", sourceAgent:"Agente Aula Digital", sourceUpdatedAt:"2026-12-12T10:00:00.000Z" });
 assert.equal(linkedQueue.findBySourceTaskId("legacy-123").id, linked.id);
+assert.deepEqual(linked.sourceSteps,[{text:"Preparar guion",done:true},{text:"Revisar audio",done:false}]);
+assert.equal(linked.sourceSuccessCriteria,"Audio claro");assert.equal(linked.sourceEvidence,"Borrador v1");assert.equal(linked.sourceDueDate,"2026-12-20");assert.equal(linked.sourceObjectiveId,"obj-1");assert.equal(linked.sourceAgent,"Agente Aula Digital");assert.equal(linked.sourceUpdatedAt,"2026-12-12T10:00:00.000Z");
+assert.deepEqual(linkedQueue.list()[0].sourceSteps,linked.sourceSteps);
 assert.throws(() => linkedQueue.add({ title: "Duplicada", sourceTaskId: "legacy-123" }), /source_task_already_queued/);
 assert.throws(() => linkedQueue.add({ title: "Inválida", scope: "unknown" }), /scope_invalid/);
 assert.throws(() => linkedQueue.add({ title: 42 }), /title_invalid/);

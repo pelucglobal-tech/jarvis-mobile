@@ -96,3 +96,30 @@ test("oversized sync body is rejected even without Content-Length", async () => 
   assert.equal(res.status, 413);
   assert.equal((await res.json()).error, "sync_payload_too_large");
 });
+
+
+test("stored sync state with sensitive fields is rejected on read", async () => {
+  const res = await worker.fetch(request(), env(stateDb({
+    revision: 1,
+    data_json: JSON.stringify({ tasks: [{ secret: "must-not-leak" }] }),
+    updated_at: "2026-12-13T00:00:00Z"
+  })));
+  assert.equal(res.status, 500);
+  assert.equal((await res.json()).error, "sync_state_invalid");
+});
+
+test("stored sync state with invalid revision is rejected on read", async () => {
+  const res = await worker.fetch(request(), env(stateDb({
+    revision: -1, data_json: JSON.stringify({ tasks: [] }), updated_at: "2026-12-13T00:00:00Z"
+  })));
+  assert.equal(res.status, 500);
+  assert.equal((await res.json()).error, "sync_state_corrupt");
+});
+
+test("stored sync state over the size limit is rejected on read", async () => {
+  const res = await worker.fetch(request(), env(stateDb({
+    revision: 1, data_json: JSON.stringify({ note: "x".repeat(210 * 1024) }), updated_at: "2026-12-13T00:00:00Z"
+  })));
+  assert.equal(res.status, 500);
+  assert.equal((await res.json()).error, "sync_state_corrupt");
+});

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""REGI supervised background worker: validate internal work and summarize safe research."""
+"""REGI supervised background worker: validate all internal content batches and summarize safe research."""
 from __future__ import annotations
 
 import json
@@ -24,36 +24,42 @@ def load_json(path: Path):
 
 
 def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_dir: Path = OUT, root_dir: Path = ROOT) -> dict:
-    batch = load_json(batch_path)
-    if batch.get("policy") != "planning_only_owner_review_required":
-        raise ValueError("Batch policy must require owner review")
-    items = batch.get("items")
-    if not isinstance(items, list) or not items:
-        raise ValueError("Batch must contain at least one item")
-
+    additional = [root_dir / path.relative_to(ROOT) for path in ADDITIONAL_BATCHES]
+    batch_paths = [batch_path] + [path for path in additional if path.is_file()]
+    batches = [load_json(path) for path in batch_paths]
     tasks = []
-    for item in items:
-        if not isinstance(item, dict) or not REQUIRED_KEYS.issubset(item):
-            raise ValueError("Each item must contain all required fields")
-        if item["stage"] not in {"script", "ready_for_review"}:
-            raise ValueError(f"Unsupported stage for {item['id']}")
-        if item["publish_authorized"] is not False or item["external_actions"] is not False:
-            raise ValueError(f"External action gate must remain closed for {item['id']}")
-        if not isinstance(item["durationSeconds"], int) or not 10 <= item["durationSeconds"] <= 30:
-            raise ValueError(f"Short duration must be between 10 and 30 seconds for {item['id']}")
-        source = (root_dir / item["source"]).resolve()
-        if root_dir.resolve() not in source.parents or not source.is_file():
-            raise ValueError(f"Missing or unsafe source package for {item['id']}")
-        tasks.append({
-            "id": item["id"],
-            "title": item["title"],
-            "duration_seconds": item["durationSeconds"],
-            "stage": item["stage"],
-            "next_step": "render_and_owner_review",
-            "source_exists": True,
-            "publish_authorized": False,
-            "external_actions": False,
-        })
+    batch_ids = []
+
+    for batch in batches:
+        if batch.get("policy") != "planning_only_owner_review_required":
+            raise ValueError("Batch policy must require owner review")
+        items = batch.get("items")
+        if not isinstance(items, list) or not items:
+            raise ValueError("Batch must contain at least one item")
+        batch_ids.append(batch.get("batchId", ""))
+
+        for item in items:
+            if not isinstance(item, dict) or not REQUIRED_KEYS.issubset(item):
+                raise ValueError("Each item must contain all required fields")
+            if item["stage"] not in {"script", "ready_for_review"}:
+                raise ValueError(f"Unsupported stage for {item['id']}")
+            if item["publish_authorized"] is not False or item["external_actions"] is not False:
+                raise ValueError(f"External action gate must remain closed for {item['id']}")
+            if not isinstance(item["durationSeconds"], int) or not 10 <= item["durationSeconds"] <= 30:
+                raise ValueError(f"Short duration must be between 10 and 30 seconds for {item['id']}")
+            source = (root_dir / item["source"]).resolve()
+            if root_dir.resolve() not in source.parents or not source.is_file():
+                raise ValueError(f"Missing or unsafe source package for {item['id']}")
+            tasks.append({
+                "id": item["id"],
+                "title": item["title"],
+                "duration_seconds": item["durationSeconds"],
+                "stage": item["stage"],
+                "next_step": "render_and_owner_review",
+                "source_exists": True,
+                "publish_authorized": False,
+                "external_actions": False,
+            })
 
     research_records = []
     if research_path.is_file():
@@ -88,6 +94,7 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
             "account_creation_or_applications": "blocked",
         },
         "summary": {
+            "batches_checked": len(batch_ids),
             "shorts_ready_for_render_review": len(tasks),
             "videos_rendered": 0,
             "videos_published": 0,
@@ -103,7 +110,8 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
         "",
         f"- Generado (UTC): {report['generated_at_utc']}",
         "- Modo: tareas internas; sin IA, secretos, gastos ni acciones externas.",
-        f"- Lotes revisados: {len(batch_ids)}",\n        f"- Vídeos cortos revisados: {len(tasks)}",
+        f"- Lotes revisados: {len(batch_ids)}",
+        f"- Vídeos cortos revisados: {len(tasks)}",
         "- Vídeos renderizados en este ciclo: 0",
         "- Publicaciones: 0",
         "",
@@ -133,7 +141,7 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
 
 def main() -> int:
     report = build_report()
-    print(f"REGI background worker: {len(report['content_tasks'])} internal tasks checked")
+    print(f"REGI background worker: {len(report['content_tasks'])} internal tasks checked across {len(report['batch_ids'])} batches")
     print(f"Public sources available: {report['public_research']['sources_available']}/{report['public_research']['sources_checked']}")
     return 0
 

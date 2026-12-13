@@ -31,3 +31,25 @@ test("allows only one active step per job to prevent concurrent claims", () => {
   e.completeStep(j.id,"a",{output:"revisado"});
   assert.equal(e.claimNextStep(j.id).id,"b");
 });
+
+test("recovers an interrupted running step only after owner confirmation", () => {
+  const s=memory(),e=createJobEngine(s),j=make(e);
+  e.start(j.id);
+  e.claimNextStep(j.id);
+  assert.throws(()=>e.recoverInterrupted(j.id,false),/owner_confirmation_required/);
+  const recovered=e.recoverInterrupted(j.id,true);
+  assert.equal(recovered.status,"paused");
+  assert.equal(recovered.steps[0].status,"pending");
+  assert.equal(recovered.steps[0].attempts,1);
+  assert.ok(recovered.history.some(h=>h.event==="recovered_after_interruption"));
+  const restarted=createJobEngine(s);
+  assert.equal(restarted.get(j.id).status,"paused");
+  assert.equal(restarted.start(j.id).status,"running");
+  assert.equal(restarted.claimNextStep(j.id).id,"a");
+});
+test("does not recover a job without an active interrupted step", () => {
+  const e=createJobEngine(memory()),j=make(e);
+  assert.throws(()=>e.recoverInterrupted(j.id,true),/job_not_running/);
+  e.start(j.id);
+  assert.throws(()=>e.recoverInterrupted(j.id,true),/no_interrupted_step/);
+});

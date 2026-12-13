@@ -11,6 +11,8 @@ on:
       - "scripts/regi_background_worker.py"
       - "scripts/test_regi_background_worker.py"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13.json"
+      - "video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.json"
+      - "video-production/aula-digital/SHORTS_BATCH_2026-12-13-03.json"
       - ".github/workflows/regi-safe-public-source-research.yml"
 
 permissions:

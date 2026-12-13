@@ -94,6 +94,27 @@
       return read().tasks.find(task => task.sourceTaskId === sourceTaskId) || null;
     }
 
+    function compareSourceTask(sourceTaskId, source) {
+      if (typeof sourceTaskId !== "string" || !sourceTaskId || !source || typeof source !== "object") throw new Error("source_comparison_invalid");
+      const task = read().tasks.find(item => item.sourceTaskId === sourceTaskId);
+      if (!task) return { found: false, changedFields: [], task: null };
+      const steps = Array.isArray(source.sourceSteps) ? source.sourceSteps : [];
+      const current = {
+        sourceStatus: cleanText(source.sourceStatus, 40),
+        priority: cleanText(source.priority, 20),
+        sourceSteps: steps.slice(0, 30).map(step => ({ text: cleanText(step && step.text, 240), done: !!(step && step.done) })).filter(step => step.text),
+        sourceSuccessCriteria: cleanText(source.sourceSuccessCriteria, 240),
+        sourceEvidence: cleanText(source.sourceEvidence, 2000),
+        sourceDueDate: cleanText(source.sourceDueDate, 40),
+        sourceObjectiveId: cleanText(source.sourceObjectiveId, 100),
+        sourceAgent: cleanText(source.sourceAgent, 120),
+        sourceUpdatedAt: cleanText(source.sourceUpdatedAt, 40)
+      };
+      const fields = ["sourceStatus", "priority", "sourceSteps", "sourceSuccessCriteria", "sourceEvidence", "sourceDueDate", "sourceObjectiveId", "sourceAgent", "sourceUpdatedAt"];
+      const changedFields = fields.filter(key => JSON.stringify(task[key] === undefined ? (key === "sourceSteps" ? [] : "") : task[key]) !== JSON.stringify(current[key]));
+      return { found: true, changedFields, task };
+    }
+
     function add(input) {
       if (!input || typeof input !== "object" || Array.isArray(input)) throw new Error("input_invalid");
       if (input.scope !== undefined && !["internal", "external"].includes(input.scope)) throw new Error("scope_invalid");
@@ -180,7 +201,7 @@
       return next ? updateStatus(next.id, "in_progress") : null;
     }
 
-    return { add, list, findBySourceTaskId, updateStatus, setApproval, claimNext, storageKey: STORAGE_KEY };
+    return { add, list, findBySourceTaskId, compareSourceTask, updateStatus, setApproval, claimNext, storageKey: STORAGE_KEY };
   }
 
   const api = { createQueue, storageKey: STORAGE_KEY, maxTasks: MAX_TASKS };

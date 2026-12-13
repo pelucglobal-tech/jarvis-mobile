@@ -1,0 +1,23 @@
+"use strict";
+const assert=require("node:assert/strict");
+const api=require("./regi-subtask-review.js");
+function memory(){const data=new Map();return {getItem:k=>data.has(k)?data.get(k):null,setItem:(k,v)=>data.set(k,v)};}
+const store=api.createReviewStore(memory());
+const p=store.propose({sourceTaskId:"main-1",title:"Investigar fuentes",description:"Revisar fuentes oficiales",department:"Investigación",stage:"research"});
+assert.equal(p.status,"proposed");
+assert.equal(store.list().length,1);
+assert.throws(()=>store.propose({sourceTaskId:"main-1",title:"Investigar fuentes",department:"Investigación",stage:"research"}),/proposal_duplicate/);
+assert.throws(()=>store.toQueueInput(p.id),/owner_approval_required/);
+const edited=store.edit(p.id,{title:"Investigar fuentes oficiales"});
+assert.equal(edited.title,"Investigar fuentes oficiales");
+const approved=store.decide(p.id,"approved","Revisado por el propietario");
+assert.equal(approved.status,"approved");
+assert.deepEqual(store.toQueueInput(p.id),{title:"Investigar fuentes oficiales",description:"Revisar fuentes oficiales",department:"Investigación",scope:"internal",sourceTaskId:p.id});
+assert.throws(()=>store.edit(p.id,{title:"Cambio posterior"}),/proposal_not_editable/);
+assert.throws(()=>store.decide(p.id,"rejected"),/proposal_already_reviewed/);
+const rejected=store.propose({sourceTaskId:"main-2",title:"Publicar vídeo",department:"Distribución",stage:"publish"});
+store.decide(rejected.id,"rejected","No autorizado");
+assert.throws(()=>store.toQueueInput(rejected.id),/owner_approval_required/);
+const corrupted=memory();corrupted.setItem(api.storageKey,JSON.stringify({version:1,items:[{id:"bad"}]}));
+assert.throws(()=>api.createReviewStore(corrupted).list(),/review_data_invalid/);
+console.log("REGI subtask review tests: all passed");

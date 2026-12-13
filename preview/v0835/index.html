@@ -1558,7 +1558,20 @@ function renderSupervisedQueuePanel(){
  const host=document.getElementById("regiSupervisedQueueList");if(!host)return;
  try{
   const queue=getRegiSupervisedQueue(),items=queue.list();
-  host.innerHTML=items.map(item=>'<div class="item"><strong>'+esc(item.title)+'</strong><span class="tag">Cola: '+esc(item.status)+'</span><span class="tag">'+esc(item.priority||"Media")+'</span><p class="small">Departamento: '+esc(item.department||"Sin asignar")+' · Estado original: '+esc(item.sourceStatus||"No indicado")+'</p><p class="small">Identificador de tarea original: '+esc(item.sourceTaskId||"Sin enlace")+'</p><p class="small">'+(item.scope==="external"?"Requiere aprobación del propietario.":"Registro interno de planificación; sin ejecución automática.")+'</p></div>').join("")||'<p class="muted">Todavía no hay tareas enlazadas.</p>';
+  const linked=items.map(item=>{
+   const source=item.sourceTaskId?tasks.find(task=>String(task.id)===String(item.sourceTaskId)):null;
+   const currentStatus=source?String(source.status||source.estado||"Pendiente"):"Tarea original no encontrada";
+   const statusChanged=!!source&&String(item.sourceStatus||"")!==currentStatus;
+   return {item,source,currentStatus,statusChanged};
+  });
+  const changed=linked.filter(row=>row.statusChanged).length;
+  const missing=linked.filter(row=>!row.source).length;
+  const summary='<div class="grid"><div class="stat"><strong>'+items.length+'</strong><span>Registros enlazados</span></div><div class="stat"><strong>'+changed+'</strong><span>Estados originales cambiados</span></div><div class="stat"><strong>'+missing+'</strong><span>Origen no encontrado</span></div></div><p class="small">Comparación de solo lectura. REGI detecta diferencias, pero no sobrescribe estados ni sincroniza registros automáticamente.</p>';
+  const rows=linked.map(({item,source,currentStatus,statusChanged})=>{
+   const syncLabel=!source?"Origen no encontrado":statusChanged?"El estado original ha cambiado":"Estado coincidente";
+   return '<div class="item"><strong>'+esc(item.title)+'</strong><span class="tag">Cola: '+esc(item.status)+'</span><span class="tag">'+esc(item.priority||"Media")+'</span><p class="small">Departamento: '+esc(item.department||"Sin asignar")+' · Estado al enlazar: '+esc(item.sourceStatus||"No indicado")+'</p><p class="small">Estado actual de la tarea original: '+esc(currentStatus)+'</p><p class="small"><strong>'+esc(syncLabel)+'</strong></p><p class="small">Identificador de tarea original: '+esc(item.sourceTaskId||"Sin enlace")+'</p><p class="small">'+(item.scope==="external"?"Requiere aprobación del propietario.":"Registro interno de planificación; sin ejecución automática.")+'</p></div>';
+  }).join("");
+  host.innerHTML=summary+(rows||'<p class="muted">Todavía no hay tareas enlazadas.</p>');
  }catch(error){host.textContent="Cola no disponible: "+error.message+" · Las tareas originales permanecen en su lista principal."}
 }
 function renderTaskQueueSummary(){

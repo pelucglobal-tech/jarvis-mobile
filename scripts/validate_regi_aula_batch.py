@@ -1,18 +1,71 @@
 #!/usr/bin/env python3
-"""Offline structural QA for the Aula Digital pre-production batch."""
+"""Offline structural and subtitle QA for the Aula Digital pre-production batch."""
 from __future__ import annotations
 import json
+import re
 import sys
 from pathlib import Path
 
 REQUIRED_SECTIONS = (
-    "## Objetivo didáctico",
-    "## Locución original",
-    "## Storyboard propuesto",
-    "## Subtítulos SRT",
-    "## Control de calidad antes de producir",
+    "## Objetivo didáctico", "## Locución original", "## Storyboard propuesto",
+    "## Subtítulos SRT", "## Control de calidad antes de producir",
     "## Criterio de aceptación",
 )
+TIME = re.compile(r"^(\d{2}):(\d{2}):(\d{2}),(\d{3})$")
+
+def _safe_file(root: Path, raw: object, prefix: str, errors: list[str]) -> Path | None:
+    if not isinstance(raw, str) or not raw:
+        errors.append(f"{prefix} path is required")
+        return None
+    rel = Path(raw)
+    if rel.is_absolute() or ".." in rel.parts:
+        errors.append(f"{prefix} must be a safe repository-relative path")
+        return None
+    target = root / rel
+    if not target.is_file():
+        errors.append(f"{prefix} file does not exist: {raw}")
+        return None
+    return target
+
+def _milliseconds(value: str) -> int | None:
+    match = TIME.fullmatch(value)
+    if not match:
+        return None
+    hours, minutes, seconds, millis = map(int, match.groups())
+    if minutes > 59 or seconds > 59:
+        return None
+    return ((hours * 60 + minutes) * 60 + seconds) * 1000 + millis
+
+def validate_srt(content: str, expected_ms: int = 45000) -> list[str]:
+    errors: list[str] = []
+    blocks = [b.strip() for b in re.split(r"\n\s*\n", content.strip()) if b.strip()]
+    if not blocks:
+        return ["SRT must contain at least one cue"]
+    previous_end = -1
+    final_end = None
+    for position, block in enumerate(blocks, 1):
+        lines = block.splitlines()
+        if len(lines) < 3 or lines[0].strip() != str(position):
+            errors.append(f"SRT cue {position} must have sequential numbering and text")
+            continue
+        if " --> " not in lines[1]:
+            errors.append(f"SRT cue {position} has an invalid time range")
+            continue
+        start_text, end_text = lines[1].split(" --> ", 1)
+        start, end = _milliseconds(start_text), _milliseconds(end_text)
+        if start is None or end is None or end <= start:
+            errors.append(f"SRT cue {position} has invalid timestamps")
+            continue
+        if start < previous_end:
+            errors.append(f"SRT cue {position} overlaps the previous cue")
+        if start > previous_end and previous_end >= 0:
+            errors.append(f"SRT cue {position} leaves a subtitle gap")
+        if not any(line.strip() for line in lines[2:]):
+            errors.append(f"SRT cue {position} has empty text")
+        previous_end, final_end = end, end
+    if final_end is not None and final_end != expected_ms:
+        errors.append(f"SRT must end at {expected_ms} ms; found {final_end} ms")
+    return errors
 
 def validate(manifest: object, root: Path) -> list[str]:
     errors: list[str] = []
@@ -34,20 +87,21 @@ def validate(manifest: object, root: Path) -> list[str]:
             errors.append(f"{prefix} publishing must remain unauthorized")
         if video.get("external_actions") is not False:
             errors.append(f"{prefix} external actions must remain disabled")
-        package = video.get("production_package")
-        if not isinstance(package, str) or not package or Path(package).is_absolute() or ".." in Path(package).parts:
-            errors.append(f"{prefix}.production_package must be a safe repository-relative path")
-            continue
-        target = root / package
-        if not target.is_file():
-            errors.append(f"{prefix} production package does not exist: {package}")
-            continue
-        content = target.read_text(encoding="utf-8")
-        for heading in REQUIRED_SECTIONS:
-            if heading not in content:
-                errors.append(f"{prefix} package missing section: {heading}")
-        if chr(96) * 3 + "srt" not in content:
-            errors.append(f"{prefix} package missing an SRT subtitle block")
+        package = _safe_file(root, video.get("production_package"), f"{prefix}.production_package", errors)
+        if package:
+            content = package.read_text(encoding="utf-8")
+            for heading in REQUIRED_SECTIONS:
+                if heading not in content:
+                    errors.append(f"{prefix} package missing section: {heading}")
+            if chr(96) * 3 + "srt" not in content:
+                errors.append(f"{prefix} package missing an SRT subtitle block")
+        subtitle = _safe_file(root, video.get("subtitle_file"), f"{prefix}.subtitle_file", errors)
+        if subtitle:
+            for issue in validate_srt(subtitle.read_text(encoding="utf-8")):
+                errors.append(f"{prefix} subtitle: {issue}")
+        narration = _safe_file(root, video.get("narration_file"), f"{prefix}.narration_file", errors)
+        if narration and len(narration.read_text(encoding="utf-8").strip()) < 100:
+            errors.append(f"{prefix} narration file is unexpectedly short")
     return errors
 
 def main() -> int:
@@ -65,7 +119,7 @@ def main() -> int:
         for error in errors:
             print(f"FAIL: {error}")
         return 1
-    print("PASS: 3 pre-production packages structurally complete; publishing and external actions disabled")
+    print("PASS: 3 scripts, 3 standalone SRTs and 3 narration files; timing and safety gates valid")
     return 0
 
 if __name__ == "__main__":

@@ -1,11 +1,13 @@
 name: REGI Task Queue Tests
-# Includes advisory stalled-task reporting and offline source-monitor safety tests.
+# Includes production pipeline, owner review, queue, planner and offline source safety checks.
 
 on:
   push:
     paths:
       - "preview/v0835/regi-production-pipeline.js"
       - "preview/v0835/test-regi-production-pipeline.js"
+      - "preview/v0835/regi-subtask-review.js"
+      - "preview/v0835/test-regi-subtask-review.js"
       - "preview/v0835/regi-task-queue.js"
       - "preview/v0835/regi-task-planner.js"
       - "preview/v0835/test-regi-task-planner.js"
@@ -34,6 +36,10 @@ jobs:
         run: node --check preview/v0835/regi-production-pipeline.js
       - name: Run production pipeline tests
         run: node preview/v0835/test-regi-production-pipeline.js
+      - name: Check subtask review syntax
+        run: node --check preview/v0835/regi-subtask-review.js
+      - name: Run subtask review tests
+        run: node preview/v0835/test-regi-subtask-review.js
       - name: Check queue module syntax
         run: node --check preview/v0835/regi-task-queue.js
       - name: Check preview inline JavaScript syntax
@@ -43,7 +49,7 @@ jobs:
           const vm = require("node:vm");
           const html = fs.readFileSync("preview/v0835/index.html", "utf8");
           const scripts = html.split("<script").slice(1).map(part => part.slice(part.indexOf(">") + 1).split("</script>")[0].trim()).filter(Boolean);
-            if (!scripts.length) throw new Error("No inline scripts found in preview HTML");
+          if (!scripts.length) throw new Error("No inline scripts found in preview HTML");
           scripts.forEach((source, index) => new vm.Script(source, { filename: "preview-inline-" + (index + 1) + ".js" }));
           console.log("Preview inline JavaScript syntax: " + scripts.length + " script(s) passed");
           NODE

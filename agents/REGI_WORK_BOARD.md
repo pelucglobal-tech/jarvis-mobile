@@ -178,3 +178,14 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [ ] Revisar el contenido de los informes del monitor y extraer oportunidades relevantes sin asumir que una página encontrada equivale a una vacante disponible.
 - [ ] Probar desde Android el panel de cola supervisada y la transcripción de voz revisable.
 - [ ] Mantener desactivada cualquier ejecución automática de tareas, llamadas IA con coste incierto y acciones externas.
+
+
+## Automatización supervisada — reconciliación de cola (2026-12-13)
+- [x] Mejorado el panel de cola supervisada para comparar cada registro enlazado con su tarea original mediante el ID de origen.
+- [x] El panel ahora muestra cuántos enlaces tienen estado original modificado y cuántos apuntan a una tarea que ya no existe.
+- [x] La reconciliación es de solo lectura: no cambia el estado original, no sobrescribe la cola secundaria y no intenta reparar automáticamente discrepancias.
+- [x] Ampliado el workflow de CI para analizar la sintaxis de los scripts JavaScript incrustados en `preview/v0835/index.html`, además de validar el módulo y ejecutar las pruebas de cola.
+- [x] CI ampliado superado en ejecución `49106011889` (n.º 5): sintaxis del módulo, sintaxis JavaScript de la vista previa y pruebas de cola completadas correctamente.
+- [ ] Despliegue Pages del commit `5e3d9ffca0a842880ec23e9388a5e8f41217e5e2` pendiente de finalizar al registrar esta actualización.
+- [ ] Prueba funcional desde Android pendiente.
+- Límite: no se añadió ejecutor, sincronización entre dispositivos ni acciones externas.

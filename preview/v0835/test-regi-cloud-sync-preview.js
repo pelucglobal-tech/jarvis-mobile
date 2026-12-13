@@ -1,6 +1,8 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const preview = require("./regi-cloud-sync-preview.js");
 const snapshotBuilder = require("./regi-cloud-sync-snapshot.js");
 
@@ -70,4 +72,15 @@ test("rejects payloads exceeding the shared 200 KB safety limit", () => {
     [snapshotBuilder.CATEGORY_KEYS.tasks]: JSON.stringify({ note: "x".repeat(snapshotBuilder.MAX_BYTES) })
   });
   assert.throws(() => preview.preparePreview(storage, ["tasks"], snapshotBuilder), /sync_payload_too_large/);
+});
+
+test("owner UI exposes exactly the allowlisted sync categories and loads modules in dependency order", () => {
+  const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
+  const checkboxes = [...html.matchAll(/class="regi-sync-category" value="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(checkboxes.sort(), Object.keys(snapshotBuilder.CATEGORY_KEYS).sort());
+  assert.ok(html.indexOf('src="./regi-cloud-sync-snapshot.js"') < html.indexOf('src="./regi-cloud-sync-preview.js"'));
+  assert.ok(html.includes("REGI_CLOUD_SYNC_PREVIEW.preparePreview"));
+  assert.ok(html.includes("No se ha enviado nada."));
+  assert.equal(checkboxes.includes("finance"), false);
+  assert.equal(checkboxes.includes("approvals"), false);
 });

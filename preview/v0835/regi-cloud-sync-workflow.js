@@ -26,7 +26,13 @@
       download(token) {
         // Returns cloud data only. Applying it to localStorage is deliberately
         // a separate owner-reviewed operation and is not performed here.
-        return client.pull(token);
+        return client.pull(token).then(result => {
+          if (!result || !Number.isSafeInteger(result.revision) || result.revision < 0) {
+            throw new Error("invalid_cloud_revision");
+          }
+          snapshotBuilder.validateSnapshot(result.data);
+          return result;
+        });
       }
     });
   }

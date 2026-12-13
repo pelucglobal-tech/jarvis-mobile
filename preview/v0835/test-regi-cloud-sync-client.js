@@ -1,0 +1,76 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { createCloudSyncClient, hasSensitiveField, MAX_BYTES } = require("./regi-cloud-sync-client.js");
+const token = "t".repeat(48);
+
+function fakeFetch(handler) {
+  const calls = [];
+  const fetch = async (url, init) => {
+    calls.push({ url, init });
+    return handler(url, init);
+  };
+  return { fetch, calls };
+}
+function response(body, status = 200) {
+  return { ok: status >= 200 && status < 300, status, async json() { return body; } };
+}
+
+test("pull reads owner-only snapshot without persisting token", async () => {
+  const f = fakeFetch(async () => response({ ok: true, revision: 4, updatedAt: "now", data: { tasks: [] } }));
+  const client = createCloudSyncClient({ fetch: f.fetch });
+  const result = await client.pull(token);
+  assert.equal(result.revision, 4);
+  assert.deepEqual(result.data, { tasks: [] });
+  assert.equal(f.calls[0].init.method, "GET");
+  assert.equal(f.calls[0].init.headers.Authorization, "Bearer " + token);
+  assert.equal(f.calls[0].init.credentials, "omit");
+});
+
+test("push sends expected revision and safe snapshot", async () => {
+  const f = fakeFetch(async () => response({ ok: true, revision: 5, updatedAt: "now" }));
+  const client = createCloudSyncClient({ fetch: f.fetch });
+  const result = await client.push(token, 4, { tasks: [{ id: "T1" }] });
+  assert.equal(result.revision, 5);
+  assert.equal(f.calls[0].init.method, "PUT");
+  assert.deepEqual(JSON.parse(f.calls[0].init.body), { expectedRevision: 4, data: { tasks: [{ id: "T1" }] } });
+});
+
+test("missing owner token is blocked before network", async () => {
+  const f = fakeFetch(async () => response({ ok: true }));
+  const client = createCloudSyncClient({ fetch: f.fetch });
+  await assert.rejects(client.pull("short"), /owner_token_required/);
+  assert.equal(f.calls.length, 0);
+});
+
+test("credential fields are rejected before network", async () => {
+  const f = fakeFetch(async () => response({ ok: true }));
+  const client = createCloudSyncClient({ fetch: f.fetch });
+  await assert.rejects(client.push(token, 0, { profile: { apiKey: "x" } }), /sensitive_fields_blocked/);
+  assert.equal(f.calls.length, 0);
+  assert.equal(hasSensitiveField({ nested: [{ password: "x" }] }), true);
+});
+
+test("invalid revision and non-object snapshots are rejected", async () => {
+  const client = createCloudSyncClient({ fetch: fakeFetch(async () => response({ ok: true })).fetch });
+  await assert.rejects(client.push(token, -1, {}), /invalid_expected_revision/);
+  await assert.rejects(client.push(token, 0, []), /invalid_sync_data/);
+});
+
+test("oversized snapshot is rejected before network", async () => {
+  const f = fakeFetch(async () => response({ ok: true }));
+  const client = createCloudSyncClient({ fetch: f.fetch });
+  await assert.rejects(client.push(token, 0, { note: "x".repeat(MAX_BYTES) }), /sync_payload_too_large/);
+  assert.equal(f.calls.length, 0);
+});
+
+test("revision conflict is surfaced to caller", async () => {
+  const f = fakeFetch(async () => response({ ok: false, error: "sync_revision_conflict" }, 409));
+  const client = createCloudSyncClient({ fetch: f.fetch });
+  await assert.rejects(client.push(token, 2, { tasks: [] }), error => error.message === "sync_revision_conflict" && error.status === 409);
+});
+
+test("malformed server response is rejected", async () => {
+  const f = fakeFetch(async () => ({ ok: true, status: 200, async json() { throw new Error("bad json"); } }));
+  const client = createCloudSyncClient({ fetch: f.fetch });
+  await assert.rejects(client.pull(token), /invalid_sync_response/);
+});

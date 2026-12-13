@@ -5,6 +5,7 @@ on:
     paths:
       - "preview/v0835/regi-task-queue.js"
       - "preview/v0835/test-regi-task-queue.js"
+      - "preview/v0835/index.html"
       - ".github/workflows/regi-task-queue-tests.yml"
   workflow_dispatch:
 
@@ -24,5 +25,17 @@ jobs:
           node-version: "22"
       - name: Check queue module syntax
         run: node --check preview/v0835/regi-task-queue.js
+      - name: Check preview inline JavaScript syntax
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const vm = require("node:vm");
+          const html = fs.readFileSync("preview/v0835/index.html", "utf8");
+          const scripts = [...html.matchAll(/<script\\b[^>]*>([\\s\\S]*?)<\\/script>/gi)]
+            .map(match => match[1].trim()).filter(Boolean);
+          if (!scripts.length) throw new Error("No inline scripts found in preview HTML");
+          scripts.forEach((source, index) => new vm.Script(source, { filename: "preview-inline-" + (index + 1) + ".js" }));
+          console.log("Preview inline JavaScript syntax: " + scripts.length + " script(s) passed");
+          NODE
       - name: Run queue tests
         run: node preview/v0835/test-regi-task-queue.js

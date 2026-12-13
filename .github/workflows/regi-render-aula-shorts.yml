@@ -1,0 +1,45 @@
+name: REGI - Render Aula Digital Shorts
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/render_regi_shorts.py"
+      - "video-production/aula-digital/SHORTS_BATCH_2026-12-13.json"
+      - "video-production/aula-digital/SHORTS_BATCH_2026-12-13.md"
+      - ".github/workflows/regi-render-aula-shorts.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regi-aula-shorts-render
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Render silent vertical drafts for owner review
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install local rendering dependency
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Verify FFmpeg
+        run: ffmpeg -version
+      - name: Render Shorts batch
+        run: python scripts/render_regi_shorts.py
+      - name: Upload review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: regi-aula-digital-shorts-drafts-${{ github.run_id }}
+          path: output/shorts/
+          retention-days: 7
+          if-no-files-found: error

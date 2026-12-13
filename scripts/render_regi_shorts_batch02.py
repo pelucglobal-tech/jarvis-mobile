@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib, json, re, shutil, subprocess, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
+from regi_espeak_tts import add_spanish_voice
 
 BATCH = Path("video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.json")
 SOURCE = Path("video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.md")
@@ -86,7 +87,7 @@ def make_slide(item,cue,index,total,path):
     d.rounded_rectangle((76,by,W-76,by+10),radius=5,fill=(62,82,101))
     mx=76+int((W-152)*(index+1)/total)
     d.rounded_rectangle((76,by,mx,by+10),radius=5,fill=(116,218,205))
-    d.text((76,H-105),"BORRADOR · SIN AUDIO · REVISIÓN PENDIENTE",font=getfont(15,True),fill=(190,202,213))
+    d.text((76,H-105),"BORRADOR · VOZ SINTÉTICA · REVISIÓN PENDIENTE",font=getfont(15,True),fill=(190,202,213))
     im.save(path,format="PNG",optimize=True)
 
 def run(cmd): subprocess.run(cmd,check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
@@ -111,9 +112,9 @@ def main():
     batch=read_batch(); md=SOURCE.read_text(encoding="utf-8"); results=[]
     for item in batch["items"]:
         cues,srt=extract_cues(md,item["id"])
-        video=render(item,cues); sub=OUT/f"{item['id']}.srt"; sub.write_text(srt,encoding="utf-8")
-        results.append({"id":item["id"],"video":video.name,"subtitles":sub.name,"duration_target_seconds":item["durationSeconds"],"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"audio":False,"published":False,"owner_review_required":True})
-    manifest={"batch_id":batch["batchId"],"format":"720x1280_vertical_9_16","status":"draft_silent_owner_review_required","items":results,"publishing_authorized":False,"external_actions":False}
+        video=render(item,cues); video=add_spanish_voice(video,cues,int(item["durationSeconds"])); sub=OUT/f"{item['id']}.srt"; sub.write_text(srt,encoding="utf-8")
+        results.append({"id":item["id"],"video":video.name,"subtitles":sub.name,"duration_target_seconds":item["durationSeconds"],"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"audio":"espeak-ng_es","published":False,"owner_review_required":True})
+    manifest={"batch_id":batch["batchId"],"format":"720x1280_vertical_9_16","status":"draft_with_synthetic_spanish_voice_owner_review_required","items":results,"publishing_authorized":False,"external_actions":False}
     (OUT/"render-manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Rendered {len(results)} silent vertical draft videos for owner review")
 

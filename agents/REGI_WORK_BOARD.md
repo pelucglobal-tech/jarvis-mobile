@@ -272,3 +272,16 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [ ] Publicación Pages de ese commit pendiente de confirmación.
 - [ ] Prueba funcional en Android pendiente.
 - Límite: el orden es una propuesta basada en los datos locales; no significa que REGI haya iniciado o ejecutado tareas.
+
+## Autorización individual para crear agentes — 2026-12-13
+- [x] Añadida cola local de propuestas de agentes con estados pendientes, aprobadas y rechazadas.
+- [x] Cada propuesta muestra nombre, departamento y función; exige departamento ya registrado y evita nombres duplicados.
+- [x] La creación solo ocurre al pulsar «Autorizar y crear agente» y confirmar el detalle de la propuesta.
+- [x] El comando «crea agente: nombre, departamento, función» ahora prepara una propuesta; no registra directamente al agente.
+- [x] El antiguo punto de entrada `addAgent` también deriva a propuesta, para evitar una ruta alternativa sin aprobación.
+- [x] La nueva categoría de propuestas se incluye en copias de seguridad JSON; schemaVersion 7 mantiene compatibilidad de importación con copias anteriores.
+- [x] El registro aprobado queda marcado como `registered_not_active`: existe en el directorio local, pero no es un agente autónomo, no recibe credenciales ni permisos externos.
+- [x] CI `49117038956` completado con éxito para commit `5a0464ffc48b22549b3b1e4f890d5c225dc90144`.
+- [ ] Publicación Pages del mismo commit pendiente de confirmación.
+- [ ] Prueba funcional en Android pendiente.
+- Regla permanente: ninguna propuesta se aprueba automáticamente; el propietario autoriza cada agente individualmente.

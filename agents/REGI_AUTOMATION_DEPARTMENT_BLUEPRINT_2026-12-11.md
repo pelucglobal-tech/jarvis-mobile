@@ -78,3 +78,11 @@ Estado: backup local ampliado preparado; sincronización en nube y memoria multi
 
 ## Definición de «REGI independiente»
 REGI podrá considerarse operativamente independiente solo cuando existan y se prueben: ejecución persistente, cola de tareas, programación, conectores autorizados, almacenamiento/sincronización, autenticación por propietario, permisos por acción, logs auditables, alertas, recuperación, límites de gasto y pruebas de fallo. Hasta entonces es un prototipo con automatizaciones parciales y procesos documentados.
+
+## Autorización del catálogo de estructura ya prevista — 2026-12-13
+El propietario autoriza a REGI a registrar, sin pedir aprobación individual por cada elemento, los departamentos y agentes que ya constan expresamente en el proyecto:
+- Departamentos: los seis prioritarios, los cuatro departamentos en reserva y las tres áreas iniciales Canales automatizados, Trabajos online e Investigación y Desarrollo.
+- Agentes: Agente de Canales Automatizados, Agente de Trabajos Online, Agente de Investigación, Agente de Producción Aula Digital y Agente de Producción PELUC KIDS.
+- Los 29 espacios restantes del plan de 42 no tienen nombre/misión aprobados en el catálogo consultado; no inventarlos ni registrarlos hasta que el propietario apruebe su definición.
+- La autorización cubre el registro local de estos perfiles ya previstos, no su activación autónoma ni permisos de lectura/escritura, uso de IA, cuentas, publicación, contacto, gasto o compromisos externos.
+- Cualquier departamento o agente nuevo fuera de este catálogo sigue requiriendo autorización expresa individual.

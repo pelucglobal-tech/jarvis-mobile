@@ -249,3 +249,15 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [ ] Publicación Pages de la nueva vista previa pendiente de confirmación.
 - [ ] Prueba funcional en Android pendiente.
 - Límite: diagnóstico local de solo lectura; no hay reanudación automática, sincronización entre dispositivos ni ejecución autónoma.
+
+## Control explícito del estado y fiabilidad de actividad — 2026-12-13
+- [x] La cola supervisada permite al propietario registrar manualmente una tarea como iniciada, bloqueada o devuelta a espera mediante controles explícitos.
+- [x] Cada cambio usa las transiciones permitidas y guarda el historial local; marcar una tarea como iniciada solo cambia su estado de planificación y no ejecuta trabajo.
+- [x] El panel explica que no se ejecutan tareas ni acciones externas.
+- [x] El diagnóstico de reanudación ya no utiliza la fecha de creación como si fuera actividad reciente: usa `updatedAt`, bitácora de ejecución o historial de estado.
+- [x] Si no hay marca fiable de actividad, lo indica; si la fecha es futura, la señala para revisión.
+- [x] Pruebas añadidas para fecha ausente y fecha futura.
+- [x] CI completo superado en ejecución `49116197125`, commit `782116dc42afc806416762fc538f3db6f1079688`; sintaxis, pruebas del planificador y pruebas de cola correctas.
+- [ ] Publicación Pages del commit `782116dc42afc806416762fc538f3db6f1079688` pendiente de confirmación.
+- [ ] Prueba funcional en Android pendiente.
+- Límite: los controles solo registran una decisión del propietario; no activan agentes, procesos externos, sincronización ni ejecución autónoma.

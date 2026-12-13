@@ -234,7 +234,12 @@ export default {
       }, 200, origin);
     }
 
-    if (url.pathname === "/api/sync/state") {\n      try { return await handleSync(request, env, origin); }\n      catch { return json({ ok: false, error: "sync_storage_unavailable" }, 503, origin); }\n    }\n\n    if (url.pathname === "/api/ai/status") {
+    if (url.pathname === "/api/sync/state") {
+      try { return await handleSync(request, env, origin); }
+      catch { return json({ ok: false, error: "sync_storage_unavailable" }, 503, origin); }
+    }
+
+    if (url.pathname === "/api/ai/status") {
       if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
       if (!authorized(request, env)) {
         return json({ ok: false, error: "owner_authentication_required" }, 401, origin);

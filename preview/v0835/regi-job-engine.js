@@ -163,6 +163,17 @@
         job.status = "paused"; record(job, "paused", reason);
       });
     }
+    function recoverInterrupted(id, ownerConfirmed) {
+      if (ownerConfirmed !== true) throw new Error("owner_confirmation_required");
+      return mutate(id, job => {
+        if (job.status !== "running") throw new Error("job_not_running");
+        const active = job.steps.find(s => s.status === "running");
+        if (!active) throw new Error("no_interrupted_step");
+        active.status = "pending";
+        job.status = "paused";
+        record(job, "recovered_after_interruption", active.id);
+      });
+    }
     function cancel(id) {
       return mutate(id, job => {
         if (["completed", "cancelled"].includes(job.status)) throw new Error("job_terminal");
@@ -171,7 +182,7 @@
         job.status = "cancelled"; record(job, "cancelled");
       });
     }
-    return { create, list, get, approve, start, claimNextStep, completeStep, failStep, retryStep, pause, cancel,
+    return { create, list, get, approve, start, claimNextStep, completeStep, failStep, retryStep, pause, recoverInterrupted, cancel,
       constants: { storageKey: KEY, maxJobs: MAX_JOBS, maxSteps: MAX_STEPS } };
   }
   return { createJobEngine };

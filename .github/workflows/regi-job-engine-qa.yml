@@ -12,6 +12,8 @@ on:
       - "preview/v0835/regi-job-task-ui.js"
       - "preview/v0835/regi-cloud-sync-client.js"
       - "preview/v0835/test-regi-cloud-sync-client.js"
+      - "preview/v0835/regi-cloud-sync-snapshot.js"
+      - "preview/v0835/test-regi-cloud-sync-snapshot.js"
       - "preview/v0835/index.html"
       - ".github/workflows/regi-job-engine-qa.yml"
   workflow_dispatch:
@@ -41,9 +43,12 @@ jobs:
           node --check preview/v0835/regi-job-task-bridge.js
           node --check preview/v0835/regi-job-task-ui.js
           node --check preview/v0835/regi-cloud-sync-client.js
+          node --check preview/v0835/regi-cloud-sync-snapshot.js
       - name: Run job engine tests
         run: node --test preview/v0835/test-regi-job-engine.js
       - name: Run task bridge tests
         run: node --test preview/v0835/test-regi-job-task-bridge.js
       - name: Run cloud sync client safety tests
         run: node --test preview/v0835/test-regi-cloud-sync-client.js
+      - name: Run cloud sync snapshot safety tests
+        run: node --test preview/v0835/test-regi-cloud-sync-snapshot.js

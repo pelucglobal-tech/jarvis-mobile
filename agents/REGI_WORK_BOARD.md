@@ -244,7 +244,8 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Para tareas en curso, revisa antigüedad de actividad, pasos pendientes, dependencias, evidencia y cambios del registro original desde que se enlazó.
 - [x] La interfaz de la cola supervisada muestra diagnóstico y siguiente paso recomendado; no ejecuta acciones ni actualiza estados.
 - [x] Sintaxis del planificador y JavaScript de vista previa superadas en CI inicial.
-- [ ] Corregida una expectativa de recuento en el nuevo test tras detectar que también se incluye el registro cuyo origen ya está completado; repetir CI antes de declarar la suite superada.
+- [x] Corregida la expectativa de recuento: el informe incluye también el registro cuyo origen ya está completado, para revisión manual.
+- [x] CI completo superado en ejecución `49115755041`, commit `b5c596243052dfb70f409b6d6b13a4d5e6168d71`; sintaxis, pruebas del planificador y pruebas de cola correctas.
 - [ ] Publicación Pages de la nueva vista previa pendiente de confirmación.
 - [ ] Prueba funcional en Android pendiente.
 - Límite: diagnóstico local de solo lectura; no hay reanudación automática, sincronización entre dispositivos ni ejecución autónoma.

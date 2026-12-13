@@ -224,3 +224,16 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Publicación GitHub Pages confirmada: ejecución `49112119965`, resultado `success`, commit `2fd254a47d66b481e617d912afbb3e4960066fe0`.
 - [ ] Prueba funcional en Android pendiente.
 - Límite: el cálculo es una estimación basada en tareas vinculadas; no sustituye la revisión del propietario ni valida por sí mismo la calidad del resultado.
+
+
+## Alertas priorizadas de objetivos — 2026-12-13
+- [x] El análisis de objetivos clasifica alertas en cuatro niveles: urgente, atención, informativa y sin alertas.
+- [x] Nivel urgente: objetivo vencido o tareas vinculadas con fecha vencida.
+- [x] Nivel atención: dependencias bloqueadas, departamento desconocido, tareas de otro departamento, objetivo marcado completado con tareas abiertas o fecha no válida.
+- [x] Nivel informativo: objetivo en pausa o sin tareas vinculadas; no se presenta como emergencia.
+- [x] Cada alerta incluye motivos concretos y mantiene la recomendación de siguiente paso explicable.
+- [x] Añadidos contadores y etiquetas al panel de objetivos de la vista previa.
+- [x] CI completo superado en ejecución `49113380671`, commit `107c245c74df996488623f17da2093c1eca544fc`.
+- [ ] Publicación Pages del mismo commit: ejecución `49113379653`, despliegue aún en curso al registrar esta nota.
+- [ ] Prueba funcional desde Android pendiente.
+- Límite: los niveles son señales informativas calculadas localmente; no envían notificaciones externas, no alteran objetivos y no activan tareas.

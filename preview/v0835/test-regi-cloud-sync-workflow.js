@@ -65,7 +65,7 @@ test("upload rejects invalid snapshots before calling the client", async () => {
       validateSnapshot() { throw new Error("unknown_cloud_category:finance"); }
     }
   });
-  await assert.rejects(() => workflow.upload({}, "owner-token", 0, ["tasks"]), /unknown_cloud_category/);
+  assert.throws(() => workflow.upload({}, "owner-token", 0, ["tasks"]), /unknown_cloud_category/);
   assert.equal(pushes, 0);
 });
 

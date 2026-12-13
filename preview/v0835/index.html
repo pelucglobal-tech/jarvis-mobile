@@ -1101,6 +1101,7 @@ const APPROVED_PROJECT_DEPARTMENTS=[
  {name:'Producción PELUC KIDS',purpose:'Desarrollar contenido infantil original y seguro, sujeto a definición editorial y revisión adulta.'},
  {name:'Investigación e inteligencia de oportunidades',purpose:'Investigar fuentes públicas verificables, oportunidades, tendencias y evidencias.'},
  {name:'Distribución y crecimiento',purpose:'Preparar títulos, descripciones, calendarios y adaptación de contenidos; publicar solo con autorización.'},
+ {name:'Redes Automatizadas',purpose:'Coordinar la estrategia, planificación, adaptación, control de calidad y análisis de canales y perfiles digitales; toda conexión y publicación externa requiere autorización expresa.'},
  {name:'Tecnología, datos y control de calidad',purpose:'Mantener REGI, pruebas, documentación, copias de seguridad y auditorías técnicas.'},
  {name:'Finanzas y administración',purpose:'Controlar presupuestos, costes e ingresos reales; sin movimientos ni declaraciones automáticas.'},
  {name:'Atención y comunidad',purpose:'Preparar información y borradores de respuesta; contacto externo sujeto a autorización.'},
@@ -1120,7 +1121,7 @@ const APPROVED_PROJECT_AGENTS=[
 function createApprovedProjectStructure(){createApprovedDepartments();createApprovedAgents();}
 function createApprovedDepartments(){
  const missing=APPROVED_PROJECT_DEPARTMENTS.filter(d=>!departments.some(x=>String(x.name||x.nombre||'').trim().toLowerCase()===d.name.toLowerCase()));
- if(!missing.length){alert('Todos los departamentos con nombre ya previstos están registrados. Las 29 plazas restantes del plan de 42 siguen pendientes de definición.');return;}
+ if(!missing.length){alert('Todos los departamentos con nombre ya previstos están registrados. Las plazas restantes hasta 42 siguen pendientes de definición.');return;}
  const previous=localStorage.getItem(KEYS.departments);
  const now=new Date().toISOString();
  const next=[...missing.map(d=>({...d,created:now,createdFromApprovedProjectPlan:true,ownerApprovedAt:now})),...departments];

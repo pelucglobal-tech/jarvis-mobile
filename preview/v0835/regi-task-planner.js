@@ -36,5 +36,19 @@ function dependencyPlan(tasks,today,context){
  while(remaining.size){let moved=false;for(const row of rows){if(!remaining.has(row.id))continue;const deps=Array.isArray(row.task.dependsOn)?row.task.dependsOn.map(String):[];if(deps.every(dep=>completedIds.has(dep)||ordered.some(x=>x.id===dep))){ordered.push(row);remaining.delete(row.id);moved=true;}}if(!moved)break;}
  return {total:rows.length,ready:rows.filter(r=>r.kind==="ready").length,waiting:rows.filter(r=>r.kind==="waiting").length,needsDefinition:rows.filter(r=>r.kind==="needs_definition").length,invalid:rows.filter(r=>r.kind==="invalid").length,ordered:ordered.map((r,index)=>({...r,sequence:index+1})),rows};
 }
-return {analyzeTask,summarize,validateDependencies,dependencyCycle,rankTasks,workloadReport,stalledTaskReport,departmentObjectiveReport,resumeTaskReport,dependencyPlan};});
+function coordinationReport(tasks,departments,agents){
+ const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"):[],depts=Array.isArray(departments)?departments:[],team=Array.isArray(agents)?agents:[],byId=new Map(list.filter(t=>t.id!==undefined&&t.id!==null).map(t=>[String(t.id),t])),rows=[];
+ const dept=t=>String(t.department||t.departamento||"").trim(),agent=t=>String(t.agent||t.agente||"").trim(),name=t=>String(t.text||t.title||"Tarea sin título");
+ const knownDept=value=>depts.find(d=>norm(d.name||d.nombre)===norm(value));
+ const knownAgent=value=>team.find(a=>norm(a.name||a.nombre)===norm(value));
+ for(const task of list){if(done(task))continue;const taskDept=dept(task),taskAgent=agent(task),issues=[],handoffs=[];
+  if(!taskDept)issues.push("Sin departamento asignado");else if(!knownDept(taskDept))issues.push("Departamento no registrado: "+taskDept);
+  if(!taskAgent)issues.push("Sin agente asignado");else if(!knownAgent(taskAgent))issues.push("Agente no registrado: "+taskAgent);else if(taskDept&&norm(knownAgent(taskAgent).department||knownAgent(taskAgent).departamento)!==norm(taskDept))issues.push("El agente pertenece a otro departamento");
+  for(const depId of Array.isArray(task.dependsOn)?task.dependsOn.map(String):[]){const prior=byId.get(depId);if(!prior)continue;const priorDept=dept(prior);if(taskDept&&priorDept&&norm(taskDept)!==norm(priorDept))handoffs.push({from:priorDept,to:taskDept,dependency:name(prior),task:name(task)});}
+  if(issues.length||handoffs.length)rows.push({id:String(task.id||""),task:name(task),department:taskDept||"Sin departamento",agent:taskAgent||"Sin agente",issues,handoffs});
+ }
+ const handoffCount=rows.reduce((n,r)=>n+r.handoffs.length,0),issueCount=rows.reduce((n,r)=>n+r.issues.length,0);
+ return {total:rows.length,handoffCount,issueCount,rows};
+}
+return {analyzeTask,summarize,validateDependencies,dependencyCycle,rankTasks,workloadReport,stalledTaskReport,departmentObjectiveReport,resumeTaskReport,dependencyPlan,coordinationReport};});
 // Stalled-task reporting is advisory only; it never mutates task records.

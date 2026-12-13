@@ -261,3 +261,14 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [ ] Publicación Pages del commit `782116dc42afc806416762fc538f3db6f1079688` pendiente de confirmación.
 - [ ] Prueba funcional en Android pendiente.
 - Límite: los controles solo registran una decisión del propietario; no activan agentes, procesos externos, sincronización ni ejecución autónoma.
+
+## Mapa de dependencias y secuencia de trabajo — 2026-12-13
+- [x] Añadido `dependencyPlan` al planificador para clasificar tareas con dependencias resueltas, tareas en espera, tareas por definir y relaciones inválidas/circulares.
+- [x] Las dependencias completadas se consideran satisfechas; las tareas que esperan otras se colocan en una secuencia topológica propuesta cuando no hay ciclos ni referencias ausentes.
+- [x] La vista Planificador muestra recuentos, orden posible y diagnóstico de cada dependencia.
+- [x] El análisis es de solo lectura: no cambia tareas, asignaciones, estados ni inicia trabajos.
+- [x] Pruebas cubren cadenas de dependencias, dependencias ya completadas, referencias ausentes, ciclos y tareas sin definición.
+- [x] CI completo superado en ejecución `49116476069`, commit `2de65ec29da6e6b22f13ac853a35c855a6aa66ac`; sintaxis, pruebas del planificador y pruebas de cola correctas.
+- [ ] Publicación Pages de ese commit pendiente de confirmación.
+- [ ] Prueba funcional en Android pendiente.
+- Límite: el orden es una propuesta basada en los datos locales; no significa que REGI haya iniciado o ejecutado tareas.

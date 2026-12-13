@@ -43,9 +43,13 @@ jobs:
       - name: Install FFmpeg
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg
+          sudo apt-get install -y ffmpeg espeak-ng
       - name: Verify FFmpeg
         run: ffmpeg -version
+      - name: Verify Spanish synthetic voice
+        run: |
+          espeak-ng -v es -s 165 -w /tmp/regi-voice-check.wav "Prueba de voz en español."
+          test -s /tmp/regi-voice-check.wav
       - name: Render Shorts batch
         run: python scripts/render_regi_shorts.py
       - name: Render Shorts batch 02

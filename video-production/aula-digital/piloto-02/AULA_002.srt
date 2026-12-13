@@ -1,0 +1,29 @@
+1
+00:00:00,000 --> 00:00:07,000
+¿Alguna vez has preguntado algo a una IA
+y te ha respondido en segundos?
+
+2
+00:00:07,000 --> 00:00:15,000
+Un asistente de IA reconoce patrones
+y genera respuestas a partir de tu texto.
+
+3
+00:00:15,000 --> 00:00:23,000
+Tú das una instrucción.
+El sistema analiza el contexto y responde.
+
+4
+00:00:23,000 --> 00:00:32,000
+Puede explicar temas, resumir textos,
+organizar ideas o preparar borradores.
+
+5
+00:00:32,000 --> 00:00:40,000
+Pero puede equivocarse o inventar datos.
+No siempre está actualizado.
+
+6
+00:00:40,000 --> 00:00:45,000
+Comprueba lo importante
+y conserva tu propio criterio.

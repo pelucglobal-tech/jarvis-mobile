@@ -1,6 +1,18 @@
 name: REGI - Aula Digital Pilot QA
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "video-production/aula-digital/**"
+      - "scripts/validate_regi_aula_batch.py"
+      - "scripts/test_validate_regi_aula_batch.py"
+      - "scripts/regi_video_batch_guard.py"
+      - "scripts/test_regi_video_batch_guard.py"
+      - "scripts/validate_aula_digital_pilot.py"
+      - "scripts/test_validate_aula_digital_pilot.py"
+      - ".github/workflows/regi-aula-digital-qa.yml"
   workflow_dispatch:
 
 permissions:
@@ -12,7 +24,7 @@ concurrency:
 
 jobs:
   static-qa:
-    name: Validate pilot source files and supervised batch
+    name: Validate Aula Digital packages and supervised batch
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
@@ -22,11 +34,15 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run offline unit tests
+      - name: Run pilot source unit tests
         run: python scripts/test_validate_aula_digital_pilot.py
+      - name: Run batch package unit tests
+        run: python -m unittest discover -s scripts -p 'test_validate_regi_aula_batch.py'
       - name: Run video batch safety tests
         run: python -m unittest discover -s scripts -p 'test_regi_video_batch_guard.py'
-      - name: Validate supervised video batch manifest
+      - name: Validate batch manifest safety gates
         run: python scripts/regi_video_batch_guard.py video-production/aula-digital/BATCH_2026-12-13_A.json
-      - name: Run dependency-free pilot checks
+      - name: Validate all pre-production packages
+        run: python scripts/validate_regi_aula_batch.py video-production/aula-digital/BATCH_2026-12-13_A.json
+      - name: Run original pilot checks
         run: python scripts/validate_aula_digital_pilot.py

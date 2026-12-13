@@ -159,3 +159,11 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [ ] Confirmar una nueva ejecución satisfactoria de GitHub Actions para el commit `f7e57502188e3f1b78d82fd28297c59fbbbe071e`.
 - [ ] Confirmar publicación de Pages y probar el panel desde Android.
 - La cola continúa sin ejecutor automático, sin sincronización cloud y sin ejecución en segundo plano.
+
+
+## Cola supervisada — QA ampliado (2026-12-13)
+- [x] La corrección de la prueba de transición se validó en GitHub Actions: ejecución `48861201097`, resultado `success`.
+- [x] Se añadieron pruebas para compatibilidad con registros antiguos sin campos de enlace y límite máximo de 100 tareas.
+- [x] Las pruebas ampliadas y la comprobación de sintaxis pasaron en GitHub Actions: ejecución `49105361586`, resultado `success`.
+- [ ] Sigue pendiente comprobar la publicación de Pages y la interacción real desde Android.
+- No se ha añadido ejecutor automático, sincronización entre dispositivos ni acciones externas. No se ha tocado el `index.html` raíz ni el Worker de Cloudflare.

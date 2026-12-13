@@ -1,0 +1,29 @@
+1
+00:00:00,000 --> 00:00:06,000
+La IA puede ayudarte
+en pequeñas tareas de cada día.
+
+2
+00:00:06,000 --> 00:00:16,000
+Uno: aprender.
+Pide una explicación sencilla con un ejemplo.
+
+3
+00:00:16,000 --> 00:00:26,000
+Dos: organizarte.
+Convierte tus ideas en un plan ordenado.
+
+4
+00:00:26,000 --> 00:00:35,000
+Tres: escribir.
+Prepara un borrador o resume un texto.
+
+5
+00:00:35,000 --> 00:00:41,000
+No compartas contraseñas ni datos privados.
+Revisa siempre el resultado.
+
+6
+00:00:41,000 --> 00:00:45,000
+Empieza con una tarea sencilla
+y comprueba el resultado.

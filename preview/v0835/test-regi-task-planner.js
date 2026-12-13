@@ -110,3 +110,13 @@ assert.equal(proposed[0].persisted,false);
 assert.equal(proposed[0].executionAllowed,false);
 assert.equal(tasks.length,2);
 assert.equal(proposed[0].stepIndex,1);
+const eligibleAgents=[
+ {name:"Agente activo Aula",department:"Aula Digital",status:"active",permissions:{readTasks:true}},
+ {name:"Agente inactivo Aula",department:"Aula Digital",status:"registered_not_active",permissions:{readTasks:true}},
+ {name:"Agente sin permiso",department:"Aula Digital",status:"active",permissions:{spend:true}},
+ {name:"Agente otro departamento",department:"Investigación",status:"active",permissions:{editTasks:true}}
+];
+const assignedCandidates=p.draftSubtasks([{id:"candidate-parent",text:"Lección",status:"Pendiente",department:"Aula Digital",steps:[{text:"Guion",done:false}]}],eligibleAgents);
+assert.deepEqual(assignedCandidates.groups[0].proposals[0].candidateAgents,["Agente activo Aula"]);
+assert.equal(assignedCandidates.groups[0].proposals[0].agent,null);
+assert.equal(assignedCandidates.groups[0].proposals[0].executionAllowed,false);

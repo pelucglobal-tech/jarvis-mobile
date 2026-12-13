@@ -82,6 +82,19 @@ class BackgroundWorkerTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 build_report(self.batch, self.research, self.out, self.root)
 
+
+    def test_rejects_non_string_stage(self):
+        self.payload["items"][0]["stage"] = ["script"]
+        self.batch.write_text(json.dumps(self.payload), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            build_report(self.batch, self.research, self.out, self.root)
+
+    def test_rejects_boolean_duration(self):
+        self.payload["items"][0]["durationSeconds"] = True
+        self.batch.write_text(json.dumps(self.payload), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            build_report(self.batch, self.research, self.out, self.root)
+
     def test_includes_research_status(self):
         self.research.write_text(json.dumps([{
             "title": "Example", "url": "https://example.com",

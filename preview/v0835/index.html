@@ -2020,12 +2020,12 @@ function getRegiSubtaskReviewStore(){if(!window.REGI_SUBTASK_REVIEW||!window.REG
 function renderRegiSubtaskReviews(){
  const parent=document.getElementById('subtaskParent'),host=document.getElementById('subtaskReviewList');if(!parent||!host)return;
  const selected=parent.value;
- parent.innerHTML='<option value="">Selecciona una tarea principal</option>'+tasks.map(t=>'<option value="'+esc(String(t.id||''))+'">'+esc(String(t.title||t.descripcion||'Tarea sin título'))+'</option>').join('');
+ parent.innerHTML='<option value="">Selecciona una tarea principal</option>'+tasks.map(t=>'<option value="'+esc(String(t.id||''))+'">'+esc(String(t.text||t.title||t.descripcion||'Tarea sin título'))+'</option>').join('');
  if(selected&&tasks.some(t=>String(t.id)===selected))parent.value=selected;
  let items;try{items=getRegiSubtaskReviewStore().list()}catch(e){host.textContent='No se pudieron leer las propuestas: '+(e.message||'error de almacenamiento');return;}
  if(!items.length){host.innerHTML='<p class="small">Todavía no hay propuestas de subtareas.</p>';return;}
  host.innerHTML=items.slice().reverse().map(item=>{
-  const parentTask=tasks.find(t=>String(t.id)===item.sourceTaskId),parentTitle=parentTask?(parentTask.title||parentTask.descripcion||'Tarea principal'):'Tarea principal no encontrada';
+  const parentTask=tasks.find(t=>String(t.id)===item.sourceTaskId),parentTitle=parentTask?(parentTask.text||parentTask.title||parentTask.descripcion||'Tarea principal'):'Tarea principal no encontrada';
   const state=item.status==='proposed'?'Pendiente de revisión':item.status==='approved'?'Aprobada':'Rechazada';
   const controls=item.status==='proposed'
    ?'<div class="actions"><button class="secondary" onclick="regiEditSubtaskProposal(\''+esc(item.id)+'\')">Modificar</button><button class="primary" onclick="regiDecideSubtaskProposal(\''+esc(item.id)+'\',\'approved\')">Aprobar</button><button class="danger" onclick="regiDecideSubtaskProposal(\''+esc(item.id)+'\',\'rejected\')">Rechazar</button></div>'

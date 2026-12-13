@@ -95,9 +95,18 @@ async function handleSync(request, env, origin) {
       "SELECT revision, data_json, updated_at FROM regi_sync_state WHERE id = 1"
     ).first();
     if (!row) return json({ ok: false, error: "sync_state_not_initialized" }, 503, origin);
+    if (!Number.isSafeInteger(row.revision) || row.revision < 0
+        || typeof row.data_json !== "string"
+        || new TextEncoder().encode(row.data_json).length > MAX_SYNC_BYTES) {
+      return json({ ok: false, error: "sync_state_corrupt" }, 500, origin);
+    }
     let data;
     try { data = JSON.parse(row.data_json); } catch {
       return json({ ok: false, error: "sync_state_corrupt" }, 500, origin);
+    }
+    if (!data || typeof data !== "object" || Array.isArray(data)
+        || containsSensitiveField(data)) {
+      return json({ ok: false, error: "sync_state_invalid" }, 500, origin);
     }
     return json({ ok: true, revision: row.revision, updatedAt: row.updated_at, data }, 200, origin);
   }

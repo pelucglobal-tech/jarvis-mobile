@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render owner-review-only silent vertical Shorts batch 02 from the approved Aula Digital batch."""
+"""Render owner-review-only vertical Shorts with synthetic Spanish voice batch 02 from the approved Aula Digital batch."""
 from __future__ import annotations
 import hashlib, json, re, shutil, subprocess, tempfile
 from pathlib import Path
@@ -116,6 +116,6 @@ def main():
         results.append({"id":item["id"],"video":video.name,"subtitles":sub.name,"duration_target_seconds":item["durationSeconds"],"sha256":hashlib.sha256(video.read_bytes()).hexdigest(),"audio":"espeak-ng_es","published":False,"owner_review_required":True})
     manifest={"batch_id":batch["batchId"],"format":"720x1280_vertical_9_16","status":"draft_with_synthetic_spanish_voice_owner_review_required","items":results,"publishing_authorized":False,"external_actions":False}
     (OUT/"render-manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(f"Rendered {len(results)} silent vertical draft videos for owner review")
+    print(f"Rendered {len(results)} vertical draft videos with synthetic Spanish voice for owner review")
 
 if __name__=="__main__": main()

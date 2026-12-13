@@ -213,3 +213,14 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [ ] Repetir y confirmar una ejecución CI satisfactoria después de la corrección. La última ejecución de pruebas revisada terminó en `failure` antes de la corrección; no declarar la suite superada todavía.
 - [ ] Prueba visual en Android pendiente.
 - La función solo analiza y recomienda; no ejecuta tareas, no consume IA ni requiere servicios de pago.
+
+## Objetivos por departamento — análisis de avance y alertas (2026-12-13)
+- [x] Añadido `departmentObjectiveReport` al planificador local para vincular objetivos con sus tareas mediante `objectiveId`.
+- [x] El avance porcentual se calcula con tareas completadas / tareas vinculadas; cuando no existen tareas, se muestra «Sin datos» y no se inventa un porcentaje.
+- [x] Detecta objetivos vencidos, tareas vinculadas atrasadas o bloqueadas, departamentos no registrados y tareas asociadas a otro departamento.
+- [x] Las recomendaciones distinguen objetivos en pausa, completados, sin tareas, vencidos y con dependencias pendientes.
+- [x] Integrado en el panel de prioridad de la vista previa; es de solo lectura y no cambia estados, progreso, departamentos ni asignaciones.
+- [x] CI completo superado: ejecución `49112121444`, resultado `success`; sintaxis del módulo, scripts inline, planificador y pruebas de cola correctas.
+- [x] Publicación GitHub Pages confirmada: ejecución `49112119965`, resultado `success`, commit `2fd254a47d66b481e617d912afbb3e4960066fe0`.
+- [ ] Prueba funcional en Android pendiente.
+- Límite: el cálculo es una estimación basada en tareas vinculadas; no sustituye la revisión del propietario ni valida por sí mismo la calidad del resultado.

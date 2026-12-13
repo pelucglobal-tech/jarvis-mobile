@@ -1,0 +1,14 @@
+"use strict";
+const assert=require("node:assert/strict");
+const p=require("./regi-production-pipeline.js")||global.REGIProductionPipeline;
+assert.deepEqual(p.normalizeStages([0,1,3],4),[0,1]);
+assert.deepEqual(p.normalizeStages([3,2,1,0,0],4),[0,1,2,3]);
+assert.deepEqual(p.normalizeStages(["0",1,-1,8],4),[]);
+assert.deepEqual(p.setStage([],1,true,4),{ok:false,stages:[],reason:"previous_stage_required"});
+assert.deepEqual(p.setStage([],0,true,4),{ok:true,stages:[0],reason:null});
+assert.deepEqual(p.setStage([0,1],2,true,4),{ok:true,stages:[0,1,2],reason:null});
+assert.deepEqual(p.setStage([0,1,2],1,false,4),{ok:true,stages:[0],reason:null});
+assert.equal(p.setStage([0],4,true,4).reason,"invalid_stage");
+assert.deepEqual(p.progress([0,1,2],4),{stages:[0,1,2],completed:3,total:4,percent:75,nextStage:3,complete:false});
+assert.equal(p.progress([0,1,2,3],4).complete,true);
+console.log("REGI production pipeline tests: all passed");

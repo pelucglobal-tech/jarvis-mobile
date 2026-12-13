@@ -1,0 +1,72 @@
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.REGI_CLOUD_SYNC = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+  const DEFAULT_ENDPOINT = "https://regi-api.pelucglobal.workers.dev/api/sync/state";
+  const MAX_BYTES = 200 * 1024;
+  const sensitiveKey = /token|secret|password|credential|api.?key|authorization/i;
+
+  function hasSensitiveField(value, depth) {
+    depth = depth || 0;
+    if (depth > 12) return true;
+    if (Array.isArray(value)) return value.some(item => hasSensitiveField(item, depth + 1));
+    if (!value || typeof value !== "object") return false;
+    return Object.entries(value).some(([key, child]) =>
+      sensitiveKey.test(key) || hasSensitiveField(child, depth + 1)
+    );
+  }
+
+  function createCloudSyncClient(options) {
+    options = options || {};
+    const fetchImpl = options.fetch || (typeof fetch === "function" ? fetch.bind(globalThis) : null);
+    const endpoint = options.endpoint || DEFAULT_ENDPOINT;
+    if (!fetchImpl) throw new Error("fetch_unavailable");
+
+    async function request(method, token, body) {
+      if (typeof token !== "string" || token.length < 32) throw new Error("owner_token_required");
+      const headers = { Authorization: "Bearer " + token, Accept: "application/json" };
+      const init = { method, headers, cache: "no-store", credentials: "omit", redirect: "error" };
+      if (body !== undefined) {
+        headers["Content-Type"] = "application/json";
+        init.body = JSON.stringify(body);
+        if (new TextEncoder().encode(init.body).length > MAX_BYTES) throw new Error("sync_payload_too_large");
+      }
+      const response = await fetchImpl(endpoint, init);
+      let result;
+      try { result = await response.json(); } catch { throw new Error("invalid_sync_response"); }
+      if (!response.ok || result?.ok !== true) {
+        const error = new Error(result?.error || "sync_request_failed");
+        error.status = response.status;
+        throw error;
+      }
+      return result;
+    }
+
+    return Object.freeze({
+      pull(token) {
+        return request("GET", token).then(result => ({
+          revision: result.revision,
+          updatedAt: result.updatedAt,
+          data: result.data
+        }));
+      },
+      push(token, expectedRevision, data) {
+        if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0) {
+          return Promise.reject(new Error("invalid_expected_revision"));
+        }
+        if (!data || typeof data !== "object" || Array.isArray(data)) {
+          return Promise.reject(new Error("invalid_sync_data"));
+        }
+        if (hasSensitiveField(data)) return Promise.reject(new Error("sensitive_fields_blocked"));
+        return request("PUT", token, { expectedRevision, data }).then(result => ({
+          revision: result.revision,
+          updatedAt: result.updatedAt
+        }));
+      }
+    });
+  }
+
+  return Object.freeze({ createCloudSyncClient, hasSensitiveField, MAX_BYTES });
+});

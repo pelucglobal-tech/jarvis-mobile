@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "videos": [
+    {
+      "id": "AULA-002",
+      "brand": "Aula Digital con REGI",
+      "title": "Cómo funciona un asistente de inteligencia artificial",
+      "stage": "idea",
+      "publish_authorized": false,
+      "external_actions": false
+    }
+  ]
+}

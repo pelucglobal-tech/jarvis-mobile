@@ -14,6 +14,11 @@ assert.equal(explicitActivation.agents[0].available,true);
 assert.equal(explicitActivation.agents[1].available,false);
 assert.equal(explicitActivation.suggestions[0].agent,"Agente activo");
 assert.match(explicitActivation.agents[1].unavailableReason,/activación expresa/);
+const nonTaskPermission=p.workloadReport([{name:"Aula Digital"}],[{name:"Solo finanzas",department:"Aula Digital",status:"active",permissions:{spend:true,publish:false,readTasks:false,editTasks:false}}],[{id:"task-no-permission",text:"No asignar",status:"Pendiente",department:"Aula Digital"}],today);
+assert.equal(nonTaskPermission.agents[0].available,false);
+assert.equal(nonTaskPermission.suggestions[0].agent,null);
+assert.match(nonTaskPermission.agents[0].unavailableReason,/permiso de lectura o edición de tareas/);
+
 console.log("Task planner tests: workload, stalled-task and department-objective recommendations passed");
 const resumeQueue=[
  {id:"q1",sourceTaskId:"active",status:"in_progress",sourceStatus:"En proceso",priority:"Alta",sourceSteps:[{text:"Guion",done:false}],sourceSuccessCriteria:"Guion listo",sourceEvidence:"",sourceDueDate:"2026-12-20",sourceObjectiveId:"",sourceAgent:"Agente Aula",sourceUpdatedAt:"2026-12-10T00:00:00Z"},

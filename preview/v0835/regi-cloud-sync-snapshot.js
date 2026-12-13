@@ -36,6 +36,25 @@
     );
   }
 
+  function validateSnapshot(snapshot) {
+    if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)
+        || snapshot.schemaVersion !== 1 || !snapshot.categories
+        || typeof snapshot.categories !== "object" || Array.isArray(snapshot.categories)) {
+      throw new Error("invalid_cloud_snapshot");
+    }
+    const names = Object.keys(snapshot.categories);
+    for (const name of names) {
+      if (!Object.prototype.hasOwnProperty.call(CATEGORY_KEYS, name)) {
+        throw new Error("unknown_cloud_category:" + name);
+      }
+    }
+    if (hasSensitiveField(snapshot)) throw new Error("sensitive_fields_blocked");
+    if (new TextEncoder().encode(JSON.stringify(snapshot)).length > MAX_BYTES) {
+      throw new Error("sync_payload_too_large");
+    }
+    return snapshot;
+  }
+
   function buildSnapshot(storage, selectedCategories) {
     if (!storage || typeof storage.getItem !== "function") throw new Error("storage_unavailable");
     if (!Array.isArray(selectedCategories) || selectedCategories.length === 0) {
@@ -60,5 +79,5 @@
     return snapshot;
   }
 
-  return Object.freeze({ CATEGORY_KEYS, MAX_BYTES, hasSensitiveField, buildSnapshot });
+  return Object.freeze({ CATEGORY_KEYS, MAX_BYTES, hasSensitiveField, buildSnapshot, validateSnapshot });
 });

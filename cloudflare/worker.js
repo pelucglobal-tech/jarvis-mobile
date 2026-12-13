@@ -22,7 +22,7 @@ const SYSTEM_RULES = [
 function corsHeaders(origin) {
   const headers = {
     "Vary": "Origin",
-    "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+    "Access-Control-Allow-Methods": "GET, PUT, POST, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, Authorization",
     "Access-Control-Max-Age": "86400",
   };
@@ -106,8 +106,15 @@ async function handleSync(request, env, origin) {
   if (declaredLength > MAX_SYNC_BYTES) {
     return json({ ok: false, error: "sync_payload_too_large" }, 413, origin);
   }
+  let rawBody;
+  try { rawBody = await request.text(); } catch {
+    return json({ ok: false, error: "invalid_json" }, 400, origin);
+  }
+  if (new TextEncoder().encode(rawBody).length > MAX_SYNC_BYTES) {
+    return json({ ok: false, error: "sync_payload_too_large" }, 413, origin);
+  }
   let body;
-  try { body = await request.json(); } catch {
+  try { body = JSON.parse(rawBody); } catch {
     return json({ ok: false, error: "invalid_json" }, 400, origin);
   }
   if (!body || !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 0

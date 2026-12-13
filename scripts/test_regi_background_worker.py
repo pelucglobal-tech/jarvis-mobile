@@ -60,6 +60,28 @@ class BackgroundWorkerTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_report(self.batch, self.research, self.out, self.root)
 
+    def test_rejects_duplicate_task_ids(self):
+        duplicate = dict(self.payload["items"][0])
+        duplicate["title"] = "Second task"
+        self.payload["items"].append(duplicate)
+        self.batch.write_text(json.dumps(self.payload), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            build_report(self.batch, self.research, self.out, self.root)
+
+    def test_rejects_blank_task_title(self):
+        self.payload["items"][0]["title"] = "   "
+        self.batch.write_text(json.dumps(self.payload), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            build_report(self.batch, self.research, self.out, self.root)
+
+    def test_rejects_duplicate_batch_ids(self):
+        from unittest.mock import patch
+        second = self.root / "batch-2.json"
+        second.write_text(json.dumps(self.payload), encoding="utf-8")
+        with patch("regi_background_worker.ADDITIONAL_BATCHES", [second]):
+            with self.assertRaises(ValueError):
+                build_report(self.batch, self.research, self.out, self.root)
+
     def test_includes_research_status(self):
         self.research.write_text(json.dumps([{
             "title": "Example", "url": "https://example.com",

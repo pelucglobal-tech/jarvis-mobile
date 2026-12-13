@@ -1,0 +1,31 @@
+{
+  "schemaVersion": 1,
+  "batchId": "AULA-DIGITAL-2026-12-13-A",
+  "policy": "planning_only_owner_review_required",
+  "videos": [
+    {
+      "id": "AULA-002",
+      "brand": "Aula Digital con REGI",
+      "title": "Cómo funciona un asistente de inteligencia artificial",
+      "stage": "idea",
+      "publish_authorized": false,
+      "external_actions": false
+    },
+    {
+      "id": "AULA-003",
+      "brand": "Aula Digital con REGI",
+      "title": "Cómo hacer buenas preguntas a una IA",
+      "stage": "idea",
+      "publish_authorized": false,
+      "external_actions": false
+    },
+    {
+      "id": "AULA-004",
+      "brand": "Aula Digital con REGI",
+      "title": "Tres usos prácticos de la IA en la vida diaria",
+      "stage": "idea",
+      "publish_authorized": false,
+      "external_actions": false
+    }
+  ]
+}

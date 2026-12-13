@@ -19,7 +19,7 @@ def load_json(path: Path):
         return json.load(handle)
 
 
-def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_dir: Path = OUT) -> dict:
+def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_dir: Path = OUT, root_dir: Path = ROOT) -> dict:
     batch = load_json(batch_path)
     if batch.get("policy") != "planning_only_owner_review_required":
         raise ValueError("Batch policy must require owner review")
@@ -37,8 +37,8 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
             raise ValueError(f"External action gate must remain closed for {item['id']}")
         if not isinstance(item["durationSeconds"], int) or not 10 <= item["durationSeconds"] <= 30:
             raise ValueError(f"Short duration must be between 10 and 30 seconds for {item['id']}")
-        source = (ROOT / item["source"]).resolve()
-        if ROOT.resolve() not in source.parents or not source.is_file():
+        source = (root_dir / item["source"]).resolve()
+        if root_dir.resolve() not in source.parents or not source.is_file():
             raise ValueError(f"Missing or unsafe source package for {item['id']}")
         tasks.append({
             "id": item["id"],

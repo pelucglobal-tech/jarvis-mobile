@@ -5,13 +5,13 @@
  const open=ts.filter(t=>!done(t));
  const agentRows=as.map(a=>{
   const name=agentName(a),dept=agentDept(a),status=norm(a.status||a.estado||"");
-  const permissions=a.permissions&&typeof a.permissions==="object"?Object.values(a.permissions):[];
+  const permissions=a.permissions&&typeof a.permissions==="object"?a.permissions:{};
   const explicitlyDisabled=["registered_not_active","inactive","inactivo","disabled","deshabilitado","pending","pendiente"].includes(status);
   const explicitlyActive=["active","activo","enabled","habilitado"].includes(status);
-  const hasEnabledPermission=permissions.some(value=>value===true);
-  const available=explicitlyActive&&!explicitlyDisabled&&hasEnabledPermission;
+  const hasTaskPermission=permissions.readTasks===true||permissions.editTasks===true;
+  const available=explicitlyActive&&!explicitlyDisabled&&hasTaskPermission;
   const assigned=open.filter(t=>normName(taskAgent(t))===normName(name));
-  const unavailableReason=available?"":explicitlyDisabled?"El agente está registrado pero no activo.":!explicitlyActive?"No consta una activación expresa del agente.":"No tiene ningún permiso operativo habilitado.";
+  const unavailableReason=available?"":explicitlyDisabled?"El agente está registrado pero no activo.":!explicitlyActive?"No consta una activación expresa del agente.":"No tiene permiso de lectura o edición de tareas habilitado.";
   return {name,department:dept,openTasks:assigned.length,weightedLoad:assigned.reduce((sum,t)=>sum+weight(t),0),validDepartment:ds.some(d=>normName(deptName(d))===normName(dept)),available,unavailableReason};
  });
  const departmentRows=ds.map(d=>{

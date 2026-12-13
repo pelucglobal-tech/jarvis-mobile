@@ -1,0 +1,15 @@
+AULA-003 — LOCUCIÓN EN ESPAÑOL DE ESPAÑA
+Duración objetivo: 45 segundos
+Estado: texto de locución para revisión; no hay audio generado.
+
+Si una IA te responde de forma demasiado general, quizá necesite una instrucción más clara.
+
+Primero, dale contexto: explica qué estás intentando conseguir y para quién.
+
+Después, concreta la tarea: ¿quieres una explicación, un resumen, una lista o un borrador?
+
+Indica el formato y los límites: extensión, idioma, tono y qué debe evitar.
+
+Por ejemplo: explica este tema en español sencillo, en cinco puntos y con un ejemplo cotidiano.
+
+Y si la respuesta no encaja, añade detalles y vuelve a intentarlo.

@@ -24,5 +24,7 @@ jobs:
           python-version: "3.12"
       - name: Run offline unit tests
         run: python scripts/test_validate_aula_digital_pilot.py
+      - name: Run video batch safety tests
+        run: python -m unittest discover -s scripts -p 'test_regi_video_batch_guard.py'
       - name: Run dependency-free checks
         run: python scripts/validate_aula_digital_pilot.py

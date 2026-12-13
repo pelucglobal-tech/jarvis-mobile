@@ -45,8 +45,8 @@ const dependencyTasks=[
  {id:"define",text:"Falta definición",status:"Pendiente",department:"Aula Digital",steps:[],successCriteria:"",dependsOn:[]}
 ];
 const depPlan=p.dependencyPlan(dependencyTasks,today,context);
-assert.equal(depPlan.total,7);assert.equal(depPlan.ready,2);assert.equal(depPlan.waiting,1);assert.equal(depPlan.invalid,3);assert.equal(depPlan.needsDefinition,1);
-assert.deepEqual(depPlan.ordered.map(x=>x.id),["first","second"]);
+assert.equal(depPlan.total,7);assert.equal(depPlan.ready,1);assert.equal(depPlan.waiting,2);assert.equal(depPlan.invalid,3);assert.equal(depPlan.needsDefinition,1);
+assert.deepEqual(depPlan.ordered.map(x=>x.id),["first","second","waiting"]);
 assert.equal(depPlan.rows.find(x=>x.id==="waiting").waitingDependencies[0],"Primera tarea");
 assert.equal(depPlan.rows.find(x=>x.id==="missing-dep").missingDependencies[0],"not-here");
 assert.equal(depPlan.rows.find(x=>x.id==="cycle-a").cycle,true);

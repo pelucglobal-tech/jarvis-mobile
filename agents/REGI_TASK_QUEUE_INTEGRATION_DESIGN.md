@@ -1,7 +1,7 @@
 # REGI Task Queue Integration Design
 
-Date: 2026-12-11
-Status: initial manual-link integration implemented in preview; bulk migration and execution remain disabled.
+Date: 2026-12-13
+Status: manual per-task linking is implemented and deployed to the preview; automated tests pass; Android validation, bulk migration, and execution remain disabled.
 
 ## Current architecture confirmed
 
@@ -36,4 +36,10 @@ Connecting both stores as independent task sources would create duplicate tasks 
 
 ## Current outcome
 
-An explicit per-task link action and a read-only supervised queue panel have now been added to the preview. The original task store remains the sole source of truth for task content; no bulk migration or task rewrite occurs. Duplicate source IDs are rejected. The queue module is loaded before the preview app script. An automated Node.js test workflow has been added, but its first run has not yet been confirmed. No background executor or external action was added. Android visual testing remains pending.
+An explicit per-task link action and a read-only supervised queue panel are implemented in `preview/v0835/index.html`. The original task store remains the sole source of truth for task content; no bulk migration or task rewrite occurs. Duplicate source IDs are rejected. The queue module is loaded before the preview app script.
+
+The automated Node.js test workflow passed, including syntax validation and expanded tests for legacy records and the 100-task limit (run `49105361586`). GitHub Pages rebuilt successfully after the integration changes (run `49105390321`, deployment build 327). This confirms publication of the preview build, not functional testing on the owner's Android device.
+
+The current adapter copies the task title, success criteria, evidence text, department, source ID, source status, and priority into the secondary queue. It does not yet preserve every source field (notably the full step list, due date, objective ID, and agent assignment). This is an explicit limitation: the secondary queue must not be treated as a complete replacement for the original task record. A future adapter should preserve and test these fields before any migration is considered.
+
+No background executor, cross-device synchronization, AI call, or external action was added. Android visual/functional testing remains pending.

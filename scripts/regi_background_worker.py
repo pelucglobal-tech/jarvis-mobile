@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(".")
-BATCH = ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-13.json"
+BATCH = ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-13.json"\nADDITIONAL_BATCHES = [\n    ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.json",\n    ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-13-03.json",\n]
 RESEARCH = ROOT / "output/safe-source-research.json"
 OUT = ROOT / "output"
 REQUIRED_KEYS = {"id", "title", "durationSeconds", "stage", "source", "publish_authorized", "external_actions"}
@@ -70,7 +70,7 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
         "worker": "REGI_SUPERVISED_BACKGROUND_WORKER",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "mode": "internal_only_no_ai_no_secrets",
-        "batch_id": batch.get("batchId", ""),
+        "batch_ids": batch_ids,
         "content_tasks": tasks,
         "public_research": {
             "sources_checked": len(research_records),
@@ -99,7 +99,7 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
         "",
         f"- Generado (UTC): {report['generated_at_utc']}",
         "- Modo: tareas internas; sin IA, secretos, gastos ni acciones externas.",
-        f"- Vídeos cortos revisados: {len(tasks)}",
+        f"- Lotes revisados: {len(batch_ids)}",\n        f"- Vídeos cortos revisados: {len(tasks)}",
         "- Vídeos renderizados en este ciclo: 0",
         "- Publicaciones: 0",
         "",

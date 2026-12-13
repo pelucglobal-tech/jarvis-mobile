@@ -1,6 +1,8 @@
 "use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
 const { createJobEngine } = require("./regi-job-engine");
 function memory() { const data = new Map(); return { getItem: k => data.has(k) ? data.get(k) : null, setItem: (k,v) => data.set(k,v) }; }
 function make(engine, extra={}) { return engine.create({ title:"Prueba de trabajo", steps:[{id:"a",title:"Investigar",maxAttempts:2},{id:"b",title:"Preparar borrador"}], ...extra }); }
@@ -52,4 +54,12 @@ test("does not recover a job without an active interrupted step", () => {
   assert.throws(()=>e.recoverInterrupted(j.id,true),/job_not_running/);
   e.start(j.id);
   assert.throws(()=>e.recoverInterrupted(j.id,true),/no_interrupted_step/);
+});
+
+test("preview UI exposes explicit owner-confirmed recovery for interrupted work", () => {
+  const ui = fs.readFileSync(path.join(__dirname, "regi-job-task-ui.js"), "utf8");
+  assert.match(ui, /data-job-action="recover"/);
+  assert.match(ui, /e\.recoverInterrupted\(jobId,true\)/);
+  assert.match(ui, /root\.confirm\(/);
+  assert.match(ui, /no se ejecutará nada automáticamente/i);
 });

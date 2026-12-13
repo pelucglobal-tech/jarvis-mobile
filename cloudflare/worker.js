@@ -62,6 +62,83 @@ function authorized(request, env) {
   return diff === 0;
 }
 
+
+const MAX_SYNC_BYTES = 200 * 1024;
+
+function containsSensitiveField(value, depth = 0) {
+  if (depth > 12) return true;
+  if (Array.isArray(value)) return value.some(item => containsSensitiveField(item, depth + 1));
+  if (!value || typeof value !== "object") return false;
+  return Object.entries(value).some(([key, child]) =>
+    /token|secret|password|credential|api.?key|authorization/i.test(key)
+      || containsSensitiveField(child, depth + 1)
+  );
+}
+
+async function handleSync(request, env, origin) {
+  if (request.method !== "GET" && request.method !== "PUT") {
+    return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+  }
+  if (!authorized(request, env)) {
+    return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
+  }
+  if (!env.REGI_DB || typeof env.REGI_DB.prepare !== "function") {
+    return json({
+      ok: false,
+      error: "cloud_sync_not_configured",
+      message: "La sincronización compartida está preparada, pero falta crear y vincular la base de datos D1."
+    }, 503, origin);
+  }
+
+  if (request.method === "GET") {
+    const row = await env.REGI_DB.prepare(
+      "SELECT revision, data_json, updated_at FROM regi_sync_state WHERE id = 1"
+    ).first();
+    if (!row) return json({ ok: false, error: "sync_state_not_initialized" }, 503, origin);
+    let data;
+    try { data = JSON.parse(row.data_json); } catch {
+      return json({ ok: false, error: "sync_state_corrupt" }, 500, origin);
+    }
+    return json({ ok: true, revision: row.revision, updatedAt: row.updated_at, data }, 200, origin);
+  }
+
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (declaredLength > MAX_SYNC_BYTES) {
+    return json({ ok: false, error: "sync_payload_too_large" }, 413, origin);
+  }
+  let body;
+  try { body = await request.json(); } catch {
+    return json({ ok: false, error: "invalid_json" }, 400, origin);
+  }
+  if (!body || !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 0
+      || !body.data || typeof body.data !== "object" || Array.isArray(body.data)) {
+    return json({ ok: false, error: "invalid_sync_payload" }, 400, origin);
+  }
+  if (containsSensitiveField(body.data)) {
+    return json({
+      ok: false,
+      error: "sensitive_fields_blocked",
+      message: "No se sincronizan contraseñas, tokens, claves ni credenciales."
+    }, 400, origin);
+  }
+  const serialized = JSON.stringify(body.data);
+  if (new TextEncoder().encode(serialized).length > MAX_SYNC_BYTES) {
+    return json({ ok: false, error: "sync_payload_too_large" }, 413, origin);
+  }
+
+  const result = await env.REGI_DB.prepare(
+    "UPDATE regi_sync_state SET revision = revision + 1, data_json = ?, updated_at = strftime('%Y-%m-%dT%H:%M:%fZ', 'now') WHERE id = 1 AND revision = ?"
+  ).bind(serialized, body.expectedRevision).run();
+  if (!result?.success) return json({ ok: false, error: "sync_write_failed" }, 503, origin);
+  if (result.meta?.changes !== 1) {
+    return json({ ok: false, error: "sync_revision_conflict" }, 409, origin);
+  }
+  const row = await env.REGI_DB.prepare(
+    "SELECT revision, updated_at FROM regi_sync_state WHERE id = 1"
+  ).first();
+  return json({ ok: true, revision: row.revision, updatedAt: row.updated_at }, 200, origin);
+}
+
 async function readProviderError(response) {
   try {
     const data = await response.json();
@@ -157,7 +234,7 @@ export default {
       }, 200, origin);
     }
 
-    if (url.pathname === "/api/ai/status") {
+    if (url.pathname === "/api/sync/state") {\n      try { return await handleSync(request, env, origin); }\n      catch { return json({ ok: false, error: "sync_storage_unavailable" }, 503, origin); }\n    }\n\n    if (url.pathname === "/api/ai/status") {
       if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
       if (!authorized(request, env)) {
         return json({ ok: false, error: "owner_authentication_required" }, 401, origin);

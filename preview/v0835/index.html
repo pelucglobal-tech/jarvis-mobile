@@ -1059,7 +1059,7 @@ npx hyperframes check</code></pre>
 <label for="subtaskTitle">Título de la subtarea</label><input id="subtaskTitle" maxlength="120" placeholder="Ej.: Investigar fuentes oficiales">
 <label for="subtaskDescription">Descripción</label><textarea id="subtaskDescription" maxlength="1000" placeholder="Qué debe prepararse y qué resultado esperamos"></textarea>
 <label for="subtaskDepartment">Departamento propuesto</label><input id="subtaskDepartment" maxlength="80" placeholder="Ej.: Investigación e inteligencia de oportunidades">
-<div class="actions"><button class="primary" onclick="regiCreateSubtaskProposal()">Guardar propuesta</button></div>
+<div class="actions"><button class="secondary" onclick="regiProposePendingTaskSteps()">Proponer pasos pendientes de esta tarea</button><button class="primary" onclick="regiCreateSubtaskProposal()">Guardar propuesta manual</button></div>
 <p id="subtaskReviewStatus" class="small" aria-live="polite">Las propuestas quedan pendientes hasta tu decisión.</p>
 <div id="subtaskReviewList"></div>
 </div>
@@ -2032,6 +2032,26 @@ function renderRegiSubtaskReviews(){
    :item.status==='approved'?'<div class="actions"><button class="primary" onclick="regiQueueApprovedSubtask(\''+esc(item.id)+'\')">Incorporar a la cola local</button></div>':'';
   return '<article class="item"><strong>'+esc(item.title)+'</strong><p class="small">'+esc(item.description||'Sin descripción')+'</p><p class="small">Tarea principal: '+esc(parentTitle)+' · Departamento: '+esc(item.department||'Sin asignar')+' · Etapa: '+esc(item.stage)+'</p><span class="tag">'+state+'</span>'+(item.ownerNote?'<p class="small">Nota del propietario: '+esc(item.ownerNote)+'</p>':'')+controls+'</article>';
  }).join('');
+}
+function regiProposePendingTaskSteps(){
+ const parentId=document.getElementById('subtaskParent')?.value||'',status=document.getElementById('subtaskReviewStatus');
+ if(!parentId){if(status)status.textContent='Selecciona primero una tarea principal.';return;}
+ const task=tasks.find(t=>String(t.id)===parentId);
+ if(!task){if(status)status.textContent='La tarea principal ya no existe.';return;}
+ const pending=(Array.isArray(task.steps)?task.steps:[]).filter(step=>step&&step.done!==true&&String(step.text||'').trim());
+ if(!pending.length){if(status)status.textContent='Esta tarea no tiene pasos pendientes que proponer.';return;}
+ let created=0,duplicates=0,failed=0;
+ try{
+  const review=getRegiSubtaskReviewStore();
+  pending.forEach(step=>{
+   const title='Paso: '+String(step.text).trim();
+   const description='Completar este paso de la tarea principal: '+String(task.text||task.title||'Tarea principal').trim();
+   try{review.propose({sourceTaskId:parentId,title,description,department:String(task.department||task.departamento||''),stage:'task_step'});created++;}
+   catch(error){if(error&&error.message==='proposal_duplicate')duplicates++;else failed++;}
+  });
+  if(status)status.textContent='Preparación terminada: '+created+' propuestas nuevas, '+duplicates+' ya existentes y '+failed+' errores. Todas las nuevas propuestas esperan tu revisión.';
+  renderRegiSubtaskReviews();
+ }catch(error){if(status)status.textContent='No se pudieron preparar las propuestas: '+(error.message||'error');}
 }
 function regiCreateSubtaskProposal(){
  const parent=document.getElementById('subtaskParent')?.value||'',title=document.getElementById('subtaskTitle')?.value||'',description=document.getElementById('subtaskDescription')?.value||'',department=document.getElementById('subtaskDepartment')?.value||'',status=document.getElementById('subtaskReviewStatus');

@@ -960,7 +960,28 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
 <section id="conexiones" class="view">
 <div class="card"><h2>Clave privada de propietario</h2><p class="muted">Esta clave permite que solo quien tenga tu clave pueda utilizar el motor de IA. Se genera en este navegador y se guarda localmente. Nunca la compartas por el chat.</p><div class="actions"><button class="primary" onclick="generateRegiOwnerToken()">Generar clave segura</button><button class="secondary" onclick="copyRegiOwnerToken()">Copiar clave</button><button type="button" class="secondary" onclick="regiConnectionTap(this)">Comprobar conexión</button></div><textarea id="regiOwnerTokenDisplay" readonly placeholder="Pulsa Generar clave segura. Después copia la clave a GitHub Secrets con el nombre REGI_OWNER_TOKEN."></textarea><p id="ownerTokenStatus" class="small">Esta copia de REGI todavía no tiene una clave guardada en este navegador. Si ya guardaste otra clave en GitHub, tendrás que sustituirla por la que generes aquí para que coincidan.</p><p class="small">Después de guardar REGI_OWNER_TOKEN en GitHub → Settings → Secrets and variables → Actions, ejecuta de nuevo el flujo «Deploy REGI API». No pongas esta clave en el código ni la envíes a nadie.</p></div><div class="card"><h2>Centro de conexiones de REGI</h2><p class="muted">Preparación para conectar servicios reales. Esta pantalla no activa conexiones ni envía datos.</p>
 <div class="card"><h2>Arquitectura futura de agentes · En preparación</h2><p class="muted">La coordinación multiagente es una meta futura. Actualmente la API solo admite Gemini; no hay otros proveedores activos.</p><div class="success"><strong>REGI será el coordinador central.</strong><br>Un único punto de entrada para ti; varios motores especializados detrás.</div><h3>Proveedores previstos</h3><div class="grid"><div class="item"><strong>OpenAI</strong><span class="tag">No habilitado · posible coste</span><p class="small">Coordinación, razonamiento y asistente principal.</p></div><div class="item"><strong>Google Gemini</strong><span class="tag">Único proveedor permitido</span><p class="small">Análisis multimodal e investigación asistida.</p></div><div class="item"><strong>Anthropic Claude</strong><span class="tag">No habilitado · posible coste</span><p class="small">Revisión, programación y análisis de documentos.</p></div></div><h3>Agentes especializados</h3><div class="grid"><div class="item"><strong>Planificación y estrategia</strong><span class="tag">Diseño preparado</span><p class="small">Convierte tus objetivos en planes y prioridades.</p></div><div class="item"><strong>Investigación global</strong><span class="tag">Diseño preparado</span><p class="small">Busca oportunidades, compara fuentes y resume hallazgos.</p></div><div class="item"><strong>Ingeniería y tecnología</strong><span class="tag">Diseño preparado</span><p class="small">Revisa código, detecta errores y propone mejoras.</p></div><div class="item"><strong>Finanzas y operaciones</strong><span class="tag">Diseño preparado</span><p class="small">Prepara presupuestos, métricas y análisis; no mueve dinero.</p></div></div><h3>Flujo de trabajo previsto</h3><ol><li>REGI recibe tu instrucción y comprueba los permisos.</li><li>El coordinador asigna subtareas a los motores disponibles.</li><li>Los resultados se comparan y se revisan antes de responder.</li><li>REGI presenta una propuesta y espera tu aprobación para acciones sensibles.</li></ol><div class="notice">La API admite únicamente Gemini. Los proveedores con coste potencial permanecen bloqueados por la política de 0 €. La conexión no garantiza cuota gratuita ni disponibilidad. La coordinación multiagente aún no está operativa.</div></div><div class="item"><strong>Motor de inteligencia artificial</strong><span class="tag">Pendiente de servidor seguro</span><p class="small">La clave privada deberá guardarse en un servidor, nunca dentro de esta página ni en el navegador.</p></div>
-<div class="item"><strong>Memoria y sincronización en nube</strong><span class="tag">Pendiente</span><p class="small">Hace falta una base de datos con acceso privado y copias de seguridad.</p></div>
+<div class="item"><strong>Memoria y sincronización en nube</strong><span class="tag">Preparación segura · D1 pendiente</span><p class="small">La API ya está desplegada. La memoria compartida no se activa hasta crear y probar D1 en un plan gratuito verificado.</p></div>
+<div class="card" id="regiCloudSyncPreparation"><h3>Preparar datos para sincronización</h3><p class="small">Selecciona expresamente qué categorías incluir en una futura copia privada. Esta herramienta solo crea una vista previa local: no sube, descarga ni modifica datos.</p>
+<div class="grid">
+<label><input type="checkbox" class="regi-sync-category" value="tasks"> Tareas</label>
+<label><input type="checkbox" class="regi-sync-category" value="departments"> Departamentos</label>
+<label><input type="checkbox" class="regi-sync-category" value="agents"> Agentes</label>
+<label><input type="checkbox" class="regi-sync-category" value="agentProposals"> Propuestas de agentes</label>
+<label><input type="checkbox" class="regi-sync-category" value="memory"> Memoria</label>
+<label><input type="checkbox" class="regi-sync-category" value="decisions"> Decisiones</label>
+<label><input type="checkbox" class="regi-sync-category" value="ideas"> Ideas</label>
+<label><input type="checkbox" class="regi-sync-category" value="activity"> Actividad</label>
+<label><input type="checkbox" class="regi-sync-category" value="objectives"> Objetivos</label>
+<label><input type="checkbox" class="regi-sync-category" value="knowledge"> Conocimiento</label>
+<label><input type="checkbox" class="regi-sync-category" value="subtaskReviews"> Revisiones de subtareas</label>
+<label><input type="checkbox" class="regi-sync-category" value="durableJobs"> Trabajos recuperables</label>
+<label><input type="checkbox" class="regi-sync-category" value="productionGate"> Control de producción</label>
+<label><input type="checkbox" class="regi-sync-category" value="productionPipeline"> Pipeline de producción</label>
+</div>
+<button type="button" class="secondary" onclick="regiPrepareCloudSyncPreview()">Validar selección y preparar vista previa</button>
+<p id="regiCloudSyncPreviewStatus" class="small" aria-live="polite">No se ha seleccionado ni preparado ningún dato.</p>
+<pre id="regiCloudSyncPreview" class="small" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px;overflow:auto"></pre>
+<p class="notice">No se incluyen finanzas, aprobaciones, perfil del dispositivo ni clave del propietario. La subida a la nube permanece desactivada hasta verificar D1 y el coste cero.</p></div>
 <div class="item"><strong>Voz y micrófono</strong><span class="tag">Dependiente del navegador</span><p class="small">El reconocimiento y la lectura de voz pueden variar según Android y el navegador.</p><button class="secondary" onclick="checkVoiceSupport()">Comprobar voz en este dispositivo</button><p id="voiceDiagnostic" class="small">Todavía no se ha realizado la comprobación.</p></div>
 <div class="item"><strong>Herramientas y agentes</strong><span class="tag">Preparación local</span><p class="small">Los registros de agentes actuales son organizativos; todavía no ejecutan trabajos automáticamente.</p></div>
 <div class="notice">No pegues claves API, contraseñas ni tokens en REGI. Las conexiones reales se configurarán desde un servidor seguro. No se harán gastos, publicaciones ni mensajes externos sin autorización.</div>
@@ -2404,4 +2425,21 @@ render();
 <script src="./regi-cloud-sync-snapshot.js"></script>
 <script src="./regi-cloud-sync-client.js"></script>
 <script src="./regi-cloud-sync-workflow.js"></script>
+<script>
+function regiPrepareCloudSyncPreview(){
+ const status=document.getElementById('regiCloudSyncPreviewStatus');
+ const output=document.getElementById('regiCloudSyncPreview');
+ try{
+  const selected=Array.from(document.querySelectorAll('.regi-sync-category:checked')).map(el=>el.value);
+  const snapshot=window.REGI_CLOUD_SYNC_SNAPSHOT.buildSnapshot(localStorage,selected);
+  window.REGI_CLOUD_SYNC_SNAPSHOT.validateSnapshot(snapshot);
+  const json=JSON.stringify(snapshot,null,2);
+  if(output) output.textContent=json;
+  if(status) status.textContent='Vista previa válida · '+selected.length+' categorías · '+new TextEncoder().encode(JSON.stringify(snapshot)).length+' bytes. No se ha enviado nada.';
+ }catch(error){
+  if(output) output.textContent='';
+  if(status) status.textContent='No se pudo preparar la vista previa: '+String(error.message||error);
+ }
+}
+</script>
 </body></html>

@@ -29,6 +29,8 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
     batches = [load_json(path) for path in batch_paths]
     tasks = []
     batch_ids = []
+    seen_batch_ids = set()
+    seen_task_ids = set()
 
     for batch in batches:
         if batch.get("policy") != "planning_only_owner_review_required":
@@ -36,23 +38,37 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
         items = batch.get("items")
         if not isinstance(items, list) or not items:
             raise ValueError("Batch must contain at least one item")
-        batch_ids.append(batch.get("batchId", ""))
+        batch_id = batch.get("batchId")
+        if not isinstance(batch_id, str) or not batch_id.strip() or batch_id in seen_batch_ids:
+            raise ValueError("Batch IDs must be non-empty and unique")
+        seen_batch_ids.add(batch_id)
+        batch_ids.append(batch_id)
 
         for item in items:
             if not isinstance(item, dict) or not REQUIRED_KEYS.issubset(item):
                 raise ValueError("Each item must contain all required fields")
+            task_id = item["id"]
+            title = item["title"]
+            source_name = item["source"]
+            if not isinstance(task_id, str) or not task_id.strip() or task_id in seen_task_ids:
+                raise ValueError("Task IDs must be non-empty and unique across all batches")
+            if not isinstance(title, str) or not title.strip():
+                raise ValueError(f"Missing title for {task_id}")
+            if not isinstance(source_name, str) or not source_name.strip():
+                raise ValueError(f"Missing source path for {task_id}")
+            seen_task_ids.add(task_id)
             if item["stage"] not in {"script", "ready_for_review"}:
-                raise ValueError(f"Unsupported stage for {item['id']}")
+                raise ValueError(f"Unsupported stage for {task_id}")
             if item["publish_authorized"] is not False or item["external_actions"] is not False:
-                raise ValueError(f"External action gate must remain closed for {item['id']}")
+                raise ValueError(f"External action gate must remain closed for {task_id}")
             if not isinstance(item["durationSeconds"], int) or not 10 <= item["durationSeconds"] <= 30:
-                raise ValueError(f"Short duration must be between 10 and 30 seconds for {item['id']}")
-            source = (root_dir / item["source"]).resolve()
+                raise ValueError(f"Short duration must be between 10 and 30 seconds for {task_id}")
+            source = (root_dir / source_name).resolve()
             if root_dir.resolve() not in source.parents or not source.is_file():
-                raise ValueError(f"Missing or unsafe source package for {item['id']}")
+                raise ValueError(f"Missing or unsafe source package for {task_id}")
             tasks.append({
-                "id": item["id"],
-                "title": item["title"],
+                "id": task_id,
+                "title": title,
                 "duration_seconds": item["durationSeconds"],
                 "stage": item["stage"],
                 "next_step": "render_and_owner_review",
@@ -67,6 +83,8 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
         if not isinstance(data, list):
             raise ValueError("Research output must be a list")
         for record in data:
+            if not isinstance(record, dict):
+                raise ValueError("Each research record must be an object")
             research_records.append({
                 "title": str(record.get("title", "")),
                 "url": str(record.get("url", "")),

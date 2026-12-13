@@ -189,3 +189,15 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [ ] Despliegue Pages del commit `5e3d9ffca0a842880ec23e9388a5e8f41217e5e2` pendiente de finalizar al registrar esta actualización.
 - [ ] Prueba funcional desde Android pendiente.
 - Límite: no se añadió ejecutor, sincronización entre dispositivos ni acciones externas.
+
+## Automatización supervisada — priorización y equilibrio de carga (2026-12-13)
+- [x] El planificador local ordena tareas abiertas teniendo en cuenta dependencias bloqueantes, retrasos, trabajos en curso, prioridad, fecha límite y antigüedad.
+- [x] Cada recomendación explica por qué una tarea aparece primero o por qué no debe iniciarse; las tareas completadas quedan fuera de la lista.
+- [x] Añadido informe de carga por departamento y agente: tareas abiertas y carga ponderada (prioridad alta 3, media 2, baja 1; +1 por tarea atrasada).
+- [x] Añadidas propuestas de reparto para tareas sin agente, simulando la carga acumulada para evitar recomendar siempre el mismo responsable.
+- [x] La interfaz muestra la carga y las propuestas en el Centro de coordinación; ninguna asignación se aplica automáticamente ni se modifica el registro de tareas.
+- [x] Pruebas del planificador, ranking, dependencias, reparto equilibrado y casos sin agentes superadas en GitHub Actions: ejecución `49107202235`, resultado `success`.
+- [x] Publicación GitHub Pages confirmada: ejecución `49107201126`, resultado `success`, commit `7c9aa437a5e895e2651ef3add1a6950c96ad6eed`.
+- [ ] Probar desde Android la nueva sección «Equilibrio de carga y propuestas de reparto» y confirmar que se visualiza correctamente.
+- [ ] Revisar con el propietario cualquier propuesta antes de convertirla en asignación real.
+- Límite: son recomendaciones locales, no agentes activos, no ejecución automática ni sincronización cloud.

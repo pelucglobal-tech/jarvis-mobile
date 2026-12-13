@@ -30,7 +30,7 @@ class BackgroundWorkerTests(unittest.TestCase):
         self.temp.cleanup()
 
     def test_builds_report_without_research(self):
-        report = build_report(self.batch, self.research, self.out)
+        report = build_report(self.batch, self.research, self.out, self.root)
         self.assertEqual(len(report["content_tasks"]), 1)
         self.assertEqual(report["summary"]["videos_rendered"], 0)
         self.assertTrue((self.out / "regi-background-worker.md").is_file())
@@ -40,25 +40,25 @@ class BackgroundWorkerTests(unittest.TestCase):
         self.payload["items"][0]["publish_authorized"] = True
         self.batch.write_text(json.dumps(self.payload), encoding="utf-8")
         with self.assertRaises(ValueError):
-            build_report(self.batch, self.research, self.out)
+            build_report(self.batch, self.research, self.out, self.root)
 
     def test_rejects_external_actions(self):
         self.payload["items"][0]["external_actions"] = True
         self.batch.write_text(json.dumps(self.payload), encoding="utf-8")
         with self.assertRaises(ValueError):
-            build_report(self.batch, self.research, self.out)
+            build_report(self.batch, self.research, self.out, self.root)
 
     def test_rejects_too_long_short(self):
         self.payload["items"][0]["durationSeconds"] = 45
         self.batch.write_text(json.dumps(self.payload), encoding="utf-8")
         with self.assertRaises(ValueError):
-            build_report(self.batch, self.research, self.out)
+            build_report(self.batch, self.research, self.out, self.root)
 
     def test_rejects_missing_source(self):
         self.payload["items"][0]["source"] = "../outside.md"
         self.batch.write_text(json.dumps(self.payload), encoding="utf-8")
         with self.assertRaises(ValueError):
-            build_report(self.batch, self.research, self.out)
+            build_report(self.batch, self.research, self.out, self.root)
 
     def test_includes_research_status(self):
         self.research.write_text(json.dumps([{
@@ -66,7 +66,7 @@ class BackgroundWorkerTests(unittest.TestCase):
             "fetch_ok": True, "checked_at_utc": "2026-12-13 00:00 UTC",
             "excerpt": "public snippet"
         }]), encoding="utf-8")
-        report = build_report(self.batch, self.research, self.out)
+        report = build_report(self.batch, self.research, self.out, self.root)
         self.assertEqual(report["public_research"]["sources_available"], 1)
 
 

@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "batchId": "AULA-DIGITAL-SHORTS-2026-12-13-01",
+  "format": "vertical_9_16",
+  "language": "es-ES",
+  "policy": "planning_only_owner_review_required",
+  "defaultDurationSeconds": 23,
+  "items": [
+    {
+      "id": "AULA-001-S",
+      "title": "¿Qué es la inteligencia artificial?",
+      "durationSeconds": 20,
+      "stage": "script",
+      "source": "video-production/aula-digital/SHORTS_BATCH_2026-12-13.md",
+      "publish_authorized": false,
+      "external_actions": false
+    },
+    {
+      "id": "AULA-002-S",
+      "title": "¿Qué hace un asistente de IA?",
+      "durationSeconds": 22,
+      "stage": "script",
+      "source": "video-production/aula-digital/SHORTS_BATCH_2026-12-13.md",
+      "publish_authorized": false,
+      "external_actions": false
+    },
+    {
+      "id": "AULA-003-S",
+      "title": "La fórmula para preguntar mejor a una IA",
+      "durationSeconds": 23,
+      "stage": "script",
+      "source": "video-production/aula-digital/SHORTS_BATCH_2026-12-13.md",
+      "publish_authorized": false,
+      "external_actions": false
+    },
+    {
+      "id": "AULA-004-S",
+      "title": "Tres usos de la IA en tu día a día",
+      "durationSeconds": 22,
+      "stage": "script",
+      "source": "video-production/aula-digital/SHORTS_BATCH_2026-12-13.md",
+      "publish_authorized": false,
+      "external_actions": false
+    }
+  ]
+}

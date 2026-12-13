@@ -1,4 +1,5 @@
 name: REGI Task Queue Tests
+# Includes advisory stalled-task reporting and its edge-case tests.
 
 on:
   push:

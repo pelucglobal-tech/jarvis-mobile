@@ -1,5 +1,5 @@
 # REGI — Panel de trabajo y continuidad
-**Actualizado:** 2026-12-11  
+**Actualizado:** 2026-12-13  
 **Propósito:** mantener el foco en REGI como prioridad de infraestructura, sin perder las dos líneas de contenido.
 
 ## Prioridad 1 — REGI debe poder trabajar de forma segura
@@ -10,7 +10,7 @@
 | Política de memoria y continuidad | DOCUMENTADO | Probar copia/restauración en la vista previa |
 | Ciclo Gemini | MANUAL, NO EJECUTADO | No ejecutar hasta confirmar coste cero y autorización |
 | Investigación de metadatos de vídeo | MANUAL, NO EJECUTADA | Ejecutar workflow manual y revisar artefacto |
-| Recopilación de fuentes públicas sin IA | PROGRAMADA CADA 6 HORAS (UTC) | Revisar la primera ejecución y el informe generado |
+| Recopilación de fuentes públicas sin IA | ACTIVA; 7 EJECUCIONES PROGRAMADAS CORRECTAS | Revisar el contenido de los artefactos generados |
 | QA de Aula Digital | QA REFORZADO; WORKFLOW MANUAL, NO EJECUTADO | Ejecutar QA manual y revisar resultado |
 | Sincronización entre dispositivos | NO DISPONIBLE | Diseñar backend y seguridad antes de crear recursos |
 | Agentes autónomos persistentes | NO IMPLEMENTADOS | Diseñar cola, asignación, aislamiento y auditoría |
@@ -23,7 +23,7 @@
 - [x] Registrar cuándo una página supera el límite de descarga de 700 KB.
 - [x] Añadir pruebas offline de extracción y redirecciones antes de cada ciclo programado.
 - [x] Añadir seis pruebas unitarias offline al QA de Aula Digital y ejecutarlas antes del validador estático.
-- [ ] Verificar una primera ejecución programada del monitor.
+- [x] Verificadas siete ejecuciones programadas del monitor sin IA; las siete finalizaron correctamente y generaron artefactos de informe. Falta revisar el contenido de esos informes.
 - [ ] Ejecutar QA manual de Aula Digital y revisar el resultado.
 
 ## Prioridad 1B — Trabajos Online
@@ -126,7 +126,7 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Errores de lectura normalizados: JSON corrupto y almacenamiento inaccesible se identifican con códigos claros, sin exponer errores internos del navegador.
 - [x] Ampliadas las pruebas offline para cubrir historial corrupto, incoherencia de permisos, IDs duplicados y almacenamiento lleno.
 - [ ] Ejecutar el conjunto de pruebas en Node.js y comprobar el resultado real.
-- [ ] Confirmar publicación de los últimos cambios en Pages; la consulta de ejecuciones por commit no devolvió una ejecución asociada.
+- [x] Confirmada posteriormente la publicación de la vista previa con cola supervisada: Pages, ejecución `49105390321` (n.º 327), resultado `success`, commit `16a27bfa4148d95473457558fb8b0d90e30e789c`.
 - [ ] No conectar aún este módulo a la interfaz: la aplicación ya tiene su propio modelo de tareas y bitácora. Primero hay que decidir una migración sin pérdida ni duplicación.
 
 - [x] Añadidas pruebas para JSON corrupto con código esperado y almacenamiento de solo lectura/no disponible.
@@ -148,7 +148,7 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] El enlace inicial clasifica la tarea como registro interno de planificación; no equivale a autorización para acciones externas.
 - [x] Añadida validación explícita de tipo de entrada, ámbito y título en el módulo de cola.
 - [x] Añadido workflow GitHub Actions `.github/workflows/regi-task-queue-tests.yml` para comprobar sintaxis y ejecutar pruebas Node.js.
-- [ ] Esperar resultado del workflow automático; las pruebas aún no se han confirmado como ejecutadas.
+- [x] Pruebas Node.js y comprobación de sintaxis superadas en GitHub Actions, ejecución `49105361586` (n.º 3).
 - [ ] Prueba visual en Android pendiente.
 - [ ] No se ha modificado el index raíz de producción ni el Worker de Cloudflare.
 
@@ -165,5 +165,16 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] La corrección de la prueba de transición se validó en GitHub Actions: ejecución `48861201097`, resultado `success`.
 - [x] Se añadieron pruebas para compatibilidad con registros antiguos sin campos de enlace y límite máximo de 100 tareas.
 - [x] Las pruebas ampliadas y la comprobación de sintaxis pasaron en GitHub Actions: ejecución `49105361586`, resultado `success`.
-- [ ] Sigue pendiente comprobar la publicación de Pages y la interacción real desde Android.
+- [x] Publicación de Pages confirmada en ejecución `49105390321` (n.º 327), posterior a los cambios de la cola.
+- [ ] Prueba funcional y visual en Android pendiente.
 - No se ha añadido ejecutor automático, sincronización entre dispositivos ni acciones externas. No se ha tocado el `index.html` raíz ni el Worker de Cloudflare.
+
+
+## Verificación operativa — 2026-12-13
+- [x] Monitor de fuentes públicas: siete ejecuciones programadas (`49086891952`, `49054647426`, `49017298838`, `48981330654`, `48949884792`, `48916652240`, `48862146761`) terminaron con `success`.
+- [x] En la ejecución más reciente revisada (`49086891952`), las pruebas de seguridad offline, la recopilación de extractos públicos y el guardado del informe terminaron correctamente. GitHub confirmó un artefacto de informe no caducado al momento de la revisión; el contenido aún no se ha inspeccionado.
+- [x] Cola supervisada: suite ampliada de pruebas aprobada (`49105361586`).
+- [x] Vista previa Pages reconstruida correctamente después de los cambios (`49105390321`, n.º 327); esto confirma el despliegue web, no una prueba real en Android.
+- [ ] Revisar el contenido de los informes del monitor y extraer oportunidades relevantes sin asumir que una página encontrada equivale a una vacante disponible.
+- [ ] Probar desde Android el panel de cola supervisada y la transcripción de voz revisable.
+- [ ] Mantener desactivada cualquier ejecución automática de tareas, llamadas IA con coste incierto y acciones externas.

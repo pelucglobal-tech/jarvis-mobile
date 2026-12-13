@@ -49,7 +49,11 @@
             !Array.isArray(task.history) || task.history.length < 1 || task.history.length > 100 ||
             !task.history.every(entry => entry && typeof entry.at === "string" &&
               !Number.isNaN(Date.parse(entry.at)) && typeof entry.event === "string" &&
-              entry.event.length > 0 && entry.event.length <= 80)) return false;
+              entry.event.length > 0 && entry.event.length <= 80) ||
+            (task.sourceSteps !== undefined && (!Array.isArray(task.sourceSteps) || task.sourceSteps.length > 30 ||
+              !task.sourceSteps.every(step => step && typeof step.text === "string" && step.text.length <= 240 && typeof step.done === "boolean"))) ||
+            ["sourceSuccessCriteria", "sourceEvidence", "sourceDueDate", "sourceObjectiveId", "sourceAgent", "sourceUpdatedAt"].some(key =>
+              task[key] !== undefined && (typeof task[key] !== "string" || task[key].length > (key === "sourceEvidence" ? 2000 : 240)))) return false;
         seenIds.add(task.id);
         if (task.sourceTaskId) seenSources.add(task.sourceTaskId);
         const external = task.scope === "external";
@@ -116,6 +120,13 @@
         sourceTaskId: input.sourceTaskId || null,
         sourceStatus: cleanText(input.sourceStatus, 40),
         priority: cleanText(input.priority, 20),
+        sourceSteps: Array.isArray(input.sourceSteps) ? input.sourceSteps.slice(0, 30).map(step => ({ text: cleanText(step && step.text, 240), done: !!(step && step.done) })).filter(step => step.text) : [],
+        sourceSuccessCriteria: cleanText(input.sourceSuccessCriteria, 240),
+        sourceEvidence: cleanText(input.sourceEvidence, 2000),
+        sourceDueDate: cleanText(input.sourceDueDate, 40),
+        sourceObjectiveId: cleanText(input.sourceObjectiveId, 100),
+        sourceAgent: cleanText(input.sourceAgent, 120),
+        sourceUpdatedAt: cleanText(input.sourceUpdatedAt, 40),
         scope,
         requiresApproval: scope === "external",
         approval: scope === "external" ? "pending" : "not_required",

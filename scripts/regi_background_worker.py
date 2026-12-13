@@ -8,7 +8,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(".")
-BATCH = ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-13.json"\nADDITIONAL_BATCHES = [\n    ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.json",\n    ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-13-03.json",\n]
+BATCH = ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-13.json"
+ADDITIONAL_BATCHES = [
+    ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.json",
+    ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-13-03.json",
+]
 RESEARCH = ROOT / "output/safe-source-research.json"
 OUT = ROOT / "output"
 REQUIRED_KEYS = {"id", "title", "durationSeconds", "stage", "source", "publish_authorized", "external_actions"}

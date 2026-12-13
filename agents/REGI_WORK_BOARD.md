@@ -237,3 +237,14 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [ ] Publicación Pages del mismo commit: ejecución `49113379653`, despliegue aún en curso al registrar esta nota.
 - [ ] Prueba funcional desde Android pendiente.
 - Límite: los niveles son señales informativas calculadas localmente; no envían notificaciones externas, no alteran objetivos y no activan tareas.
+
+## Diagnóstico de reanudación supervisada — 2026-12-13
+- [x] Añadido `resumeTaskReport` al planificador: analiza los registros de cola sin iniciar ni modificar tareas.
+- [x] Separa tareas preparadas pero no iniciadas, bloqueadas, sin tarea original y tareas cuyo origen ya figura completado.
+- [x] Para tareas en curso, revisa antigüedad de actividad, pasos pendientes, dependencias, evidencia y cambios del registro original desde que se enlazó.
+- [x] La interfaz de la cola supervisada muestra diagnóstico y siguiente paso recomendado; no ejecuta acciones ni actualiza estados.
+- [x] Sintaxis del planificador y JavaScript de vista previa superadas en CI inicial.
+- [ ] Corregida una expectativa de recuento en el nuevo test tras detectar que también se incluye el registro cuyo origen ya está completado; repetir CI antes de declarar la suite superada.
+- [ ] Publicación Pages de la nueva vista previa pendiente de confirmación.
+- [ ] Prueba funcional en Android pendiente.
+- Límite: diagnóstico local de solo lectura; no hay reanudación automática, sincronización entre dispositivos ni ejecución autónoma.

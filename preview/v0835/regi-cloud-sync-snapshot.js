@@ -1,0 +1,64 @@
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  if (root) root.REGI_CLOUD_SYNC_SNAPSHOT = api;
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  // Deliberately excludes finance, approvals, device profile and owner token.
+  // A caller must explicitly select every category to be included.
+  const CATEGORY_KEYS = Object.freeze({
+    tasks: "peluc_jarvis_tasks_v03",
+    departments: "peluc_jarvis_departments_v05",
+    agents: "peluc_jarvis_agents_v05",
+    agentProposals: "regi_agent_proposals_v1",
+    memory: "peluc_jarvis_memory_v06",
+    decisions: "peluc_jarvis_decisions_v06",
+    ideas: "peluc_jarvis_ideas_v07",
+    activity: "peluc_jarvis_activity_v07",
+    objectives: "peluc_jarvis_objectives_v01",
+    knowledge: "regi_knowledge_v1",
+    subtaskReviews: "regi_subtask_reviews_v1",
+    durableJobs: "regi_durable_jobs_v1",
+    productionGate: "regi_production_gate_v1",
+    productionPipeline: "regi_production_pipeline_v1"
+  });
+  const MAX_BYTES = 200 * 1024;
+  const SENSITIVE_KEY = /token|secret|password|credential|api.?key|authorization/i;
+
+  function hasSensitiveField(value, depth) {
+    depth = depth || 0;
+    if (depth > 12) return true;
+    if (Array.isArray(value)) return value.some(item => hasSensitiveField(item, depth + 1));
+    if (!value || typeof value !== "object") return false;
+    return Object.entries(value).some(([key, child]) =>
+      SENSITIVE_KEY.test(key) || hasSensitiveField(child, depth + 1)
+    );
+  }
+
+  function buildSnapshot(storage, selectedCategories) {
+    if (!storage || typeof storage.getItem !== "function") throw new Error("storage_unavailable");
+    if (!Array.isArray(selectedCategories) || selectedCategories.length === 0) {
+      throw new Error("explicit_category_selection_required");
+    }
+    const unique = [...new Set(selectedCategories)];
+    if (unique.length !== selectedCategories.length) throw new Error("duplicate_category");
+    const categories = {};
+    for (const category of unique) {
+      const key = CATEGORY_KEYS[category];
+      if (!key) throw new Error("category_not_syncable:" + category);
+      const raw = storage.getItem(key);
+      if (raw === null || raw === undefined || raw === "") continue;
+      let value;
+      try { value = JSON.parse(raw); } catch { throw new Error("invalid_local_json:" + category); }
+      if (hasSensitiveField(value)) throw new Error("sensitive_fields_blocked:" + category);
+      categories[category] = value;
+    }
+    const snapshot = { schemaVersion: 1, categories };
+    const bytes = new TextEncoder().encode(JSON.stringify(snapshot)).length;
+    if (bytes > MAX_BYTES) throw new Error("sync_payload_too_large");
+    return snapshot;
+  }
+
+  return Object.freeze({ CATEGORY_KEYS, MAX_BYTES, hasSensitiveField, buildSnapshot });
+});

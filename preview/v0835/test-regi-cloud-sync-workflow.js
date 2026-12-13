@@ -38,7 +38,7 @@ test("download returns cloud snapshot and never writes local storage", async () 
   let writes = 0;
   const workflow = createSyncWorkflow({
     client: { async pull(token) { pulls++; return { revision: 2, data: { categories: { tasks: [] } } }; }, async push() {} },
-    snapshotBuilder: { buildSnapshot() { return {}; } }
+    snapshotBuilder: { buildSnapshot() { return {}; }, validateSnapshot(snapshot) { return snapshot; } }
   });
   const result = await workflow.download("owner-token");
   assert.equal(pulls, 1);

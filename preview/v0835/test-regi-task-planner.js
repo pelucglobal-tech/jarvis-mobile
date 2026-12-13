@@ -6,17 +6,21 @@ const resumeQueue=[
  {id:"q4",sourceTaskId:"missing",status:"in_progress"},
  {id:"q5",sourceTaskId:"done",status:"in_progress"},
  {id:"q6",sourceTaskId:"active2",status:"in_progress",sourceStatus:"En proceso",priority:"Alta",sourceSteps:[{text:"Paso",done:false}],sourceSuccessCriteria:"OK",sourceEvidence:"",sourceDueDate:"",sourceObjectiveId:"",sourceAgent:"Agente Aula",sourceUpdatedAt:"2026-12-13T00:00:00Z"},
- {id:"q7",sourceTaskId:"cancel",status:"cancelled"}
+ {id:"q7",sourceTaskId:"cancel",status:"cancelled"},
+ {id:"q8",sourceTaskId:"no-date",status:"in_progress"},
+ {id:"q9",sourceTaskId:"future-date",status:"in_progress"}
 ];
 const resumeTasks=[
  {id:"active",text:"Tarea activa",status:"En proceso",priority:"Alta",department:"Aula Digital",agent:"Agente Aula",steps:[{text:"Guion",done:false}],successCriteria:"Guion listo",updatedAt:"2026-12-09T00:00:00Z",dependsOn:[]},
  {id:"queued",text:"Aún no iniciada",status:"Pendiente"},
  {id:"blocked",text:"Bloqueada",status:"Pendiente"},
  {id:"done",text:"Ya acabada",status:"Completada"},
- {id:"active2",text:"Actividad reciente",status:"En proceso",priority:"Alta",department:"Aula Digital",agent:"Agente Aula",steps:[{text:"Paso",done:false}],successCriteria:"OK",updatedAt:"2026-12-13T00:00:00Z"}
+ {id:"active2",text:"Actividad reciente",status:"En proceso",priority:"Alta",department:"Aula Digital",agent:"Agente Aula",steps:[{text:"Paso",done:false}],successCriteria:"OK",updatedAt:"2026-12-13T00:00:00Z"},
+ {id:"no-date",text:"Sin actividad registrada",status:"En proceso",createdAt:"2026-12-01T00:00:00Z",steps:[]},
+ {id:"future-date",text:"Fecha futura",status:"En proceso",updatedAt:"2026-12-14T00:00:00Z",steps:[]}
 ];
 const resume=p.resumeTaskReport(resumeTasks,resumeQueue,today,3,context);
-assert.equal(resume.total,6);assert.equal(resume.readyForReview,2);assert.equal(resume.notStarted,1);assert.equal(resume.blocked,2);
+assert.equal(resume.total,8);assert.equal(resume.readyForReview,4);assert.equal(resume.notStarted,1);assert.equal(resume.blocked,2);
 assert.equal(resume.rows.find(x=>x.item.id==="q1").kind,"resume_review");
 assert.ok(resume.rows.find(x=>x.item.id==="q1").changedFields.includes("updatedAt"));
 assert.equal(resume.rows.find(x=>x.item.id==="q2").kind,"not_started");
@@ -24,4 +28,8 @@ assert.equal(resume.rows.find(x=>x.item.id==="q3").kind,"blocked");
 assert.equal(resume.rows.find(x=>x.item.id==="q4").kind,"missing_source");
 assert.equal(resume.rows.find(x=>x.item.id==="q5").kind,"source_completed");
 assert.equal(resume.rows.find(x=>x.item.id==="q6").ageDays,0);
+assert.equal(resume.rows.find(x=>x.item.id==="q8").ageDays,null);
+assert.ok(resume.rows.find(x=>x.item.id==="q8").reasons.some(x=>x.includes("No hay una fecha fiable")));
+assert.equal(resume.rows.find(x=>x.item.id==="q9").ageDays,-1);
+assert.ok(resume.rows.find(x=>x.item.id==="q9").reasons.some(x=>x.includes("fecha futura")));
 assert.equal(resume.rows.some(x=>x.item.id==="q7"),false);

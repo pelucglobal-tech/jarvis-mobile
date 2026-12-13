@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "batchId": "AULA-DIGITAL-SHORTS-2026-12-13-02",
+  "format": "vertical_9_16",
+  "language": "es-ES",
+  "policy": "planning_only_owner_review_required",
+  "defaultDurationSeconds": 22,
+  "items": [
+    {
+      "id": "AULA-005-S",
+      "title": "Cómo detectar una noticia dudosa",
+      "durationSeconds": 22,
+      "stage": "script",
+      "source": "video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.md",
+      "publish_authorized": false,
+      "external_actions": false
+    },
+    {
+      "id": "AULA-006-S",
+      "title": "No compartas estos datos con una IA",
+      "durationSeconds": 22,
+      "stage": "script",
+      "source": "video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.md",
+      "publish_authorized": false,
+      "external_actions": false
+    },
+    {
+      "id": "AULA-007-S",
+      "title": "Resume un texto sin perder lo importante",
+      "durationSeconds": 23,
+      "stage": "script",
+      "source": "video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.md",
+      "publish_authorized": false,
+      "external_actions": false
+    },
+    {
+      "id": "AULA-008-S",
+      "title": "La IA también puede equivocarse",
+      "durationSeconds": 21,
+      "stage": "script",
+      "source": "video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.md",
+      "publish_authorized": false,
+      "external_actions": false
+    }
+  ]
+}

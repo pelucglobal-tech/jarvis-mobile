@@ -42,7 +42,7 @@
       const duplicate=data.items.some(x=>x.sourceTaskId===sourceTaskId && x.stage===stage && x.title.toLowerCase()===title.toLowerCase() && x.status!=="rejected");
       if(duplicate)throw new Error("proposal_duplicate");
       const now=new Date().toISOString();
-      const item={id:"review_"+now.replace(/\\D/g,"")+"_"+Math.random().toString(36).slice(2,8),sourceTaskId,title,
+      const item={id:"review_"+now.replace(/\D/g,"")+"_"+Math.random().toString(36).slice(2,8),sourceTaskId,title,
         description:clean(input.description,1000),department:clean(input.department,80),stage,status:"proposed",
         createdAt:now,updatedAt:now,ownerNote:""};
       data.items.push(item);write(data);return item;

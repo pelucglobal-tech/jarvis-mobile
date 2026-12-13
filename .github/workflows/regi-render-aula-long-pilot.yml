@@ -1,0 +1,46 @@
+name: REGI - Render Aula Digital Long Pilot
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/render_regi_long_pilot.py"
+      - "scripts/regi_espeak_tts.py"
+      - "video-production/aula-digital/LONG_PILOT_2026-12-13.json"
+      - ".github/workflows/regi-render-aula-long-pilot.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regi-aula-long-pilot
+  cancel-in-progress: true
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install rendering tools
+        run: |
+          python -m pip install --disable-pip-version-check Pillow
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+      - name: Verify Spanish voice
+        run: |
+          espeak-ng -v es -s 165 -w /tmp/regi-long-voice.wav "Prueba de voz en español."
+          test -s /tmp/regi-long-voice.wav
+      - name: Render long-form pilot
+        run: python scripts/render_regi_long_pilot.py
+      - name: Upload owner-review draft
+        uses: actions/upload-artifact@v4
+        with:
+          name: regi-aula-digital-long-pilot-${{ github.run_id }}
+          path: output/aula-digital-long-pilot/
+          retention-days: 7
+          if-no-files-found: error

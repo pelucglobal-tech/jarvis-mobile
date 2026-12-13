@@ -21,4 +21,5 @@
   return {stages,completed:stages.length,total,percent:Math.round(stages.length/total*100),nextStage:stages.length<total?stages.length:null,complete:stages.length===total};
  }
  root.REGIProductionPipeline=Object.freeze({normalizeStages,setStage,progress});
+ if(typeof module!=="undefined"&&module.exports)module.exports=root.REGIProductionPipeline;
 })(typeof window!=="undefined"?window:globalThis);

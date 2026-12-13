@@ -78,3 +78,21 @@ test("invalid payload is rejected", async () => {
   const res = await worker.fetch(request("PUT", { expectedRevision: -1, data: [] }), env(stateDb()));
   assert.equal(res.status, 400);
 });
+
+
+test("CORS preflight explicitly allows PUT sync writes", async () => {
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "OPTIONS",
+    headers: { Origin: "https://pelucglobal-tech.github.io" }
+  });
+  const res = await worker.fetch(req, { REGI_OWNER_TOKEN: token });
+  assert.equal(res.status, 204);
+  assert.match(res.headers.get("Access-Control-Allow-Methods") || "", /PUT/);
+});
+
+test("oversized sync body is rejected even without Content-Length", async () => {
+  const huge = { expectedRevision: 0, data: { note: "x".repeat(210 * 1024) } };
+  const res = await worker.fetch(request("PUT", huge), env(stateDb()));
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).error, "sync_payload_too_large");
+});

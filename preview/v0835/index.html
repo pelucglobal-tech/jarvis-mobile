@@ -1052,6 +1052,17 @@ npx hyperframes doctor
 npx hyperframes lint
 npx hyperframes check</code></pre>
 <div class="card regi-pipeline-tracker" id="regiPipelineTracker"><div class="overview-heading"><div><span class="overview-kicker">SEGUIMIENTO DEL PILOTO</span><h3>Etapas de producción</h3><p class="muted">Marca una fase solo cuando exista trabajo realizado y revisado. El progreso se guarda en este dispositivo.</p></div><span class="overview-pulse"><i></i> LOCAL</span></div><div class="regi-pipeline-summary"><strong id="productionPipelinePercent">0%</strong><span id="productionPipelineSummary">0 de 7 etapas verificadas</span></div><div class="overview-track"><span id="productionPipelineBar"></span></div><div id="productionPipelineStages" class="regi-pipeline-stages"></div><p id="productionPipelineNote" class="small">La publicación siempre requiere autorización expresa del propietario.</p><div class="actions"><button class="secondary" onclick="resetProductionPipeline()">Reiniciar seguimiento de esta línea</button></div></div>
+<div class="card" id="subtaskReviewPanel">
+<h3>Propuestas de subtareas · revisión del propietario</h3>
+<p class="muted">Prepara una subtarea vinculada a una tarea existente. Puedes editarla, aprobarla o rechazarla. Solo las aprobadas se pueden incorporar manualmente a la cola local; esto no activa agentes ni ejecuta trabajo.</p>
+<label for="subtaskParent">Tarea principal</label><select id="subtaskParent"></select>
+<label for="subtaskTitle">Título de la subtarea</label><input id="subtaskTitle" maxlength="120" placeholder="Ej.: Investigar fuentes oficiales">
+<label for="subtaskDescription">Descripción</label><textarea id="subtaskDescription" maxlength="1000" placeholder="Qué debe prepararse y qué resultado esperamos"></textarea>
+<label for="subtaskDepartment">Departamento propuesto</label><input id="subtaskDepartment" maxlength="80" placeholder="Ej.: Investigación e inteligencia de oportunidades">
+<div class="actions"><button class="primary" onclick="regiCreateSubtaskProposal()">Guardar propuesta</button></div>
+<p id="subtaskReviewStatus" class="small" aria-live="polite">Las propuestas quedan pendientes hasta tu decisión.</p>
+<div id="subtaskReviewList"></div>
+</div>
 <div class="card" id="productionQualityGate"><h3>Control de calidad antes de producir</h3><p class="muted">Lista de revisión por marca. Los checks se guardan en este dispositivo. Superarla no autoriza la publicación: siempre hace falta revisión del propietario.</p><label for="productionBrand">Línea de contenido</label><select id="productionBrand" onchange="renderProductionGate();renderProductionPipeline()"><option value="aula">Aula Digital con REGI</option><option value="kids">PELUC KIDS</option></select><div id="productionGateChecks" class="item"></div><p id="productionGateStatus" class="small" aria-live="polite">Marca una casilla solo cuando hayas comprobado el punto.</p><div class="actions"><button class="primary" onclick="validateProductionGate()">Comprobar lista</button><button class="secondary" onclick="resetProductionGate()">Reiniciar lista</button></div><p class="small">No se envía información a terceros. Este control es local y no sustituye la revisión editorial, legal o de seguridad.</p></div>
 <p class="small">El motor y las listas de control están documentados en el repositorio. La app aún no renderiza vídeos ni coordina herramientas automáticamente.</p><p><a href="https://github.com/pelucglobal-tech/jarvis-mobile/blob/main/video-production/REGI_PRODUCTION_ENGINE.md" target="_blank" rel="noopener">Consultar el procedimiento completo de producción</a></p></div></section>
 <section id="investigacion" class="view">
@@ -1067,12 +1078,13 @@ npx hyperframes check</code></pre>
 <div class="card"><h2>Cómo usará REGI esta investigación</h2><ol><li>Verificar que la oportunidad está abierta desde España y acepta el método de cobro disponible.</li><li>Comparar remuneración real, tiempo, requisitos, comisiones y riesgos antes de invertir tiempo.</li><li>Preparar una ficha y una recomendación para que el propietario decida.</li><li>Crear tareas locales de seguimiento. No se realizan solicitudes, registros ni publicaciones automáticamente.</li></ol><p class="notice">No pagues por acceder a un trabajo ni compartas contraseñas, códigos de verificación o documentos fuera de la web oficial. Los ingresos no están garantizados y cualquier obligación fiscal debe revisarse antes de cobrar.</p></div>
 </section>
 <section id="finanzas" class="view"><div class="card"><h2>Control financiero supervisado</h2><p class="muted">Registro local. No está conectado a PayPal ni al banco y no mueve dinero.</p><div class="grid"><div class="stat"><strong id="financeGross">0,00 €</strong><span>Ingresos confirmados</span></div><div class="stat"><strong id="financeFees">0,00 €</strong><span>Comisiones</span></div><div class="stat"><strong id="financeExpenses">0,00 €</strong><span>Gastos autorizados</span></div><div class="stat"><strong id="financeNet">0,00 €</strong><span>Neto registrado</span></div></div><p id="financePending" class="small">Movimientos pendientes: 0</p></div><div class="card"><h2>Registrar movimiento</h2><label>Tipo</label><select id="financeType"><option value="ingreso">Ingreso</option><option value="comision">Comisión</option><option value="gasto">Gasto autorizado</option><option value="devolucion">Devolución</option></select><label>Proyecto</label><select id="financeProject"><option>PELUC KIDS</option><option>Aula Digital con REGI</option><option>PELUC GLOBAL GROUP · General</option></select><label>Descripción</label><input id="financeDescription" placeholder="Descripción del movimiento"><div class="row"><div><label>Importe (€)</label><input id="financeAmount" type="number" min="0" step="0.01" placeholder="0,00"></div><div><label>Fuente</label><select id="financeSource"><option>PayPal</option><option>Banco</option><option>Plataforma</option><option>Otra</option></select></div></div><label>Verificación</label><select id="financeStatus"><option value="pendiente">Pendiente de verificar</option><option value="confirmado">Confirmado por el propietario</option></select><p class="small">Confirma solo después de comprobar el movimiento en tu cuenta. No introduzcas datos bancarios ni credenciales.</p><button class="primary" onclick="addFinanceEntry()">Guardar movimiento</button></div><div class="card"><h2>Libro de movimientos</h2><div id="financeList"></div></div><div class="notice">Saldo inicial: 0,00 €. Los pendientes no cuentan como dinero disponible. REGI no inicia pagos ni transferencias.</div></section></main><footer>REGI MOBILE v0.8.35 · Datos locales · No conectado a motor de IA ni a nube</footer>
+<script src="./regi-subtask-review.js"></script>
 <script src="./regi-task-queue.js"></script>
 <script src="./regi-task-planner.js"></script>
 <script>
 const KEYS={finance:'regi_finance_ledger_v1',approvals:'regi_approvals_v1',tasks:'peluc_jarvis_tasks_v03',departments:'peluc_jarvis_departments_v05',agents:'peluc_jarvis_agents_v05',agentProposals:'regi_agent_proposals_v1',memory:'peluc_jarvis_memory_v06',decisions:'peluc_jarvis_decisions_v06',ideas:'peluc_jarvis_ideas_v07',activity:'peluc_jarvis_activity_v07',objectives:'peluc_jarvis_objectives_v01',knowledge:'regi_knowledge_v1'};
 
-const BACKUP_SETTING_KEYS=['regi_ai_provider','regi_production_gate_v1','regi_production_pipeline_v1','regi_prompt_lab_last_v1','regi_voice_pitch_v1','regi_voice_profile_v1','regi_voice_rate_v1','regi_voice_uri_v1'];
+const BACKUP_SETTING_KEYS=['regi_subtask_reviews_v1','regi_ai_provider','regi_production_gate_v1','regi_production_pipeline_v1','regi_prompt_lab_last_v1','regi_voice_pitch_v1','regi_voice_profile_v1','regi_voice_rate_v1','regi_voice_uri_v1'];
 const DEVICE_PROFILE_KEY='regi_device_profile_v1';
 function getDeviceProfile(){try{return JSON.parse(localStorage.getItem(DEVICE_PROFILE_KEY)||'null')}catch(e){return null}}
 function deviceId(){let p=getDeviceProfile();if(p&&p.id)return p.id;let id='REGI-'+(window.crypto&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)).toUpperCase();p={id,label:'Mi dispositivo',createdAt:new Date().toISOString()};try{localStorage.setItem(DEVICE_PROFILE_KEY,JSON.stringify(p))}catch(e){}return id}
@@ -2004,6 +2016,51 @@ function resetProductionPipeline(){
  const brand=document.getElementById('productionBrand')?.value||'aula';if(!confirm('¿Reiniciar el seguimiento de '+(brand==='kids'?'PELUC KIDS':'Aula Digital')+'?'))return;
  const state=getProductionPipelineState();delete state[brand];try{localStorage.setItem('regi_production_pipeline_v1',JSON.stringify(state));}catch(e){alert('No se pudo guardar el cambio.');}renderProductionPipeline();
 }
+function getRegiSubtaskReviewStore(){if(!window.REGI_SUBTASK_REVIEW||!window.REGI_SUBTASK_REVIEW.createReviewStore)throw new Error('review_module_unavailable');return window.REGI_SUBTASK_REVIEW.createReviewStore(localStorage);}
+function renderRegiSubtaskReviews(){
+ const parent=document.getElementById('subtaskParent'),host=document.getElementById('subtaskReviewList');if(!parent||!host)return;
+ const selected=parent.value;
+ parent.innerHTML='<option value="">Selecciona una tarea principal</option>'+tasks.map(t=>'<option value="'+esc(String(t.id||''))+'">'+esc(String(t.title||t.descripcion||'Tarea sin título'))+'</option>').join('');
+ if(selected&&tasks.some(t=>String(t.id)===selected))parent.value=selected;
+ let items;try{items=getRegiSubtaskReviewStore().list()}catch(e){host.textContent='No se pudieron leer las propuestas: '+(e.message||'error de almacenamiento');return;}
+ if(!items.length){host.innerHTML='<p class="small">Todavía no hay propuestas de subtareas.</p>';return;}
+ host.innerHTML=items.slice().reverse().map(item=>{
+  const parentTask=tasks.find(t=>String(t.id)===item.sourceTaskId),parentTitle=parentTask?(parentTask.title||parentTask.descripcion||'Tarea principal'):'Tarea principal no encontrada';
+  const state=item.status==='proposed'?'Pendiente de revisión':item.status==='approved'?'Aprobada':'Rechazada';
+  const controls=item.status==='proposed'
+   ?'<div class="actions"><button class="secondary" onclick="regiEditSubtaskProposal(\''+esc(item.id)+'\')">Modificar</button><button class="primary" onclick="regiDecideSubtaskProposal(\''+esc(item.id)+'\',\'approved\')">Aprobar</button><button class="danger" onclick="regiDecideSubtaskProposal(\''+esc(item.id)+'\',\'rejected\')">Rechazar</button></div>'
+   :item.status==='approved'?'<div class="actions"><button class="primary" onclick="regiQueueApprovedSubtask(\''+esc(item.id)+'\')">Incorporar a la cola local</button></div>':'';
+  return '<article class="item"><strong>'+esc(item.title)+'</strong><p class="small">'+esc(item.description||'Sin descripción')+'</p><p class="small">Tarea principal: '+esc(parentTitle)+' · Departamento: '+esc(item.department||'Sin asignar')+' · Etapa: '+esc(item.stage)+'</p><span class="tag">'+state+'</span>'+(item.ownerNote?'<p class="small">Nota del propietario: '+esc(item.ownerNote)+'</p>':'')+controls+'</article>';
+ }).join('');
+}
+function regiCreateSubtaskProposal(){
+ const parent=document.getElementById('subtaskParent')?.value||'',title=document.getElementById('subtaskTitle')?.value||'',description=document.getElementById('subtaskDescription')?.value||'',department=document.getElementById('subtaskDepartment')?.value||'',status=document.getElementById('subtaskReviewStatus');
+ if(!parent){if(status)status.textContent='Selecciona una tarea principal.';return;}
+ try{getRegiSubtaskReviewStore().propose({sourceTaskId:parent,title,description,department,stage:'manual'});document.getElementById('subtaskTitle').value='';document.getElementById('subtaskDescription').value='';if(status)status.textContent='Propuesta guardada y pendiente de tu revisión.';renderRegiSubtaskReviews();}
+ catch(e){if(status)status.textContent='No se pudo guardar: '+(e.message||'error');}
+}
+function regiEditSubtaskProposal(id){
+ let item;try{item=getRegiSubtaskReviewStore().list().find(x=>x.id===id)}catch(e){alert('No se pudo leer la propuesta.');return;}
+ if(!item)return;
+ const title=prompt('Modificar título:',item.title);if(title===null)return;
+ const description=prompt('Modificar descripción:',item.description);if(description===null)return;
+ const department=prompt('Modificar departamento:',item.department);if(department===null)return;
+ try{getRegiSubtaskReviewStore().edit(id,{title,description,department});renderRegiSubtaskReviews();}
+ catch(e){alert('No se pudo modificar: '+(e.message||'error'));}
+}
+function regiDecideSubtaskProposal(id,decision){
+ const note=prompt(decision==='approved'?'Nota de aprobación (opcional):':'Motivo del rechazo (opcional):','');if(note===null)return;
+ try{getRegiSubtaskReviewStore().decide(id,decision,note);renderRegiSubtaskReviews();}
+ catch(e){alert('No se pudo guardar tu decisión: '+(e.message||'error'));}
+}
+function regiQueueApprovedSubtask(id){
+ try{
+  const review=getRegiSubtaskReviewStore(),input=review.toQueueInput(id),queue=window.REGI_TASK_QUEUE.createQueue(localStorage);
+  queue.add(input);log('Subtarea aprobada incorporada a la cola local',input.title);
+  alert('Subtarea incorporada a la cola local. No se ha iniciado ni asignado a ningún agente.');
+  renderRegiSubtaskReviews();render();
+ }catch(e){alert('No se pudo incorporar: '+(e.message||'error'));}
+}
 function updateRegiFocusPanel(){
  const host=document.getElementById('regiFocusItems');if(!host)return;
  const pending=tasks.filter(t=>taskStatusKey(t)==='pending');
@@ -2023,7 +2080,7 @@ function updateRegiFocusPanel(){
 function render(){
 ensureStarterKnowledge();
 refreshDeviceProfile();
-renderApprovals();renderFinanceLedger();renderProductionGate();renderProductionPipeline();
+renderApprovals();renderFinanceLedger();renderProductionGate();renderProductionPipeline();renderRegiSubtaskReviews();
 renderKnowledge();
 updateTaskAssignmentOptions();
 updateTaskDependencyOptions();

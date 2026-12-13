@@ -23,7 +23,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Test REGI sync endpoint gates\n        run: node --test cloudflare/test-sync-endpoint.mjs\n\n      - name: Deploy REGI API to Cloudflare Workers
+      - name: Test REGI sync endpoint gates
+        run: node --test cloudflare/test-sync-endpoint.mjs
+
+      - name: Deploy REGI API to Cloudflare Workers
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}

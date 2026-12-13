@@ -1,0 +1,74 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from regi_background_worker import build_report
+
+
+class BackgroundWorkerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        self.batch_source = self.root / "source.md"
+        self.batch_source.write_text("# approved internal draft", encoding="utf-8")
+        self.batch = self.root / "batch.json"
+        self.research = self.root / "research.json"
+        self.out = self.root / "out"
+        self.payload = {
+            "batchId": "TEST",
+            "policy": "planning_only_owner_review_required",
+            "items": [{
+                "id": "TEST-01", "title": "Short test", "durationSeconds": 20,
+                "stage": "script", "source": "source.md",
+                "publish_authorized": False, "external_actions": False
+            }]
+        }
+        self.batch.write_text(json.dumps(self.payload), encoding="utf-8")
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_builds_report_without_research(self):
+        report = build_report(self.batch, self.research, self.out)
+        self.assertEqual(len(report["content_tasks"]), 1)
+        self.assertEqual(report["summary"]["videos_rendered"], 0)
+        self.assertTrue((self.out / "regi-background-worker.md").is_file())
+        self.assertTrue((self.out / "regi-background-worker.json").is_file())
+
+    def test_rejects_publish_authorization(self):
+        self.payload["items"][0]["publish_authorized"] = True
+        self.batch.write_text(json.dumps(self.payload), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            build_report(self.batch, self.research, self.out)
+
+    def test_rejects_external_actions(self):
+        self.payload["items"][0]["external_actions"] = True
+        self.batch.write_text(json.dumps(self.payload), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            build_report(self.batch, self.research, self.out)
+
+    def test_rejects_too_long_short(self):
+        self.payload["items"][0]["durationSeconds"] = 45
+        self.batch.write_text(json.dumps(self.payload), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            build_report(self.batch, self.research, self.out)
+
+    def test_rejects_missing_source(self):
+        self.payload["items"][0]["source"] = "../outside.md"
+        self.batch.write_text(json.dumps(self.payload), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            build_report(self.batch, self.research, self.out)
+
+    def test_includes_research_status(self):
+        self.research.write_text(json.dumps([{
+            "title": "Example", "url": "https://example.com",
+            "fetch_ok": True, "checked_at_utc": "2026-12-13 00:00 UTC",
+            "excerpt": "public snippet"
+        }]), encoding="utf-8")
+        report = build_report(self.batch, self.research, self.out)
+        self.assertEqual(report["public_research"]["sources_available"], 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

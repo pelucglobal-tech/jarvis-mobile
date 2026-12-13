@@ -9,6 +9,7 @@ on:
       - main
     paths:
       - "scripts/render_regi_shorts.py"
+      - "scripts/regi_espeak_tts.py"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13.json"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13.md"
       - "scripts/render_regi_shorts_batch02.py"
@@ -28,7 +29,7 @@ concurrency:
 
 jobs:
   render:
-    name: Render silent vertical drafts for owner review
+    name: Render narrated vertical drafts for owner review
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

@@ -78,7 +78,7 @@ class BackgroundWorkerTests(unittest.TestCase):
         from unittest.mock import patch
         second = self.root / "batch-2.json"
         second.write_text(json.dumps(self.payload), encoding="utf-8")
-        with patch("regi_background_worker.ADDITIONAL_BATCHES", [second]):
+        with patch("regi_background_worker.ADDITIONAL_BATCHES", [Path("batch-2.json")]):
             with self.assertRaises(ValueError):
                 build_report(self.batch, self.research, self.out, self.root)
 

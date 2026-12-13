@@ -57,11 +57,13 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
             if not isinstance(source_name, str) or not source_name.strip():
                 raise ValueError(f"Missing source path for {task_id}")
             seen_task_ids.add(task_id)
-            if item["stage"] not in {"script", "ready_for_review"}:
+            stage = item["stage"]
+            if not isinstance(stage, str) or stage not in {"script", "ready_for_review"}:
                 raise ValueError(f"Unsupported stage for {task_id}")
             if item["publish_authorized"] is not False or item["external_actions"] is not False:
                 raise ValueError(f"External action gate must remain closed for {task_id}")
-            if not isinstance(item["durationSeconds"], int) or not 10 <= item["durationSeconds"] <= 30:
+            duration = item["durationSeconds"]
+            if isinstance(duration, bool) or not isinstance(duration, int) or not 10 <= duration <= 30:
                 raise ValueError(f"Short duration must be between 10 and 30 seconds for {task_id}")
             source = (root_dir / source_name).resolve()
             if root_dir.resolve() not in source.parents or not source.is_file():
@@ -69,7 +71,7 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
             tasks.append({
                 "id": task_id,
                 "title": title,
-                "duration_seconds": item["durationSeconds"],
+                "duration_seconds": duration,
                 "stage": item["stage"],
                 "next_step": "render_and_owner_review",
                 "source_exists": True,

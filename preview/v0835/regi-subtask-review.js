@@ -2,7 +2,7 @@
 (function(root){
   const KEY = "regi_subtask_reviews_v1";
   const MAX = 200;
-  const STATES = ["proposed","approved","rejected"];
+  const STATES = ["proposed","approved","rejected","queued"];
   function clean(value,max){return String(value == null ? "" : value).trim().slice(0,max);}
   function validRecord(item){
     return !!item && typeof item.id==="string" && item.id.length<=100 &&
@@ -64,13 +64,20 @@
       if(changes.department!==undefined)item.department=clean(changes.department,80);
       item.updatedAt=new Date().toISOString();write(data);return item;
     }
+    function markQueued(id){
+      const data=read(),item=data.items.find(x=>x.id===id);
+      if(!item)throw new Error("proposal_not_found");
+      if(item.status==="queued")return item;
+      if(item.status!=="approved")throw new Error("owner_approval_required");
+      item.status="queued";item.updatedAt=new Date().toISOString();write(data);return item;
+    }
     function toQueueInput(id){
       const item=read().items.find(x=>x.id===id);
       if(!item)throw new Error("proposal_not_found");
       if(item.status!=="approved")throw new Error("owner_approval_required");
       return {title:item.title,description:item.description,department:item.department,scope:"internal",sourceTaskId:item.id};
     }
-    return {list,propose,decide,edit,toQueueInput,storageKey:KEY};
+    return {list,propose,decide,edit,toQueueInput,markQueued,storageKey:KEY};
   }
   const api={createReviewStore,storageKey:KEY,maxItems:MAX};
   if(typeof module!=="undefined"&&module.exports)module.exports=api;

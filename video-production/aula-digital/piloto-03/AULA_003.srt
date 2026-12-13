@@ -1,0 +1,29 @@
+1
+00:00:00,000 --> 00:00:06,000
+Si la IA responde de forma muy general,
+quizá necesite una instrucción más clara.
+
+2
+00:00:06,000 --> 00:00:14,000
+Dale contexto:
+qué quieres conseguir y para quién.
+
+3
+00:00:14,000 --> 00:00:22,000
+Concreta la tarea:
+explicar, resumir, listar o redactar.
+
+4
+00:00:22,000 --> 00:00:30,000
+Indica formato y límites:
+extensión, idioma, tono y qué evitar.
+
+5
+00:00:30,000 --> 00:00:39,000
+Por ejemplo: explícalo en español sencillo,
+en cinco puntos y con un ejemplo.
+
+6
+00:00:39,000 --> 00:00:45,000
+Si no encaja, añade detalles
+y vuelve a intentarlo.

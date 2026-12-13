@@ -1,0 +1,26 @@
+name: REGI - Job Engine QA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regi-job-engine-qa
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test resumable supervised job engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run job engine tests
+        run: node --test preview/v0835/test-regi-job-engine.js

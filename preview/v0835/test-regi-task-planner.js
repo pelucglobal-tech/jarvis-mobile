@@ -52,3 +52,17 @@ assert.equal(depPlan.rows.find(x=>x.id==="missing-dep").missingDependencies[0],"
 assert.equal(depPlan.rows.find(x=>x.id==="cycle-a").cycle,true);
 assert.equal(depPlan.rows.find(x=>x.id==="define").kind,"needs_definition");
 assert.equal(dependencyTasks[1].status,"Pendiente");
+
+const coordinationTasks=[
+ {id:"research",text:"Investigar fuentes",status:"Pendiente",department:"Investigación",agent:"Agente I+D"},
+ {id:"lesson",text:"Preparar lección",status:"Pendiente",department:"Aula Digital",agent:"Agente inexistente",dependsOn:["research"]},
+ {id:"orphan",text:"Tarea sin equipo",status:"Pendiente"},
+ {id:"done-team",text:"Tarea cerrada",status:"Completada"}
+];
+const coordination=p.coordinationReport(coordinationTasks,[{name:"Investigación"},{name:"Aula Digital"}],[{name:"Agente I+D",department:"Investigación"}]);
+assert.equal(coordination.total,3);assert.equal(coordination.handoffCount,1);assert.equal(coordination.issueCount,3);
+assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].from,"Investigación");
+assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].to,"Aula Digital");
+assert.ok(coordination.rows.find(x=>x.id==="lesson").issues.includes("Agente no registrado: Agente inexistente"));
+assert.ok(coordination.rows.find(x=>x.id==="orphan").issues.includes("Sin departamento asignado"));
+assert.equal(coordination.rows.some(x=>x.id==="done-team"),false);

@@ -2026,7 +2026,7 @@ function renderRegiSubtaskReviews(){
  if(!items.length){host.innerHTML='<p class="small">Todavía no hay propuestas de subtareas.</p>';return;}
  host.innerHTML=items.slice().reverse().map(item=>{
   const parentTask=tasks.find(t=>String(t.id)===item.sourceTaskId),parentTitle=parentTask?(parentTask.text||parentTask.title||parentTask.descripcion||'Tarea principal'):'Tarea principal no encontrada';
-  const state=item.status==='proposed'?'Pendiente de revisión':item.status==='approved'?'Aprobada':'Rechazada';
+  const state=item.status==='proposed'?'Pendiente de revisión':item.status==='approved'?'Aprobada':item.status==='queued'?'Incorporada a la cola':'Rechazada';
   const controls=item.status==='proposed'
    ?'<div class="actions"><button class="secondary" onclick="regiEditSubtaskProposal(\''+esc(item.id)+'\')">Modificar</button><button class="primary" onclick="regiDecideSubtaskProposal(\''+esc(item.id)+'\',\'approved\')">Aprobar</button><button class="danger" onclick="regiDecideSubtaskProposal(\''+esc(item.id)+'\',\'rejected\')">Rechazar</button></div>'
    :item.status==='approved'?'<div class="actions"><button class="primary" onclick="regiQueueApprovedSubtask(\''+esc(item.id)+'\')">Incorporar a la cola local</button></div>':'';
@@ -2056,8 +2056,10 @@ function regiDecideSubtaskProposal(id,decision){
 function regiQueueApprovedSubtask(id){
  try{
   const review=getRegiSubtaskReviewStore(),input=review.toQueueInput(id),queue=window.REGI_TASK_QUEUE.createQueue(localStorage);
-  queue.add(input);log('Subtarea aprobada incorporada a la cola local',input.title);
-  alert('Subtarea incorporada a la cola local. No se ha iniciado ni asignado a ningún agente.');
+  const existing=queue.findBySourceTaskId(id);
+  if(!existing){queue.add(input);log('Subtarea aprobada incorporada a la cola local',input.title);}
+  review.markQueued(id);
+  alert(existing?'La subtarea ya estaba en la cola y se ha sincronizado su estado.':'Subtarea incorporada a la cola local. No se ha iniciado ni asignado a ningún agente.');
   renderRegiSubtaskReviews();render();
  }catch(e){alert('No se pudo incorporar: '+(e.message||'error'));}
 }

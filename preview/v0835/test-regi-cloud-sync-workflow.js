@@ -1,28 +1,50 @@
+"use strict";
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const { createSyncWorkflow } = require("./regi-cloud-sync-workflow.js");
+const realSnapshotBuilder = require("./regi-cloud-sync-snapshot.js");
 
-test("requires explicit sync dependencies", () => {
+function validBuilder() {
+  return {
+    buildSnapshot(_storage, categories) {
+      if (!Array.isArray(categories) || categories.length === 0) throw new Error("explicit_category_selection_required");
+      return { schemaVersion: 1, categories: Object.fromEntries(categories.map(name => [name, []])) };
+    },
+    validateSnapshot(snapshot) {
+      if (!snapshot || snapshot.schemaVersion !== 1 || !snapshot.categories || typeof snapshot.categories !== "object" || Array.isArray(snapshot.categories)) {
+        throw new Error("invalid_cloud_snapshot");
+      }
+      return snapshot;
+    }
+  };
+}
+
+test("requires explicit sync dependencies and a complete snapshot validator", () => {
   assert.throws(() => createSyncWorkflow({}), /sync_client_required/);
-  assert.throws(() => createSyncWorkflow({ client: { pull() {}, push() {} } }), /snapshot_builder_required/);
+  assert.throws(() => createSyncWorkflow({ client: { pull() {}, push() {} } }), /complete_snapshot_builder_required/);
+  assert.throws(() => createSyncWorkflow({ client: { pull() {}, push() {} }, snapshotBuilder: { buildSnapshot() {} } }), /complete_snapshot_builder_required/);
 });
 
-test("prepare upload builds only selected snapshot", () => {
+test("prepare upload builds and validates only the selected snapshot", () => {
   const calls = [];
+  const builder = validBuilder();
+  const originalValidate = builder.validateSnapshot;
+  builder.validateSnapshot = value => { calls.push("validate"); return originalValidate(value); };
   const workflow = createSyncWorkflow({
     client: { async pull() {}, async push() {} },
-    snapshotBuilder: { buildSnapshot(storage, categories) { calls.push(categories); return { schemaVersion: 1, categories: { tasks: [] } }; } }
+    snapshotBuilder: { ...builder, buildSnapshot(storage, categories) { calls.push(categories); return builder.buildSnapshot(storage, categories); }, validateSnapshot: builder.validateSnapshot }
   });
   const result = workflow.prepareUpload({}, ["tasks"]);
   assert.deepEqual(result, { schemaVersion: 1, categories: { tasks: [] } });
-  assert.deepEqual(calls, [["tasks"]]);
+  assert.deepEqual(calls, [["tasks"], "validate"]);
 });
 
-test("upload requires caller revision and forwards safe snapshot", async () => {
+test("upload validates snapshot before network and checks monotonic revision", async () => {
   const calls = [];
+  const builder = validBuilder();
   const workflow = createSyncWorkflow({
     client: { async pull() {}, async push(token, revision, data) { calls.push({ token, revision, data }); return { revision: revision + 1 }; } },
-    snapshotBuilder: { buildSnapshot(_storage, categories) { return { schemaVersion: 1, categories: Object.fromEntries(categories.map(key => [key, []])) }; } }
+    snapshotBuilder: builder
   });
   const result = await workflow.upload({}, "owner-token", 8, ["tasks", "memory"]);
   assert.equal(result.revision, 9);
@@ -31,14 +53,36 @@ test("upload requires caller revision and forwards safe snapshot", async () => {
     revision: 8,
     data: { schemaVersion: 1, categories: { tasks: [], memory: [] } }
   });
+  await assert.rejects(() => workflow.upload({}, "owner-token", -1, ["tasks"]), /invalid_expected_revision/);
 });
 
-test("download returns cloud snapshot and never writes local storage", async () => {
+test("upload rejects invalid snapshots before calling the client", async () => {
+  let pushes = 0;
+  const workflow = createSyncWorkflow({
+    client: { async pull() {}, async push() { pushes++; return { revision: 1 }; } },
+    snapshotBuilder: {
+      buildSnapshot() { return { schemaVersion: 1, categories: { finance: [] } }; },
+      validateSnapshot() { throw new Error("unknown_cloud_category:finance"); }
+    }
+  });
+  await assert.rejects(() => workflow.upload({}, "owner-token", 0, ["tasks"]), /unknown_cloud_category/);
+  assert.equal(pushes, 0);
+});
+
+test("upload rejects a server revision that does not increment exactly once", async () => {
+  const workflow = createSyncWorkflow({
+    client: { async pull() {}, async push() { return { revision: 7 }; } },
+    snapshotBuilder: validBuilder()
+  });
+  await assert.rejects(() => workflow.upload({}, "owner-token", 8, ["tasks"]), /invalid_upload_revision/);
+});
+
+test("download returns validated cloud snapshot and never writes local storage", async () => {
   let pulls = 0;
   let writes = 0;
   const workflow = createSyncWorkflow({
-    client: { async pull(token) { pulls++; return { revision: 2, data: { categories: { tasks: [] } } }; }, async push() {} },
-    snapshotBuilder: { buildSnapshot() { return {}; }, validateSnapshot(snapshot) { return snapshot; } }
+    client: { async pull() { pulls++; return { revision: 2, data: { schemaVersion: 1, categories: { tasks: [] } } }; }, async push() {} },
+    snapshotBuilder: realSnapshotBuilder
   });
   const result = await workflow.download("owner-token");
   assert.equal(pulls, 1);
@@ -47,11 +91,10 @@ test("download returns cloud snapshot and never writes local storage", async () 
   assert.deepEqual(result.data.categories.tasks, []);
 });
 
-
 test("download rejects unknown or malformed cloud snapshots", async () => {
   const workflow = createSyncWorkflow({
     client: { async pull() { return { revision: 1, data: { schemaVersion: 1, categories: { finances: [] } } }; }, async push() {} },
-    snapshotBuilder: require("./regi-cloud-sync-snapshot.js")
+    snapshotBuilder: realSnapshotBuilder
   });
   await assert.rejects(() => workflow.download("owner-token"), /unknown_cloud_category/);
 });
@@ -59,7 +102,7 @@ test("download rejects unknown or malformed cloud snapshots", async () => {
 test("download rejects invalid cloud revisions", async () => {
   const workflow = createSyncWorkflow({
     client: { async pull() { return { revision: -1, data: { schemaVersion: 1, categories: {} } }; }, async push() {} },
-    snapshotBuilder: require("./regi-cloud-sync-snapshot.js")
+    snapshotBuilder: realSnapshotBuilder
   });
   await assert.rejects(() => workflow.download("owner-token"), /invalid_cloud_revision/);
 });

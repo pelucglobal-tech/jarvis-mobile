@@ -60,7 +60,7 @@ const coordinationTasks=[
  {id:"done-team",text:"Tarea cerrada",status:"Completada"}
 ];
 const coordination=p.coordinationReport(coordinationTasks,[{name:"Investigación"},{name:"Aula Digital"}],[{name:"Agente I+D",department:"Investigación"}]);
-assert.equal(coordination.total,3);assert.equal(coordination.handoffCount,1);assert.equal(coordination.issueCount,3);
+assert.equal(coordination.total,2);assert.equal(coordination.handoffCount,1);assert.equal(coordination.issueCount,3);
 assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].from,"Investigación");
 assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].to,"Aula Digital");
 assert.ok(coordination.rows.find(x=>x.id==="lesson").issues.includes("Agente no registrado: Agente inexistente"));

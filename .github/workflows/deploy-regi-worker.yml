@@ -34,6 +34,14 @@ jobs:
           workingDirectory: cloudflare
           command: deploy --config wrangler.toml
 
+      - name: Smoke-test health and owner-only sync route
+        run: |
+          health_status=$(curl -sS -o /tmp/regi-health.json -w '%{http_code}' https://regi-api.pelucglobal.workers.dev/api/health)
+          test "$health_status" = "200"
+          sync_status=$(curl -sS -o /tmp/regi-sync.json -w '%{http_code}' https://regi-api.pelucglobal.workers.dev/api/sync/state)
+          test "$sync_status" = "401"
+          grep -q "owner_authentication_required" /tmp/regi-sync.json
+
       - name: Configure REGI owner authentication secret
         working-directory: cloudflare
         env:

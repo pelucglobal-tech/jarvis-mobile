@@ -109,4 +109,4 @@ assert.equal(proposed[0].requiresOwnerApproval,true);
 assert.equal(proposed[0].persisted,false);
 assert.equal(proposed[0].executionAllowed,false);
 assert.equal(tasks.length,2);
-assert.equal(tasks[0].steps[1].done,false);
+assert.equal(proposed[0].stepIndex,1);

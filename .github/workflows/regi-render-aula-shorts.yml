@@ -10,6 +10,7 @@ on:
     paths:
       - "scripts/render_regi_shorts.py"
       - "scripts/regi_espeak_tts.py"
+      - "scripts/qa_regi_shorts.py"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13.json"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13.md"
       - "scripts/render_regi_shorts_batch02.py"
@@ -57,6 +58,8 @@ jobs:
         run: python scripts/render_regi_shorts_batch02.py
       - name: Render Shorts batch 03
         run: python scripts/render_regi_shorts_batch03.py
+      - name: Verify all rendered Shorts before packaging
+        run: python scripts/qa_regi_shorts.py
       - name: Upload review package
         uses: actions/upload-artifact@v4
         with:

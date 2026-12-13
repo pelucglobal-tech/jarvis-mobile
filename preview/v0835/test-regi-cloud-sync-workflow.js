@@ -46,3 +46,20 @@ test("download returns cloud snapshot and never writes local storage", async () 
   assert.equal(result.revision, 2);
   assert.deepEqual(result.data.categories.tasks, []);
 });
+
+
+test("download rejects unknown or malformed cloud snapshots", async () => {
+  const workflow = createSyncWorkflow({
+    client: { async pull() { return { revision: 1, data: { schemaVersion: 1, categories: { finances: [] } } }; }, async push() {} },
+    snapshotBuilder: require("./regi-cloud-sync-snapshot.js")
+  });
+  await assert.rejects(() => workflow.download("owner-token"), /unknown_cloud_category/);
+});
+
+test("download rejects invalid cloud revisions", async () => {
+  const workflow = createSyncWorkflow({
+    client: { async pull() { return { revision: -1, data: { schemaVersion: 1, categories: {} } }; }, async push() {} },
+    snapshotBuilder: require("./regi-cloud-sync-snapshot.js")
+  });
+  await assert.rejects(() => workflow.download("owner-token"), /invalid_cloud_revision/);
+});

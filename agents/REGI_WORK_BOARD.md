@@ -201,3 +201,15 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [ ] Probar desde Android la nueva sección «Equilibrio de carga y propuestas de reparto» y confirmar que se visualiza correctamente.
 - [ ] Revisar con el propietario cualquier propuesta antes de convertirla en asignación real.
 - Límite: son recomendaciones locales, no agentes activos, no ejecución automática ni sincronización cloud.
+
+
+## Seguimiento de tareas estancadas — 2026-12-13
+- [x] Inspeccionado el esquema real de tareas: `createdAt`, `updatedAt`, `statusHistory[].at` y `executionLog[].at`.
+- [x] Añadido `stalledTaskReport` al planificador: identifica tareas abiertas con al menos tres días desde la última marca temporal fiable, dependencias pendientes, datos incompletos, responsables o departamentos no válidos y vencimientos.
+- [x] Las tareas sin fecha fiable y las fechas futuras se muestran por separado; las completadas se excluyen.
+- [x] Añadido panel de seguimiento de solo lectura en la vista previa v0.8.35, con causas y recomendaciones explicables. No modifica tareas ni asigna agentes.
+- [x] Publicación de la vista previa confirmada en Pages, ejecución `49111092905`, resultado `success`, commit `13d07bb86dbf932ce78a47d974ca2f8612b9d83c`.
+- [x] La primera ejecución de pruebas detectó una expectativa incorrecta de orden en el test (se ordena por días reales sin actividad); corregida la expectativa en el repositorio.
+- [ ] Repetir y confirmar una ejecución CI satisfactoria después de la corrección. La última ejecución de pruebas revisada terminó en `failure` antes de la corrección; no declarar la suite superada todavía.
+- [ ] Prueba visual en Android pendiente.
+- La función solo analiza y recomienda; no ejecuta tareas, no consume IA ni requiere servicios de pago.

@@ -87,3 +87,26 @@ assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].to,"Aula Dig
 assert.ok(coordination.rows.find(x=>x.id==="lesson").issues.includes("Agente no registrado: Agente inexistente"));
 assert.ok(coordination.rows.find(x=>x.id==="orphan").issues.includes("Sin departamento asignado"));
 assert.equal(coordination.rows.some(x=>x.id==="done-team"),false);
+
+const decomposition=p.draftSubtasks([
+ {id:"parent-1",text:"Crear lección",status:"Pendiente",department:"Aula Digital",priority:"Alta",dependsOn:["research"],steps:[{text:"Investigar",done:true},{text:"Escribir guion",done:false},{text:"Preparar storyboard",done:false},{text:"",done:false}]},
+ {id:"parent-2",text:"Tarea sin pasos",status:"Pendiente",steps:[]},
+ {id:"parent-3",text:"Tarea terminada",status:"Completada",steps:[{text:"No generar",done:false}]},
+ {text:"Sin identificador",status:"Pendiente",steps:[{text:"No generar",done:false}]}
+]);
+assert.equal(decomposition.parentCount,1);
+assert.equal(decomposition.subtaskCount,2);
+const proposed=decomposition.groups[0].proposals;
+assert.equal(proposed[0].id,"draft:parent-1:1");
+assert.equal(proposed[0].title,"Crear lección — Escribir guion");
+assert.equal(proposed[0].department,"Aula Digital");
+assert.equal(proposed[0].priority,"Alta");
+assert.deepEqual(proposed[0].dependsOn,[]);
+assert.deepEqual(proposed[0].blockedByParentDependencies,["research"]);
+assert.deepEqual(proposed[1].dependsOn,["draft:parent-1:1"]);
+assert.equal(proposed[0].agent,null);
+assert.equal(proposed[0].requiresOwnerApproval,true);
+assert.equal(proposed[0].persisted,false);
+assert.equal(proposed[0].executionAllowed,false);
+assert.equal(tasks.length,2);
+assert.equal(tasks[0].steps[1].done,false);

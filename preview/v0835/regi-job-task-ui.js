@@ -53,6 +53,7 @@
     let actions="";
     if(job.status==="queued"||job.status==="paused")actions+='<button type="button" class="primary" data-job-action="start" data-job-id="'+escapeHtml(job.id)+'">Iniciar seguimiento</button>';
     if(job.status==="running"&&!active&&pending)actions+='<button type="button" class="primary" data-job-action="claim" data-job-id="'+escapeHtml(job.id)+'">Revisar siguiente paso</button>';
+    if(job.status==="running"&&active)actions+='<button type="button" class="secondary" data-job-action="recover" data-job-id="'+escapeHtml(job.id)+'">Recuperar tras interrupción</button>';
     if(job.status==="running")actions+='<button type="button" class="secondary" data-job-action="pause" data-job-id="'+escapeHtml(job.id)+'">Pausar</button>';
     if(!["completed","cancelled"].includes(job.status))actions+='<button type="button" class="secondary" data-job-action="cancel" data-job-id="'+escapeHtml(job.id)+'">Cancelar seguimiento</button>';
     return '<article class="item" style="margin-top:10px"><strong>'+escapeHtml(job.title)+'</strong><p class="small">'+escapeHtml(root.REGI_JOB_TASK_BRIDGE.statusLabel(job.status))+' · '+job.steps.filter(s=>s.status==="completed").length+'/'+job.steps.length+' pasos confirmados</p>'+steps+'<div class="actions">'+actions+'</div></article>';
@@ -79,6 +80,10 @@
     const stepId=button.dataset.stepId,field=byId("regiJobEvidence_"+jobId+"_"+stepId),evidence=(field?.value||"").trim();
     if(!evidence){setStatus("Escribe el resultado o evidencia antes de guardar el punto de control.");return;}
     e.completeStep(jobId,stepId,{output:evidence,evidence});setStatus("Punto de control guardado. La tarea original no se ha marcado como completada.");
+   }
+   else if(action==="recover"){
+    if(!root.confirm("¿Confirmas recuperar este seguimiento interrumpido? El paso activo volverá a pendiente y el seguimiento quedará pausado; no se ejecutará nada automáticamente."))return;
+    e.recoverInterrupted(jobId,true);setStatus("Interrupción recuperada. El seguimiento está pausado y requiere que revises el siguiente paso.");
    }
    else if(action==="pause"){e.pause(jobId,"Pausado manualmente por el propietario.");setStatus("Seguimiento pausado y listo para reanudar.");}
    else if(action==="cancel"){if(!root.confirm("¿Cancelar este seguimiento local? No se borrará la tarea original."))return;e.cancel(jobId);setStatus("Seguimiento cancelado; la tarea original se conserva.");}

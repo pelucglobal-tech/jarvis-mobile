@@ -45,3 +45,5 @@ jobs:
         run: node --test preview/v0835/test-regi-job-engine.js
       - name: Run task bridge tests
         run: node --test preview/v0835/test-regi-job-task-bridge.js
+      - name: Run cloud sync client safety tests
+        run: node --test preview/v0835/test-regi-cloud-sync-client.js

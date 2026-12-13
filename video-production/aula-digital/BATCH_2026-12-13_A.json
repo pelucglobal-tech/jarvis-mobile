@@ -7,25 +7,28 @@
       "id": "AULA-002",
       "brand": "Aula Digital con REGI",
       "title": "Cómo funciona un asistente de inteligencia artificial",
-      "stage": "idea",
+      "stage": "script",
       "publish_authorized": false,
-      "external_actions": false
+      "external_actions": false,
+      "production_package": "video-production/aula-digital/piloto-02/AULA_002_PAQUETE_PREPRODUCCION.md"
     },
     {
       "id": "AULA-003",
       "brand": "Aula Digital con REGI",
       "title": "Cómo hacer buenas preguntas a una IA",
-      "stage": "idea",
+      "stage": "script",
       "publish_authorized": false,
-      "external_actions": false
+      "external_actions": false,
+      "production_package": "video-production/aula-digital/piloto-03/AULA_003_PAQUETE_PREPRODUCCION.md"
     },
     {
       "id": "AULA-004",
       "brand": "Aula Digital con REGI",
       "title": "Tres usos prácticos de la IA en la vida diaria",
-      "stage": "idea",
+      "stage": "script",
       "publish_authorized": false,
-      "external_actions": false
+      "external_actions": false,
+      "production_package": "video-production/aula-digital/piloto-04/AULA_004_PAQUETE_PREPRODUCCION.md"
     }
   ]
 }

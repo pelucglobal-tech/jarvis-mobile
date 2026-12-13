@@ -101,4 +101,19 @@ const quotaStorage = {
 };
 assert.throws(() => createQueue(quotaStorage).add({ title: "Guardar" }), /queue_storage_full/);
 
+
+const legacyStorage = memoryStorage();
+const legacyTask = storedTask();
+delete legacyTask.sourceTaskId;
+delete legacyTask.sourceStatus;
+delete legacyTask.priority;
+legacyStorage.setItem(storageKey, JSON.stringify({ version: 1, tasks: [legacyTask] }));
+assert.equal(createQueue(legacyStorage).list()[0].id, "task_valid");
+
+const fullStorage = memoryStorage();
+const fullQueue = createQueue(fullStorage);
+for (let i = 0; i < maxTasks; i++) fullQueue.add({ title: "Tarea " + i });
+assert.equal(fullQueue.list().length, maxTasks);
+assert.throws(() => fullQueue.add({ title: "Tarea adicional" }), /queue_limit_reached/);
+
 console.log("REGI task queue: all checks passed");

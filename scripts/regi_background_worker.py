@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+"""REGI supervised background worker: validate internal work and summarize safe research."""
+from __future__ import annotations
+
+import json
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(".")
+BATCH = ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-13.json"
+RESEARCH = ROOT / "output/safe-source-research.json"
+OUT = ROOT / "output"
+REQUIRED_KEYS = {"id", "title", "durationSeconds", "stage", "source", "publish_authorized", "external_actions"}
+
+
+def load_json(path: Path):
+    with path.open(encoding="utf-8") as handle:
+        return json.load(handle)
+
+
+def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_dir: Path = OUT) -> dict:
+    batch = load_json(batch_path)
+    if batch.get("policy") != "planning_only_owner_review_required":
+        raise ValueError("Batch policy must require owner review")
+    items = batch.get("items")
+    if not isinstance(items, list) or not items:
+        raise ValueError("Batch must contain at least one item")
+
+    tasks = []
+    for item in items:
+        if not isinstance(item, dict) or not REQUIRED_KEYS.issubset(item):
+            raise ValueError("Each item must contain all required fields")
+        if item["stage"] not in {"script", "ready_for_review"}:
+            raise ValueError(f"Unsupported stage for {item['id']}")
+        if item["publish_authorized"] is not False or item["external_actions"] is not False:
+            raise ValueError(f"External action gate must remain closed for {item['id']}")
+        if not isinstance(item["durationSeconds"], int) or not 10 <= item["durationSeconds"] <= 30:
+            raise ValueError(f"Short duration must be between 10 and 30 seconds for {item['id']}")
+        source = (ROOT / item["source"]).resolve()
+        if ROOT.resolve() not in source.parents or not source.is_file():
+            raise ValueError(f"Missing or unsafe source package for {item['id']}")
+        tasks.append({
+            "id": item["id"],
+            "title": item["title"],
+            "duration_seconds": item["durationSeconds"],
+            "stage": item["stage"],
+            "next_step": "render_and_owner_review",
+            "source_exists": True,
+            "publish_authorized": False,
+            "external_actions": False,
+        })
+
+    research_records = []
+    if research_path.is_file():
+        data = load_json(research_path)
+        if not isinstance(data, list):
+            raise ValueError("Research output must be a list")
+        for record in data:
+            research_records.append({
+                "title": str(record.get("title", "")),
+                "url": str(record.get("url", "")),
+                "fetch_ok": record.get("fetch_ok") is True,
+                "checked_at_utc": str(record.get("checked_at_utc", "")),
+                "excerpt": str(record.get("excerpt", ""))[:650],
+                "error": str(record.get("error", ""))[:180],
+            })
+
+    report = {
+        "worker": "REGI_SUPERVISED_BACKGROUND_WORKER",
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "mode": "internal_only_no_ai_no_secrets",
+        "batch_id": batch.get("batchId", ""),
+        "content_tasks": tasks,
+        "public_research": {
+            "sources_checked": len(research_records),
+            "sources_available": sum(1 for row in research_records if row["fetch_ok"]),
+            "records": research_records,
+        },
+        "owner_gates": {
+            "publishing": "blocked_until_explicit_owner_approval",
+            "external_contact": "blocked",
+            "spending": "blocked",
+            "account_creation_or_applications": "blocked",
+        },
+        "summary": {
+            "shorts_ready_for_render_review": len(tasks),
+            "videos_rendered": 0,
+            "videos_published": 0,
+            "revenue_generated": 0,
+        },
+    }
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "regi-background-worker.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    lines = [
+        "# REGI — Informe del trabajador supervisado",
+        "",
+        f"- Generado (UTC): {report['generated_at_utc']}",
+        "- Modo: tareas internas; sin IA, secretos, gastos ni acciones externas.",
+        f"- Vídeos cortos revisados: {len(tasks)}",
+        "- Vídeos renderizados en este ciclo: 0",
+        "- Publicaciones: 0",
+        "",
+        "## Cola de producción",
+    ]
+    for task in tasks:
+        lines += [
+            f"### {task['id']} — {task['title']}",
+            f"- Duración objetivo: {task['duration_seconds']} s",
+            f"- Estado: {task['stage']}",
+            "- Siguiente paso: render y revisión del propietario.",
+            "",
+        ]
+    lines += [
+        "## Investigación pública",
+        f"- Fuentes disponibles: {report['public_research']['sources_available']}/{len(research_records)}",
+        "- Los extractos son señales para revisión; no confirman vacantes, elegibilidad ni pagos.",
+        "",
+        "## Límites de autorización",
+        "- Publicar, contactar, gastar, crear cuentas o solicitar trabajos sigue bloqueado.",
+        "- No se han generado ingresos ni se garantiza monetización.",
+        "",
+    ]
+    (out_dir / "regi-background-worker.md").write_text("\n".join(lines), encoding="utf-8")
+    return report
+
+
+def main() -> int:
+    report = build_report()
+    print(f"REGI background worker: {len(report['content_tasks'])} internal tasks checked")
+    print(f"Public sources available: {report['public_research']['sources_available']}/{report['public_research']['sources_checked']}")
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        print(f"Worker blocked safely: {exc}", file=sys.stderr)
+        raise SystemExit(1)

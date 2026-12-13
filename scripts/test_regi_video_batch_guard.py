@@ -16,31 +16,54 @@ class BatchGuardTests(unittest.TestCase):
         item.update(overrides)
         return item
 
-    def test_accepts_internal_batch(self):
-        self.assertEqual(validate({"schemaVersion":  1, "videos": [self.valid_item()]}), [])
+    def valid_manifest(self, videos=None, **overrides):
+        data = {
+            "schemaVersion": 1,
+            "policy": "planning_only_owner_review_required",
+            "videos": videos if videos is not None else [self.valid_item()],
+        }
+        data.update(overrides)
+        return data
 
-    def test_rejects_duplicate_ids(self):
+    def test_accepts_internal_batch(self):
+        self.assertEqual(validate(self.valid_manifest()), [])
+
+    def test_rejects_duplicate_ids_case_insensitively(self):
         item = self.valid_item()
-        errors = validate({"schemaVersion": 1, "videos": [item, dict(item)]})
+        duplicate = self.valid_item(id=" aula-002 ")
+        errors = validate(self.valid_manifest([item, duplicate]))
         self.assertTrue(any("Duplicate video id" in error for error in errors))
 
     def test_rejects_publishing_authorization(self):
-        errors = validate({"schemaVersion": 1, "videos": [self.valid_item(publish_authorized=True)]})
+        errors = validate(self.valid_manifest([self.valid_item(publish_authorized=True)]))
         self.assertTrue(any("publish_authorized" in error for error in errors))
 
     def test_rejects_external_actions(self):
-        errors = validate({"schemaVersion": 1, "videos": [self.valid_item(external_actions=True)]})
+        errors = validate(self.valid_manifest([self.valid_item(external_actions=True)]))
         self.assertTrue(any("external_actions" in error for error in errors))
 
     def test_rejects_unknown_brand_and_stage(self):
-        errors = validate({"schemaVersion": 1, "videos": [self.valid_item(brand="Otra marca", stage="upload") ]})
+        errors = validate(self.valid_manifest([self.valid_item(brand="Otra marca", stage="published")]))
         self.assertTrue(any(".brand" in error for error in errors))
         self.assertTrue(any(".stage" in error for error in errors))
 
     def test_rejects_empty_queue(self):
-        errors = validate({"schemaVersion": 1, "videos": []})
+        errors = validate(self.valid_manifest([]))
         self.assertTrue(any("non-empty list" in error for error in errors))
+
+    def test_requires_owner_review_policy(self):
+        errors = validate(self.valid_manifest(policy="automatic_publish"))
+        self.assertTrue(any("policy" in error for error in errors))
+
+    def test_rejects_batches_over_twenty_items(self):
+        videos = [self.valid_item(id=f"AULA-{i:03d}") for i in range(21)]
+        errors = validate(self.valid_manifest(videos))
+        self.assertTrue(any("cannot exceed 20" in error for error in errors))
+
+    def test_rejects_overlong_titles(self):
+        errors = validate(self.valid_manifest([self.valid_item(title="x" * 141)]))
+        self.assertTrue(any(".title" in error for error in errors))
 
 
 if __name__ == "__main__":
-    unittest.main()
+    unittest.main(verbosity=2)

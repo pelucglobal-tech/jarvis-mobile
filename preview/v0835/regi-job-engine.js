@@ -113,6 +113,7 @@
       let claimed = null;
       mutate(id, job => {
         if (job.status !== "running") throw new Error("job_not_running");
+        if (job.steps.some(s => s.status === "running")) throw new Error("step_already_in_progress");
         const step = job.steps.find(s => s.status === "pending");
         if (!step) throw new Error("no_pending_steps");
         step.status = "running"; step.attempts += 1; step.lastError = "";

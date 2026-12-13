@@ -20,3 +20,14 @@ test("rechaza datos persistidos corruptos", () => { const s=memory(); s.setItem(
 test("exige confirmación del propietario para reintento manual", () => { const e=createJobEngine(memory()),j=make(e); e.start(j.id); e.claimNextStep(j.id); e.failStep(j.id,"a","uno"); e.claimNextStep(j.id); e.failStep(j.id,"a","dos"); assert.throws(()=>e.retryStep(j.id,"a",false),/owner_confirmation_required/); const retried=e.retryStep(j.id,"a",true); assert.equal(retried.status,"paused"); assert.equal(retried.steps[0].maxAttempts,3); assert.ok(retried.history.some(h=>h.event==="owner_authorized_manual_retry")); });
 test("limita los reintentos manuales autorizados", () => { const e=createJobEngine(memory()),j=make(e); let x=j; for(let n=0;n<5;n++){ if(x.status==="queued"||x.status==="paused") e.start(j.id); e.claimNextStep(j.id); x=e.failStep(j.id,"a","fallo "+n); if(x.status==="blocked"){ if(x.steps[0].maxAttempts<5) x=e.retryStep(j.id,"a",true); else break; } } assert.equal(x.steps[0].maxAttempts,5); assert.throws(()=>e.retryStep(j.id,"a",true),/manual_retry_limit_reached/); });
 test("cancelación registra estado terminal", () => { const e=createJobEngine(memory()),j=make(e); assert.equal(e.cancel(j.id).status,"cancelled"); });
+
+test("allows only one active step per job to prevent concurrent claims", () => {
+  const e=createJobEngine(memory()),j=make(e);
+  e.start(j.id);
+  const first=e.claimNextStep(j.id);
+  assert.equal(first.id,"a");
+  assert.throws(()=>e.claimNextStep(j.id),/step_already_in_progress/);
+  assert.equal(e.get(j.id).steps.filter(step=>step.status==="running").length,1);
+  e.completeStep(j.id,"a",{output:"revisado"});
+  assert.equal(e.claimNextStep(j.id).id,"b");
+});

@@ -8,6 +8,7 @@ assert.equal(p.status,"proposed");
 assert.equal(store.list().length,1);
 assert.throws(()=>store.propose({sourceTaskId:"main-1",title:"Investigar fuentes",department:"Investigación",stage:"research"}),/proposal_duplicate/);
 assert.throws(()=>store.toQueueInput(p.id),/owner_approval_required/);
+assert.throws(()=>store.markQueued(p.id),/owner_approval_required/);
 const edited=store.edit(p.id,{title:"Investigar fuentes oficiales"});
 assert.equal(edited.title,"Investigar fuentes oficiales");
 const approved=store.decide(p.id,"approved","Revisado por el propietario");

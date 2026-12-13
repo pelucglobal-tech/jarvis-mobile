@@ -81,22 +81,24 @@ function coordinationReport(tasks,departments,agents){
  const handoffCount=rows.reduce((n,r)=>n+r.handoffs.length,0),issueCount=rows.reduce((n,r)=>n+r.issues.length,0);
  return {total:rows.length,handoffCount,issueCount,rows};
 }
-function draftSubtasks(tasks){
- const list=Array.isArray(tasks)?tasks:[],proposals=[];
+function draftSubtasks(tasks,agents){
+ const list=Array.isArray(tasks)?tasks:[],team=Array.isArray(agents)?agents:[],proposals=[];
  for(const task of list){
   if(!task||typeof task!=="object"||done(task))continue;
   const parentId=task.id===undefined||task.id===null?"":String(task.id);
   if(!parentId)continue;
   const steps=Array.isArray(task.steps)?task.steps:[];
+  const department=String(task.department||task.departamento||"").trim();
+  const candidates=team.filter(agent=>{const state=norm(agent&&(agent.status||agent.estado));const permissions=agent&&agent.permissions&&typeof agent.permissions==="object"?agent.permissions:{};const enabled=["active","activo","enabled","habilitado"].includes(state)&&(permissions.readTasks===true||permissions.editTasks===true);const agentDepartment=String(agent&&(agent.department||agent.departamento)||"").trim();return enabled&&(!department||norm(agentDepartment)===norm(department));}).map(agent=>String(agent.name||agent.nombre||"").trim()).filter(Boolean);
   const pending=steps.map((step,index)=>({step,index})).filter(x=>x.step&&x.step.done!==true&&String(x.step.text||x.step.title||"").trim());
   if(!pending.length)continue;
   let previous=null;
   const children=pending.map(({step,index})=>{
    const id="draft:"+parentId+":"+index;
-   const proposal={id,parentTaskId:parentId,title:String(task.text||task.title||"Tarea principal")+" — "+String(step.text||step.title).trim(),description:String(step.description||"").trim(),stepIndex:index,department:String(task.department||task.departamento||"").trim(),priority:String(task.priority||task.prioridad||"Media"),dependsOn:previous?[previous]:[],blockedByParentDependencies:Array.isArray(task.dependsOn)?task.dependsOn.map(String):[],agent:null,status:"draft",requiresOwnerApproval:true,persisted:false,executionAllowed:false};
+   const proposal={id,parentTaskId:parentId,title:String(task.text||task.title||"Tarea principal")+" — "+String(step.text||step.title).trim(),description:String(step.description||"").trim(),stepIndex:index,department,priority:String(task.priority||task.prioridad||"Media"),dependsOn:previous?[previous]:[],blockedByParentDependencies:Array.isArray(task.dependsOn)?task.dependsOn.map(String):[],candidateAgents:candidates.slice(),agent:null,status:"draft",requiresOwnerApproval:true,persisted:false,executionAllowed:false};
    previous=id;return proposal;
   });
-  proposals.push({parentTaskId:parentId,parentTitle:String(task.text||task.title||"Tarea sin título"),department:String(task.department||task.departamento||"").trim(),count:children.length,proposals:children});
+  proposals.push({parentTaskId:parentId,parentTitle:String(task.text||task.title||"Tarea sin título"),department,count:children.length,proposals:children});
  }
  return {parentCount:proposals.length,subtaskCount:proposals.reduce((n,x)=>n+x.count,0),groups:proposals};
 }

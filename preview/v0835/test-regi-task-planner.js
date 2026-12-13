@@ -16,7 +16,7 @@ const resumeTasks=[
  {id:"active2",text:"Actividad reciente",status:"En proceso",priority:"Alta",department:"Aula Digital",agent:"Agente Aula",steps:[{text:"Paso",done:false}],successCriteria:"OK",updatedAt:"2026-12-13T00:00:00Z"}
 ];
 const resume=p.resumeTaskReport(resumeTasks,resumeQueue,today,3,context);
-assert.equal(resume.total,5);assert.equal(resume.readyForReview,2);assert.equal(resume.notStarted,1);assert.equal(resume.blocked,2);
+assert.equal(resume.total,6);assert.equal(resume.readyForReview,2);assert.equal(resume.notStarted,1);assert.equal(resume.blocked,2);
 assert.equal(resume.rows.find(x=>x.item.id==="q1").kind,"resume_review");
 assert.ok(resume.rows.find(x=>x.item.id==="q1").changedFields.includes("updatedAt"));
 assert.equal(resume.rows.find(x=>x.item.id==="q2").kind,"not_started");

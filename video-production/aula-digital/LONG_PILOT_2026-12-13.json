@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "pilotId": "AULA-DIGITAL-LONG-001",
+  "title": "Qué es la inteligencia artificial y qué puede hacer por ti",
+  "format": "horizontal_16_9",
+  "width": 1920,
+  "height": 1080,
+  "durationSeconds": 45,
+  "language": "es-ES",
+  "policy": "planning_only_owner_review_required",
+  "publish_authorized": false,
+  "external_actions": false,
+  "scenes": [
+    {
+      "id": "scene-01",
+      "start": "00:00:00,000",
+      "end": "00:00:15,000",
+      "headline": "La IA aprende patrones",
+      "subline": "Analiza información para ayudarte",
+      "narration": "La inteligencia artificial es una tecnología que analiza información y reconoce patrones para realizar tareas, como responder preguntas, resumir textos o ayudarte a crear ideas."
+    },
+    {
+      "id": "scene-02",
+      "start": "00:00:15,000",
+      "end": "00:00:30,000",
+      "headline": "Aprender · Organizar · Crear",
+      "subline": "Una ayuda para tus tareas cotidianas",
+      "narration": "Puedes utilizarla para comprender un tema, organizar una lista de tareas o preparar un primer borrador. Cuanto más clara sea tu petición, más útil puede ser la respuesta."
+    },
+    {
+      "id": "scene-03",
+      "start": "00:00:30,000",
+      "end": "00:00:45,000",
+      "headline": "Comprueba · Protege · Decide",
+      "subline": "La decisión final sigue siendo tuya",
+      "narration": "Recuerda comprobar la información importante, proteger tus datos personales y no compartir contraseñas. La inteligencia artificial es una herramienta de apoyo: la decisión final sigue siendo tuya."
+    }
+  ]
+}

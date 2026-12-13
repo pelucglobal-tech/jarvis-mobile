@@ -80,7 +80,7 @@
       const data = read();
       if (data.jobs.length >= MAX_JOBS) throw new Error("job_limit_reached");
       const stamp = now();
-      const job = { id: clean(input.id || ("job_" + stamp.replace(/\\D/g, "") + "_" + Math.random().toString(36).slice(2, 7)), 100),
+      const job = { id: clean(input.id || ("job_" + stamp.replace(/\D/g, "") + "_" + Math.random().toString(36).slice(2, 7)), 100),
         title, description: clean(input.description, 1000), scope, requiresApproval: scope === "external",
         approval: scope === "external" ? "pending" : "not_required", status: "queued", steps,
         createdAt: stamp, updatedAt: stamp, history: [{ at: stamp, event: "created", details: "" }] };

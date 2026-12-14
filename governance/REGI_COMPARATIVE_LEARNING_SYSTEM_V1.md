@@ -81,3 +81,6 @@ Informe: `research/REGI_CROSS_SOURCE_SHORT_VIDEO_LEARNING_REVIEW_2026-12-14.md`.
 Se contrastaron documentación oficial de YouTube Shorts, entrevistas editoriales de YouTube, guía creativa de TikTok y tres proyectos de edición open source. Las conclusiones son principios de experimentación, no reglas algorítmicas universales. No se instaló software ni se conectaron cuentas.
 
 Regla adicional: diferenciar siempre recomendaciones para anuncios de las recomendaciones para contenido orgánico; registrar métricas de audiencia solo cuando existan datos autorizados. No declarar que se ha revisado un perfil o todos sus vídeos si el acceso real fue parcial.
+
+## Experimento activo de aprendizaje
+Se ha definido `video-production/aula-digital/AD_EXP_001_THREE_FORMATS_ONE_LESSON_2026-12-14.md`: tres versiones del mismo consejo (tarjetas, demo simulada marcada como DEMO y explicación directa/narración), con mensaje y CTA constantes. Es un diseño de prueba, no una publicación ni una afirmación de que un formato ya gane. La revisión humana debe puntuar claridad, exactitud, legibilidad, voz, ritmo, accesibilidad y derechos antes de considerar cualquier distribución.

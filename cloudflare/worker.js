@@ -161,6 +161,12 @@ async function handleSync(request, env, origin) {
     try { data = JSON.parse(row.data_json); } catch {
       return json({ ok: false, error: "sync_state_corrupt" }, 500, origin);
     }
+    // The initial D1 bootstrap row may contain {}. Expose it as an empty
+    // versioned snapshot so the owner can perform the first reviewed upload.
+    if (data && typeof data === "object" && !Array.isArray(data)
+        && Object.keys(data).length === 0) {
+      data = { schemaVersion: 1, categories: {} };
+    }
     if (!data || typeof data !== "object" || Array.isArray(data)
         || containsSensitiveField(data)) {
       return json({ ok: false, error: "sync_state_invalid" }, 500, origin);

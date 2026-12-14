@@ -22,10 +22,25 @@
       return snapshot;
     }
 
+    function mergeSnapshots(existingSnapshot, selectedSnapshot) {
+      snapshotBuilder.validateSnapshot(existingSnapshot);
+      snapshotBuilder.validateSnapshot(selectedSnapshot);
+      const merged = {
+        schemaVersion: 1,
+        categories: {
+          ...existingSnapshot.categories,
+          ...selectedSnapshot.categories
+        }
+      };
+      snapshotBuilder.validateSnapshot(merged);
+      return merged;
+    }
+
     return Object.freeze({
       prepareUpload(storage, selectedCategories) {
         return buildValidatedSnapshot(storage, selectedCategories);
       },
+      mergeSnapshots,
       upload(storage, token, expectedRevision, selectedCategories) {
         if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0
             || expectedRevision === Number.MAX_SAFE_INTEGER) {

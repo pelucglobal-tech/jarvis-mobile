@@ -30,6 +30,11 @@
       if (revisionLabel) revisionLabel.textContent = "Sin sesión";
       if (message) setStatus(message);
     }
+    // Clear the in-memory bearer session when the page is hidden or enters
+    // the back-forward cache, so returning to the page requires owner login.
+    root.addEventListener("pagehide", function () {
+      clearSession("Sesión cerrada al salir de la página. Inicia sesión de nuevo.");
+    });
     function activeToken() {
       if (!session || Date.now() >= expiresAt) {
         clearSession("La sesión ha caducado. Inicia sesión de nuevo.");
@@ -104,8 +109,5 @@
   if (root.document) {
     if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", start, { once: true });
     else start();
-    root.addEventListener("pagehide", function () {
-      // Volatile session is intentionally not persisted; discard it on page exit.
-    }, { once: true });
   }
 })(typeof globalThis !== "undefined" ? globalThis : this);

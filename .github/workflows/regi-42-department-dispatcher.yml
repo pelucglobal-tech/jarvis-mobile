@@ -1,0 +1,43 @@
+name: REGI - 42 Department Dispatcher
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regi-42-department-dispatcher
+  cancel-in-progress: false
+
+jobs:
+  audit-and-route:
+    name: Audit all departments and prepare the daily work map
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Run dispatcher safety tests
+        run: |
+          python -m py_compile scripts/regi_department_dispatcher.py
+          cd scripts
+          python -m unittest -v test_regi_department_dispatcher.py
+          cd ..
+      - name: Audit all 42 department profiles
+        run: python scripts/regi_department_dispatcher.py
+      - name: Save daily department report
+        uses: actions/upload-artifact@v4
+        with:
+          name: regi-42-department-report-${{ github.run_id }}
+          path: |
+            output/regi-department-automation-report.md
+            output/regi-department-automation-report.json
+          retention-days: 7
+          if-no-files-found: error

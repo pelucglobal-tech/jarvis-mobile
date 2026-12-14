@@ -2,19 +2,21 @@
 
 ## Estado verificado (14 de diciembre de 2026)
 
-El Worker desplegado es una pasarela limitada a Gemini con autenticación del propietario y una ruta de sincronización D1 protegida. **No es todavía un sistema multiagente autónomo ni la aplicación móvil está sincronizando automáticamente su estado.**
+El Worker desplegado es una pasarela limitada a Gemini con autenticación del propietario y una ruta de sincronización D1 protegida. La interfaz incluye inicio de sesión con sesión temporal y sincronización manual supervisada. **No es todavía un sistema multiagente autónomo ni existe sincronización automática entre dispositivos verificada.**
 
 Infraestructura verificada:
 - Base D1 `regi-memory` creada por el propietario en Cloudflare, región Western Europe.
 - Tabla `regi_sync_state` y registro inicial creados; consulta `SELECT *` confirmó revision 0 y estado `{}`.
 - `cloudflare/wrangler.toml` declara el binding `REGI_DB` con el ID de la base D1.
-- Despliegue del Worker mediante GitHub Actions completado correctamente: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/49308298400
+- Último despliegue del Worker completado correctamente: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/49317726256
+- Último despliegue de GitHub Pages completado correctamente: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/49317722482
 - El workflow comprobó `GET /api/health` (HTTP 200) y que `GET /api/sync/state` sin token devuelve HTTP 401 `owner_authentication_required`.
-- Las pruebas automatizadas cubren lectura/escritura simulada, autenticación, conflicto de revisión, límites de tamaño y rechazo de campos sensibles.
+- Las pruebas automatizadas cubren lectura/escritura simulada, autenticación, conflicto de revisión, límites de tamaño, validación estricta de `schemaVersion: 1`, lista permitida de 14 categorías y rechazo de campos sensibles.
+- La tabla D1 tiene un registro inicial en `id = 1`, revisión 0 y estado `{}`; el Worker lo expone como una copia vacía versionada.
 
 Pendiente de verificación:
-- Una prueba autenticada de extremo a extremo contra la D1 real (GET y PUT con el secreto del propietario) no se ha ejecutado.
-- La interfaz estática REGI todavía no tiene un flujo seguro de sesión/autenticación para consumir `/api/sync/state`; por tanto, no afirmar que la memoria se sincroniza entre dispositivos.
+- Una prueba autenticada de extremo a extremo contra la D1 real (GET y PUT mediante la sesión temporal del propietario) sigue pendiente.
+- La interfaz puede consultar la nube sin aplicar datos localmente y permite seleccionar categorías para una subida manual con combinación y control de revisión. No afirmar que la memoria se sincroniza entre dispositivos hasta completar una prueba real en dos dispositivos.
 - No se ha comprobado desde un navegador del propietario que el endpoint de salud responda; el smoke test de GitHub sí lo comprobó durante el despliegue.
 
 ## Endpoints
@@ -38,13 +40,13 @@ CORS permite únicamente el origen `https://pelucglobal-tech.github.io`.
 
 ## Sincronización D1
 
-La tabla `regi_sync_state` está creada y el binding `REGI_DB` está declarado en Wrangler. La API ofrece sesiones HMAC temporales de 15 minutos, mantiene autenticación obligatoria y aplica control de revisión optimista, tamaño máximo de 200 KiB y bloqueo de campos que parezcan credenciales. Las pruebas automatizadas de sesión y API usan D1 simulada; todavía no equivalen a una prueba autenticada contra la D1 real.
+La tabla `regi_sync_state` y su registro inicial están creados; el binding `REGI_DB` está declarado en Wrangler. La API ofrece sesiones HMAC temporales de 15 minutos, mantiene autenticación obligatoria y aplica control de revisión optimista, tamaño máximo de 200 KiB, esquema versionado con categorías permitidas y bloqueo de campos que parezcan credenciales. La interfaz descarga sin aplicar automáticamente, y al subir vuelve a leer la última revisión, combina las categorías seleccionadas con las no seleccionadas y rechaza revisiones obsoletas (HTTP 409). Las pruebas automatizadas de sesión y API usan D1 simulada; todavía no equivalen a una prueba autenticada contra la D1 real.
 
 Antes de habilitar sincronización desde la aplicación:
-1. Diseñar un mecanismo de autenticación de propietario que no exponga el token permanente al frontend público.
-2. Ejecutar una prueba autenticada de lectura y escritura contra la D1 real usando secretos fuera del navegador y sin registrarlos.
+1. Ejecutar una prueba autenticada de lectura contra la D1 real desde la interfaz, sin compartir el token en el chat.
+2. Con autorización expresa del propietario, subir una categoría de prueba no sensible y comprobar su lectura posterior.
 3. Probar conflicto de revisión y rechazo de campos sensibles contra la base real.
-4. Integrar la sincronización con la aplicación con confirmación de usuario, manejo de conflictos y modo local de respaldo.
+4. Probar la recuperación en un segundo dispositivo y conservar el modo local como respaldo.
 5. Documentar recuperación y exportación de datos.
 
 No afirmar que la memoria está sincronizada entre dispositivos hasta completar y verificar estos pasos.

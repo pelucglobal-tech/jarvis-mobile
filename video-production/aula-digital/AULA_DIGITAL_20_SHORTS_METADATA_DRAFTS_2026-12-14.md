@@ -1,4 +1,4 @@
-# Aula Digital con REGI — Metadatos editoriales para 20 Shorts
+# Aula Digital con REGI — Metadatos editoriales para 24 Shorts
 
 Fecha: 2026-12-14  
 Estado: borrador interno para revisión; no publicar ni programar automáticamente.  
@@ -45,3 +45,14 @@ Origen: lotes AULA-001-S a AULA-020-S ya renderizados y con QA técnico correcto
 
 ## Puerta de seguridad
 Este archivo no activa integraciones ni concede permiso de publicación. No contiene credenciales ni enlaces externos de publicación. OAuth de YouTube, programación, comentarios y mensajes continúan desactivados hasta autorización expresa.
+
+## Lote 06 — metadatos editoriales adicionales
+
+| ID | Título editorial sugerido | Descripción/copy breve | CTA | Hashtags sugeridos |
+|---|---|---|---|---|
+| AULA-021-S | ¿Una alerta te pide llamar a soporte? Cuidado | Desconfía de ventanas inesperadas que exigen llamar o instalar programas. Comprueba desde las herramientas y canales oficiales. | Guarda este aviso para reconocer falsas alertas. | #SoporteTecnico #Ciberseguridad #SeguridadDigital |
+| AULA-022-S | Actualizar también ayuda a proteger tus dispositivos | Las actualizaciones pueden corregir fallos y mejorar la seguridad. Descarga desde tiendas oficiales o el fabricante. | Comprueba si tienes actualizaciones pendientes. | #Actualizaciones #Tecnologia #Ciberseguridad |
+| AULA-023-S | Antes de instalar una extensión, revisa sus permisos | Comprueba quién la desarrolla, qué permisos solicita y cuándo se actualizó. | Revisa las extensiones que ya utilizas. | #Navegador #PrivacidadDigital #Seguridad |
+| AULA-024-S | ¿Puedes saber si una imagen está creada con IA? | No basta con mirarla: busca el origen, contrasta el contexto y utiliza fuentes independientes. Los detectores pueden fallar. | Comparte solo cuando tengas pruebas. | #InteligenciaArtificial #AlfabetizacionDigital #Verificacion |
+
+Los textos son borradores y deben contrastarse con el vídeo final. No implican autorización de publicación.

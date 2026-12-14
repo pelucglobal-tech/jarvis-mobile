@@ -1,12 +1,12 @@
 /**
  * REGI API — Gemini-only gateway with owner authentication
- * Version: 0.2.0
+ * Version: 0.3.0
  *
  * Provider credentials and owner token are Cloudflare Worker secrets.
  * No keys are exposed to the browser. No autonomous external actions.
  */
 
-const VERSION = "0.2.0";
+const VERSION = "0.3.0";
 const ALLOWED_ORIGINS = new Set([
   "https://pelucglobal-tech.github.io",
 ]);
@@ -49,17 +49,74 @@ function configured(env, name) {
   return typeof env[name] === "string" && env[name].length > 0;
 }
 
-function authorized(request, env) {
+function constantTimeEqual(a, b) {
+  if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+function base64UrlEncode(bytes) {
+  let binary = "";
+  for (const byte of bytes) binary += String.fromCharCode(byte);
+  return btoa(binary).replace(/=/g, "").replace(/\\+/g, "-").replace(/\\//g, "_");
+}
+
+function base64UrlDecode(value) {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const binary = atob(normalized + "=".repeat((4 - normalized.length % 4) % 4));
+  return Uint8Array.from(binary, char => char.charCodeAt(0));
+}
+
+async function sessionKey(ownerToken, usage) {
+  const material = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(ownerToken),
+    { name: "HMAC", hash: "SHA-256" }, false, usage
+  );
+  return material;
+}
+
+async function createSessionToken(ownerToken) {
+  const payload = base64UrlEncode(new TextEncoder().encode(JSON.stringify({
+    typ: "regi-owner-session",
+    exp: Math.floor(Date.now() / 1000) + 15 * 60
+  })));
+  const key = await sessionKey(ownerToken, ["sign"]);
+  const signature = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload)));
+  return payload + "." + base64UrlEncode(signature);
+}
+
+async function isValidSessionToken(token, ownerToken) {
+  if (typeof token !== "string" || token.length > 1024) return false;
+  const parts = token.split(".");
+  if (parts.length !== 2) return false;
+  try {
+    const payloadBytes = base64UrlDecode(parts[0]);
+    const payload = JSON.parse(new TextDecoder().decode(payloadBytes));
+    if (payload?.typ !== "regi-owner-session"
+        || !Number.isSafeInteger(payload.exp)
+        || payload.exp <= Math.floor(Date.now() / 1000)
+        || payload.exp > Math.floor(Date.now() / 1000) + 16 * 60) return false;
+    const key = await sessionKey(ownerToken, ["verify"]);
+    return await crypto.subtle.verify("HMAC", key, base64UrlDecode(parts[1]), new TextEncoder().encode(parts[0]));
+  } catch {
+    return false;
+  }
+}
+
+function authorizedOwnerToken(request, ownerToken) {
+  const header = request.headers.get("Authorization") || "";
+  const supplied = header.startsWith("Bearer ") ? header.slice(7) : "";
+  return constantTimeEqual(supplied, ownerToken);
+}
+
+async function authorized(request, env) {
   const expected = env.REGI_OWNER_TOKEN;
   if (!expected || expected.length < 32) return false;
   const header = request.headers.get("Authorization") || "";
   const supplied = header.startsWith("Bearer ") ? header.slice(7) : "";
-  if (supplied.length !== expected.length) return false;
-  let diff = 0;
-  for (let i = 0; i < expected.length; i++) {
-    diff |= supplied.charCodeAt(i) ^ expected.charCodeAt(i);
-  }
-  return diff === 0;
+  if (constantTimeEqual(supplied, expected)) return true;
+  return await isValidSessionToken(supplied, expected);
 }
 
 
@@ -79,7 +136,7 @@ async function handleSync(request, env, origin) {
   if (request.method !== "GET" && request.method !== "PUT") {
     return json({ ok: false, error: "method_not_allowed" }, 405, origin);
   }
-  if (!authorized(request, env)) {
+  if (!await authorized(request, env)) {
     return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
   }
   if (!env.REGI_DB || typeof env.REGI_DB.prepare !== "function") {
@@ -247,6 +304,22 @@ export default {
         version: VERSION,
         status: "gemini_only_gateway_ready",
         message: "Pasarela limitada a Gemini. Los proveedores con coste potencial están bloqueados.",
+      }, 200, origin);
+    }
+
+    if (url.pathname === "/api/auth/session") {
+      if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+      const ownerToken = env.REGI_OWNER_TOKEN;
+      if (!ownerToken || ownerToken.length < 32 || !await authorizedOwnerToken(request, ownerToken)) {
+        return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
+      }
+      const accessToken = await createSessionToken(ownerToken);
+      return json({
+        ok: true,
+        accessToken,
+        tokenType: "Bearer",
+        expiresIn: 900,
+        note: "Sesión temporal de 15 minutos. No guardar en almacenamiento persistente."
       }, 200, origin);
     }
 

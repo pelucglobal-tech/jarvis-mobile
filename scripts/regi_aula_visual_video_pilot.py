@@ -147,7 +147,7 @@ def main():
     return f"{hh:02d}:{mm:02d}:{ss:02d},{ms:03d}"
    with srt_path.open("w",encoding="utf-8") as sf:
     for n,(start,end,caption) in enumerate(srt_cues,1):
-     sf.write(f"{n}\\n{stamp(start)} --> {stamp(end)}\\n{caption}\\n\\n")
+      sf.write(f"{n}\n{stamp(start)} --> {stamp(end)}\n{caption}\n\n")
    records.append({"id":item["id"],"file":dest.name,"subtitle_file":srt_path.name,"subtitle_cues":len(srt_cues),"duration_seconds":round(float(probe["format"]["duration"]),2),"resolution":"720x1280","video":True,"audio":True,"owner_review_required":True})
  manifest={"pilot":"Aula Digital animated visual pilot v1","publishing_authorized":False,"external_actions":False,"synthetic_voice":"eSpeak NG Spanish; subjective listening review still required","items":records}
  (OUT/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

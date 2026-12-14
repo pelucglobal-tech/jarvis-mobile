@@ -136,11 +136,6 @@ def main():
      out.writeframes(frames)
      silence=max(0,int((dur-len(frames)/(RATE*2))*RATE))
      out.writeframes(b"\x00\x00"*silence)
-   dest=OUT/f"{item['id']}_visual_pilot.mp4"
-   run(["ffmpeg","-y","-loglevel","error","-i",str(silent),"-i",str(voiceout),"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-af","alimiter=limit=0.80:level=false","-b:a","128k","-shortest","-movflags","+faststart",str(dest)])
-   probe=json.loads(subprocess.run(["ffprobe","-v","error","-show_entries","stream=codec_type,width,height","-show_entries","format=duration","-of","json",str(dest)],check=True,capture_output=True,text=True).stdout)
-   vs=[s for s in probe["streams"] if s["codec_type"]=="video"]; aus=[s for s in probe["streams"] if s["codec_type"]=="audio"]
-   if not vs or not aus or (vs[0]["width"],vs[0]["height"])!=(720,1280): raise RuntimeError(f"Invalid output streams or dimensions: {dest}")
    srt_path=OUT/f"{item['id']}_visual_pilot.srt"
    def stamp(seconds):
     ms=round(seconds*1000); hh,ms=divmod(ms,3600000); mm,ms=divmod(ms,60000); ss,ms=divmod(ms,1000)
@@ -148,6 +143,14 @@ def main():
    with srt_path.open("w",encoding="utf-8") as sf:
     for n,(start,end,caption) in enumerate(srt_cues,1):
       sf.write(f"{n}\n{stamp(start)} --> {stamp(end)}\n{caption}\n\n")
+   captioned=tmp/f"{item['id']}-captioned.mp4"
+   subtitle_filter=f"subtitles={srt_path.as_posix()}:force_style='FontName=DejaVu Sans,FontSize=17,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,BorderStyle=3,Outline=1,Shadow=0,Alignment=2,MarginV=110'"
+   run(["ffmpeg","-y","-loglevel","error","-i",str(silent),"-vf",subtitle_filter,"-c:v","libx264","-preset","ultrafast","-crf","23","-pix_fmt","yuv420p","-an",str(captioned)])
+   dest=OUT/f"{item['id']}_visual_pilot.mp4"
+   run(["ffmpeg","-y","-loglevel","error","-i",str(captioned),"-i",str(voiceout),"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-af","alimiter=limit=0.80:level=false","-b:a","128k","-shortest","-movflags","+faststart",str(dest)])
+   probe=json.loads(subprocess.run(["ffprobe","-v","error","-show_entries","stream=codec_type,width,height","-show_entries","format=duration","-of","json",str(dest)],check=True,capture_output=True,text=True).stdout)
+   vs=[s for s in probe["streams"] if s["codec_type"]=="video"]; aus=[s for s in probe["streams"] if s["codec_type"]=="audio"]
+   if not vs or not aus or (vs[0]["width"],vs[0]["height"])!=(720,1280): raise RuntimeError(f"Invalid output streams or dimensions: {dest}")
    records.append({"id":item["id"],"file":dest.name,"subtitle_file":srt_path.name,"subtitle_cues":len(srt_cues),"duration_seconds":round(float(probe["format"]["duration"]),2),"resolution":"720x1280","video":True,"audio":True,"owner_review_required":True})
  manifest={"pilot":"Aula Digital animated visual pilot v1","publishing_authorized":False,"external_actions":False,"synthetic_voice":"eSpeak NG Spanish; subjective listening review still required","items":records}
  (OUT/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")

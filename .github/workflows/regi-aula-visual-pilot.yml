@@ -1,0 +1,51 @@
+name: REGI - Aula Digital Visual Pilot
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/regi_aula_visual_pilot.py"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: regi-aula-visual-pilot
+  cancel-in-progress: false
+jobs:
+  render-illustrative-storyboards:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Generate original storyboards
+        run: python scripts/regi_aula_visual_pilot.py
+      - name: Verify outputs and closed external-action gates
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          out=Path("output/aula-visual-pilot")
+          m=json.loads((out/"manifest.json").read_text(encoding="utf-8"))
+          assert m["illustrative_only"] is True
+          assert m["publishing_authorized"] is False
+          assert m["external_actions"] is False
+          assert len(m["items"]) == 4
+          for item in m["items"]:
+              p=out/item["storyboard"]
+              assert p.is_file() and p.stat().st_size > 10000
+          assert (out/"AULA_DIGITAL_VISUAL_PILOT_CONTACT_SHEET.jpg").is_file()
+          print("PASS: 4 illustrative storyboards; external actions remain disabled.")
+          PY
+      - name: Upload storyboard review package
+        uses: actions/upload-artifact@v4
+        with:
+          name: regi-aula-digital-visual-pilot
+          path: output/aula-visual-pilot/
+          retention-days: 14

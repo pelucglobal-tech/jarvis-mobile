@@ -84,10 +84,6 @@ def slide(item,idx,headline,voice,accent,path):
  y=510
  for line in lines:
   box=d.textbbox((0,0),line,font=font(34,True)); d.text(((W-(box[2]-box[0]))//2,y),line,font=font(34,True),fill=WHITE); y+=48
- body=wrap(d,voice,font(23),W-170)
- y=max(y+30,680)
- for line in body:
-  box=d.textbbox((0,0),line,font=font(23)); d.text(((W-(box[2]-box[0]))//2,y),line,font=font(23),fill=MUTED); y+=38
  d.rounded_rectangle((58,1000,W-58,1120),radius=22,fill=(38,54,76))
  footer="EJEMPLO ILUSTRATIVO" if idx==1 and item["id"] in ("AULA-018-S","AULA-021-S","AULA-023-S","AULA-024-S") else "APRENDE · COMPRUEBA · DECIDE"
  box=d.textbbox((0,0),footer,font=font(20,True)); d.text(((W-(box[2]-box[0]))//2,1045),footer,font=font(20,True),fill=accent)
@@ -144,7 +140,7 @@ def main():
     for n,(start,end,caption) in enumerate(srt_cues,1):
       sf.write(f"{n}\n{stamp(start)} --> {stamp(end)}\n{caption}\n\n")
    captioned=tmp/f"{item['id']}-captioned.mp4"
-   subtitle_filter=f"subtitles={srt_path.as_posix()}:force_style='FontName=DejaVu Sans,FontSize=17,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,BorderStyle=3,Outline=1,Shadow=0,Alignment=2,MarginV=110'"
+   subtitle_filter=f"subtitles={srt_path.as_posix()}:force_style='FontName=DejaVu Sans,FontSize=9,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,BorderStyle=3,Outline=1,Shadow=0,Alignment=2,MarginV=110'"
    run(["ffmpeg","-y","-loglevel","error","-i",str(silent),"-vf",subtitle_filter,"-c:v","libx264","-preset","ultrafast","-crf","23","-pix_fmt","yuv420p","-an",str(captioned)])
    dest=OUT/f"{item['id']}_visual_pilot.mp4"
    run(["ffmpeg","-y","-loglevel","error","-i",str(captioned),"-i",str(voiceout),"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-af","alimiter=limit=0.80:level=false","-b:a","128k","-shortest","-movflags","+faststart",str(dest)])

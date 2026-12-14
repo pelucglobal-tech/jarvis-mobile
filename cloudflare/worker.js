@@ -330,7 +330,7 @@ export default {
 
     if (url.pathname === "/api/ai/status") {
       if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
-      if (!authorized(request, env)) {
+      if (!await authorized(request, env)) {
         return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
       }
       return json({
@@ -345,7 +345,7 @@ export default {
 
     if (url.pathname === "/api/ai/chat") {
       if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
-      if (!authorized(request, env)) {
+      if (!await authorized(request, env)) {
         return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
       }
       let body;
@@ -387,7 +387,7 @@ export default {
       // Free-only safeguard: ScholarAI may require paid API usage.
       // Keep the endpoint disabled until a verified zero-cost plan is confirmed.
       if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
-      if (!authorized(request, env)) {
+      if (!await authorized(request, env)) {
         return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
       }
       return json({

@@ -51,7 +51,7 @@ jobs:
               assert 12 <= duration <= 45, (item["id"],duration)
               peak=subprocess.run(["ffmpeg","-hide_banner","-i",str(p),"-vn","-af","astats=metadata=0:reset=0","-f","null","-"],capture_output=True,text=True)
               import re
-              vals=re.findall(r"Peak level dB:\\s*(-?(?:\\d+(?:\\.\\d+)?|inf))",peak.stderr)
+              vals=re.findall(r"Peak level dB:\s*(-?(?:\d+(?:\.\d+)?|inf))",peak.stderr)
               assert vals and vals[-1] != "-inf"
               assert float(vals[-1]) <= -1.0, (item["id"],vals[-1])
           print("PASS: 4 animated 720x1280 videos; audio peaks <= -1 dBFS; publication disabled.")

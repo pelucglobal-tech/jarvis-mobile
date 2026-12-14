@@ -1,98 +1,81 @@
-# PELUC GLOBAL GROUP — Validación de ingresos con presupuesto cero
+# PELUC GLOBAL GROUP — Estrategia de ingresos automatizables con presupuesto cero
 Fecha: 2026-12-14
-Estado: investigación documental; ninguna cuenta creada ni solicitud enviada.
-Prioridades: ingresos iniciales sin inversión + activo propio Aula Digital.
-Ámbito: plataformas internacionales, con comprobación específica de España antes de registrarse.
+Estado: estrategia y evaluación; no se han conectado cuentas comerciales ni activado cobros.
+Prioridad confirmada por el propietario: automatización de extremo a extremo; microtareas manuales NO son prioridad.
 
-## Resumen ejecutivo
-No confundir tres vías distintas:
-1. Microtareas remuneradas: pueden generar ingresos puntuales, pero dependen de disponibilidad, país, perfil, pruebas de calidad y aprobación. No son ingresos pasivos ni garantizados.
-2. Producción de contenido propio: crea un activo a largo plazo, pero monetización y audiencia tardan; no debe contarse como caja inmediata.
-3. Servicios/productos propios: pueden escalar, pero suelen requerir clientes, distribución, cumplimiento y soporte; no se priorizan mientras el propietario no quiera contactar clientes.
+## Decisión estratégica
+Se retira la validación de microtareas como línea prioritaria. OneForma, Clickworker y Toloka quedan archivadas como opciones secundarias, no como plan de negocio ni tareas del propietario. No se debe pedir al propietario que complete trabajo repetitivo para generar ingresos.
 
-Recomendación de secuencia:
-- Corto plazo: investigar elegibilidad y pagos de 2–3 plataformas de microtareas y probar manualmente una tarea pequeña cuando el propietario lo decida.
-- Paralelo: seguir creando Aula Digital como activo propio, sin contar ingresos antes de que exista monetización.
-- No automatizar clics, registros, encuestas, tareas remuneradas ni respuestas de evaluación. Respetar términos de cada plataforma y no usar IA/automatización si el proyecto lo prohíbe.
+La prioridad es construir activos y sistemas que, una vez configurados y autorizados, puedan producir, distribuir y monetizar con la mínima intervención humana razonable. "Automático" no significa sin supervisión: los pagos, cuentas, derechos, impuestos, políticas de plataforma y compromisos externos requieren controles.
 
-## Oportunidades documentadas
+## Orden de prioridades
 
-### 1. OneForma — primera candidata a revisar
-Sitio oficial: https://www.oneforma.com/
-Tipos de proyectos que anuncia: anotación, recopilación de datos, evaluación/judging, transcripción y traducción.
-La web oficial declara presencia en 100+ países, creación gratuita de perfil y pagos sin comisiones; también indica que la tarifa se muestra antes de aceptar un proyecto.
-Lo que no está demostrado: que haya proyectos disponibles para este perfil, idioma o residencia hoy; que una solicitud sea aceptada; cuánto se puede ganar; ni el calendario concreto aplicable a cada proyecto.
-Condición de entrada: confirmar en el panel la elegibilidad de residencia, idioma, método de pago, requisitos fiscales, proyecto disponible y remuneración neta antes de aceptar.
-Riesgos: pruebas de cualificación, disponibilidad irregular, revisión de entregas y tratamiento de datos bajo instrucciones del proyecto.
+### P1. Aula Digital — activo de contenido propio
+Objetivo: construir un catálogo original de tutoriales y recursos educativos que pueda generar audiencia y, cuando se cumplan los requisitos, ingresos.
+Automatizable:
+- investigación de temas en fuentes públicas permitidas;
+- propuestas de temas, guiones, storyboard y metadatos;
+- generación de gráficos originales y voz sintética licenciada;
+- render, subtítulos, QA técnico y empaquetado;
+- calendario editorial sugerido y análisis de métricas una vez conectado el canal con permisos autorizados.
+Bloqueos:
+- revisión editorial y de derechos antes de liberar lotes;
+- conexión OAuth y verificación del canal;
+- publicación automática requiere autorización específica, límites, stop switch y auditoría;
+- monetización depende de elegibilidad, políticas y resultados; no se presupone ingreso.
+Próxima meta: terminar piloto A/B/C de un mismo tutorial, revisar calidad, seleccionar formato con evidencia y preparar el siguiente lote solo tras aprobación editorial.
 
-### 2. Clickworker — candidata práctica para España/SEPA
-Sitio oficial: https://www.clickworker.com/clickworker/
-Ayuda oficial sobre países: https://support-workplace.clickworker.com/support/solutions/articles/80000671469-
-Ayuda oficial de pagos: https://support-workplace.clickworker.com/support/solutions/articles/80000672350/
-La empresa indica que el registro puede estar temporalmente cerrado por país según demanda. Los métodos varían por país. En países SEPA, la ayuda lista pagos bancarios SEPA con mínimo pagadero de 10 €; PayPal también tiene mínimo de 10 €, sujeto a verificación y disponibilidad.
-Para residentes en la UE exige completar datos fiscales; la ayuda indica que los residentes UE deben aportar TIN/NIF. Los pagos dependen de alcanzar el mínimo, tener datos correctos y no estar en retención.
-Lo que no está demostrado: registro abierto en España ahora mismo, cantidad de tareas, ingreso por hora o continuidad de trabajo.
-Condición de entrada: comprobar registro para país real y que el apartado Payment details ofrezca un método utilizable antes de hacer tareas.
-Riesgos: algunas tareas se acreditan solo tras aceptación del cliente; los ingresos varían y no se garantizan.
+### P2. Productos digitales propios reutilizables
+Objetivo: convertir conocimiento y procesos internos en activos descargables o herramientas pequeñas (plantillas, guías, checklists, recursos didácticos y utilidades).
+Automatizable: investigación, borradores, diseño, QA, empaquetado, documentación, versionado y actualización.
+Validación: resolver un problema concreto, comprobar demanda con fuentes públicas y costes cero; no crear una tienda ni publicar/ofertar hasta autorización.
+Riesgos: derechos de terceros, soporte, devoluciones, fiscalidad, políticas de marketplace y necesidad de distribución.
 
-### 3. Toloka — candidata condicionada a disponibilidad
-Sitio oficial: https://toloka.ai/get-started
-Elegibilidad geográfica: https://toloka.ai/legal/eligibility-and-geographic-restrictions
-La página de alta ofrece un rol individual para ganar dinero con tareas y afirma que es gratuito unirse. España no aparece en la lista de jurisdicciones restringidas publicada en la política consultada.
-Esto NO garantiza acceso desde España a proyectos concretos ni disponibilidad de tareas. La propia política dice que cada tarea puede imponer requisitos adicionales de país, idioma, formación, NDA y restricciones al uso de IA o asistencia de terceros.
-Condición de entrada: verificar identidad/residencia y los métodos de pago disponibles en la cuenta; revisar condiciones de cada tarea.
-Riesgos: escasez de tareas, selección por proyecto, controles de calidad y restricciones de asistencia automatizada.
+### P3. Herramientas y microproductos de software
+Objetivo: crear utilidades sencillas propias que reduzcan trabajo o aporten valor repetible.
+Automatizable: análisis de necesidades, prototipos, tests, documentación, builds y mantenimiento asistido.
+Condición: priorizar GitHub Pages/local-first y servicios gratuitos con límites claros; no activar APIs de pago, bases de datos facturables o infraestructura con coste incierto.
+Monetización futura: solo tras validar utilidad, licencias, soporte, seguridad, coste operativo y modelo legal/fiscal.
 
-## Comparación honesta
-| Plataforma | Modelo | Pago / barrera conocida | Estado |
-|---|---|---|---|
-| OneForma | Datos, anotación, evaluación, transcripción y traducción | Declara alta gratuita y pagos sin comisiones; confirmar proyecto y método de pago | Investigar elegibilidad |
-| Clickworker | Microtareas, IA, encuestas, grabaciones | Registro depende del país; SEPA mínimo 10 € en países SEPA; datos fiscales UE | Mejor candidata para validar pagos SEPA |
-| Toloka | Microtareas para entrenamiento/evaluación | Alta individual gratuita; proyecto y pagos sujetos a elegibilidad | Candidata secundaria |
+### P4. Afiliación y recomendación basada en contenido
+No se activa todavía. Requiere audiencia, acuerdos válidos, disclosure claro, comprobación de programas, país, comisiones y políticas. No crear enlaces, cuentas ni publicar recomendaciones comerciales sin permiso. Nunca recomendar productos por una comisión si no son adecuados.
 
-No comparar ingresos esperados sin ofertas concretas visibles en la cuenta. Ninguna de estas fuentes garantiza un ingreso mínimo.
+### P5. Microtareas manuales
+Prioridad: baja / aparcada.
+Las plataformas OneForma, Clickworker y Toloka quedan únicamente como referencias para el caso de que el propietario quiera reconsiderarlas. No dedicar desarrollo, automatización ni tiempo prioritario a esta vía. No automatizar tareas humanas, encuestas, clics, evaluaciones o registros en contra de términos de servicio.
 
-## Plan de validación de 7 días (solo preparación; no se han ejecutado registros)
-Día 1: confirmar con el propietario qué datos personales está dispuesto a proporcionar y qué método de pago quiere usar. No solicitar ni almacenar aquí DNI, NIF, IBAN ni credenciales.
-Día 2: consultar registro/país y métodos de pago de Clickworker; detener si España no está habilitada o no aparece un método válido.
-Día 3: consultar proyectos y requisitos de OneForma; anotar solo los proyectos realmente disponibles y su tarifa.
-Día 4: revisar Toloka y restricciones de cada proyecto; no usar VPN ni falsear país.
-Día 5: comparar remuneración anunciada, tiempo estimado, idioma, pruebas, mínimo de cobro y esfuerzo administrativo.
-Día 6: si el propietario decide participar, completar una única tarea manual de bajo riesgo y medir tiempo real; no delegar ni automatizar la tarea.
-Día 7: calcular ingreso neto por hora después de tareas no pagadas, rechazos, conversión y comisiones aplicables; decidir continuar o descartar.
-El calendario no es una promesa de ingresos ni significa que REGI pueda trabajar autónomamente en estas plataformas.
+## Arquitectura objetivo de automatización
+1. Descubrir oportunidades desde fuentes públicas permitidas.
+2. Puntuar por potencial, esfuerzo, coste, riesgos, derechos y encaje con PELUC.
+3. Preparar activos originales.
+4. Ejecutar controles técnicos y de calidad.
+5. Revisar por propietario cuando haya impacto externo, derechos dudosos, contenido infantil, coste o riesgo reputacional.
+6. Publicar/distribuir solo con autorización específica y conexión oficial.
+7. Medir resultados reales y alimentar el aprendizaje.
+8. Repetir, mejorar o detener según evidencia.
 
-## Métricas de validación
-- Proyectos disponibles y elegibles en España.
-- Tarifa mostrada antes de aceptar.
-- Minutos de cualificación y formación no remunerados.
-- Tiempo por tarea y tasa de aceptación.
-- Mínimo y plazo de cobro; costes de retiro o conversión.
-- Ingreso neto real por hora.
-- Incidencias, rechazos y carga fiscal/administrativa.
+## Métricas empresariales
+- Coste monetario real por activo (objetivo inicial: 0 €).
+- Horas humanas necesarias para revisar y mantener.
+- Porcentaje de producción que pasa QA a la primera.
+- Activos publicados con autorización y derechos verificados.
+- Audiencia y retención reales, solo con analíticas autorizadas.
+- Ingresos netos efectivamente cobrados, no estimaciones ni visualizaciones.
+- Coste de soporte, mantenimiento, fiscalidad y comisiones.
+- Dependencia de plataformas y posibilidad de exportar activos.
 
-Criterio inicial de descarte: pago no verificable, tasa no visible antes de aceptar, necesidad de pagar para acceder, petición de instalar software dudoso, uso de VPN/identidad falsa, o tarea que prohíba asistencia de IA cuando la requiera.
+## Reglas y límites
+- Presupuesto inicial: 0 €. Detener cualquier opción que exija pago o tarjeta sin aprobación expresa.
+- No crear cuentas, aceptar términos, publicar, contactar, comprar, contratar o compartir datos externos sin permiso específico.
+- No prometer ingresos automáticos ni pasivos.
+- No usar bots para manipular métricas o completar trabajo humano prohibido.
+- No almacenar credenciales, documentos de identidad ni datos bancarios en repositorios.
+- Mantener propietario con decisión final, revisión humana para PELUC KIDS y registros de auditoría.
+- REGI no trabaja entre conversaciones salvo que exista un workflow programado verificable; informar con precisión de lo que sí está activo.
 
-## Aula Digital — activo de largo plazo
-Mantener la producción en paralelo, pero separar:
-- vídeos renderizados (hecho técnico),
-- revisión editorial y derechos (pendiente humano),
-- canal conectado (pendiente),
-- publicación autorizada (bloqueada),
-- monetización (no disponible ni garantizada).
-No presentar visualizaciones o producción como ingresos. Medir retención y audiencia solo cuando exista canal y datos autorizados.
-
-## Decisiones que requieren al propietario
-- Aprobar o no el registro personal en alguna plataforma.
-- Elegir método de cobro que ya posea y verificar que está a su nombre si la plataforma lo exige.
-- Autorizar compartir datos personales directamente con la plataforma (nunca pegarlos en el repositorio ni en este documento).
-- Autorizar cualquier publicación o acción externa, si llega esa fase.
-
-## Salvaguardas permanentes
-- Presupuesto inicial: 0 €. No pagar formación, membresías, herramientas, verificación o acceso a tareas.
-- No crear cuentas ni aceptar condiciones en nombre del propietario sin permiso.
-- No falsear ubicación, edad, identidad, idiomas, cualificaciones ni experiencia.
-- No usar bots, scripts o IA para realizar tareas humanas cuando la plataforma o el cliente lo prohíba.
-- No hacer clic en anuncios, reseñas falsas, compras incentivadas ni tareas que manipulen métricas.
-- No contactar clientes ni publicar externamente sin autorización.
-- No garantizar ingresos; conservar evidencia de tarifas y condiciones.
+## Estado actual verificable
+- Aula Digital tiene pipeline de borradores, render y QA en GitHub Actions.
+- No existe publicación automática de YouTube activa ni monetización configurada.
+- No hay sincronización cloud D1 verificada.
+- Los 42 departamentos son un catálogo con niveles de automatización diferentes, no 42 agentes autónomos.
+- Este documento define prioridades; no crea por sí solo ingresos, cuentas ni automatizaciones nuevas.

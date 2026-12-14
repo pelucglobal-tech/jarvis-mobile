@@ -1,0 +1,55 @@
+#!/usr/bin/env python3
+"""Safety and integrity tests for REGI department dispatcher."""
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from regi_department_dispatcher import build_report, CATALOG, REGISTRY
+
+class DispatcherTests(unittest.TestCase):
+    def test_current_catalog_generates_42_department_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = build_report(out_dir=Path(tmp))
+            self.assertEqual(report["departments_checked"], 42)
+            self.assertEqual(report["agent_profiles_checked"], 28)
+            self.assertEqual(len(report["departments"]), 42)
+            self.assertTrue(all(row["agent_activation"] == "not_active" for row in report["departments"]))
+            self.assertTrue(all(row["external_actions"] == "blocked" for row in report["departments"]))
+            self.assertTrue((Path(tmp) / "regi-department-automation-report.json").is_file())
+            self.assertTrue((Path(tmp) / "regi-department-automation-report.md").is_file())
+
+    def test_catalog_has_all_42_unique_department_ids(self):
+        catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+        ids = [row["id"] for row in catalog["departments"]]
+        self.assertEqual(len(ids), 42)
+        self.assertEqual(len(set(ids)), 42)
+
+    def test_registry_must_match_catalog(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.json"
+            data = json.loads(REGISTRY.read_text(encoding="utf-8"))
+            data["departments"].pop()
+            bad.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "department_automation_registry_invalid"):
+                build_report(registry_path=bad, out_dir=Path(tmp) / "out")
+
+    def test_unknown_automation_mode_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad = Path(tmp) / "bad.json"
+            data = json.loads(REGISTRY.read_text(encoding="utf-8"))
+            data["departments"][0]["automationMode"] = "autonomous_external_agent"
+            bad.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "automation_mode_invalid"):
+                build_report(registry_path=bad, out_dir=Path(tmp) / "out")
+
+    def test_agents_must_remain_inactive_without_permissions(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_catalog = Path(tmp) / "bad-catalog.json"
+            data = json.loads(CATALOG.read_text(encoding="utf-8"))
+            data["agents"][0]["permissions"]["useAI"] = True
+            bad_catalog.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "agent_permissions_not_locked"):
+                build_report(catalog_path=bad_catalog, out_dir=Path(tmp) / "out")
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

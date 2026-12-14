@@ -20,13 +20,13 @@ permissions:
 
 concurrency:
   group: regi-supervised-cloud-worker
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   background-work:
     name: Research and prepare supervised work report
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4

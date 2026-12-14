@@ -20,12 +20,19 @@
     let expiresAt = 0;
     let revision = null;
     let cloudSnapshot = null;
+    let expiryTimer = null;
 
     function setStatus(message) { status.textContent = message; }
+    function clearSession(message) {
+      session = null; expiresAt = 0; revision = null; cloudSnapshot = null;
+      if (expiryTimer) { clearTimeout(expiryTimer); expiryTimer = null; }
+      if (downloadOutput) downloadOutput.textContent = "";
+      if (revisionLabel) revisionLabel.textContent = "Sin sesión";
+      if (message) setStatus(message);
+    }
     function activeToken() {
       if (!session || Date.now() >= expiresAt) {
-        session = null;
-        expiresAt = 0;
+        clearSession("La sesión ha caducado. Inicia sesión de nuevo.");
         throw new Error("La sesión ha caducado. Inicia sesión de nuevo.");
       }
       return session;
@@ -54,12 +61,12 @@
         const created = await client.createSession(ownerToken);
         session = created.accessToken;
         expiresAt = Date.now() + created.expiresIn * 1000;
+        if (expiryTimer) clearTimeout(expiryTimer);
+        expiryTimer = setTimeout(function () { clearSession("La sesión privada ha caducado automáticamente."); }, created.expiresIn * 1000);
         await refresh();
         setStatus("Sesión privada activa durante un máximo de 15 minutos. La clave permanente no se ha guardado.");
       } catch (error) {
-        session = null;
-        expiresAt = 0;
-        setStatus("No se pudo iniciar sesión: " + String(error.message || error));
+        clearSession("No se pudo iniciar sesión: " + String(error.message || error));
       } finally {
         tokenInput.value = "";
         loginButton.disabled = false;
@@ -73,10 +80,7 @@
     });
 
     if (logoutButton) logoutButton.addEventListener("click", function () {
-      session = null; expiresAt = 0; revision = null; cloudSnapshot = null;
-      if (downloadOutput) downloadOutput.textContent = "";
-      if (revisionLabel) revisionLabel.textContent = "Sin sesión";
-      setStatus("Sesión cerrada en este navegador. La clave temporal se ha descartado.");
+      clearSession("Sesión cerrada en este navegador. La clave temporal se ha descartado.");
     });
 
     if (uploadButton) uploadButton.addEventListener("click", async function () {
@@ -100,5 +104,8 @@
   if (root.document) {
     if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", start, { once: true });
     else start();
+    root.addEventListener("pagehide", function () {
+      // Volatile session is intentionally not persisted; discard it on page exit.
+    }, { once: true });
   }
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Render four original animated Aula Digital pilot drafts with Spanish synthetic narration."""
 from pathlib import Path
-import json, shutil, subprocess, tempfile, wave
+import json, shutil, subprocess, tempfile, wave, textwrap
 from PIL import Image, ImageDraw, ImageFont
 
 OUT=Path("output/aula-visual-video-pilot")
@@ -139,8 +139,22 @@ def main():
    with srt_path.open("w",encoding="utf-8") as sf:
     for n,(start,end,caption) in enumerate(srt_cues,1):
       sf.write(f"{n}\n{stamp(start)} --> {stamp(end)}\n{caption}\n\n")
+   # ASS subtitles use a fixed lower safe area above the footer; SRT remains as a separate file.
+   ass_path=tmp/f"{item['id']}.ass"
+   def ass_time(seconds):
+    total=round(seconds*100); hh,rem=divmod(total,360000); mm,rem=divmod(rem,6000); ss,cs=divmod(rem,100)
+    return f"{hh}:{mm:02d}:{ss:02d}.{cs:02d}"
+   ass_lines=["[Script Info]","ScriptType: v4.00+","PlayResX: 720","PlayResY: 1280","WrapStyle: 0","ScaledBorderAndShadow: yes","",
+    "[V4+ Styles]","Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding",
+    "Style: Default,DejaVu Sans,28,&H00FFFFFF,&H000000FF,&H00000000,&H99000000,0,0,0,0,100,100,0,0,3,1.5,0,2,42,42,350,1","",
+    "[Events]","Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text"]
+   for start,end,caption in srt_cues:
+    caption_lines=textwrap.wrap(caption,width=38,break_long_words=False,break_on_hyphens=False)
+    caption_text=r"\N".join(caption_lines)
+    ass_lines.append(f"Dialogue: 0,{ass_time(start)},{ass_time(end)},Default,,0,0,0,,{{\\an2\\pos(360,930)}}{caption_text}")
+   ass_path.write_text("\n".join(ass_lines)+"\n",encoding="utf-8")
    captioned=tmp/f"{item['id']}-captioned.mp4"
-   subtitle_filter=f"subtitles={srt_path.as_posix()}:force_style='FontName=DejaVu Sans,FontSize=9,PrimaryColour=&H00FFFFFF,OutlineColour=&H80000000,BorderStyle=3,Outline=1,Shadow=0,Alignment=2,MarginV=110'"
+   subtitle_filter=f"ass={ass_path.as_posix()}"
    run(["ffmpeg","-y","-loglevel","error","-i",str(silent),"-vf",subtitle_filter,"-c:v","libx264","-preset","ultrafast","-crf","23","-pix_fmt","yuv420p","-an",str(captioned)])
    dest=OUT/f"{item['id']}_visual_pilot.mp4"
    run(["ffmpeg","-y","-loglevel","error","-i",str(captioned),"-i",str(voiceout),"-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-af","alimiter=limit=0.80:level=false","-b:a","128k","-shortest","-movflags","+faststart",str(dest)])
@@ -148,7 +162,7 @@ def main():
    vs=[s for s in probe["streams"] if s["codec_type"]=="video"]; aus=[s for s in probe["streams"] if s["codec_type"]=="audio"]
    if not vs or not aus or (vs[0]["width"],vs[0]["height"])!=(720,1280): raise RuntimeError(f"Invalid output streams or dimensions: {dest}")
    records.append({"id":item["id"],"file":dest.name,"subtitle_file":srt_path.name,"subtitle_cues":len(srt_cues),"duration_seconds":round(float(probe["format"]["duration"]),2),"resolution":"720x1280","video":True,"audio":True,"owner_review_required":True})
- manifest={"pilot":"Aula Digital animated visual pilot v1","publishing_authorized":False,"external_actions":False,"synthetic_voice":"eSpeak NG Spanish; subjective listening review still required","items":records}
+ manifest={"pilot":"Aula Digital animated visual pilot v4","publishing_authorized":False,"external_actions":False,"synthetic_voice":"eSpeak NG Spanish; subjective listening review still required","items":records}
  (OUT/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
  print(f"PASS: rendered {len(records)} animated vertical drafts with synthetic Spanish narration; publication gates closed.")
 

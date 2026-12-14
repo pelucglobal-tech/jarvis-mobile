@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -30,6 +31,19 @@ def probe(path: Path) -> dict:
         check=True, capture_output=True, text=True,
     )
     return json.loads(result.stdout)
+
+
+def audio_peak_db(path: Path) -> float:
+    """Measure decoded audio peak and return the overall peak in dBFS."""
+    result = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-i", str(path), "-vn",
+         "-af", "astats=metadata=0:reset=0", "-f", "null", "-"],
+        check=True, capture_output=True, text=True,
+    )
+    matches = re.findall(r"Peak level dB:\s*(-?(?:\d+(?:\.\d+)?|inf))", result.stderr)
+    if not matches or matches[-1] == "-inf":
+        raise ValueError(f"{path}: audio peak could not be measured")
+    return float(matches[-1])
 
 
 def safe_output_file(output_dir: Path, filename: str) -> Path:
@@ -138,6 +152,9 @@ def validate_batch(batch_path: Path, output_dir: Path) -> list[str]:
         audio_streams = [stream for stream in streams if stream.get("codec_type") == "audio"]
         if not video_streams or not audio_streams:
             raise ValueError(f"{ident}: MP4 must contain video and audio streams")
+        peak_db = audio_peak_db(video)
+        if peak_db > -1.0:
+            raise ValueError(f"{ident}: audio peak {peak_db:.2f} dBFS exceeds -1.0 dBFS ceiling")
         if video_streams[0].get("width") != 720 or video_streams[0].get("height") != 1280:
             raise ValueError(f"{ident}: expected 720x1280 vertical video")
         duration = float(metadata.get("format", {}).get("duration", 0))

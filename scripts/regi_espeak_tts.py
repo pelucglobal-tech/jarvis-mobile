@@ -69,6 +69,7 @@ def add_spanish_voice(video: Path, cues: list[dict], total_seconds: int) -> Path
         voiced = video.with_name(video.stem + "-voice.mp4")
         _run([ffmpeg, "-y", "-loglevel", "error", "-i", str(video), "-i", str(combined),
               "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac",
-              "-b:a", "96k", "-t", str(total_seconds), "-movflags", "+faststart", str(voiced)])
+              "-af", "alimiter=limit=0.80:level=false",
+              "-b:a", "128k", "-t", str(total_seconds), "-movflags", "+faststart", str(voiced)])
         voiced.replace(video)
     return video

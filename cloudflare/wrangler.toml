@@ -1,3 +1,8 @@
 name = "regi-api"
 main = "worker.js"
 compatibility_date = "2026-12-08"
+
+[[d1_databases]]
+binding = "REGI_DB"
+database_name = "regi-memory"
+database_id = "eec33b57-dc9a-4dab-9fd5-8f24d8fb52e5"

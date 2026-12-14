@@ -1,0 +1,861 @@
+{
+  "schemaVersion": 1,
+  "title": "REGI — Catálogo organizativo de PELUC GLOBAL GROUP",
+  "createdAt": "2026-12-14",
+  "approval": "Aprobación expresa del propietario para registrar los 42 departamentos y los perfiles incluidos.",
+  "counts": {
+    "departments": 42,
+    "existingApprovedAgents": 5,
+    "newAgentProfiles": 28,
+    "totalAgentProfiles": 33
+  },
+  "rules": {
+    "ownerFinalDecision": true,
+    "initialBudgetEUR": 0,
+    "agentsDefaultState": "registered_not_active",
+    "defaultPermissions": {
+      "readTasks": false,
+      "editTasks": false,
+      "useAI": false,
+      "externalContact": false,
+      "publish": false,
+      "spend": false,
+      "hire": false,
+      "commit": false,
+      "shareExternally": false
+    },
+    "noExternalActionsWithoutSpecificOwnerAuthorization": true,
+    "noPaidServicesOrUnverifiedBilling": true,
+    "departmentsAreOrganizationalRecordsNotAutonomousWorkers": true
+  },
+  "departments": [
+    {
+      "id": "D01",
+      "name": "Dirección y coordinación REGI",
+      "purpose": "Coordinar objetivos aprobados, prioridades, tareas, dependencias y decisiones del grupo.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D02",
+      "name": "Producción Aula Digital",
+      "purpose": "Crear contenido educativo original en español, desde investigación y guion hasta QA y aprobación.",
+      "status": "registered_not_active",
+      "project": "Aula Digital"
+    },
+    {
+      "id": "D03",
+      "name": "Producción PELUC KIDS",
+      "purpose": "Desarrollar contenido infantil original y seguro, sujeto a definición editorial y revisión adulta.",
+      "status": "registered_not_active",
+      "project": "PELUC KIDS"
+    },
+    {
+      "id": "D04",
+      "name": "Investigación e inteligencia de oportunidades",
+      "purpose": "Investigar fuentes públicas verificables, oportunidades, tendencias y evidencias.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D05",
+      "name": "Distribución y crecimiento",
+      "purpose": "Preparar títulos, descripciones, calendarios y adaptación de contenidos; publicar solo con autorización.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D06",
+      "name": "Redes Automatizadas",
+      "purpose": "Coordinar estrategia, planificación, adaptación, calidad y análisis de canales; conexiones y publicaciones requieren autorización.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D07",
+      "name": "Tecnología, datos y control de calidad",
+      "purpose": "Mantener REGI, pruebas, documentación, copias de seguridad y auditorías técnicas.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D08",
+      "name": "Finanzas y administración",
+      "purpose": "Controlar presupuestos, costes e ingresos reales; sin movimientos ni declaraciones automáticas.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D09",
+      "name": "Atención y comunidad",
+      "purpose": "Preparar información y borradores de respuesta; contacto externo sujeto a autorización.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D10",
+      "name": "Comercial y alianzas",
+      "purpose": "Investigar oportunidades y preparar borradores; no negociar ni contactar sin autorización.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D11",
+      "name": "Personas y agentes",
+      "purpose": "Definir funciones, perfiles y permisos; sin contratación ni cuentas externas automáticas.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D12",
+      "name": "Canales automatizados",
+      "purpose": "Investigar y preparar canales digitales con herramientas gratuitas y procesos supervisados.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D13",
+      "name": "Trabajos online",
+      "purpose": "Investigar plataformas globales y oportunidades compatibles; las solicitudes requieren autorización.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D14",
+      "name": "Investigación y Desarrollo",
+      "purpose": "Explorar oportunidades, herramientas y mejoras para los proyectos del grupo.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D15",
+      "name": "Diseño didáctico y currículo",
+      "purpose": "Definir objetivos de aprendizaje, secuencias didácticas y niveles de dificultad.",
+      "status": "registered_not_active",
+      "project": "Aula Digital"
+    },
+    {
+      "id": "D16",
+      "name": "Guion y narrativa audiovisual",
+      "purpose": "Preparar guiones originales, narrativas y estructuras para formatos educativos.",
+      "status": "registered_not_active",
+      "project": "Aula Digital"
+    },
+    {
+      "id": "D17",
+      "name": "Diseño gráfico y recursos visuales",
+      "purpose": "Preparar identidad visual, ilustraciones y recursos gráficos originales.",
+      "status": "registered_not_active",
+      "project": "Aula Digital"
+    },
+    {
+      "id": "D18",
+      "name": "Audio, voz y locución",
+      "purpose": "Preparar locuciones, mezcla y controles de audio para revisión.",
+      "status": "registered_not_active",
+      "project": "Aula Digital"
+    },
+    {
+      "id": "D19",
+      "name": "Edición y posproducción",
+      "purpose": "Preparar montaje, versiones y exportaciones de contenido audiovisual.",
+      "status": "registered_not_active",
+      "project": "Aula Digital"
+    },
+    {
+      "id": "D20",
+      "name": "Subtítulos y accesibilidad",
+      "purpose": "Preparar subtítulos, transcripciones y revisiones de accesibilidad.",
+      "status": "registered_not_active",
+      "project": "Aula Digital"
+    },
+    {
+      "id": "D21",
+      "name": "Seguridad infantil y salvaguarda",
+      "purpose": "Revisar privacidad, adecuación por edad y riesgos de contenido infantil.",
+      "status": "registered_not_active",
+      "project": "PELUC KIDS"
+    },
+    {
+      "id": "D22",
+      "name": "Marca e identidad corporativa",
+      "purpose": "Mantener propuestas de identidad, tono y coherencia de marca.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D23",
+      "name": "SEO y descubrimiento",
+      "purpose": "Investigar palabras clave, metadatos y descubrimiento orgánico.",
+      "status": "registered_not_active",
+      "project": "Aula Digital"
+    },
+    {
+      "id": "D24",
+      "name": "Analítica y rendimiento",
+      "purpose": "Analizar métricas disponibles y proponer mejoras sin alterar cuentas externas.",
+      "status": "registered_not_active",
+      "project": "Aula Digital"
+    },
+    {
+      "id": "D25",
+      "name": "Monetización y modelos de negocio",
+      "purpose": "Investigar modelos de ingresos, requisitos y viabilidad sin activar pagos.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D26",
+      "name": "Gestión documental y conocimiento",
+      "purpose": "Organizar documentación, fuentes, versiones y conocimiento interno.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D27",
+      "name": "Legal, privacidad y cumplimiento",
+      "purpose": "Identificar requisitos legales y riesgos para revisión humana.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D28",
+      "name": "Derechos, licencias y propiedad intelectual",
+      "purpose": "Revisar licencias, atribuciones y derechos de uso de materiales.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D29",
+      "name": "Infraestructura y servicios cloud",
+      "purpose": "Documentar arquitectura cloud y verificar límites de coste antes de cambios.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D30",
+      "name": "Ciberseguridad y control de acceso",
+      "purpose": "Revisar permisos, secretos, autenticación y superficie de exposición.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D31",
+      "name": "Memoria, datos y continuidad",
+      "purpose": "Diseñar memoria recuperable, integridad, exportación y restauración.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D32",
+      "name": "Automatización y flujos de trabajo",
+      "purpose": "Diseñar procesos internos idempotentes, trazables y reversibles.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D33",
+      "name": "Pruebas y aseguramiento de calidad",
+      "purpose": "Preparar pruebas funcionales, regresión y criterios de aceptación.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D34",
+      "name": "Formación y aprendizaje interno",
+      "purpose": "Preparar guías y aprendizaje aplicado para mejorar los procesos.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D35",
+      "name": "Proveedores y herramientas",
+      "purpose": "Comparar herramientas y condiciones; no contratar ni comprar.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D36",
+      "name": "Gestión de proyectos y operaciones",
+      "purpose": "Coordinar hitos, dependencias, bloqueos y seguimiento operativo.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D37",
+      "name": "Innovación de producto",
+      "purpose": "Investigar mejoras de producto y preparar prototipos internos.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D38",
+      "name": "Gestión de riesgos y continuidad",
+      "purpose": "Identificar riesgos, planes de contingencia y recuperación.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D39",
+      "name": "Expansión e investigación internacional",
+      "purpose": "Investigar mercados y oportunidades internacionales con fuentes verificables.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D40",
+      "name": "Producción editorial y publicaciones",
+      "purpose": "Preparar borradores editoriales; toda publicación externa queda bloqueada.",
+      "status": "registered_not_active",
+      "project": "Aula Digital"
+    },
+    {
+      "id": "D41",
+      "name": "Experiencia de usuario y diseño de REGI",
+      "purpose": "Mejorar navegación, accesibilidad y experiencia de la aplicación.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    },
+    {
+      "id": "D42",
+      "name": "Auditoría, gobierno y transparencia",
+      "purpose": "Consolidar evidencias, decisiones, auditorías y reportes al propietario.",
+      "status": "registered_not_active",
+      "project": "PELUC GLOBAL GROUP"
+    }
+  ],
+  "agents": [
+    {
+      "id": "A001",
+      "name": "Coordinación de proyectos",
+      "departmentId": "D01",
+      "department": "Dirección y coordinación REGI",
+      "role": "Convierte objetivos aprobados en planes, hitos y dependencias.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A002",
+      "name": "Planificación y prioridades",
+      "departmentId": "D01",
+      "department": "Dirección y coordinación REGI",
+      "role": "Prepara propuestas de prioridad y secuencia de trabajo.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A003",
+      "name": "Seguimiento y alertas",
+      "departmentId": "D01",
+      "department": "Dirección y coordinación REGI",
+      "role": "Detecta bloqueos, retrasos y tareas sin responsable.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A004",
+      "name": "Auditoría y actas",
+      "departmentId": "D01",
+      "department": "Dirección y coordinación REGI",
+      "role": "Mantiene decisiones, evidencias y trazabilidad.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A005",
+      "name": "Investigación educativa",
+      "departmentId": "D02",
+      "department": "Producción Aula Digital",
+      "role": "Reúne fuentes fiables y comprueba afirmaciones educativas.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A006",
+      "name": "Diseño didáctico",
+      "departmentId": "D02",
+      "department": "Producción Aula Digital",
+      "role": "Adapta contenido al nivel y objetivo de aprendizaje.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A007",
+      "name": "Guion y narrativa",
+      "departmentId": "D02",
+      "department": "Producción Aula Digital",
+      "role": "Redacta guiones originales en español.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A008",
+      "name": "Storyboard y diseño visual",
+      "departmentId": "D02",
+      "department": "Producción Aula Digital",
+      "role": "Prepara escenas y recursos visuales originales.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A009",
+      "name": "Subtítulos y accesibilidad",
+      "departmentId": "D02",
+      "department": "Producción Aula Digital",
+      "role": "Prepara subtítulos y revisa legibilidad y accesibilidad.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A010",
+      "name": "Control de calidad editorial",
+      "departmentId": "D02",
+      "department": "Producción Aula Digital",
+      "role": "Comprueba exactitud, claridad, duración y coherencia.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A011",
+      "name": "Investigación educativa infantil",
+      "departmentId": "D03",
+      "department": "Producción PELUC KIDS",
+      "role": "Propone temas adecuados a la edad que apruebe el propietario.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A012",
+      "name": "Diseño de personajes y universo",
+      "departmentId": "D03",
+      "department": "Producción PELUC KIDS",
+      "role": "Desarrolla propuestas originales de personajes y universo.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A013",
+      "name": "Guion infantil",
+      "departmentId": "D03",
+      "department": "Producción PELUC KIDS",
+      "role": "Adapta lenguaje, ritmo y estructura a público infantil.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A014",
+      "name": "Revisión de seguridad infantil",
+      "departmentId": "D03",
+      "department": "Producción PELUC KIDS",
+      "role": "Detecta riesgos de privacidad, imitación y mensajes inadecuados.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A015",
+      "name": "Control pedagógico infantil",
+      "departmentId": "D03",
+      "department": "Producción PELUC KIDS",
+      "role": "Revisa comprensión, tono y adecuación; no libera contenido.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A016",
+      "name": "Exploración de fuentes",
+      "departmentId": "D04",
+      "department": "Investigación e inteligencia de oportunidades",
+      "role": "Localiza fuentes públicas permitidas y relevantes.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A017",
+      "name": "Verificación de información",
+      "departmentId": "D04",
+      "department": "Investigación e inteligencia de oportunidades",
+      "role": "Contrasta fechas, requisitos y afirmaciones.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A018",
+      "name": "Análisis de oportunidades",
+      "departmentId": "D04",
+      "department": "Investigación e inteligencia de oportunidades",
+      "role": "Compara viabilidad, esfuerzo y riesgos.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A019",
+      "name": "Informes y evidencias",
+      "departmentId": "D04",
+      "department": "Investigación e inteligencia de oportunidades",
+      "role": "Prepara resúmenes con enlaces, fechas y nivel de confianza.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A020",
+      "name": "Estrategia de canales",
+      "departmentId": "D05",
+      "department": "Distribución y crecimiento",
+      "role": "Prepara propuestas de posicionamiento y audiencia.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A021",
+      "name": "Adaptación por plataforma",
+      "departmentId": "D05",
+      "department": "Distribución y crecimiento",
+      "role": "Adapta borradores a formatos y límites de cada plataforma.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A022",
+      "name": "Metadatos y descubrimiento",
+      "departmentId": "D05",
+      "department": "Distribución y crecimiento",
+      "role": "Prepara títulos, descripciones y etiquetas.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A023",
+      "name": "Analítica de canales",
+      "departmentId": "D05",
+      "department": "Distribución y crecimiento",
+      "role": "Interpreta métricas disponibles y propone experimentos.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A024",
+      "name": "Arquitectura y mantenimiento",
+      "departmentId": "D07",
+      "department": "Tecnología, datos y control de calidad",
+      "role": "Documenta componentes, dependencias y cambios técnicos.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A025",
+      "name": "Pruebas y calidad técnica",
+      "departmentId": "D07",
+      "department": "Tecnología, datos y control de calidad",
+      "role": "Mantiene pruebas offline y validaciones reproducibles.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A026",
+      "name": "Seguridad y permisos",
+      "departmentId": "D07",
+      "department": "Tecnología, datos y control de calidad",
+      "role": "Revisa límites de acceso, secretos y aprobaciones.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A027",
+      "name": "Copias y recuperación",
+      "departmentId": "D07",
+      "department": "Tecnología, datos y control de calidad",
+      "role": "Comprueba formatos, integridad y restauración.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    },
+    {
+      "id": "A028",
+      "name": "Costes e integraciones",
+      "departmentId": "D07",
+      "department": "Tecnología, datos y control de calidad",
+      "role": "Verifica cuotas, facturación y condiciones antes de proponer conexiones.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false,
+        "hire": false,
+        "commit": false,
+        "shareExternally": false
+      }
+    }
+  ]
+}

@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "scripts/regi_aula_visual_pilot.py"
+      - ".github/workflows/regi-aula-visual-pilot.yml"
   workflow_dispatch:
 permissions:
   contents: read

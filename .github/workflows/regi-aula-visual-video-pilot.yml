@@ -1,0 +1,64 @@
+name: REGI - Aula Digital Animated Visual Pilot
+on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/regi_aula_visual_video_pilot.py"
+      - ".github/workflows/regi-aula-visual-video-pilot.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: regi-aula-visual-video-pilot
+  cancel-in-progress: false
+jobs:
+  render-animated-drafts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg and eSpeak NG
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg espeak-ng
+      - name: Install Pillow
+        run: python -m pip install --disable-pip-version-check Pillow
+      - name: Render animated Spanish voice drafts
+        run: python scripts/regi_aula_visual_video_pilot.py
+      - name: Verify video, audio, duration and closed publication gates
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          from pathlib import Path
+          out=Path("output/aula-visual-video-pilot")
+          m=json.loads((out/"manifest.json").read_text(encoding="utf-8"))
+          assert m["publishing_authorized"] is False and m["external_actions"] is False
+          assert len(m["items"]) == 4
+          for item in m["items"]:
+              p=out/item["file"]
+              assert p.is_file() and p.stat().st_size > 20000
+              probe=json.loads(subprocess.run(["ffprobe","-v","error","-show_entries","stream=codec_type,width,height","-show_entries","format=duration","-of","json",str(p)],check=True,capture_output=True,text=True).stdout)
+              streams=probe["streams"]
+              assert any(s.get("codec_type")=="video" and s.get("width")==720 and s.get("height")==1280 for s in streams)
+              assert any(s.get("codec_type")=="audio" for s in streams)
+              duration=float(probe["format"]["duration"])
+              assert 12 <= duration <= 45, (item["id"],duration)
+              peak=subprocess.run(["ffmpeg","-hide_banner","-i",str(p),"-vn","-af","astats=metadata=0:reset=0","-f","null","-"],capture_output=True,text=True)
+              import re
+              vals=re.findall(r"Peak level dB:\\s*(-?(?:\\d+(?:\\.\\d+)?|inf))",peak.stderr)
+              assert vals and vals[-1] != "-inf"
+              assert float(vals[-1]) <= -1.0, (item["id"],vals[-1])
+          print("PASS: 4 animated 720x1280 videos; audio peaks <= -1 dBFS; publication disabled.")
+          PY
+      - name: Upload animated pilot drafts
+        uses: actions/upload-artifact@v4
+        with:
+          name: regi-aula-digital-animated-visual-pilot
+          path: output/aula-visual-video-pilot/
+          retention-days: 14

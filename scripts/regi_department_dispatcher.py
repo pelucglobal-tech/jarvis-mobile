@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""REGI 42-department dispatcher: daily audit and honest automation status report.
+
+This script performs a read-only audit. It does not call an LLM, external API,
+write to GitHub, activate agents, publish, contact people, or spend money.
+"""
+from __future__ import annotations
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+CATALOG = ROOT / "preview/v0835/regi-org-catalog-v1.json"
+REGISTRY = ROOT / "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json"
+OUT = ROOT / "output"
+VALID_MODES = {
+    "scheduled_audit", "existing_pipeline", "manual_review",
+    "blocked_owner_decision", "blocked_owner_approval",
+    "integration_pending", "blocked_integration"
+}
+
+def load_json(path: Path):
+    with path.open(encoding="utf-8") as handle:
+        return json.load(handle)
+
+def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, out_dir: Path = OUT):
+    catalog = load_json(catalog_path)
+    registry = load_json(registry_path)
+    departments = catalog.get("departments")
+    entries = registry.get("departments")
+    if catalog.get("schemaVersion") != 1 or not isinstance(departments, list) or len(departments) != 42:
+        raise ValueError("department_catalog_invalid")
+    if registry.get("schemaVersion") != 1 or not isinstance(entries, list) or len(entries) != 42:
+        raise ValueError("department_automation_registry_invalid")
+    ids = [row.get("id") for row in departments]
+    entry_ids = [row.get("id") for row in entries]
+    if len(set(ids)) != 42 or set(ids) != set(entry_ids):
+        raise ValueError("department_registry_ids_mismatch")
+    names = [str(row.get("name", "")).strip().casefold() for row in departments]
+    if any(not name for name in names) or len(set(names)) != 42:
+        raise ValueError("department_names_invalid")
+    rules = catalog.get("rules", {})
+    if rules.get("initialBudgetEUR") != 0 or rules.get("ownerFinalDecision") is not True:
+        raise ValueError("owner_or_budget_policy_invalid")
+    defaults = rules.get("defaultPermissions", {})
+    if not defaults or any(value is not False for value in defaults.values()):
+        raise ValueError("default_permissions_not_locked")
+    agent_rows = catalog.get("agents", [])
+    if not isinstance(agent_rows, list) or any(row.get("status") != "registered_not_active" for row in agent_rows):
+        raise ValueError("agent_activation_policy_invalid")
+    if any(any(value is not False for value in row.get("permissions", {}).values()) for row in agent_rows):
+        raise ValueError("agent_permissions_not_locked")
+
+    by_id = {row["id"]: row for row in entries}
+    report_rows = []
+    counts = {mode: 0 for mode in sorted(VALID_MODES)}
+    for department in sorted(departments, key=lambda row: row["id"]):
+        item = by_id[department["id"]]
+        mode = item.get("automationMode")
+        if mode not in VALID_MODES:
+            raise ValueError("automation_mode_invalid:" + str(department["id"]))
+        if not all(isinstance(item.get(key), str) and item[key].strip() for key in ("trigger", "handler", "scope")):
+            raise ValueError("automation_entry_incomplete:" + str(department["id"]))
+        counts[mode] += 1
+        report_rows.append({
+            "id": department["id"], "name": department["name"],
+            "automation_mode": mode, "trigger": item["trigger"],
+            "handler": item["handler"], "scope": item["scope"],
+            "agent_activation": "not_active",
+            "external_actions": "blocked",
+        })
+    generated = datetime.now(timezone.utc).isoformat()
+    report = {
+        "worker": "REGI_42_DEPARTMENT_DISPATCHER",
+        "generated_at_utc": generated,
+        "mode": "read_only_audit_no_ai_no_secrets_no_external_actions",
+        "departments_checked": len(report_rows),
+        "agent_profiles_checked": len(agent_rows),
+        "automation_modes": counts,
+        "owner_gates": {
+            "spending": "blocked",
+            "publishing": "blocked_until_specific_owner_approval",
+            "external_contact": "blocked",
+            "account_creation_and_job_applications": "blocked",
+            "agent_activation": "separate_explicit_permission_required"
+        },
+        "departments": report_rows
+    }
+    out_dir.mkdir(parents=True, exist_ok=True)
+    (out_dir / "regi-department-automation-report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    lines = [
+        "# REGI — Informe diario de automatización departamental", "",
+        f"- Fecha UTC: {generated}",
+        "- Modo: auditoría de solo lectura; sin IA, secretos, gastos ni acciones externas.",
+        f"- Departamentos verificados: {len(report_rows)}/42",
+        f"- Perfiles de agente verificados: {len(agent_rows)}; todos inactivos y sin permisos.",
+        "",
+        "## Estado por tipo de automatización", ""
+    ]
+    for mode, count in counts.items():
+        lines.append(f"- {mode}: {count}")
+    lines += ["", "## Departamentos", ""]
+    for row in report_rows:
+        lines += [
+            f"### {row['id']} — {row['name']}",
+            f"- Modo: {row['automation_mode']}",
+            f"- Disparador: {row['trigger']}",
+            f"- Proceso: {row['handler']}",
+            f"- Alcance: {row['scope']}",
+            "- Agente autónomo: no activado.",
+            ""
+        ]
+    lines += [
+        "## Límites y lectura correcta", "",
+        "- Un disparador o una auditoría no equivale a un agente de IA trabajando.",
+        "- Los pipelines existentes son parciales y solo hacen las operaciones descritas.",
+        "- Los procesos manuales, bloqueados o pendientes de integración no se ejecutan.",
+        "- No se ha habilitado ningún gasto, publicación, contacto o contratación.",
+        "- Los informes de GitHub Actions son artefactos temporales; no son memoria sincronizada multi-dispositivo.",
+        ""
+    ]
+    (out_dir / "regi-department-automation-report.md").write_text("\n".join(lines), encoding="utf-8")
+    return report
+
+if __name__ == "__main__":
+    report = build_report()
+    print(f"REGI department dispatcher: {report['departments_checked']}/42 departments checked")
+    print(f"Agent profiles checked: {report['agent_profiles_checked']} (all inactive)")
+    print("Mode counts: " + json.dumps(report["automation_modes"], sort_keys=True))

@@ -46,24 +46,24 @@ test("sync requires owner authentication", async () => {
 
 test("owner can read shared snapshot", async () => {
   const res = await worker.fetch(request(), env(stateDb({
-    revision: 3, data_json: JSON.stringify({ tasks: [{ id: "T-1" }] }), updated_at: "2026-12-13T00:00:00Z"
+    revision: 3, data_json: JSON.stringify({ schemaVersion: 1, categories: { tasks: [{ id: "T-1" }] } }), updated_at: "2026-12-13T00:00:00Z"
   })));
   const body = await res.json();
   assert.equal(res.status, 200);
   assert.equal(body.revision, 3);
-  assert.equal(body.data.tasks[0].id, "T-1");
+  assert.equal(body.data.categories.tasks[0].id, "T-1");
 });
 
 test("owner can write snapshot with expected revision", async () => {
   const db = stateDb();
-  const res = await worker.fetch(request("PUT", { expectedRevision: 0, data: { tasks: [] } }), env(db));
+  const res = await worker.fetch(request("PUT", { expectedRevision: 0, data: { schemaVersion: 1, categories: { tasks: [] } } }), env(db));
   const body = await res.json();
   assert.equal(res.status, 200);
   assert.equal(body.revision, 1);
 });
 
 test("stale revision is rejected", async () => {
-  const res = await worker.fetch(request("PUT", { expectedRevision: 7, data: { tasks: [] } }), env(stateDb()));
+  const res = await worker.fetch(request("PUT", { expectedRevision: 7, data: { schemaVersion: 1, categories: { tasks: [] } } }), env(stateDb()));
   assert.equal(res.status, 409);
   assert.equal((await res.json()).error, "sync_revision_conflict");
 });
@@ -101,7 +101,7 @@ test("oversized sync body is rejected even without Content-Length", async () => 
 test("stored sync state with sensitive fields is rejected on read", async () => {
   const res = await worker.fetch(request(), env(stateDb({
     revision: 1,
-    data_json: JSON.stringify({ tasks: [{ secret: "must-not-leak" }] }),
+    data_json: JSON.stringify({ schemaVersion: 1, categories: { tasks: [{ secret: "must-not-leak" }] } }),
     updated_at: "2026-12-13T00:00:00Z"
   })));
   assert.equal(res.status, 500);
@@ -110,7 +110,7 @@ test("stored sync state with sensitive fields is rejected on read", async () => 
 
 test("stored sync state with invalid revision is rejected on read", async () => {
   const res = await worker.fetch(request(), env(stateDb({
-    revision: -1, data_json: JSON.stringify({ tasks: [] }), updated_at: "2026-12-13T00:00:00Z"
+    revision: -1, data_json: JSON.stringify({ schemaVersion: 1, categories: { tasks: [] } }), updated_at: "2026-12-13T00:00:00Z"
   })));
   assert.equal(res.status, 500);
   assert.equal((await res.json()).error, "sync_state_corrupt");
@@ -150,7 +150,7 @@ test("temporary owner session can read D1 state", async () => {
     headers: { Authorization: "Bearer " + accessToken }
   });
   const res = await worker.fetch(read, env(stateDb({
-    revision: 4, data_json: JSON.stringify({ tasks: [] }), updated_at: "2026-12-14T00:00:00Z"
+    revision: 4, data_json: JSON.stringify({ schemaVersion: 1, categories: { tasks: [] } }), updated_at: "2026-12-14T00:00:00Z"
   })));
   const body = await res.json();
   assert.equal(res.status, 200);
@@ -206,4 +206,27 @@ test("empty D1 bootstrap row is exposed as a valid empty versioned snapshot", as
   const body = await res.json();
   assert.equal(res.status, 200);
   assert.deepEqual(body.data, { schemaVersion: 1, categories: {} });
+});
+
+test("write rejects legacy unversioned snapshots", async () => {
+  const res = await worker.fetch(request("PUT", { expectedRevision: 0, data: { tasks: [] } }), env(stateDb()));
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "invalid_sync_snapshot");
+});
+
+test("write rejects unknown categories", async () => {
+  const res = await worker.fetch(request("PUT", {
+    expectedRevision: 0, data: { schemaVersion: 1, categories: { privateNotes: [] } }
+  }), env(stateDb()));
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "invalid_sync_snapshot");
+});
+
+test("read rejects malformed versioned snapshot", async () => {
+  const res = await worker.fetch(request(), env(stateDb({
+    revision: 1, data_json: JSON.stringify({ schemaVersion: 2, categories: {} }),
+    updated_at: "2026-12-14T00:00:00Z"
+  })));
+  assert.equal(res.status, 500);
+  assert.equal((await res.json()).error, "sync_state_invalid");
 });

@@ -121,6 +121,20 @@ async function authorized(request, env) {
 
 
 const MAX_SYNC_BYTES = 200 * 1024;
+const SYNC_CATEGORIES = new Set([
+  "tasks", "departments", "agents", "agentProposals", "memory",
+  "decisions", "ideas", "activity", "objectives", "knowledge",
+  "subtaskReviews", "durableJobs", "productionGate", "productionPipeline"
+]);
+
+function isValidSyncSnapshot(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)
+      || value.schemaVersion !== 1
+      || !value.categories || typeof value.categories !== "object"
+      || Array.isArray(value.categories)) return false;
+  if (Object.keys(value).some(key => key !== "schemaVersion" && key !== "categories")) return false;
+  return Object.keys(value.categories).every(key => SYNC_CATEGORIES.has(key));
+}
 
 function containsSensitiveField(value, depth = 0) {
   if (depth > 12) return true;
@@ -167,8 +181,7 @@ async function handleSync(request, env, origin) {
         && Object.keys(data).length === 0) {
       data = { schemaVersion: 1, categories: {} };
     }
-    if (!data || typeof data !== "object" || Array.isArray(data)
-        || containsSensitiveField(data)) {
+    if (!isValidSyncSnapshot(data) || containsSensitiveField(data)) {
       return json({ ok: false, error: "sync_state_invalid" }, 500, origin);
     }
     return json({ ok: true, revision: row.revision, updatedAt: row.updated_at, data }, 200, origin);
@@ -198,6 +211,13 @@ async function handleSync(request, env, origin) {
       ok: false,
       error: "sensitive_fields_blocked",
       message: "No se sincronizan contraseñas, tokens, claves ni credenciales."
+    }, 400, origin);
+  }
+  if (!isValidSyncSnapshot(body.data)) {
+    return json({
+      ok: false,
+      error: "invalid_sync_snapshot",
+      message: "La copia debe usar schemaVersion 1 y categorías admitidas por REGI."
     }, 400, origin);
   }
   const serialized = JSON.stringify(body.data);

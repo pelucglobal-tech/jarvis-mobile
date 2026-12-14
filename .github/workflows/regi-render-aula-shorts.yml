@@ -11,15 +11,15 @@ on:
       - "scripts/render_regi_shorts.py"
       - "scripts/regi_espeak_tts.py"
       - "scripts/qa_regi_shorts.py"
+      - "scripts/render_regi_shorts_batch02.py"
+      - "scripts/render_regi_shorts_batch03.py"
+      - "scripts/render_regi_shorts_batch04.py"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13.json"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13.md"
-      - "scripts/render_regi_shorts_batch02.py"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.json"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.md"
-      - "scripts/render_regi_shorts_batch03.py"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13-03.json"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13-03.md"
-      - "scripts/render_regi_shorts_batch04.py"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-14-04.json"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-14-04.md"
       - ".github/workflows/regi-render-aula-shorts.yml"
@@ -33,9 +33,25 @@ concurrency:
 
 jobs:
   render:
-    name: Render narrated vertical drafts for owner review
+    name: Render batch ${{ matrix.batch }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - batch: "01"
+            script: scripts/render_regi_shorts.py
+            output_dir: output/shorts
+          - batch: "02"
+            script: scripts/render_regi_shorts_batch02.py
+            output_dir: output/shorts-batch-02
+          - batch: "03"
+            script: scripts/render_regi_shorts_batch03.py
+            output_dir: output/shorts-batch-03
+          - batch: "04"
+            script: scripts/render_regi_shorts_batch04.py
+            output_dir: output/shorts-batch-04
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -49,23 +65,60 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg espeak-ng
-      - name: Verify FFmpeg
-        run: ffmpeg -version
-      - name: Verify Spanish synthetic voice
+      - name: Verify FFmpeg and Spanish synthetic voice
         run: |
+          ffmpeg -version
           espeak-ng -v es -s 165 -w /tmp/regi-voice-check.wav "Prueba de voz en español."
           test -s /tmp/regi-voice-check.wav
-      - name: Render Shorts batch
-        run: python scripts/render_regi_shorts.py
-      - name: Render Shorts batch 02
-        run: python scripts/render_regi_shorts_batch02.py
-      - name: Render Shorts batch 03
-        run: python scripts/render_regi_shorts_batch03.py
-      - name: Render Shorts batch 04
-        run: python scripts/render_regi_shorts_batch04.py
+      - name: Render selected batch
+        run: python "${{ matrix.script }}"
+      - name: Upload batch for final QA
+        uses: actions/upload-artifact@v4
+        with:
+          name: regi-shorts-batch-${{ matrix.batch }}
+          path: ${{ matrix.output_dir }}/
+          retention-days: 7
+          if-no-files-found: error
+
+  qa-and-package:
+    name: Verify and package all 16 Shorts
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install FFmpeg for media inspection
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+      - name: Download batch 01
+        uses: actions/download-artifact@v4
+        with:
+          name: regi-shorts-batch-01
+          path: output/shorts
+      - name: Download batch 02
+        uses: actions/download-artifact@v4
+        with:
+          name: regi-shorts-batch-02
+          path: output/shorts-batch-02
+      - name: Download batch 03
+        uses: actions/download-artifact@v4
+        with:
+          name: regi-shorts-batch-03
+          path: output/shorts-batch-03
+      - name: Download batch 04
+        uses: actions/download-artifact@v4
+        with:
+          name: regi-shorts-batch-04
+          path: output/shorts-batch-04
       - name: Verify all rendered Shorts before packaging
         run: python scripts/qa_regi_shorts.py
-      - name: Upload review package
+      - name: Upload owner-review package
         uses: actions/upload-artifact@v4
         with:
           name: regi-aula-digital-shorts-drafts-${{ github.run_id }}

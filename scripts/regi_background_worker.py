@@ -12,6 +12,9 @@ BATCH = ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-13.json"
 ADDITIONAL_BATCHES = [
     ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.json",
     ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-13-03.json",
+    ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-14-04.json",
+    ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.json",
+    ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-14-06.json",
 ]
 RESEARCH = ROOT / "output/safe-source-research.json"
 OUT = ROOT / "output"
@@ -35,6 +38,8 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
     for batch in batches:
         if batch.get("policy") != "planning_only_owner_review_required":
             raise ValueError("Batch policy must require owner review")
+        if batch.get("publishing_authorized") is not False or batch.get("external_actions") is not False:
+            raise ValueError("Batch-level external-action gate must remain closed")
         items = batch.get("items")
         if not isinstance(items, list) or not items:
             raise ValueError("Batch must contain at least one item")

@@ -18,6 +18,8 @@ class BackgroundWorkerTests(unittest.TestCase):
         self.payload = {
             "batchId": "TEST",
             "policy": "planning_only_owner_review_required",
+            "publishing_authorized": False,
+            "external_actions": False,
             "items": [{
                 "id": "TEST-01", "title": "Short test", "durationSeconds": 20,
                 "stage": "script", "source": "source.md",
@@ -35,6 +37,12 @@ class BackgroundWorkerTests(unittest.TestCase):
         self.assertEqual(report["summary"]["videos_rendered"], 0)
         self.assertTrue((self.out / "regi-background-worker.md").is_file())
         self.assertTrue((self.out / "regi-background-worker.json").is_file())
+
+    def test_rejects_batch_level_publish_authorization(self):
+        self.payload["publishing_authorized"] = True
+        self.batch.write_text(json.dumps(self.payload), encoding="utf-8")
+        with self.assertRaises(ValueError):
+            build_report(self.batch, self.research, self.out, self.root)
 
     def test_rejects_publish_authorization(self):
         self.payload["items"][0]["publish_authorized"] = True

@@ -1,0 +1,96 @@
+(function (root) {
+  "use strict";
+  function start() {
+    const status = document.getElementById("regiCloudSyncLiveStatus");
+    const tokenInput = document.getElementById("regiCloudSyncOwnerToken");
+    const loginButton = document.getElementById("regiCloudSyncLogin");
+    const refreshButton = document.getElementById("regiCloudSyncRefresh");
+    const uploadButton = document.getElementById("regiCloudSyncUpload");
+    const downloadOutput = document.getElementById("regiCloudSyncCloudData");
+    const revisionLabel = document.getElementById("regiCloudSyncRevision");
+    if (!status || !tokenInput || !loginButton || !root.REGI_CLOUD_SYNC || !root.REGI_CLOUD_SYNC_WORKFLOW) return;
+
+    const client = root.REGI_CLOUD_SYNC.createCloudSyncClient();
+    const workflow = root.REGI_CLOUD_SYNC_WORKFLOW.createSyncWorkflow({
+      client,
+      snapshotBuilder: root.REGI_CLOUD_SYNC_SNAPSHOT
+    });
+    let session = null;
+    let expiresAt = 0;
+    let revision = null;
+    let cloudSnapshot = null;
+
+    function setStatus(message) { status.textContent = message; }
+    function activeToken() {
+      if (!session || Date.now() >= expiresAt) {
+        session = null;
+        expiresAt = 0;
+        throw new Error("La sesión ha caducado. Inicia sesión de nuevo.");
+      }
+      return session;
+    }
+    function selectedCategories() {
+      return Array.from(document.querySelectorAll(".regi-sync-category:checked")).map(el => el.value);
+    }
+    async function refresh() {
+      const current = activeToken();
+      const result = await workflow.download(current);
+      revision = result.revision;
+      cloudSnapshot = result.data;
+      if (revisionLabel) revisionLabel.textContent = "Revisión en la nube: " + revision + " · " + (result.updatedAt || "sin fecha");
+      if (downloadOutput) downloadOutput.textContent = JSON.stringify(cloudSnapshot, null, 2);
+      setStatus("Conexión verificada. La nube contiene la revisión " + revision + ". Los datos descargados se muestran para revisión y no se aplican al dispositivo.");
+      return result;
+    }
+
+    loginButton.addEventListener("click", async function () {
+      const ownerToken = tokenInput.value;
+      tokenInput.value = "";
+      if (ownerToken.length < 32) { setStatus("Introduce la clave privada del propietario (mínimo 32 caracteres)."); return; }
+      loginButton.disabled = true;
+      setStatus("Validando acceso y creando sesión temporal…");
+      try {
+        const created = await client.createSession(ownerToken);
+        session = created.accessToken;
+        expiresAt = Date.now() + created.expiresIn * 1000;
+        await refresh();
+        setStatus("Sesión privada activa durante un máximo de 15 minutos. La clave permanente no se ha guardado.");
+      } catch (error) {
+        session = null;
+        expiresAt = 0;
+        setStatus("No se pudo iniciar sesión: " + String(error.message || error));
+      } finally {
+        tokenInput.value = "";
+        loginButton.disabled = false;
+      }
+    });
+
+    if (refreshButton) refreshButton.addEventListener("click", async function () {
+      try { refreshButton.disabled = true; await refresh(); }
+      catch (error) { setStatus("No se pudo leer la nube: " + String(error.message || error)); }
+      finally { refreshButton.disabled = false; }
+    });
+
+    if (uploadButton) uploadButton.addEventListener("click", async function () {
+      try {
+        uploadButton.disabled = true;
+        const current = activeToken();
+        const latest = await workflow.download(current);
+        revision = latest.revision;
+        const selected = selectedCategories();
+        if (!selected.length) throw new Error("Selecciona al menos una categoría antes de subir.");
+        const result = await workflow.upload(localStorage, current, revision, selected);
+        revision = result.revision;
+        if (revisionLabel) revisionLabel.textContent = "Revisión en la nube: " + revision + " · " + (result.updatedAt || "actualizada");
+        setStatus("Copia enviada correctamente. Revisión " + revision + ". Solo se incluyeron las categorías seleccionadas.");
+        await refresh();
+      } catch (error) {
+        setStatus("No se pudo subir la copia: " + String(error.message || error));
+      } finally { uploadButton.disabled = false; }
+    });
+  }
+  if (root.document) {
+    if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", start, { once: true });
+    else start();
+  }
+})(typeof globalThis !== "undefined" ? globalThis : this);

@@ -42,5 +42,7 @@
       "publish_authorized": false,
       "external_actions": false
     }
-  ]
+  ],
+  "publishing_authorized": false,
+  "external_actions": false
 }

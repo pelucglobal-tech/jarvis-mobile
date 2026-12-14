@@ -1,0 +1,308 @@
+{
+  "schemaVersion": 1,
+  "createdAt": "2026-12-14",
+  "purpose": "Mapa verificable de automatización por departamento. La ejecución real solo se declara donde existe un workflow o script comprobado.",
+  "defaultPolicy": {
+    "ownerFinalDecision": true,
+    "initialBudgetEUR": 0,
+    "externalActions": "blocked_without_specific_owner_approval",
+    "agentExecution": "inactive_until_separately_activated",
+    "noPaidServices": true
+  },
+  "departments": [
+    {
+      "id": "D01",
+      "automationMode": "scheduled_audit",
+      "trigger": "daily",
+      "handler": "department_health_report",
+      "scope": "Control diario de catálogo, bloqueos y coordinación; no asigna permisos."
+    },
+    {
+      "id": "D02",
+      "automationMode": "existing_pipeline",
+      "trigger": "weekly Monday 08:35 UTC",
+      "handler": "aula_shorts_render",
+      "scope": "Render de borradores Aula Digital y QA; no publica."
+    },
+    {
+      "id": "D03",
+      "automationMode": "blocked_owner_decision",
+      "trigger": "before any production",
+      "handler": "owner_defines_audience_and_concept",
+      "scope": "Requiere que el propietario defina público objetivo, concepto y criterios infantiles."
+    },
+    {
+      "id": "D04",
+      "automationMode": "existing_pipeline",
+      "trigger": "every 6 hours",
+      "handler": "safe_public_source_research",
+      "scope": "Consulta lista permitida de fuentes públicas; no usa IA ni inicia sesión."
+    },
+    {
+      "id": "D05",
+      "automationMode": "manual_review",
+      "trigger": "on demand",
+      "handler": "draft_metadata_for_review",
+      "scope": "Puede preparar metadatos cuando exista un borrador; revisión humana."
+    },
+    {
+      "id": "D06",
+      "automationMode": "blocked_owner_approval",
+      "trigger": "before external account or post",
+      "handler": "external_publication_gate",
+      "scope": "Conexión y publicación permanecen bloqueadas sin autorización específica."
+    },
+    {
+      "id": "D07",
+      "automationMode": "existing_pipeline",
+      "trigger": "on relevant push / manual",
+      "handler": "job_engine_qa",
+      "scope": "Pruebas técnicas y de sincronización existentes."
+    },
+    {
+      "id": "D08",
+      "automationMode": "manual_review",
+      "trigger": "on demand",
+      "handler": "internal_cost_review",
+      "scope": "Solo informes internos; sin acceso bancario ni movimientos."
+    },
+    {
+      "id": "D09",
+      "automationMode": "integration_pending",
+      "trigger": "after approved read-only integration",
+      "handler": "draft_community_responses",
+      "scope": "No hay integración backend autorizada para responder a usuarios."
+    },
+    {
+      "id": "D10",
+      "automationMode": "manual_review",
+      "trigger": "on demand",
+      "handler": "opportunity_brief",
+      "scope": "Investiga y prepara borradores; no contacta ni negocia."
+    },
+    {
+      "id": "D11",
+      "automationMode": "scheduled_audit",
+      "trigger": "daily",
+      "handler": "agent_roster_policy_audit",
+      "scope": "Valida perfiles, permisos y estado inactivo por defecto."
+    },
+    {
+      "id": "D12",
+      "automationMode": "manual_review",
+      "trigger": "on demand",
+      "handler": "channel_workflow_design",
+      "scope": "Diseña procesos y propuestas; no crea cuentas ni publica."
+    },
+    {
+      "id": "D13",
+      "automationMode": "existing_pipeline",
+      "trigger": "every 6 hours",
+      "handler": "safe_public_source_research",
+      "scope": "Monitoriza fuentes públicas de oportunidades; no postula ni crea cuentas."
+    },
+    {
+      "id": "D14",
+      "automationMode": "manual_review",
+      "trigger": "on demand",
+      "handler": "research_digest",
+      "scope": "Prepara propuestas de mejora a partir de fuentes revisadas."
+    },
+    {
+      "id": "D15",
+      "automationMode": "manual_review",
+      "trigger": "per content batch",
+      "handler": "learning_objective_review",
+      "scope": "Revisión de objetivos didácticos y nivel educativo."
+    },
+    {
+      "id": "D16",
+      "automationMode": "existing_pipeline",
+      "trigger": "weekly / content batch",
+      "handler": "script_preparation",
+      "scope": "Guiones preparados dentro de los lotes de Aula Digital."
+    },
+    {
+      "id": "D17",
+      "automationMode": "existing_pipeline",
+      "trigger": "weekly / content batch",
+      "handler": "visual_asset_render",
+      "scope": "Recursos visuales del render local; licencias pendientes de verificación por lote."
+    },
+    {
+      "id": "D18",
+      "automationMode": "existing_pipeline",
+      "trigger": "weekly / content batch",
+      "handler": "spanish_synthetic_voice",
+      "scope": "Voz sintética local eSpeak NG en borradores."
+    },
+    {
+      "id": "D19",
+      "automationMode": "existing_pipeline",
+      "trigger": "weekly / content batch",
+      "handler": "ffmpeg_video_render",
+      "scope": "Render de vídeos de prueba; no publicación."
+    },
+    {
+      "id": "D20",
+      "automationMode": "existing_pipeline",
+      "trigger": "weekly / content batch",
+      "handler": "subtitle_and_render_qa",
+      "scope": "Subtítulos y controles técnicos del lote."
+    },
+    {
+      "id": "D21",
+      "automationMode": "blocked_owner_decision",
+      "trigger": "before any child content",
+      "handler": "adult_safety_review",
+      "scope": "Requiere edad objetivo y concepto aprobados; revisión adulta obligatoria."
+    },
+    {
+      "id": "D22",
+      "automationMode": "manual_review",
+      "trigger": "per brand change",
+      "handler": "brand_consistency_review",
+      "scope": "Propuestas de identidad sujetas a aprobación."
+    },
+    {
+      "id": "D23",
+      "automationMode": "manual_review",
+      "trigger": "per content batch",
+      "handler": "seo_metadata_draft",
+      "scope": "Metadatos propuestos; no cambios en plataformas."
+    },
+    {
+      "id": "D24",
+      "automationMode": "integration_pending",
+      "trigger": "after read-only analytics integration",
+      "handler": "channel_metrics_analysis",
+      "scope": "Sin métricas conectadas; no inventar resultados."
+    },
+    {
+      "id": "D25",
+      "automationMode": "manual_review",
+      "trigger": "monthly / on demand",
+      "handler": "monetization_research",
+      "scope": "Investiga modelos y requisitos; sin activar monetización."
+    },
+    {
+      "id": "D26",
+      "automationMode": "scheduled_audit",
+      "trigger": "daily",
+      "handler": "documentation_integrity_check",
+      "scope": "Comprueba catálogo y estructura documental."
+    },
+    {
+      "id": "D27",
+      "automationMode": "manual_review",
+      "trigger": "before new market or activity",
+      "handler": "compliance_checklist",
+      "scope": "Lista de comprobación; no sustituye asesoramiento legal."
+    },
+    {
+      "id": "D28",
+      "automationMode": "manual_review",
+      "trigger": "per asset batch",
+      "handler": "license_evidence_check",
+      "scope": "Exige evidencias de derechos y licencias antes de liberar contenido."
+    },
+    {
+      "id": "D29",
+      "automationMode": "integration_pending",
+      "trigger": "after cost and binding verification",
+      "handler": "cloud_health_check",
+      "scope": "No activa nuevos recursos cloud ni servicios facturables."
+    },
+    {
+      "id": "D30",
+      "automationMode": "existing_pipeline",
+      "trigger": "on relevant push / manual",
+      "handler": "security_static_tests",
+      "scope": "Ejecuta pruebas estáticas existentes; auditoría integral pendiente."
+    },
+    {
+      "id": "D31",
+      "automationMode": "blocked_integration",
+      "trigger": "after D1 and backup validation",
+      "handler": "memory_sync_recovery",
+      "scope": "D1 y sincronización multi-dispositivo no verificadas; no se habilita."
+    },
+    {
+      "id": "D32",
+      "automationMode": "scheduled_audit",
+      "trigger": "daily",
+      "handler": "workflow_registry_audit",
+      "scope": "Comprueba que los disparadores y procesos declarados existen."
+    },
+    {
+      "id": "D33",
+      "automationMode": "existing_pipeline",
+      "trigger": "on relevant push / manual",
+      "handler": "quality_test_suite",
+      "scope": "Pruebas automáticas existentes."
+    },
+    {
+      "id": "D34",
+      "automationMode": "manual_review",
+      "trigger": "on demand",
+      "handler": "internal_training_digest",
+      "scope": "Resume material formativo; no certifica competencias."
+    },
+    {
+      "id": "D35",
+      "automationMode": "manual_review",
+      "trigger": "before tool adoption",
+      "handler": "free_tier_and_cost_review",
+      "scope": "Compara herramientas; no contrata ni introduce servicios de pago."
+    },
+    {
+      "id": "D36",
+      "automationMode": "scheduled_audit",
+      "trigger": "daily",
+      "handler": "project_status_digest",
+      "scope": "Resume hitos y bloqueos disponibles en el repositorio."
+    },
+    {
+      "id": "D37",
+      "automationMode": "manual_review",
+      "trigger": "on demand",
+      "handler": "product_improvement_proposal",
+      "scope": "Prepara propuestas; no despliega a producción."
+    },
+    {
+      "id": "D38",
+      "automationMode": "scheduled_audit",
+      "trigger": "daily",
+      "handler": "risk_and_blocker_audit",
+      "scope": "Detecta riesgos declarados, dependencias y controles ausentes."
+    },
+    {
+      "id": "D39",
+      "automationMode": "existing_pipeline",
+      "trigger": "every 6 hours",
+      "handler": "safe_public_source_research",
+      "scope": "Investigación pública limitada a fuentes permitidas; cobertura internacional por ampliar."
+    },
+    {
+      "id": "D40",
+      "automationMode": "existing_pipeline",
+      "trigger": "weekly / content batch",
+      "handler": "editorial_draft_pipeline",
+      "scope": "Prepara piezas editoriales de Aula Digital; publicación bloqueada."
+    },
+    {
+      "id": "D41",
+      "automationMode": "manual_review",
+      "trigger": "per UI release",
+      "handler": "ux_accessibility_check",
+      "scope": "Revisión de navegación y accesibilidad; necesita prueba en dispositivos."
+    },
+    {
+      "id": "D42",
+      "automationMode": "scheduled_audit",
+      "trigger": "daily",
+      "handler": "governance_and_evidence_audit",
+      "scope": "Audita estado de departamentos, permisos, tareas y evidencias."
+    }
+  ]
+}

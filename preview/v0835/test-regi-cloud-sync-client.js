@@ -74,3 +74,31 @@ test("malformed server response is rejected", async () => {
   const client = createCloudSyncClient({ fetch: f.fetch });
   await assert.rejects(client.pull(token), /invalid_sync_response/);
 });
+
+test("owner can exchange permanent token for a short-lived session without persistence", async () => {
+  const f = fakeFetch(async (url, init) => {
+    assert.equal(url, "https://regi-api.pelucglobal.workers.dev/api/auth/session");
+    assert.equal(init.method, "POST");
+    assert.equal(init.headers.Authorization, "Bearer " + token);
+    assert.equal(init.credentials, "omit");
+    return response({ ok: true, accessToken: "s".repeat(80), expiresIn: 900 });
+  });
+  const client = createCloudSyncClient({ fetch: f.fetch });
+  const session = await client.createSession(token);
+  assert.equal(session.accessToken.length, 80);
+  assert.equal(session.expiresIn, 900);
+  assert.equal(f.calls.length, 1);
+});
+
+test("session exchange rejects invalid token before network", async () => {
+  const f = fakeFetch(async () => response({ ok: true }));
+  const client = createCloudSyncClient({ fetch: f.fetch });
+  await assert.rejects(client.createSession("short"), /owner_token_required/);
+  assert.equal(f.calls.length, 0);
+});
+
+test("session exchange rejects malformed or long-lived session responses", async () => {
+  const f = fakeFetch(async () => response({ ok: true, accessToken: "s".repeat(80), expiresIn: 3600 }));
+  const client = createCloudSyncClient({ fetch: f.fetch });
+  await assert.rejects(client.createSession(token), /session_request_failed/);
+});

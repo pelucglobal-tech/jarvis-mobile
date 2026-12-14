@@ -1,4 +1,4 @@
-# REGI — Guía de aprendizaje editorial: perfil tomasnavas.ia
+# REGI — Caso de estudio: perfil tomasnavas.ia (una fuente entre muchas)
 Fecha: 2026-12-14
 Proyecto: Aula Digital / PELUC GLOBAL GROUP
 
@@ -40,4 +40,6 @@ E. Crear una guía descargable real para cada serie antes de usar CTA "gratis".
 - Ninguna publicación, contacto, registro o gasto externo se activa sin autorización expresa del propietario.
 
 ## Decisión
-Adoptar como piloto el formato "gancho concreto + demostración real + resultado + CTA útil". No cambiar toda la serie de 24 Shorts hasta comparar una muestra y revisar manualmente el resultado.
+Este perfil no es el referente de REGI ni una plantilla que se deba imitar. Es una fuente más entre creadores, empresas, herramientas, documentación y pruebas propias. Las observaciones aquí descritas son hipótesis para contrastar, no reglas generales. Solo adoptar un patrón después de compararlo con fuentes independientes y medir una prueba propia.
+
+Marco general: `governance/REGI_COMPARATIVE_LEARNING_SYSTEM_V1.md`.

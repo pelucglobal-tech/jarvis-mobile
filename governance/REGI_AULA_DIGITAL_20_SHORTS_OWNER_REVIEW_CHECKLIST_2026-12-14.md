@@ -1,4 +1,4 @@
-# REGI — Revisión editorial de 20 Shorts de Aula Digital
+# REGI — Revisión editorial de 24 Shorts de Aula Digital
 
 Fecha de preparación: 2026-12-14  
 Paquete de origen: GitHub Actions run 49274783416  
@@ -42,6 +42,10 @@ Marcar cada elemento solo después de ver el MP4 y escuchar el audio. El QA téc
 | AULA-018-S | Antes de escanear un código QR | [ ] | [ ] | [ ] | [ ] | Pendiente |
 | AULA-019-S | Comparte archivos con cuidado | [ ] | [ ] | [ ] | [ ] | Pendiente |
 | AULA-020-S | Comprueba una descarga antes de abrirla | [ ] | [ ] | [ ] | [ ] | Pendiente |
+| AULA-021-S | Cómo detectar una falsa alerta de soporte técnico | [ ] | [ ] | [ ] | [ ] | Pendiente |
+| AULA-022-S | Por qué conviene actualizar tus aplicaciones | [ ] | [ ] | [ ] | [ ] | Pendiente |
+| AULA-023-S | Revisa una extensión antes de instalarla | [ ] | [ ] | [ ] | [ ] | Pendiente |
+| AULA-024-S | Cómo comprobar una imagen creada con IA | [ ] | [ ] | [ ] | [ ] | Pendiente |
 
 ## Criterios de aprobación
 

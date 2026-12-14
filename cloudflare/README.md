@@ -22,7 +22,7 @@ Pendiente de verificación:
 - `GET /api/health`: comprueba que el Worker responde.
 - `GET /api/ai/status`: requiere token del propietario e informa de si Gemini está configurado; no garantiza cuota ni disponibilidad.
 - `POST /api/ai/chat`: requiere token del propietario y acepta únicamente `provider: "gemini"`.
-- `GET /api/sync/state` y `PUT /api/sync/state`: requieren autenticación y binding D1 `REGI_DB`.
+- `POST /api/auth/session`: intercambia `REGI_OWNER_TOKEN` por una sesión HMAC temporal de 15 minutos. El token temporal se entrega una sola vez y debe mantenerse solo en memoria del navegador; no guardarlo en `localStorage`, archivos ni URL. La clave de firma se deriva del secreto del propietario y deja de validar si este se rota.\n- `GET /api/sync/state` y `PUT /api/sync/state`: aceptan el token de propietario para operaciones de mantenimiento o una sesión temporal y requieren binding D1 `REGI_DB`.
 - `GET /api/google/status`: informa que Drive y Sheets no están conectados.
 
 CORS permite únicamente el origen `https://pelucglobal-tech.github.io`.
@@ -38,7 +38,7 @@ CORS permite únicamente el origen `https://pelucglobal-tech.github.io`.
 
 ## Sincronización D1
 
-La tabla `regi_sync_state` está creada y el binding `REGI_DB` está declarado en Wrangler. La API exige autenticación y aplica control de revisión optimista, tamaño máximo de 200 KiB y bloqueo de campos que parezcan credenciales.
+La tabla `regi_sync_state` está creada y el binding `REGI_DB` está declarado en Wrangler. La API ofrece sesiones HMAC temporales de 15 minutos, mantiene autenticación obligatoria y aplica control de revisión optimista, tamaño máximo de 200 KiB y bloqueo de campos que parezcan credenciales. Las pruebas automatizadas de sesión y API usan D1 simulada; todavía no equivalen a una prueba autenticada contra la D1 real.
 
 Antes de habilitar sincronización desde la aplicación:
 1. Diseñar un mecanismo de autenticación de propietario que no exponga el token permanente al frontend público.

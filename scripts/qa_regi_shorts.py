@@ -14,6 +14,7 @@ BATCHES = [
     ("video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.json", "output/shorts-batch-02"),
     ("video-production/aula-digital/SHORTS_BATCH_2026-12-13-03.json", "output/shorts-batch-03"),
     ("video-production/aula-digital/SHORTS_BATCH_2026-12-14-04.json", "output/shorts-batch-04"),
+    ("video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.json", "output/shorts-batch-05"),
 ]
 POLICY = "planning_only_owner_review_required"
 
@@ -141,8 +142,8 @@ def main() -> int:
     all_checked = []
     for batch, output in BATCHES:
         all_checked.extend(validate_batch(Path(batch), Path(output)))
-    if len(all_checked) != 16 or len(set(all_checked)) != 16:
-        raise ValueError(f"Expected 16 unique Shorts, checked {len(all_checked)}")
+    if len(all_checked) != 20 or len(set(all_checked)) != 20:
+        raise ValueError(f"Expected 20 unique Shorts, checked {len(all_checked)}")
     print(
         f"REGI render QA passed: {len(all_checked)} Shorts; video/audio streams, "
         "720x1280, duration, SRT timing, SHA-256, safe paths and owner-review gates verified."

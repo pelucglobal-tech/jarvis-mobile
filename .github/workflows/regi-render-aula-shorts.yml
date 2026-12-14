@@ -14,6 +14,7 @@ on:
       - "scripts/render_regi_shorts_batch02.py"
       - "scripts/render_regi_shorts_batch03.py"
       - "scripts/render_regi_shorts_batch04.py"
+      - "scripts/render_regi_shorts_batch05.py"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13.json"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13.md"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.json"
@@ -22,6 +23,8 @@ on:
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13-03.md"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-14-04.json"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-14-04.md"
+      - "video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.json"
+      - "video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.md"
       - ".github/workflows/regi-render-aula-shorts.yml"
 
 permissions:
@@ -52,6 +55,9 @@ jobs:
           - batch: "04"
             script: scripts/render_regi_shorts_batch04.py
             output_dir: output/shorts-batch-04
+          - batch: "05"
+            script: scripts/render_regi_shorts_batch05.py
+            output_dir: output/shorts-batch-05
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -81,7 +87,7 @@ jobs:
           if-no-files-found: error
 
   qa-and-package:
-    name: Verify and package all 16 Shorts
+    name: Verify and package all 20 Shorts
     needs: render
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -116,6 +122,11 @@ jobs:
         with:
           name: regi-shorts-batch-04
           path: output/shorts-batch-04
+      - name: Download batch 05
+        uses: actions/download-artifact@v4
+        with:
+          name: regi-shorts-batch-05
+          path: output/shorts-batch-05
       - name: Verify all rendered Shorts before packaging
         run: python scripts/qa_regi_shorts.py
       - name: Upload owner-review package
@@ -127,5 +138,6 @@ jobs:
             output/shorts-batch-02/
             output/shorts-batch-03/
             output/shorts-batch-04/
+            output/shorts-batch-05/
           retention-days: 7
           if-no-files-found: error

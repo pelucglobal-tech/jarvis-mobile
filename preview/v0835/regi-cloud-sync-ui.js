@@ -6,6 +6,7 @@
     const loginButton = document.getElementById("regiCloudSyncLogin");
     const refreshButton = document.getElementById("regiCloudSyncRefresh");
     const uploadButton = document.getElementById("regiCloudSyncUpload");
+    const logoutButton = document.getElementById("regiCloudSyncLogout");
     const downloadOutput = document.getElementById("regiCloudSyncCloudData");
     const revisionLabel = document.getElementById("regiCloudSyncRevision");
     if (!status || !tokenInput || !loginButton || !root.REGI_CLOUD_SYNC || !root.REGI_CLOUD_SYNC_WORKFLOW) return;
@@ -71,7 +72,7 @@
       finally { refreshButton.disabled = false; }
     });
 
-    if (uploadButton) uploadButton.addEventListener("click", async function () {
+    if (logoutButton) logoutButton.addEventListener("click", function () {\n      session = null; expiresAt = 0; revision = null; cloudSnapshot = null;\n      if (downloadOutput) downloadOutput.textContent = "";\n      if (revisionLabel) revisionLabel.textContent = "Sin sesión";\n      setStatus("Sesión cerrada en este navegador. La clave temporal se ha descartado.");\n    });\n\n    if (uploadButton) uploadButton.addEventListener("click", async function () {
       try {
         uploadButton.disabled = true;
         const current = activeToken();

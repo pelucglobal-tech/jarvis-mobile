@@ -22,6 +22,7 @@
     options = options || {};
     const fetchImpl = options.fetch || (typeof fetch === "function" ? fetch.bind(globalThis) : null);
     const endpoint = options.endpoint || DEFAULT_ENDPOINT;
+    const sessionEndpoint = options.sessionEndpoint || endpoint.replace(/\\/api\\/sync\\/state$/, "/api/auth/session");
     if (!fetchImpl) throw new Error("fetch_unavailable");
 
     async function request(method, token, body) {
@@ -44,7 +45,28 @@
       return result;
     }
 
+    async function createSession(ownerToken) {
+      if (typeof ownerToken !== "string" || ownerToken.length < 32) throw new Error("owner_token_required");
+      const response = await fetchImpl(sessionEndpoint, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + ownerToken, Accept: "application/json" },
+        cache: "no-store",
+        credentials: "omit",
+        redirect: "error"
+      });
+      let result;
+      try { result = await response.json(); } catch { throw new Error("invalid_session_response"); }
+      if (!response.ok || result?.ok !== true || typeof result.accessToken !== "string"
+          || result.accessToken.length < 32 || result.expiresIn !== 900) {
+        const error = new Error(result?.error || "session_request_failed");
+        error.status = response.status;
+        throw error;
+      }
+      return Object.freeze({ accessToken: result.accessToken, expiresIn: result.expiresIn });
+    }
+
     return Object.freeze({
+      createSession,
       pull(token) {
         return request("GET", token).then(result => ({
           revision: result.revision,

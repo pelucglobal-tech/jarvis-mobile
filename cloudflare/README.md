@@ -1,51 +1,58 @@
 # REGI API — Cloudflare Worker
 
-## Estado actual
+## Estado real del servicio
 
-El Worker implementa la pasarela multi-IA segura de REGI (v0.2.0):
+El Worker desplegado es una pasarela **solo Gemini** con autenticación del propietario. No es un sistema multiagente autónomo ni una memoria sincronizada completa.
 
-- `GET /api/health`: estado y versión del servidor.
-- `GET /api/ai/status`: indica qué secretos están configurados (no valida las claves).
-- `POST /api/ai/chat`: consulta un único proveedor por petición: `openai`, `gemini` o `claude`.
-- `GET /api/google/status`: Google Drive y Sheets siguen desconectados.
-- CORS solo permite `https://pelucglobal-tech.github.io`.
-- El chat requiere `Authorization: Bearer <REGI_OWNER_TOKEN>`.
-- Las claves de proveedores solo se leen desde secretos de Cloudflare; nunca desde el navegador.
+Endpoints implementados en `cloudflare/worker.js`:
 
-## Secretos necesarios en Cloudflare
+- `GET /api/health`: comprueba que el Worker responde.
+- `GET /api/ai/status`: requiere token del propietario e informa de si Gemini está configurado; no garantiza cuota ni disponibilidad.
+- `POST /api/ai/chat`: requiere token del propietario y acepta únicamente `provider: "gemini"`.
+- `GET /api/sync/state` y `PUT /api/sync/state`: requieren autenticación y un binding D1 llamado `REGI_DB`.
+- `GET /api/google/status`: informa que Drive y Sheets no están conectados.
 
-En el Worker `regi-api`, abre **Settings → Variables and Secrets** y añade como secretos (no como variables públicas):
+CORS permite únicamente el origen `https://pelucglobal-tech.github.io`.
 
-| Nombre | Obligatorio | Uso |
-|---|---:|---|
-| `REGI_OWNER_TOKEN` | Sí | Token privado de acceso de REGI, mínimo 32 caracteres aleatorios |
-| `OPENAI_API_KEY` | No | Acceso a OpenAI Responses API |
-| `GEMINI_API_KEY` | No | Acceso a Gemini Interactions API |
-| `ANTHROPIC_API_KEY` | No | Acceso a Claude Messages API |
+## Coste y credenciales
 
-Modelos opcionales (variables normales, no claves):
+- El repositorio mantiene la política de presupuesto inicial de 0 €.
+- No añadir proveedores, hosting, bases de datos ni servicios de pago sin autorización específica.
+- La API de Gemini puede tener cuotas gratuitas y límites sujetos a la cuenta y al proveedor. Antes de usarla, el propietario debe comprobar el plan, la cuota disponible y las condiciones vigentes. Una clave API no demuestra que las llamadas sean gratuitas.
+- `REGI_OWNER_TOKEN` y `GEMINI_API_KEY` deben guardarse como secretos de Cloudflare, nunca en el frontend, el repositorio ni los informes.
+- No pegar tokens, contraseñas ni claves en el chat.
 
-- `OPENAI_MODEL` (por defecto `gpt-6.2-astra`)
-- `GEMINI_MODEL` (por defecto `gemini-3.8-flash`)
-- `ANTHROPIC_MODEL` (por defecto `claude-sonnet-5-5`)
+## Sincronización D1 — pendiente de vinculación
 
-No configures claves todavía si no has creado las cuentas/API keys y revisado los límites y precios. Las API de proveedores pueden generar cargos separados de las suscripciones de sus chats. REGI no debe enviar una solicitud a varios proveedores automáticamente: cada llamada es explícita y puede generar consumo.
+El código de sincronización ya existe, y el esquema está en `cloudflare/d1-regi-sync-schema.sql`. Sin embargo, `cloudflare/wrangler.toml` debe declarar un binding llamado `REGI_DB` asociado a una base D1, y esa base debe contener la tabla `regi_sync_state`.
+
+Mientras falte ese binding, la ruta de sincronización responde con `503 cloud_sync_not_configured`. Por tanto, **no se debe presentar la memoria como sincronizada entre dispositivos**.
+
+Antes de habilitarla:
+
+1. Comprobar el plan y los límites actuales de Cloudflare, sin seleccionar opciones de pago.
+2. Verificar si ya existe una base D1 para REGI; no crear duplicados.
+3. Confirmar expresamente el nombre de la base y su identificador.
+4. Vincularla con el binding `REGI_DB` y aplicar el SQL de este repositorio.
+5. Probar lectura, escritura, conflicto de revisión y rechazo de campos sensibles.
+6. Confirmar que no se guardan credenciales ni datos sensibles en el estado sincronizado.
+
+No ejecutar esos pasos si implican contratar un servicio o aceptar cargos.
 
 ## Despliegue
 
-El flujo de GitHub Actions intenta desplegar `cloudflare/worker.js` con Wrangler. Si el flujo falla, abre el registro de la ejecución y corrige primero los permisos del token de Cloudflare. Como alternativa manual:
+El flujo `.github/workflows/deploy-regi-worker.yml` despliega el Worker mediante Wrangler. Utiliza el secreto `CLOUDFLARE_API_TOKEN`; no mostrar ni registrar su valor.
 
-1. En Cloudflare, abre el Worker `regi-api`.
-2. Abre **Edit code**.
-3. Sustituye el código por el contenido completo de `worker.js`.
-4. Pulsa **Deploy**.
-5. Comprueba `https://regi-api.pelucglobal.workers.dev/api/health` y `/api/ai/status`.
+Tras un despliegue, comprobar:
 
-## Seguridad y límites
+- `https://regi-api.pelucglobal.workers.dev/api/health`
+- `https://regi-api.pelucglobal.workers.dev/api/google/status`
+- `/api/sync/state` debe devolver un estado coherente con la configuración D1; un 401 sin token es esperado y un 503 indica que la base no está vinculada.
 
-- No pegues claves, contraseñas ni tokens en el chat ni en el código de la web.
-- No guardes el token del propietario en localStorage ni en el frontend.
-- No se permite ejecutar compras, pagos, publicaciones, mensajes, contrataciones ni compromisos.
-- Cada proveedor se consulta individualmente; no hay todavía orquestación paralela ni memoria compartida.
-- Google Drive/Sheets, sesiones de usuario y base de datos privada siguen pendientes.
-- No cambiar el `index.html` de producción ni habilitar acciones externas sin autorización expresa.
+## Límites permanentes
+
+- El propietario conserva la decisión final.
+- Sin autorización específica no se compra, gasta, publica, contacta, contrata, acepta compromisos ni comparte información externamente.
+- Los perfiles de agentes permanecen inactivos hasta recibir permisos concretos.
+- El Worker no realiza acciones externas por cuenta propia.
+- Google Drive/Sheets, memoria multi-dispositivo, cola cloud persistente y orquestación multiagente siguen pendientes de integración y verificación.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Create original, clearly illustrative storyboard boards for four Aula Digital Shorts."""
+"""Create original, clearly illustrative storyboard boards for four Aula Digital Shorts. No third-party media is used."""
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 import json

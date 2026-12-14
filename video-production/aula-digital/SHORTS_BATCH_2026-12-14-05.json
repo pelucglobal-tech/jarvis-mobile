@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "batchId": "AULA-DIGITAL-SHORTS-2026-12-14-05",
+  "format": "vertical_9_16",
+  "language": "es-ES",
+  "policy": "planning_only_owner_review_required",
+  "defaultDurationSeconds": 22,
+  "items": [
+    {
+      "id": "AULA-017-S",
+      "title": "Activa la verificación en dos pasos",
+      "durationSeconds": 22,
+      "stage": "script",
+      "source": "video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.md",
+      "publish_authorized": false,
+      "external_actions": false
+    },
+    {
+      "id": "AULA-018-S",
+      "title": "Antes de escanear un código QR",
+      "durationSeconds": 22,
+      "stage": "script",
+      "source": "video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.md",
+      "publish_authorized": false,
+      "external_actions": false
+    },
+    {
+      "id": "AULA-019-S",
+      "title": "Comparte archivos con cuidado",
+      "durationSeconds": 23,
+      "stage": "script",
+      "source": "video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.md",
+      "publish_authorized": false,
+      "external_actions": false
+    },
+    {
+      "id": "AULA-020-S",
+      "title": "Comprueba una descarga antes de abrirla",
+      "durationSeconds": 22,
+      "stage": "script",
+      "source": "video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.md",
+      "publish_authorized": false,
+      "external_actions": false
+    }
+  ],
+  "publishing_authorized": false,
+  "external_actions": false
+}

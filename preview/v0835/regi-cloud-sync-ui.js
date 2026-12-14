@@ -96,10 +96,24 @@
         revision = latest.revision;
         const selected = selectedCategories();
         if (!selected.length) throw new Error("Selecciona al menos una categoría antes de subir.");
-        const result = await workflow.upload(localStorage, current, revision, selected);
+        // Merge selected local categories into the latest cloud snapshot.
+        // This preserves every unselected category instead of replacing it.
+        const localSelection = workflow.prepareUpload(localStorage, selected);
+        const mergedSnapshot = {
+          schemaVersion: 1,
+          categories: {
+            ...(latest.data.categories || {}),
+            ...localSelection.categories
+          }
+        };
+        root.REGI_CLOUD_SYNC_SNAPSHOT.validateSnapshot(mergedSnapshot);
+        const result = await client.push(current, latest.revision, mergedSnapshot);
+        if (!result || result.revision !== latest.revision + 1) {
+          throw new Error("invalid_upload_revision");
+        }
         revision = result.revision;
         if (revisionLabel) revisionLabel.textContent = "Revisión en la nube: " + revision + " · " + (result.updatedAt || "actualizada");
-        setStatus("Copia enviada correctamente. Revisión " + revision + ". Solo se incluyeron las categorías seleccionadas.");
+        setStatus("Copia actualizada. Se han modificado las categorías seleccionadas y se han conservado las demás. Revisión " + revision + ".");
         await refresh();
       } catch (error) {
         setStatus("No se pudo subir la copia: " + String(error.message || error));

@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "batchId": "AULA-DIGITAL-SHORTS-2026-12-14-06",
+  "format": "vertical_9_16",
+  "language": "es-ES",
+  "policy": "planning_only_owner_review_required",
+  "defaultDurationSeconds": 23,
+  "items": [
+    {
+      "id": "AULA-021-S",
+      "title": "Cómo detectar una falsa alerta de soporte técnico",
+      "durationSeconds": 23,
+      "stage": "script",
+      "source": "video-production/aula-digital/SHORTS_BATCH_2026-12-14-06.md",
+      "publish_authorized": false,
+      "external_actions": false
+    },
+    {
+      "id": "AULA-022-S",
+      "title": "Por qué conviene actualizar tus aplicaciones",
+      "durationSeconds": 22,
+      "stage": "script",
+      "source": "video-production/aula-digital/SHORTS_BATCH_2026-12-14-06.md",
+      "publish_authorized": false,
+      "external_actions": false
+    },
+    {
+      "id": "AULA-023-S",
+      "title": "Revisa una extensión antes de instalarla",
+      "durationSeconds": 24,
+      "stage": "script",
+      "source": "video-production/aula-digital/SHORTS_BATCH_2026-12-14-06.md",
+      "publish_authorized": false,
+      "external_actions": false
+    },
+    {
+      "id": "AULA-024-S",
+      "title": "Cómo comprobar una imagen creada con IA",
+      "durationSeconds": 23,
+      "stage": "script",
+      "source": "video-production/aula-digital/SHORTS_BATCH_2026-12-14-06.md",
+      "publish_authorized": false,
+      "external_actions": false
+    }
+  ],
+  "publishing_authorized": false,
+  "external_actions": false
+}

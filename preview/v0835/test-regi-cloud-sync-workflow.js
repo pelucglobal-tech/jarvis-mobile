@@ -39,6 +39,38 @@ test("prepare upload builds and validates only the selected snapshot", () => {
   assert.deepEqual(calls, [["tasks"], "validate"]);
 });
 
+
+test("mergeSnapshots updates selected categories and preserves unselected cloud data", () => {
+  const workflow = createSyncWorkflow({
+    client: { async pull() {}, async push() {} },
+    snapshotBuilder: realSnapshotBuilder
+  });
+  const merged = workflow.mergeSnapshots(
+    { schemaVersion: 1, categories: { tasks: [{ id: "old" }], memory: [{ id: "keep" }], ideas: [{ id: "also-keep" }] } },
+    { schemaVersion: 1, categories: { tasks: [{ id: "new" }] } }
+  );
+  assert.deepEqual(merged.categories, {
+    tasks: [{ id: "new" }],
+    memory: [{ id: "keep" }],
+    ideas: [{ id: "also-keep" }]
+  });
+});
+
+test("mergeSnapshots rejects malformed or unsafe snapshots", () => {
+  const workflow = createSyncWorkflow({
+    client: { async pull() {}, async push() {} },
+    snapshotBuilder: realSnapshotBuilder
+  });
+  assert.throws(() => workflow.mergeSnapshots(
+    { schemaVersion: 1, categories: { finance: [] } },
+    { schemaVersion: 1, categories: { tasks: [] } }
+  ), /unknown_cloud_category/);
+  assert.throws(() => workflow.mergeSnapshots(
+    { schemaVersion: 1, categories: { tasks: [] } },
+    { schemaVersion: 1, categories: { memory: [{ api_key: "blocked" }] } }
+  ), /sensitive_fields_blocked/);
+});
+
 test("upload validates snapshot before network and checks monotonic revision", async () => {
   const calls = [];
   const builder = validBuilder();

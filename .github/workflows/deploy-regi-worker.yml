@@ -24,7 +24,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Test REGI cloud sync client, snapshots, workflow, and API gates
-        run: node --test cloudflare/test-sync-endpoint.mjs preview/v0835/test-regi-cloud-sync-client.js preview/v0835/test-regi-cloud-sync-preview.js preview/v0835/test-regi-cloud-sync-snapshot.js preview/v0835/test-regi-cloud-sync-workflow.js
+        run: node --check preview/v0835/regi-cloud-sync-ui.js\n          node --test cloudflare/test-sync-endpoint.mjs preview/v0835/test-regi-cloud-sync-client.js preview/v0835/test-regi-cloud-sync-preview.js preview/v0835/test-regi-cloud-sync-snapshot.js preview/v0835/test-regi-cloud-sync-workflow.js
 
       - name: Deploy REGI API to Cloudflare Workers
         uses: cloudflare/wrangler-action@v3

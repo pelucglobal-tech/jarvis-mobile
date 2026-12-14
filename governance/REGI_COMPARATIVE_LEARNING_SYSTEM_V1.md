@@ -75,3 +75,9 @@ El perfil compartido por el propietario se conserva como una fuente de aprendiza
 - No declarar agentes, integraciones o automatizaciones activos si solo existen como diseños o prototipos.
 - El propietario mantiene la decisión final.
 - Sin autorización expresa no publicar, contactar externamente, comprar, contratar, aceptar compromisos ni compartir datos.
+
+## Evidencia comparativa añadida — 2026-12-14
+Informe: `research/REGI_CROSS_SOURCE_SHORT_VIDEO_LEARNING_REVIEW_2026-12-14.md`.
+Se contrastaron documentación oficial de YouTube Shorts, entrevistas editoriales de YouTube, guía creativa de TikTok y tres proyectos de edición open source. Las conclusiones son principios de experimentación, no reglas algorítmicas universales. No se instaló software ni se conectaron cuentas.
+
+Regla adicional: diferenciar siempre recomendaciones para anuncios de las recomendaciones para contenido orgánico; registrar métricas de audiencia solo cuando existan datos autorizados. No declarar que se ha revisado un perfil o todos sus vídeos si el acceso real fue parcial.

@@ -74,6 +74,10 @@ def validate_batch(batch_path: Path, output_dir: Path) -> list[str]:
     batch = json.loads(batch_path.read_text(encoding="utf-8"))
     if batch.get("policy") != POLICY or batch.get("format") != "vertical_9_16":
         raise ValueError(f"{batch_path}: unsafe policy or unsupported format")
+    if batch.get("publishing_authorized") is not False or batch.get("external_actions") is not False:
+        raise ValueError(f"{batch_path}: batch-level external-action gate must remain closed")
+    if batch.get("language") != "es-ES" or not batch.get("batchId"):
+        raise ValueError(f"{batch_path}: missing batch identity or expected language")
     items = batch.get("items")
     if not isinstance(items, list) or not items:
         raise ValueError(f"{batch_path}: no content items")
@@ -82,6 +86,13 @@ def validate_batch(batch_path: Path, output_dir: Path) -> list[str]:
         ident = item.get("id")
         if not ident or ident in expected:
             raise ValueError(f"{batch_path}: missing or duplicate item id")
+        if not isinstance(item.get("title"), str) or not item["title"].strip():
+            raise ValueError(f"{ident}: title is missing")
+        source_path = item.get("source")
+        if not isinstance(source_path, str) or Path(source_path).is_absolute() or ".." in Path(source_path).parts:
+            raise ValueError(f"{ident}: unsafe source path")
+        if not Path(source_path).is_file():
+            raise ValueError(f"{ident}: source document is missing")
         if item.get("publish_authorized") is not False or item.get("external_actions") is not False:
             raise ValueError(f"{ident}: external-action gate must remain closed")
         if item.get("stage") != "script":

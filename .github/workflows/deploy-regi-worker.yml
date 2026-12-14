@@ -66,3 +66,24 @@ jobs:
         run: |
           test -n "$GEMINI_API_KEY" || { echo "GEMINI_API_KEY repository secret is missing"; exit 1; }
           printf '%s' "$GEMINI_API_KEY" | npx --yes wrangler@3.90.0 secret put GEMINI_API_KEY --config wrangler.toml
+
+      - name: Verify authenticated read from production D1 (read-only)
+        env:
+          REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
+        run: |
+          set +x
+          test -n "$REGI_OWNER_TOKEN"
+          test "${#REGI_OWNER_TOKEN}" -ge 32
+          status=$(curl -sS -o /tmp/regi-authenticated-sync.json -w '%{http_code}' \
+            -H "Authorization: Bearer $REGI_OWNER_TOKEN" \
+            https://regi-api.pelucglobal.workers.dev/api/sync/state)
+          test "$status" = "200"
+          node -e '
+            const fs = require("node:fs");
+            const response = JSON.parse(fs.readFileSync("/tmp/regi-authenticated-sync.json", "utf8"));
+            if (response.ok !== true || !Number.isSafeInteger(response.revision) ||
+                response.revision < 0 || response.data?.schemaVersion !== 1 ||
+                !response.data.categories || typeof response.data.categories !== "object" ||
+                Array.isArray(response.data.categories)) process.exit(1);
+            console.log("Authenticated D1 read passed; revision:", response.revision);
+          '

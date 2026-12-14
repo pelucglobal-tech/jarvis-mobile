@@ -198,3 +198,12 @@ test("disabled research endpoint still requires owner authentication", async () 
   assert.equal(res.status, 401);
   assert.equal((await res.json()).error, "owner_authentication_required");
 });
+
+test("empty D1 bootstrap row is exposed as a valid empty versioned snapshot", async () => {
+  const res = await worker.fetch(request(), env(stateDb({
+    revision: 0, data_json: "{}", updated_at: "2026-12-14T14:30:00Z"
+  })));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.deepEqual(body.data, { schemaVersion: 1, categories: {} });
+});

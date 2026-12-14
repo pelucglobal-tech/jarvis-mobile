@@ -47,6 +47,31 @@ def wrap(draw,text,f,maxw):
  if cur: lines.append(cur)
  return lines
 
+def draw_topic_art(d,item,idx,accent):
+ cx,cy=W//2,377
+ if item["id"]=="AULA-018-S":
+  # Synthetic QR-like matrix; intentionally not a scannable code.
+  d.rounded_rectangle((cx-72,cy-72,cx+72,cy+72),radius=10,outline=accent,width=7)
+  for ox,oy in [(-48,-48),(20,-48),(-48,20)]:
+   d.rectangle((cx+ox,cy+oy,cx+ox+40,cy+oy+40),outline=accent,width=7)
+   d.rectangle((cx+ox+12,cy+oy+12,cx+ox+28,cy+oy+28),fill=accent)
+  for x,y in [(-2,-30),(25,4),(-4,35),(38,40),(5,5)]:
+   d.rectangle((cx+x,cy+y,cx+x+10,cy+y+10),fill=accent)
+ elif item["id"]=="AULA-021-S":
+  d.polygon([(cx,cy-86),(cx-90,cy+72),(cx+90,cy+72)],outline=accent,fill=(48,35,46))
+  d.text((cx-16,cy-43),"!",font=font(100,True),fill=accent)
+ elif item["id"]=="AULA-023-S":
+  d.rounded_rectangle((cx-78,cy-72,cx+78,cy+72),radius=25,outline=accent,width=8)
+  d.ellipse((cx-20,cy-20,cx+20,cy+20),fill=accent)
+  d.rectangle((cx-10,cy-82,cx+10,cy-60),fill=accent)
+  d.rectangle((cx-10,cy+60,cx+10,cy+82),fill=accent)
+  d.rectangle((cx-88,cy-10,cx-66,cy+10),fill=accent)
+  d.rectangle((cx+66,cy-10,cx+88,cy+10),fill=accent)
+ else:
+  d.rounded_rectangle((cx-100,cy-70,cx+100,cy+70),radius=18,outline=accent,width=8)
+  d.ellipse((cx+42,cy-45,cx+68,cy-19),fill=accent)
+  d.polygon([(cx-78,cy+48),(cx-25,cy-5),(cx+10,cy+30),(cx+42,cy-2),(cx+80,cy+48)],fill=accent)
+
 def slide(item,idx,headline,voice,accent,path):
  im=Image.new("RGB",(W,H),BG); d=ImageDraw.Draw(im)
  # Original graphic elements; no third-party imagery or logos.
@@ -54,8 +79,7 @@ def slide(item,idx,headline,voice,accent,path):
  d.text((62,65),"AULA DIGITAL  /  CON REGI",font=font(23,True),fill=CYAN)
  d.text((62,112),item["id"],font=font(18,True),fill=MUTED)
  d.rounded_rectangle((58,225,W-58,940),radius=30,fill=(18,31,49),outline=accent,width=4)
- d.ellipse((W//2-82,295,W//2+82,459),outline=accent,width=10)
- d.text((W//2-35,333),str(idx+1),font=font(86,True),fill=accent)
+ draw_topic_art(d,item,idx,accent)
  lines=wrap(d,headline,font(34,True),W-160)
  y=510
  for line in lines:
@@ -80,7 +104,7 @@ def main():
  with tempfile.TemporaryDirectory(prefix="regi-visual-") as td:
   tmp=Path(td)
   for item in PILOTS:
-   scene_files=[]; wav_files=[]; durations=[]
+   scene_files=[]; wav_files=[]; durations=[]; speech_durations=[]; srt_cues=[]; elapsed=0.0
    for i,(headline,voice,accent) in enumerate(item["scenes"]):
     png=tmp/f"{item['id']}-{i}.png"; slide(item,i,headline,voice,accent,png)
     wav0=tmp/f"{item['id']}-{i}-raw.wav"; wav=tmp/f"{item['id']}-{i}.wav"
@@ -88,7 +112,9 @@ def main():
     run(["ffmpeg","-y","-loglevel","error","-i",str(wav0),"-ar",str(RATE),"-ac","1",str(wav)])
     with wave.open(str(wav),"rb") as f: speech=f.getnframes()/f.getframerate()
     duration=max(4.5,speech+0.65)
-    scene_files.append(png); wav_files.append(wav); durations.append(duration)
+    scene_files.append(png); wav_files.append(wav); durations.append(duration); speech_durations.append(speech)
+    srt_cues.append((elapsed,elapsed+speech,voice))
+    elapsed+=duration
    # Create one gently animated scene per card, then concatenate the scenes.
    clips=[]
    for i,(png,dur) in enumerate(zip(scene_files,durations)):
@@ -115,7 +141,14 @@ def main():
    probe=json.loads(subprocess.run(["ffprobe","-v","error","-show_entries","stream=codec_type,width,height","-show_entries","format=duration","-of","json",str(dest)],check=True,capture_output=True,text=True).stdout)
    vs=[s for s in probe["streams"] if s["codec_type"]=="video"]; aus=[s for s in probe["streams"] if s["codec_type"]=="audio"]
    if not vs or not aus or (vs[0]["width"],vs[0]["height"])!=(720,1280): raise RuntimeError(f"Invalid output streams or dimensions: {dest}")
-   records.append({"id":item["id"],"file":dest.name,"duration_seconds":round(float(probe["format"]["duration"]),2),"resolution":"720x1280","video":True,"audio":True,"owner_review_required":True})
+   srt_path=OUT/f"{item['id']}_visual_pilot.srt"
+   def stamp(seconds):
+    ms=round(seconds*1000); hh,ms=divmod(ms,3600000); mm,ms=divmod(ms,60000); ss,ms=divmod(ms,1000)
+    return f"{hh:02d}:{mm:02d}:{ss:02d},{ms:03d}"
+   with srt_path.open("w",encoding="utf-8") as sf:
+    for n,(start,end,caption) in enumerate(srt_cues,1):
+     sf.write(f"{n}\\n{stamp(start)} --> {stamp(end)}\\n{caption}\\n\\n")
+   records.append({"id":item["id"],"file":dest.name,"subtitle_file":srt_path.name,"subtitle_cues":len(srt_cues),"duration_seconds":round(float(probe["format"]["duration"]),2),"resolution":"720x1280","video":True,"audio":True,"owner_review_required":True})
  manifest={"pilot":"Aula Digital animated visual pilot v1","publishing_authorized":False,"external_actions":False,"synthetic_voice":"eSpeak NG Spanish; subjective listening review still required","items":records}
  (OUT/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
  print(f"PASS: rendered {len(records)} animated vertical drafts with synthetic Spanish narration; publication gates closed.")

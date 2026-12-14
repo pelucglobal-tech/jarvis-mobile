@@ -99,14 +99,7 @@
         // Merge selected local categories into the latest cloud snapshot.
         // This preserves every unselected category instead of replacing it.
         const localSelection = workflow.prepareUpload(localStorage, selected);
-        const mergedSnapshot = {
-          schemaVersion: 1,
-          categories: {
-            ...(latest.data.categories || {}),
-            ...localSelection.categories
-          }
-        };
-        root.REGI_CLOUD_SYNC_SNAPSHOT.validateSnapshot(mergedSnapshot);
+        const mergedSnapshot = workflow.mergeSnapshots(latest.data, localSelection);
         const result = await client.push(current, latest.revision, mergedSnapshot);
         if (!result || result.revision !== latest.revision + 1) {
           throw new Error("invalid_upload_revision");

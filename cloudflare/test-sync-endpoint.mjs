@@ -123,3 +123,52 @@ test("stored sync state over the size limit is rejected on read", async () => {
   assert.equal(res.status, 500);
   assert.equal((await res.json()).error, "sync_state_corrupt");
 });
+
+test("owner can exchange the permanent token for a short-lived session", async () => {
+  const login = new Request("https://regi-api.pelucglobal.workers.dev/api/auth/session", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token }
+  });
+  const res = await worker.fetch(login, env(stateDb()));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.ok, true);
+  assert.equal(body.tokenType, "Bearer");
+  assert.equal(body.expiresIn, 900);
+  assert.equal(typeof body.accessToken, "string");
+  assert.ok(body.accessToken.length > 32);
+});
+
+test("temporary owner session can read D1 state", async () => {
+  const login = new Request("https://regi-api.pelucglobal.workers.dev/api/auth/session", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token }
+  });
+  const loginRes = await worker.fetch(login, env(stateDb()));
+  const { accessToken } = await loginRes.json();
+  const read = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    headers: { Authorization: "Bearer " + accessToken }
+  });
+  const res = await worker.fetch(read, env(stateDb({
+    revision: 4, data_json: JSON.stringify({ tasks: [] }), updated_at: "2026-12-14T00:00:00Z"
+  })));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.revision, 4);
+});
+
+test("session endpoint rejects requests without owner token", async () => {
+  const login = new Request("https://regi-api.pelucglobal.workers.dev/api/auth/session", { method: "POST" });
+  const res = await worker.fetch(login, env(stateDb()));
+  assert.equal(res.status, 401);
+  assert.equal((await res.json()).error, "owner_authentication_required");
+});
+
+test("session endpoint rejects unsupported methods", async () => {
+  const login = new Request("https://regi-api.pelucglobal.workers.dev/api/auth/session", {
+    method: "GET",
+    headers: { Authorization: "Bearer " + token }
+  });
+  const res = await worker.fetch(login, env(stateDb()));
+  assert.equal(res.status, 405);
+});

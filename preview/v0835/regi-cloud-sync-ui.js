@@ -72,7 +72,14 @@
       finally { refreshButton.disabled = false; }
     });
 
-    if (logoutButton) logoutButton.addEventListener("click", function () {\n      session = null; expiresAt = 0; revision = null; cloudSnapshot = null;\n      if (downloadOutput) downloadOutput.textContent = "";\n      if (revisionLabel) revisionLabel.textContent = "Sin sesión";\n      setStatus("Sesión cerrada en este navegador. La clave temporal se ha descartado.");\n    });\n\n    if (uploadButton) uploadButton.addEventListener("click", async function () {
+    if (logoutButton) logoutButton.addEventListener("click", function () {
+      session = null; expiresAt = 0; revision = null; cloudSnapshot = null;
+      if (downloadOutput) downloadOutput.textContent = "";
+      if (revisionLabel) revisionLabel.textContent = "Sin sesión";
+      setStatus("Sesión cerrada en este navegador. La clave temporal se ha descartado.");
+    });
+
+    if (uploadButton) uploadButton.addEventListener("click", async function () {
       try {
         uploadButton.disabled = true;
         const current = activeToken();

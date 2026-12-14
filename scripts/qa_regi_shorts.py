@@ -44,7 +44,7 @@ def validate_srt(path: Path, target_seconds: float) -> None:
     text = path.read_text(encoding="utf-8").strip()
     if not text:
         raise ValueError(f"{path}: subtitles are empty")
-    blocks = [block for block in text.split("\\n\\n") if block.strip()]
+    blocks = [block for block in text.split("\n\n") if block.strip()]
     if not blocks:
         raise ValueError(f"{path}: no SRT cue blocks")
     previous_end = 0.0

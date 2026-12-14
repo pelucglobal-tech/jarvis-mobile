@@ -54,7 +54,15 @@ jobs:
               vals=re.findall(r"Peak level dB:\s*(-?(?:\d+(?:\.\d+)?|inf))",peak.stderr)
               assert vals and vals[-1] != "-inf"
               assert float(vals[-1]) <= -1.0, (item["id"],vals[-1])
-          print("PASS: 4 animated 720x1280 videos; audio peaks <= -1 dBFS; publication disabled.")
+              srt=out/item["subtitle_file"]
+              assert srt.is_file()
+              cues=[x for x in srt.read_text(encoding="utf-8").strip().split("\\n\\n") if x.strip()]
+              assert len(cues)==4, (item["id"],len(cues))
+              assert item["subtitle_cues"]==4
+              for cue in cues:
+                  parts=cue.splitlines()
+                  assert len(parts)>=3 and " --> " in parts[1]
+          print("PASS: 4 animated 720x1280 videos, audio headroom, four timed SRT captions each; publication disabled.")
           PY
       - name: Upload animated pilot drafts
         uses: actions/upload-artifact@v4

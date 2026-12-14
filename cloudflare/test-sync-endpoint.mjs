@@ -172,3 +172,29 @@ test("session endpoint rejects unsupported methods", async () => {
   const res = await worker.fetch(login, env(stateDb()));
   assert.equal(res.status, 405);
 });
+
+test("AI status remains protected by owner authentication", async () => {
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/ai/status");
+  const res = await worker.fetch(req, env(stateDb()));
+  assert.equal(res.status, 401);
+  assert.equal((await res.json()).error, "owner_authentication_required");
+});
+
+test("AI chat remains protected by owner authentication", async () => {
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/ai/chat", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ provider: "gemini", message: "test" })
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  assert.equal(res.status, 401);
+  assert.equal((await res.json()).error, "owner_authentication_required");
+});
+
+test("disabled research endpoint still requires owner authentication", async () => {
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/research/scholar", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: "{}"
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  assert.equal(res.status, 401);
+  assert.equal((await res.json()).error, "owner_authentication_required");
+});

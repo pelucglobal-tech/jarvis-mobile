@@ -56,7 +56,7 @@ jobs:
               assert float(vals[-1]) <= -1.0, (item["id"],vals[-1])
               srt=out/item["subtitle_file"]
               assert srt.is_file()
-              cues=[x for x in srt.read_text(encoding="utf-8").strip().split("\\n\\n") if x.strip()]
+              cues=[x for x in srt.read_text(encoding="utf-8").strip().split("\n\n") if x.strip()]
               assert len(cues)==4, (item["id"],len(cues))
               assert item["subtitle_cues"]==4
               for cue in cues:

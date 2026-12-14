@@ -22,7 +22,7 @@
     options = options || {};
     const fetchImpl = options.fetch || (typeof fetch === "function" ? fetch.bind(globalThis) : null);
     const endpoint = options.endpoint || DEFAULT_ENDPOINT;
-    const sessionEndpoint = options.sessionEndpoint || endpoint.replace(/\\/api\\/sync\\/state$/, "/api/auth/session");
+    const sessionEndpoint = options.sessionEndpoint || endpoint.replace("/api/sync/state", "/api/auth/session");
     if (!fetchImpl) throw new Error("fetch_unavailable");
 
     async function request(method, token, body) {

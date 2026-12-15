@@ -63,8 +63,8 @@ def project_status(root: Path = ROOT, out_dir: Path | None = None) -> dict:
       "milestones": [
         {"id":"M1","name":"Catálogo y gobierno de 42 departamentos","status":"present"},
         {"id":"M2","name":"Auditorías internas y cola de borradores","status":"present"},
-        {"id":"M3","name":"Memoria cloud multi-dispositivo","status":"pending_validation"},
-        {"id":"M4","name":"IA conversacional real","status":"pending_owner_approval_and_live_test"},
+        {"id":"M3","name":"Memoria cloud multi-dispositivo","status":"backend_read_write_test_passed_cross_device_validation_pending"},
+        {"id":"M4","name":"IA conversacional real","status":"backend_gemini_smoke_test_passed_mobile_validation_pending"},
         {"id":"M5","name":"Agentes autónomos activos","status":"blocked_until_separate_authorization"},
         {"id":"M6","name":"Publicación/contacto y monetización","status":"blocked_until_explicit_owner_approval"}
       ],
@@ -96,8 +96,8 @@ def risk_audit(root: Path = ROOT, out_dir: Path | None = None) -> dict:
             add("OWNER-"+row["id"],"high","Decisión/autorización del propietario: "+handler,row.get("scope",""),"Esperar decisión expresa del propietario.")
     add("COST-001","high","Presupuesto inicial: 0 €","No hay autorización para contratar servicios ni usar alternativas de pago.","Mantener herramientas gratuitas y revisar costes antes de cualquier cambio.")
     add("AGENTS-001","high","Agentes registrados pero inactivos",f"{len(catalog.get('agents',[]))+len(catalog.get('existingAgentProfiles',[]))} perfiles declarados; no se activan automáticamente.","Activar solo perfiles concretos con permisos mínimos y autorización.")
-    add("SYNC-001","high","Sincronización multi-dispositivo no validada","La lectura autenticada de D1 fue comprobada anteriormente; escritura desde interfaz y recuperación siguen pendientes de prueba.","Ejecutar pruebas controladas de escritura/lectura y recuperación antes de declarar sincronización.")
-    add("AI-001","medium","IA conversacional real no validada","La presencia de una clave/configuración no demuestra una conversación real funcional; las llamadas pueden consumir cuota.","Solicitar autorización informada antes de una prueba real de IA.")
+    add("SYNC-001","high","Recuperación multi-dispositivo no validada","La lectura autenticada y una escritura/lectura temporal de D1 fueron comprobadas; se restauró la instantánea original. Falta validar dos dispositivos y recuperación local.","Probar dos dispositivos reales, conflicto de revisión y restauración local con copia de seguridad antes de declarar sincronización.")
+    add("AI-001","medium","IA conversacional pendiente de validación móvil","La prueba real de Gemini desde el backend terminó correctamente; falta comprobar la experiencia desde el móvil del propietario. Las llamadas pueden consumir cuota.","Validar desde el móvil y vigilar la cuota gratuita; no activar llamadas autónomas sin reglas y límites aprobados.")
     add("EXT-001","high","Acciones externas bloqueadas por política","Publicación, contacto, contratación, solicitudes y compras requieren aprobación específica.","Mantener bloqueos por defecto.")
     add("EVIDENCE-001","medium","Evidencia de repositorio no equivale a éxito operativo","Los archivos y disparadores no prueban ejecución correcta de cada proceso.","Consultar ejecuciones y artefactos de CI por proceso.")
     report = {"worker":"REGI_RISK_AND_BLOCKER_AUDIT","generated_at_utc":datetime.now(timezone.utc).isoformat(),"mode":"read_only_policy_and_registry_audit","risks":risks,"counts":{level:sum(r["severity"]==level for r in risks) for level in ("high","medium","low")},"external_actions":0,"ai_calls":0,"spending_eur":0,"secrets_read":False}

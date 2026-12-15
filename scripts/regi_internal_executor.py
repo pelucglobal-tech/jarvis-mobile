@@ -8,6 +8,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
+from concurrent.futures import ThreadPoolExecutor
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
@@ -40,9 +41,10 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat()
 
 def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) -> dict:
-    if not isinstance(plan, (tuple, list)) or not plan:
+    if not isinstance(plan, (tuple, list)) or not plan or len(plan) > len(HANDLERS):
         raise ValueError("execution_plan_invalid")
     seen: set[str] = set()
+    seen_operations: set[str] = set()
     normalized = []
     for item in plan:
         if not isinstance(item, dict) or set(item) != {"task_id", "operation"}:
@@ -52,7 +54,10 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
             raise ValueError("execution_task_id_invalid_or_duplicate")
         if operation not in HANDLERS:
             raise ValueError("execution_operation_not_allowlisted")
+        if operation in seen_operations:
+            raise ValueError("execution_operation_duplicate")
         seen.add(task_id)
+        seen_operations.add(operation)
         normalized.append((task_id, operation))
 
     OUT.mkdir(parents=True, exist_ok=True)

@@ -31,7 +31,7 @@ El informe departamental ahora incluye el número de perfiles nuevos registrados
 
 La cobertura de agentes continúa siendo parcial: hay 28 perfiles nuevos enumerados y cinco perfiles existentes declarados sin detalle individual. La ejecución 49439230190 confirmó que los 28 perfiles están repartidos entre solo seis departamentos; 36 departamentos carecen de perfiles nuevos enumerados. D12 Canales automatizados y D13 Trabajos online, dos prioridades operativas, no tienen perfiles nuevos asignados. No se inventan los cinco nombres ni se les atribuyen permisos. Informe: [cobertura por departamento](regi-agent-coverage-2026-12-15.md).
 
-## Próxima fase técnica
+## Checkpoints de ejecución verificados\nLa ejecución `49439446800` terminó con `success`. El artefacto `regi-background-work-49439446800` contiene cuatro eventos del diario: `started` para ambas tareas paralelas y después `completed` para ambas. El resumen confirma 2/2 tareas completadas, 42 departamentos auditados, 28 perfiles nuevos comprobados, seis lotes y 24 guiones revisados, cero acciones externas, cero llamadas de IA y 0 € de gasto. El diario queda guardado en el artefacto temporal de siete días; todavía no es almacenamiento persistente entre ejecuciones.\n\n## Próxima fase técnica
 1. Añadir checkpoints recuperables y una cola persistente con control de concurrencia e idempotencia entre ejecuciones.
 2. Probar reanudación, duplicados, timeout y errores permanentes sin activar efectos externos.
 3. Mantener el ejecutor desactivado para cualquier efecto externo y sin migrar la cola local.

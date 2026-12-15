@@ -1,0 +1,41 @@
+name: REGI - Wrangler 4 compatibility check
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "cloudflare/**"
+      - ".github/workflows/regi-wrangler4-compatibility.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regi-wrangler4-compatibility
+  cancel-in-progress: true
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run REGI API tests
+        run: |
+          node --check cloudflare/worker.js
+          node --test cloudflare/test-sync-endpoint.mjs
+
+      - name: Build with Wrangler 4 without deploying
+        working-directory: cloudflare
+        run: npx --yes wrangler@4.173.1 deploy --dry-run --config wrangler.toml
+
+      - name: Report deployment boundary
+        run: echo "Dry-run only. No Worker deployment, D1 write, Gemini request, or secret change was performed."

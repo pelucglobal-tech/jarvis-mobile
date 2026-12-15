@@ -151,7 +151,7 @@ def build_report(root: Path = ROOT, out_dir: Path = OUT) -> dict:
     }
     out_dir.mkdir(parents=True, exist_ok=True)
     (out_dir / "regi-registry-evidence-audit.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     lines = [
         "# REGI — Auditoría de evidencias del registro",
@@ -171,7 +171,7 @@ def build_report(root: Path = ROOT, out_dir: Path = OUT) -> dict:
     for row in audited:
         if row["status"] not in {"evidence_present", "not_executable_by_design"}:
             lines.append(f"- {row['department_id']} · {row['handler']}: {row['status']}")
-    (out_dir / "regi-registry-evidence-audit.md").write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+    (out_dir / "regi-registry-evidence-audit.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return report
 
 if __name__ == "__main__":

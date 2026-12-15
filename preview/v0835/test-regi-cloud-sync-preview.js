@@ -116,5 +116,5 @@ test("comparison requires explicit allowlisted categories and valid snapshots", 
   assert.throws(() => preview.compareSnapshots(valid, valid, [], snapshotBuilder), /explicit_category_selection_required/);
   assert.throws(() => preview.compareSnapshots(valid, valid, ["finance"], snapshotBuilder), /category_not_syncable/);
   assert.throws(() => preview.compareSnapshots(valid, valid, ["tasks", "tasks"], snapshotBuilder), /duplicate_category_selection/);
-  assert.throws(() => preview.compareSnapshots(valid, { schemaVersion: 9, categories: {} }, ["tasks"], snapshotBuilder), /invalid_snapshot_schema/);
+  assert.throws(() => preview.compareSnapshots(valid, { schemaVersion: 9, categories: {} }, ["tasks"], snapshotBuilder), /invalid_cloud_snapshot/);
 });

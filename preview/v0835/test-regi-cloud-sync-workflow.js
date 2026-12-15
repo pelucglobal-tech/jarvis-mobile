@@ -138,3 +138,40 @@ test("download rejects invalid cloud revisions", async () => {
   });
   await assert.rejects(() => workflow.download("owner-token"), /invalid_cloud_revision/);
 });
+
+test("mergeSnapshots does not mutate either source snapshot", () => {
+  const workflow = createSyncWorkflow({
+    client: { async pull() {}, async push() {} },
+    snapshotBuilder: realSnapshotBuilder
+  });
+  const cloud = { schemaVersion: 1, categories: { tasks: [{ id: "cloud" }], memory: [{ id: "preserve" }] } };
+  const local = { schemaVersion: 1, categories: { tasks: [{ id: "local" }] } };
+  const cloudBefore = JSON.stringify(cloud);
+  const localBefore = JSON.stringify(local);
+  const merged = workflow.mergeSnapshots(cloud, local);
+  assert.deepEqual(merged.categories, {
+    tasks: [{ id: "local" }],
+    memory: [{ id: "preserve" }]
+  });
+  assert.equal(JSON.stringify(cloud), cloudBefore);
+  assert.equal(JSON.stringify(local), localBefore);
+  assert.notEqual(merged, cloud);
+  assert.notEqual(merged.categories, cloud.categories);
+});
+
+test("upload surfaces revision conflicts without retrying or repeating writes", async () => {
+  let writeAttempts = 0;
+  const conflict = Object.assign(new Error("sync_revision_conflict"), { status: 409 });
+  const workflow = createSyncWorkflow({
+    client: {
+      async pull() { return { revision: 3, data: { schemaVersion: 1, categories: {} } }; },
+      async push() { writeAttempts++; throw conflict; }
+    },
+    snapshotBuilder: realSnapshotBuilder
+  });
+  await assert.rejects(
+    () => workflow.upload({}, "temporary-session", 3, ["tasks"]),
+    error => error.message === "sync_revision_conflict" && error.status === 409
+  );
+  assert.equal(writeAttempts, 1);
+});

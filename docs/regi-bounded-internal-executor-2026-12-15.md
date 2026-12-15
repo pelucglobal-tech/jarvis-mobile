@@ -1,0 +1,29 @@
+# REGI — Ejecutor interno acotado
+**Fecha:** 2026-12-15  
+**Estado:** implementado en código y pendiente de validar en la ejecución de GitHub Actions más reciente.
+
+## Qué hace
+El nuevo `scripts/regi_internal_executor.py` ejecuta únicamente dos operaciones registradas en código:
+1. `department_audit`: genera el informe de auditoría de los 42 departamentos.
+2. `content_queue_review`: vuelve a comprobar los lotes y borradores educativos.
+
+Cada operación produce un evento con identificador de ejecución, tarea, operación, estado, marcas de tiempo y resultado resumido. Los eventos se añaden a un diario JSONL y se guarda un resumen del ciclo.
+
+## Barreras
+- No acepta comandos, código, URL, credenciales ni parámetros arbitrarios.
+- Rechaza operaciones no incluidas en la lista permitida, IDs duplicados y esquemas con campos extra.
+- No dispone de handlers para publicar, contactar, comprar, contratar, crear cuentas, solicitar trabajos o modificar servicios externos.
+- No llama a IA; no usa secretos; no gasta dinero.
+- Si una operación falla, registra solo el tipo de error, no reintenta automáticamente y termina con error para revisión.
+
+## Integración
+El workflow supervisado ejecuta las pruebas del módulo y después llama al ejecutor. El artefacto conserva:
+- `regi-internal-execution-journal.jsonl`
+- `regi-internal-execution-summary.json`
+- informes de auditoría departamental y revisión de contenido.
+
+## Límites importantes
+Esto es un ejecutor determinista de dos tareas internas, no un agente general ni una cola persistente con checkpoints entre ejecuciones. El diario vive en el artefacto de cada workflow y tiene retención limitada; no es memoria multi-dispositivo. Las tareas son seguras de repetir porque generan informes internos, pero todavía no existe una garantía general de idempotencia para operaciones arbitrarias.
+
+## Validación
+Las pruebas cubren rechazo de planes vacíos, operaciones no permitidas, IDs duplicados, campos extra, registro de éxito y registro seguro de fallos. El resultado de la ejecución de GitHub Actions debe verificarse antes de considerar validada la integración.

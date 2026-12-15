@@ -84,6 +84,53 @@
       finally { refreshButton.disabled = false; }
     });
 
+    // Read-only comparison: fetch the latest cloud snapshot and compare only
+    // explicitly selected categories. Never display record contents or write data.
+    const compareButton = document.createElement("button");
+    compareButton.type = "button";
+    compareButton.className = "secondary";
+    compareButton.id = "regiCloudSyncCompare";
+    compareButton.textContent = "Comparar memoria local y nube";
+    const compareOutput = document.createElement("pre");
+    compareOutput.id = "regiCloudSyncCompareResult";
+    compareOutput.className = "small";
+    compareOutput.style.whiteSpace = "pre-wrap";
+    compareOutput.style.overflowWrap = "anywhere";
+    compareOutput.setAttribute("aria-live", "polite");
+    const actionRow = refreshButton && refreshButton.parentElement;
+    if (actionRow) actionRow.insertAdjacentElement("afterend", compareButton);
+    if (actionRow) compareButton.insertAdjacentElement("afterend", compareOutput);
+    compareButton.addEventListener("click", async function () {
+      try {
+        compareButton.disabled = true;
+        const current = activeToken();
+        const selected = selectedCategories();
+        if (!selected.length) throw new Error("Selecciona al menos una categoría para comparar.");
+        setStatus("Comparando las categorías seleccionadas. No se modificará ningún dato…");
+        const latest = await workflow.download(current);
+        revision = latest.revision;
+        cloudSnapshot = latest.data;
+        const localSnapshot = root.REGI_CLOUD_SYNC_SNAPSHOT.buildSnapshot(localStorage, selected);
+        const comparison = root.REGI_CLOUD_SYNC_PREVIEW.compareSnapshots(
+          localSnapshot, latest.data, selected, root.REGI_CLOUD_SYNC_SNAPSHOT
+        );
+        const labels = { identical: "Idéntica", cloud_only: "Solo en nube", local_only: "Solo en dispositivo", different: "Diferente" };
+        const lines = comparison.categories.map(item => {
+          const counts = [];
+          if (item.localItems !== null) counts.push("local: " + item.localItems + " elementos");
+          if (item.cloudItems !== null) counts.push("nube: " + item.cloudItems + " elementos");
+          return item.name + " — " + labels[item.status] + (counts.length ? " (" + counts.join("; ") + ")" : "");
+        });
+        compareOutput.textContent = "Comparación de revisión " + latest.revision + "\\n" + lines.join("\\n")
+          + "\\n\\nSolo lectura: no se ha aplicado, subido ni modificado ningún dato.";
+        if (revisionLabel) revisionLabel.textContent = "Revisión en la nube: " + revision;
+        setStatus("Comparación terminada. Revisa el resumen; no se ha escrito nada.");
+      } catch (error) {
+        compareOutput.textContent = "";
+        setStatus("No se pudo comparar la memoria: " + String(error.message || error));
+      } finally { compareButton.disabled = false; }
+    });
+
     if (logoutButton) logoutButton.addEventListener("click", function () {
       clearSession("Sesión cerrada en este navegador. La clave temporal se ha descartado.");
     });

@@ -1,0 +1,30 @@
+name: REGI deterministic skills QA
+
+on:
+  push:
+    paths:
+      - "scripts/regi_skill_primitives.py"
+      - "scripts/test_regi_skill_primitives.py"
+      - ".github/workflows/regi-deterministic-skills-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regi-deterministic-skills-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deterministic-skills:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run isolated skill tests
+        run: python -m unittest discover -s scripts -p "test_regi_skill_primitives.py" -v

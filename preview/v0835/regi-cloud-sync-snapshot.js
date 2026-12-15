@@ -47,6 +47,10 @@
       if (!Object.prototype.hasOwnProperty.call(CATEGORY_KEYS, name)) {
         throw new Error("unknown_cloud_category:" + name);
       }
+      const value = snapshot.categories[name];
+      if (value === null || (typeof value !== "object")) {
+        throw new Error("invalid_cloud_category_value:" + name);
+      }
     }
     if (hasSensitiveField(snapshot)) throw new Error("sensitive_fields_blocked");
     if (new TextEncoder().encode(JSON.stringify(snapshot)).length > MAX_BYTES) {

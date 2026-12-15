@@ -17,6 +17,10 @@ class DispatcherTests(unittest.TestCase):
             self.assertEqual(report["agent_profile_coverage"]["total_profiles_declared"], 33)
             self.assertEqual(report["agent_profile_coverage"]["existing_profiles_individually_audited_here"], 0)
             self.assertEqual(len(report["departments"]), 42)
+            self.assertEqual(sum(report["agent_coverage"]["new_profiles_by_department"].values()), 28)
+            self.assertEqual(report["agent_coverage"]["departments_with_registered_profiles"] +
+                             report["agent_coverage"]["departments_without_registered_profiles"], 42)
+            self.assertEqual(sum(row["registered_agent_profiles"] for row in report["departments"]), 28)
             self.assertTrue(all(row["agent_activation"] == "not_active" for row in report["departments"]))
             self.assertTrue(all(row["external_actions"] == "blocked" for row in report["departments"]))
             self.assertTrue((Path(tmp) / "regi-department-automation-report.json").is_file())
@@ -53,6 +57,16 @@ class DispatcherTests(unittest.TestCase):
             data["counts"]["totalAgentProfiles"] = 34
             bad_catalog.write_text(json.dumps(data), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "total_agent_profile_count_mismatch"):
+                build_report(catalog_path=bad_catalog, out_dir=Path(tmp) / "out")
+
+
+    def test_agent_profile_with_unknown_department_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_catalog = Path(tmp) / "bad-catalog.json"
+            data = json.loads(CATALOG.read_text(encoding="utf-8"))
+            data["agents"][0]["departmentId"] = "D99"
+            bad_catalog.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "agent_department_reference_invalid"):
                 build_report(catalog_path=bad_catalog, out_dir=Path(tmp) / "out")
 
     def test_unknown_automation_mode_is_rejected(self):

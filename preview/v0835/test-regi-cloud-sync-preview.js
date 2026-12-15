@@ -84,7 +84,7 @@ test("owner UI exposes exactly the allowlisted sync categories and loads modules
   const ui = fs.readFileSync(path.join(__dirname, "regi-cloud-sync-ui.js"), "utf8");
   assert.ok(ui.includes("Comparar memoria local y nube"));
   assert.ok(ui.includes("REGI_CLOUD_SYNC_PREVIEW.compareSnapshots"));
-  assert.ok(ui.includes("No se ha aplicado, subido ni modificado ningún dato."));
+  assert.ok(ui.includes("no se ha aplicado, subido ni modificado ningún dato."));
   assert.ok(ui.includes("activeToken()"));
   assert.equal(checkboxes.includes("finance"), false);
   assert.equal(checkboxes.includes("approvals"), false);

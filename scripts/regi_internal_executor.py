@@ -59,19 +59,22 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
     identity = run_id or os.environ.get("GITHUB_RUN_ID", "local")
     if not isinstance(identity, str) or not identity or len(identity) > 100:
         raise ValueError("execution_run_id_invalid")
-    events = []
-    for task_id, operation in normalized:
+    def run_one(task_id: str, operation: str) -> dict:
         started = utc_now()
         try:
             result = HANDLERS[operation]()
-            event = {"run_id": identity, "task_id": task_id, "operation": operation,
-                     "status": "completed", "started_at_utc": started,
-                     "finished_at_utc": utc_now(), "result": result}
+            return {"run_id": identity, "task_id": task_id, "operation": operation,
+                    "status": "completed", "started_at_utc": started,
+                    "finished_at_utc": utc_now(), "result": result}
         except Exception as exc:  # Fail closed; do not retry automatically.
-            event = {"run_id": identity, "task_id": task_id, "operation": operation,
-                     "status": "failed", "started_at_utc": started,
-                     "finished_at_utc": utc_now(), "error_type": type(exc).__name__}
-        events.append(event)
+            return {"run_id": identity, "task_id": task_id, "operation": operation,
+                    "status": "failed", "started_at_utc": started,
+                    "finished_at_utc": utc_now(), "error_type": type(exc).__name__}
+
+    # These two independent read/check/report jobs run concurrently; output paths are separate.
+    with ThreadPoolExecutor(max_workers=2, thread_name_prefix="regi-internal") as pool:
+        futures = [pool.submit(run_one, task_id, operation) for task_id, operation in normalized]
+        events = [future.result() for future in futures]
 
     # Append-only within the workflow run. The artifact preserves this journal after job exit.
     with journal_path.open("a", encoding="utf-8") as handle:

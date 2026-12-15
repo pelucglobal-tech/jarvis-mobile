@@ -9,6 +9,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
 from concurrent.futures import ThreadPoolExecutor
+from threading import Lock
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "output"
@@ -64,27 +65,41 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
     identity = run_id or os.environ.get("GITHUB_RUN_ID", "local")
     if not isinstance(identity, str) or not identity or len(identity) > 100:
         raise ValueError("execution_run_id_invalid")
+    journal_path.parent.mkdir(parents=True, exist_ok=True)
+    journal_lock = Lock()
+
+    def append_event(event: dict) -> None:
+        # Serialize writes from concurrent workers and flush each checkpoint immediately.
+        with journal_lock:
+            with journal_path.open("a", encoding="utf-8") as handle:
+                handle.write(json.dumps(event, ensure_ascii=False, sort_keys=True) + "\\n")
+                handle.flush()
+                os.fsync(handle.fileno())
+
     def run_one(task_id: str, operation: str) -> dict:
         started = utc_now()
+        append_event({"run_id": identity, "task_id": task_id, "operation": operation,
+                      "status": "started", "started_at_utc": started})
         try:
             result = HANDLERS[operation]()
-            return {"run_id": identity, "task_id": task_id, "operation": operation,
-                    "status": "completed", "started_at_utc": started,
-                    "finished_at_utc": utc_now(), "result": result}
+            event = {"run_id": identity, "task_id": task_id, "operation": operation,
+                     "status": "completed", "started_at_utc": started,
+                     "finished_at_utc": utc_now(), "result": result}
+            append_event(event)
+            return event
         except Exception as exc:  # Fail closed; do not retry automatically.
-            return {"run_id": identity, "task_id": task_id, "operation": operation,
-                    "status": "failed", "started_at_utc": started,
-                    "finished_at_utc": utc_now(), "error_type": type(exc).__name__}
+            event = {"run_id": identity, "task_id": task_id, "operation": operation,
+                     "status": "failed", "started_at_utc": started,
+                     "finished_at_utc": utc_now(), "error_type": type(exc).__name__}
+            append_event(event)
+            return event
 
     # These two independent read/check/report jobs run concurrently; output paths are separate.
     with ThreadPoolExecutor(max_workers=2, thread_name_prefix="regi-internal") as pool:
         futures = [pool.submit(run_one, task_id, operation) for task_id, operation in normalized]
         events = [future.result() for future in futures]
 
-    # Append-only within the workflow run. The artifact preserves this journal after job exit.
-    with journal_path.open("a", encoding="utf-8") as handle:
-        for event in events:
-            handle.write(json.dumps(event, ensure_ascii=False, sort_keys=True) + "\n")
+    # Start/completion checkpoints were appended and fsynced by each worker.
     summary = {"worker": "REGI_BOUNDED_INTERNAL_EXECUTOR", "run_id": identity,
                "tasks_total": len(events),
                "tasks_completed": sum(e["status"] == "completed" for e in events),

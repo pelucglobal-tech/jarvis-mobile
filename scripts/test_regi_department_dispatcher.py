@@ -11,16 +11,20 @@ class DispatcherTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             report = build_report(out_dir=Path(tmp))
             self.assertEqual(report["departments_checked"], 42)
-            self.assertEqual(report["agent_profiles_checked"], 28)
+            self.assertEqual(report["agent_profiles_checked"], 33)
             self.assertEqual(report["agent_profile_coverage"]["new_profiles_listed_and_audited"], 28)
             self.assertEqual(report["agent_profile_coverage"]["existing_approved_profiles_declared"], 5)
+            self.assertEqual(report["agent_profile_coverage"]["existing_profiles_individually_identified_and_audited"], 5)
+            self.assertEqual(report["agent_profile_coverage"]["existing_profiles_with_incomplete_permission_schema"], 5)
             self.assertEqual(report["agent_profile_coverage"]["total_profiles_declared"], 33)
-            self.assertEqual(report["agent_profile_coverage"]["existing_profiles_individually_audited_here"], 0)
+            self.assertEqual(report["agent_profile_coverage"]["total_profiles_identified_and_audited"], 33)
             self.assertEqual(len(report["departments"]), 42)
             self.assertEqual(sum(report["agent_coverage"]["new_profiles_by_department"].values()), 28)
+            self.assertEqual(sum(report["agent_coverage"]["existing_profiles_by_department"].values()), 5)
+            self.assertEqual(sum(report["agent_coverage"]["total_profiles_by_department"].values()), 33)
             self.assertEqual(report["agent_coverage"]["departments_with_registered_profiles"] +
                              report["agent_coverage"]["departments_without_registered_profiles"], 42)
-            self.assertEqual(sum(row["registered_agent_profiles"] for row in report["departments"]), 28)
+            self.assertEqual(sum(row["registered_agent_profiles"] for row in report["departments"]), 33)
             self.assertTrue(all(row["agent_activation"] == "not_active" for row in report["departments"]))
             self.assertTrue(all(row["external_actions"] == "blocked" for row in report["departments"]))
             self.assertTrue((Path(tmp) / "regi-department-automation-report.json").is_file())
@@ -137,13 +141,54 @@ class DispatcherTests(unittest.TestCase):
     def test_report_contains_auditable_agent_profile_details(self):
         with tempfile.TemporaryDirectory() as tmp:
             report = build_report(out_dir=Path(tmp))
-            self.assertEqual(len(report["agent_profiles"]), 28)
-            self.assertEqual(report["agent_profiles"][0]["id"], "A001")
+            self.assertEqual(len(report["agent_profiles"]), 33)
+            self.assertEqual(report["agent_profiles"][0]["id"], "E001")
+            self.assertEqual(report["agent_profiles"][0]["profile_type"], "existing_approved")
             self.assertEqual(report["agent_profiles"][0]["status"], "registered_not_active")
+            self.assertEqual(report["agent_profiles"][0]["missing_permissions"], ["commit", "hire", "shareExternally"])
+            self.assertEqual(report["agent_profiles"][-1]["id"], "A028")
+            self.assertTrue(all(row["status"] == "registered_not_active" for row in report["agent_profiles"]))
             self.assertTrue(all(
                 all(value is False for value in row["permissions"].values())
                 for row in report["agent_profiles"]
             ))
+
+
+    def test_existing_profile_permission_schema_must_match_declared_gaps(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_catalog = Path(tmp) / "bad-catalog.json"
+            data = json.loads(CATALOG.read_text(encoding="utf-8"))
+            data["existingAgentProfiles"][0]["missingPermissions"] = ["hire"]
+            bad_catalog.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "existing_agent_permissions_incomplete_or_unlocked"):
+                build_report(catalog_path=bad_catalog, out_dir=Path(tmp) / "out")
+
+    def test_existing_profile_cannot_have_any_explicit_permission_enabled(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_catalog = Path(tmp) / "bad-catalog.json"
+            data = json.loads(CATALOG.read_text(encoding="utf-8"))
+            data["existingAgentProfiles"][0]["permissions"]["useAI"] = True
+            bad_catalog.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "existing_agent_permissions_incomplete_or_unlocked"):
+                build_report(catalog_path=bad_catalog, out_dir=Path(tmp) / "out")
+
+    def test_agent_ids_must_be_unique_across_existing_and_new_profiles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_catalog = Path(tmp) / "bad-catalog.json"
+            data = json.loads(CATALOG.read_text(encoding="utf-8"))
+            data["existingAgentProfiles"][0]["id"] = data["agents"][0]["id"]
+            bad_catalog.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "agent_ids_invalid_or_duplicate"):
+                build_report(catalog_path=bad_catalog, out_dir=Path(tmp) / "out")
+
+    def test_existing_profile_source_must_be_verified(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_catalog = Path(tmp) / "bad-catalog.json"
+            data = json.loads(CATALOG.read_text(encoding="utf-8"))
+            data["existingAgentProfiles"][0]["source"] = "unknown"
+            bad_catalog.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "existing_agent_source_unverified"):
+                build_report(catalog_path=bad_catalog, out_dir=Path(tmp) / "out")
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

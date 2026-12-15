@@ -1,6 +1,6 @@
 # REGI — Ejecutor interno acotado
 **Fecha:** 2026-12-15  
-**Estado:** implementado en código y pendiente de validar en la ejecución de GitHub Actions más reciente.
+**Estado:** implementado y validado en GitHub Actions (ejecución 49438917657, resultado success).
 
 ## Qué hace
 El nuevo `scripts/regi_internal_executor.py` ejecuta únicamente dos operaciones registradas en código:
@@ -26,4 +26,4 @@ El workflow supervisado ejecuta las pruebas del módulo y después llama al ejec
 Esto es un ejecutor determinista de dos tareas internas, no un agente general ni una cola persistente con checkpoints entre ejecuciones. El diario vive en el artefacto de cada workflow y tiene retención limitada; no es memoria multi-dispositivo. Las tareas son seguras de repetir porque generan informes internos, pero todavía no existe una garantía general de idempotencia para operaciones arbitrarias.
 
 ## Validación
-Las pruebas cubren rechazo de planes vacíos, operaciones no permitidas, IDs y operaciones duplicadas, campos extra, concurrencia real de las dos tareas, registro de éxito y registro seguro de fallos. La ejecución más reciente debe verificarse antes de considerar validada esta ampliación paralela.
+Las pruebas cubren rechazo de planes vacíos, operaciones no permitidas, IDs y operaciones duplicadas, campos extra, concurrencia real de las dos tareas, registro de éxito y registro seguro de fallos. La ejecución 49438917657 completó correctamente pruebas, recogida de fuentes, revisión de lotes, las dos tareas internas y subida del artefacto `regi-background-work-49438917657` (retención hasta 2026-12-22).

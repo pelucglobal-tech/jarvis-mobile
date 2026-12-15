@@ -170,7 +170,7 @@ test("upload surfaces revision conflicts without retrying or repeating writes", 
     snapshotBuilder: realSnapshotBuilder
   });
   await assert.rejects(
-    () => workflow.upload({}, "temporary-session", 3, ["tasks"]),
+    () => workflow.upload({ getItem() { return null; } }, "temporary-session", 3, ["tasks"]),
     error => error.message === "sync_revision_conflict" && error.status === 409
   );
   assert.equal(writeAttempts, 1);

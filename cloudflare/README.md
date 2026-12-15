@@ -73,4 +73,4 @@ No afirmar que la memoria está sincronizada entre dispositivos hasta completar 
 - Si se genera una clave nueva desde la interfaz, debe actualizarse también el secreto `REGI_OWNER_TOKEN` en GitHub Actions antes de que la API acepte esa clave. Generarla no rota por sí sola el secreto del Worker.
 - El token de sesión temporal sigue limitado a memoria y caduca a los 15 minutos. La clave permanente no debe copiarse al chat, al repositorio ni a informes.
 - El 15-12-2026 se verificaron en el backend la disponibilidad de Gemini, una conversación de prueba real y una escritura/lectura D1 temporal no sensible con limpieza posterior. Estas pruebas de backend no sustituyen la validación desde el navegador Android del propietario.
-- La página móvil v0.8.37 está publicada; la validación visual y funcional desde el teléfono del propietario sigue pendiente.
+- La página móvil v0.8.38 está publicada; la validación visual y funcional desde el teléfono del propietario sigue pendiente.

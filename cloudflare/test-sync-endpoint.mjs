@@ -230,3 +230,92 @@ test("read rejects malformed versioned snapshot", async () => {
   assert.equal(res.status, 500);
   assert.equal((await res.json()).error, "sync_state_invalid");
 });
+
+
+const aiRequest = (body, auth = true, method = "POST") => new Request("https://regi-api.pelucglobal.workers.dev/api/ai/chat", {
+  method,
+  headers: {
+    ...(auth ? { Authorization: "Bearer " + token } : {}),
+    ...(body !== undefined ? { "Content-Type": "application/json" } : {})
+  },
+  ...(body !== undefined ? { body: typeof body === "string" ? body : JSON.stringify(body) } : {})
+});
+
+test("AI chat blocks non-Gemini providers before contacting any provider", async () => {
+  const previousFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("provider must not be contacted"); };
+  try {
+    const res = await worker.fetch(aiRequest({ provider: "openai", message: "hello" }), {
+      REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "configured-test-key"
+    });
+    assert.equal(res.status, 403);
+    assert.equal((await res.json()).error, "provider_blocked_by_free_only_policy");
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("AI chat rejects missing Gemini key without a provider request", async () => {
+  const previousFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("provider must not be contacted"); };
+  try {
+    const res = await worker.fetch(aiRequest({ provider: "gemini", message: "hola" }), {
+      REGI_OWNER_TOKEN: token
+    });
+    assert.equal(res.status, 409);
+    assert.equal((await res.json()).error, "provider_not_configured");
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("AI chat sends an authenticated Gemini request and returns mocked output", async () => {
+  const previousFetch = globalThis.fetch;
+  let captured;
+  globalThis.fetch = async (url, options) => {
+    captured = { url: String(url), options };
+    return new Response(JSON.stringify({
+      model: "gemini-test-model",
+      output_text: "Respuesta simulada de REGI."
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const res = await worker.fetch(aiRequest({ provider: "gemini", message: "  prepara un resumen  " }), {
+      REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key"
+    });
+    const body = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(body.ok, true);
+    assert.equal(body.result.provider, "gemini");
+    assert.equal(body.result.model, "gemini-test-model");
+    assert.equal(body.result.text, "Respuesta simulada de REGI.");
+    assert.equal(captured.url, "https://generativelanguage.googleapis.com/v1beta/interactions");
+    assert.equal(captured.options.method, "POST");
+    assert.equal(captured.options.headers["x-goog-api-key"], "mock-only-key");
+    const payload = JSON.parse(captured.options.body);
+    assert.match(payload.input, /prepara un resumen/);
+    assert.equal(payload.store, false);
+    assert.equal(payload.generation_config.max_output_tokens, 800);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("AI chat rejects malformed, empty, and oversized messages", async () => {
+  const envWithKey = { REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key" };
+  const malformed = await worker.fetch(aiRequest("{not-json"), envWithKey);
+  assert.equal(malformed.status, 400);
+  const empty = await worker.fetch(aiRequest({ provider: "gemini", message: "  " }), envWithKey);
+  assert.equal(empty.status, 400);
+  const oversized = await worker.fetch(aiRequest({ provider: "gemini", message: "x".repeat(8001) }), envWithKey);
+  assert.equal(oversized.status, 400);
+});
+
+test("AI chat rejects unsupported HTTP methods", async () => {
+  const res = await worker.fetch(aiRequest(undefined, true, "GET"), { REGI_OWNER_TOKEN: token });
+  assert.equal(res.status, 405);
+});

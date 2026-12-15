@@ -270,10 +270,21 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
     return json({ ok: false, error: "job_storage_not_configured" }, 503, origin);
   }
 
+  async function readBoundedJson(maxBytes) {
+    const declaredLength = Number(request.headers.get("Content-Length") || 0);
+    if (declaredLength > maxBytes) return { error: "too_large" };
+    const raw = await request.text();
+    if (new TextEncoder().encode(raw).length > maxBytes) return { error: "too_large" };
+    try { return { value: JSON.parse(raw) }; }
+    catch { return { error: "invalid_json" }; }
+  }
+
   if (approvalAction) {
     if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
-    let body;
-    try { body = await request.json(); } catch { return json({ ok: false, error: "invalid_json" }, 400, origin); }
+    const parsed = await readBoundedJson(4096);
+    if (parsed.error === "too_large") return json({ ok: false, error: "job_payload_too_large" }, 413, origin);
+    if (parsed.error) return json({ ok: false, error: parsed.error }, 400, origin);
+    const body = parsed.value;
     if (!body || Object.keys(body).length !== 1 || !["approved", "rejected"].includes(body.decision)) {
       return json({ ok: false, error: "invalid_approval_decision" }, 400, origin);
     }
@@ -323,10 +334,10 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
   }
   if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
 
-  const declaredLength = Number(request.headers.get("Content-Length") || 0);
-  if (declaredLength > MAX_JOB_BYTES) return json({ ok: false, error: "job_payload_too_large" }, 413, origin);
-  let body;
-  try { body = await request.json(); } catch { return json({ ok: false, error: "invalid_json" }, 400, origin); }
+  const parsed = await readBoundedJson(MAX_JOB_BYTES);
+  if (parsed.error === "too_large") return json({ ok: false, error: "job_payload_too_large" }, 413, origin);
+  if (parsed.error) return json({ ok: false, error: parsed.error }, 400, origin);
+  const body = parsed.value;
   if (!body || Object.keys(body).some(key => !["title", "description", "scope", "steps", "metadata"].includes(key))) {
     return json({ ok: false, error: "invalid_job_fields" }, 400, origin);
   }

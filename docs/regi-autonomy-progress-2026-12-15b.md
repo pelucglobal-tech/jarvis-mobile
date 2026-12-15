@@ -25,9 +25,9 @@ Se añadieron pruebas automáticas para:
 - No hay autorización para publicar, contactar, comprar, contratar, crear cuentas, solicitar trabajos o compartir datos externamente.
 - No activar servicios que puedan facturar; el presupuesto objetivo continúa siendo 0 €.
 
-## Próxima fase técnica
-1. Definir un contrato de ejecución backend con tareas internas permitidas, identidad de worker, límite de duración, checkpoint y diario append-only.
-2. Implementar simulación/dry-run y pruebas de reanudación, duplicados, concurrencia, timeout y errores permanentes.
+## Nueva capacidad implementada y validada\nSe incorporó `scripts/regi_internal_executor.py`, con una lista cerrada de dos operaciones internas: auditoría departamental y revisión de la cola de producción educativa. Ambas se ejecutan en paralelo con un máximo de dos workers, generan eventos en un diario JSONL y resumen por ciclo. Se rechazan comandos arbitrarios, campos extra, IDs duplicados y operaciones no permitidas. Las pruebas incluyen concurrencia real y manejo seguro de fallos.\n\nLa ejecución `49438917657` terminó con resultado `success`: pruebas, recogida de fuentes permitidas, revisión de lotes, ejecución de las dos tareas internas y subida del artefacto `regi-background-work-49438917657` (retención hasta el 22-12-2026).\n\n## Próxima fase técnica
+1. Añadir checkpoints recuperables y una cola persistente con control de concurrencia e idempotencia entre ejecuciones.
+2. Probar reanudación, duplicados, timeout y errores permanentes sin activar efectos externos.
 3. Mantener el ejecutor desactivado para cualquier efecto externo y sin migrar la cola local.
 4. Diseñar la prueba de escritura D1 de una categoría no sensible por separado; requiere aprobación explícita del propietario antes de modificar datos compartidos.
 5. Completar el inventario nominal de los cinco perfiles existentes declarados en el catálogo, ya que el registro actual no los enumera individualmente.

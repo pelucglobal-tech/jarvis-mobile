@@ -77,7 +77,19 @@ jobs:
           status=$(curl -sS -o /tmp/regi-authenticated-sync.json -w '%{http_code}' \
             -H "Authorization: Bearer $REGI_OWNER_TOKEN" \
             https://regi-api.pelucglobal.workers.dev/api/sync/state)
-          test "$status" = "200"
+          if [ "$status" != "200" ]; then
+            echo "Authenticated D1 read failed; HTTP status: $status"
+            node -e '
+              const fs = require("node:fs");
+              try {
+                const response = JSON.parse(fs.readFileSync("/tmp/regi-authenticated-sync.json", "utf8"));
+                console.log("Safe API error code:", response.error || "unavailable");
+              } catch {
+                console.log("Safe API error code: non_json_response");
+              }
+            '
+            exit 1
+          fi
           node -e '
             const fs = require("node:fs");
             const response = JSON.parse(fs.readFileSync("/tmp/regi-authenticated-sync.json", "utf8"));

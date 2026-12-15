@@ -43,7 +43,8 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
     if rules.get("initialBudgetEUR") != 0 or rules.get("ownerFinalDecision") is not True:
         raise ValueError("owner_or_budget_policy_invalid")
     defaults = rules.get("defaultPermissions", {})
-    if not defaults or any(value is not False for value in defaults.values()):
+    required_permissions = {"readTasks", "editTasks", "useAI", "externalContact", "publish", "spend", "hire", "commit", "shareExternally"}
+    if set(defaults) != required_permissions or any(value is not False for value in defaults.values()):
         raise ValueError("default_permissions_not_locked")
     agent_rows = catalog.get("agents", [])
     declared_counts = catalog.get("counts", {})

@@ -59,7 +59,7 @@ Estado actualizado a 2026-12-15: existe un ejecutor cloud acotado con dos operac
 - Un agente no puede conceder permisos a otro ni elevar su propio nivel.
 - Criterio de salida: pruebas de aislamiento, delegación, límites de permisos, supervisión y trazabilidad.
 
-Estado actualizado a 2026-12-15: el catálogo declara 42 departamentos y 33 perfiles (5 perfiles existentes declarados y 28 perfiles nuevos enumerados). Los 28 enumerados están auditados, registrados como `registered_not_active` y sin permisos. Los 5 perfiles existentes todavía no están enumerados ni auditados individualmente; su identidad y permisos deben localizarse antes de atribuirles capacidades. No se han activado agentes ejecutores reales.
+Estado actualizado a 2026-12-15: el catálogo declara 42 departamentos y 33 perfiles (5 existentes y 28 nuevos). Los 33 ya están identificados y auditados como `registered_not_active`. Los 28 nuevos tienen los nueve permisos explícitamente desactivados. En los cinco perfiles antiguos se verificaron seis permisos desactivados, pero su esquema original omitía `hire`, `commit` y `shareExternally`; esos campos se marcan como desconocidos/bloqueados. Se añadió una migración en la vista previa para completar esos tres campos con `false` al abrir la aplicación, y los perfiles creados en adelante incluyen el esquema completo. No se han activado agentes ejecutores reales.
 
 ### Etapa 5 — Producción digital
 - Pipeline repetible para investigación, guion, storyboard, render, audio, subtítulos, QA y revisión del propietario.

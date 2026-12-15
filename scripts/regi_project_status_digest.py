@@ -21,7 +21,7 @@ KNOWN_FILES = {
  "department_audit": "scripts/regi_department_dispatcher.py",
  "evidence_audit": "scripts/regi_registry_evidence_audit.py",
  "project_status": "scripts/regi_project_status_digest.py",
- "risk_audit": "scripts/regi_risk_blocker_audit.py",
+ "risk_audit": "scripts/regi_project_status_digest.py",
 }
 def load(root: Path, relative: str):
     return json.loads((root / relative).read_text(encoding="utf-8"))

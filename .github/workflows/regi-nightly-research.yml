@@ -110,10 +110,22 @@ jobs:
           with open("output/request.json","w",encoding="utf-8") as f:
               json.dump({"provider":"gemini","message":prompt},f,ensure_ascii=False)
           PY
+          set +x
+          session_http=$(curl --silent --show-error --output output/session.json --write-out "%{http_code}" \
+            --max-time 20 -X POST "https://regi-api.pelucglobal.workers.dev/api/auth/session" \
+            -H "Authorization: Bearer $REGI_OWNER_TOKEN" -H "Accept: application/json")
+          test "$session_http" = "200" || { echo "REGI owner session could not be created; HTTP $session_http"; exit 1; }
+          SESSION_TOKEN=$(jq -r '.accessToken // empty' output/session.json)
+          SESSION_TTL=$(jq -r '.expiresIn // 0' output/session.json)
+          test "${#SESSION_TOKEN}" -ge 32
+          test "$SESSION_TTL" = "900"
+          rm -f output/session.json
+          unset REGI_OWNER_TOKEN
           http_code=$(curl --silent --show-error --output output/response.json --write-out "%{http_code}" \
             --max-time 100 -X POST "https://regi-api.pelucglobal.workers.dev/api/ai/chat" \
-            -H "Authorization: Bearer $REGI_OWNER_TOKEN" \
+            -H "Authorization: Bearer $SESSION_TOKEN" \
             -H "Content-Type: application/json" --data-binary @output/request.json)
+          unset SESSION_TOKEN
           echo "REGI API HTTP status: $http_code"
           test "$http_code" = "200" || { cat output/response.json; exit 1; }
           jq -e '.ok == true and (.result.text | type == "string" and length > 0 and endswith("FIN INFORME REGI"))' output/response.json >/dev/null || { echo "REGI report incomplete: end marker missing"; cat output/response.json; exit 1; }

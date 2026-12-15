@@ -29,6 +29,19 @@ def review_content_queue() -> dict:
             "shorts_checked": report["summary"]["shorts_checked"],
             "scripts_structurally_complete": report["summary"]["scripts_structurally_complete"]}
 
+def audit_project_status() -> dict:
+    from regi_project_status_digest import project_status
+    report = project_status(root=ROOT, out_dir=OUT)
+    return {"departments_registered": report["departments_registered"],
+            "content_batches_present": report["content_batches_present"],
+            "shorts_in_registered_batches": report["shorts_in_registered_batches"]}
+
+def audit_risks_and_blockers() -> dict:
+    from regi_project_status_digest import risk_audit
+    report = risk_audit(root=ROOT, out_dir=OUT)
+    return {"risks_total": len(report["risks"]), "high": report["counts"]["high"],
+            "medium": report["counts"]["medium"]}
+
 def audit_registry_evidence() -> dict:
     from regi_registry_evidence_audit import build_report
     report = build_report(root=ROOT, out_dir=OUT)
@@ -42,11 +55,15 @@ HANDLERS: dict[str, Callable[[], dict]] = {
     "department_audit": audit_departments,
     "content_queue_review": review_content_queue,
     "registry_evidence_audit": audit_registry_evidence,
+    "project_status_digest": audit_project_status,
+    "risk_and_blocker_audit": audit_risks_and_blockers,
 }
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
     {"task_id": "REGI-INT-002", "operation": "content_queue_review"},
     {"task_id": "REGI-INT-003", "operation": "registry_evidence_audit"},
+    {"task_id": "REGI-INT-004", "operation": "project_status_digest"},
+    {"task_id": "REGI-INT-005", "operation": "risk_and_blocker_audit"},
 )
 
 def utc_now() -> str:

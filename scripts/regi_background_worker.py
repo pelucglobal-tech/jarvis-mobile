@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -30,9 +31,12 @@ def inspect_script(source: Path, title: str) -> dict:
     """Check structure only; this does not certify factual accuracy or rights."""
     text = source.read_text(encoding="utf-8")
     folded = text.casefold()
+    # Some approved draft batches put the hook as the first spoken sentence
+    # rather than labelling it "Gancho". Accept either documented format.
+    spoken_opening = re.search(r"locuci[oó]n[^\n]*\n\s*[«\"¿¡]", text, re.IGNORECASE) is not None
     checks = {
         "title_present": title.casefold() in folded,
-        "hook_present": "gancho" in folded,
+        "hook_or_spoken_opening_present": "gancho" in folded or spoken_opening,
         "narration_present": "locución" in folded or "locucion" in folded,
         "storyboard_present": "storyboard" in folded,
         "subtitles_present": "subtítulos" in folded or "subtitulos" in folded,

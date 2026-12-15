@@ -12,6 +12,10 @@ class DispatcherTests(unittest.TestCase):
             report = build_report(out_dir=Path(tmp))
             self.assertEqual(report["departments_checked"], 42)
             self.assertEqual(report["agent_profiles_checked"], 28)
+            self.assertEqual(report["agent_profile_coverage"]["new_profiles_listed_and_audited"], 28)
+            self.assertEqual(report["agent_profile_coverage"]["existing_approved_profiles_declared"], 5)
+            self.assertEqual(report["agent_profile_coverage"]["total_profiles_declared"], 33)
+            self.assertEqual(report["agent_profile_coverage"]["existing_profiles_individually_audited_here"], 0)
             self.assertEqual(len(report["departments"]), 42)
             self.assertTrue(all(row["agent_activation"] == "not_active" for row in report["departments"]))
             self.assertTrue(all(row["external_actions"] == "blocked" for row in report["departments"]))
@@ -32,6 +36,24 @@ class DispatcherTests(unittest.TestCase):
             bad.write_text(json.dumps(data), encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "department_automation_registry_invalid"):
                 build_report(registry_path=bad, out_dir=Path(tmp) / "out")
+
+    def test_declared_new_agent_count_must_match_enumerated_profiles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_catalog = Path(tmp) / "bad-catalog.json"
+            data = json.loads(CATALOG.read_text(encoding="utf-8"))
+            data["counts"]["newAgentProfiles"] = 29
+            bad_catalog.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "new_agent_profile_count_mismatch"):
+                build_report(catalog_path=bad_catalog, out_dir=Path(tmp) / "out")
+
+    def test_declared_total_agent_count_must_reconcile(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_catalog = Path(tmp) / "bad-catalog.json"
+            data = json.loads(CATALOG.read_text(encoding="utf-8"))
+            data["counts"]["totalAgentProfiles"] = 34
+            bad_catalog.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "total_agent_profile_count_mismatch"):
+                build_report(catalog_path=bad_catalog, out_dir=Path(tmp) / "out")
 
     def test_unknown_automation_mode_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:

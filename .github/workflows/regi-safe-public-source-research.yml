@@ -13,6 +13,8 @@ on:
       - "scripts/test_regi_nightly_research_workflow.py"
       - "scripts/test_qa_regi_shorts.py"
       - "scripts/regi_internal_executor.py"
+      - "scripts/regi_project_status_digest.py"
+      - "scripts/test_regi_project_status_digest.py"
       - "scripts/regi_registry_evidence_audit.py"
       - "scripts/test_regi_internal_executor.py"
       - "scripts/test_regi_registry_evidence_audit.py"

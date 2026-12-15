@@ -76,5 +76,7 @@ jobs:
             output/regi-internal-execution-summary.json
             output/regi-department-automation-report.md
             output/regi-department-automation-report.json
+            output/regi-registry-evidence-audit.md
+            output/regi-registry-evidence-audit.json
           retention-days: 7
           if-no-files-found: error

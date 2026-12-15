@@ -42,6 +42,9 @@
         || typeof snapshot.categories !== "object" || Array.isArray(snapshot.categories)) {
       throw new Error("invalid_cloud_snapshot");
     }
+    if (Object.keys(snapshot).some(key => key !== "schemaVersion" && key !== "categories")) {
+      throw new Error("unknown_cloud_snapshot_field");
+    }
     const names = Object.keys(snapshot.categories);
     for (const name of names) {
       if (!Object.prototype.hasOwnProperty.call(CATEGORY_KEYS, name)) {

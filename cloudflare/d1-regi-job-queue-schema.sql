@@ -34,3 +34,16 @@ CREATE INDEX IF NOT EXISTS idx_regi_job_events_job_created
 
 -- Deliberately no cron/consumer trigger here: durable storage is not permission
 -- to execute jobs. A separate allowlisted worker and owner approval gate are required.
+
+-- Enforce the event journal's append-only property at the database layer.
+CREATE TRIGGER IF NOT EXISTS trg_regi_job_events_no_update
+BEFORE UPDATE ON regi_job_events
+BEGIN
+  SELECT RAISE(ABORT, 'regi_job_events_are_append_only');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_regi_job_events_no_delete
+BEFORE DELETE ON regi_job_events
+BEGIN
+  SELECT RAISE(ABORT, 'regi_job_events_are_append_only');
+END;

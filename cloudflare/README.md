@@ -1,6 +1,6 @@
 # REGI API — Cloudflare Worker
 
-## Estado verificado (14 de diciembre de 2026)
+## Estado verificado (15 de diciembre de 2026)
 
 El Worker desplegado es una pasarela limitada a Gemini con autenticación del propietario y una ruta de sincronización D1 protegida. La interfaz incluye inicio de sesión con sesión temporal y sincronización manual supervisada. **No es todavía un sistema multiagente autónomo ni existe sincronización automática entre dispositivos verificada.**
 
@@ -65,3 +65,12 @@ No afirmar que la memoria está sincronizada entre dispositivos hasta completar 
 - Los perfiles de agentes permanecen inactivos hasta recibir permisos concretos.
 - El Worker no realiza acciones externas por cuenta propia.
 - Google Drive/Sheets OAuth, publicación, sincronización automática desde la app y orquestación multiagente siguen pendientes de integración y verificación.
+
+
+### Actualización de seguridad y pruebas (15 de diciembre de 2026)
+
+- La interfaz de propietario ya no persiste `REGI_OWNER_TOKEN` en `localStorage`. La clave se mantiene únicamente en el campo de contraseña y en memoria de la pestaña; al recargar la página, el propietario debe introducirla de nuevo.
+- Si se genera una clave nueva desde la interfaz, debe actualizarse también el secreto `REGI_OWNER_TOKEN` en GitHub Actions antes de que la API acepte esa clave. Generarla no rota por sí sola el secreto del Worker.
+- El token de sesión temporal sigue limitado a memoria y caduca a los 15 minutos. La clave permanente no debe copiarse al chat, al repositorio ni a informes.
+- El 15-12-2026 se verificaron en el backend la disponibilidad de Gemini, una conversación de prueba real y una escritura/lectura D1 temporal no sensible con limpieza posterior. Estas pruebas de backend no sustituyen la validación desde el navegador Android del propietario.
+- La página móvil v0.8.37 está publicada; la validación visual y funcional desde el teléfono del propietario sigue pendiente.

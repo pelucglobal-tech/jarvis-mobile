@@ -13,6 +13,7 @@ Permitir que el propietario revise una copia de memoria de REGI antes de incorpo
 - Las categorías financieras, credenciales, perfiles de dispositivo y claves de propietario quedan fuera de la instantánea permitida.
 - Los datos desconocidos, campos sensibles, valores de categoría incorrectos y copias superiores a 200 KB se rechazan.
 - Las subidas se basan en una revisión esperada. Si otra sesión modifica la nube antes de la escritura, el servidor debe rechazar la revisión obsoleta; no se debe reintentar a ciegas.
+- Existe una función de preparación de restauración que construye, en memoria, una copia de seguridad local y un plan con las categorías seleccionadas de la nube. Valida ambas copias, rechaza categorías ausentes y no aplica cambios (`writesPerformed: 0`).
 - La interfaz solicita confirmación explícita antes de subir y conserva las categorías no seleccionadas.
 
 ## Procedimiento para un dispositivo nuevo
@@ -30,7 +31,7 @@ Permitir que el propietario revise una copia de memoria de REGI antes de incorpo
 - Validar la lectura y la sesión temporal desde dos dispositivos reales del propietario.
 - Con autorización expresa, probar una escritura real de una categoría de prueba no sensible y comprobar su revisión en D1.
 - Probar el conflicto de revisión con dos sesiones/dispositivos.
-- Diseñar y probar una acción separada de restauración local con vista previa, copia de seguridad local y confirmación; nunca fusionar o sobrescribir datos locales automáticamente.
+- Conectar el plan de restauración a una interfaz de revisión del propietario y probar la escritura local con copia de seguridad recuperable, confirmación explícita y rollback; nunca fusionar o sobrescribir datos locales automáticamente.
 - Confirmar el despliegue de GitHub Pages para el commit que contiene la versión revisada.
 
 ## Límites

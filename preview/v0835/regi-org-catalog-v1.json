@@ -857,5 +857,117 @@
         "shareExternally": false
       }
     }
+  ],
+  "existingAgentProfiles": [
+    {
+      "id": "E001",
+      "name": "Agente de Canales Automatizados",
+      "departmentId": "D12",
+      "department": "Canales automatizados",
+      "role": "Investigar herramientas gratuitas, formatos y procesos para preparar canales digitales.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false
+      },
+      "missingPermissions": [
+        "hire",
+        "commit",
+        "shareExternally"
+      ],
+      "source": "APPROVED_PROJECT_AGENTS"
+    },
+    {
+      "id": "E002",
+      "name": "Agente de Trabajos Online",
+      "departmentId": "D13",
+      "department": "Trabajos online",
+      "role": "Investigar plataformas globales, requisitos, tareas disponibles y métodos de cobro.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false
+      },
+      "missingPermissions": [
+        "hire",
+        "commit",
+        "shareExternally"
+      ],
+      "source": "APPROVED_PROJECT_AGENTS"
+    },
+    {
+      "id": "E003",
+      "name": "Agente de Investigación",
+      "departmentId": "D14",
+      "department": "Investigación y Desarrollo",
+      "role": "Investigar oportunidades, verificar fuentes y preparar informes para revisión.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false
+      },
+      "missingPermissions": [
+        "hire",
+        "commit",
+        "shareExternally"
+      ],
+      "source": "APPROVED_PROJECT_AGENTS"
+    },
+    {
+      "id": "E004",
+      "name": "Agente de Producción Aula Digital",
+      "departmentId": "D02",
+      "department": "Producción Aula Digital",
+      "role": "Preparar esquemas, guiones, storyboards, subtítulos y controles de calidad para revisión.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false
+      },
+      "missingPermissions": [
+        "hire",
+        "commit",
+        "shareExternally"
+      ],
+      "source": "APPROVED_PROJECT_AGENTS"
+    },
+    {
+      "id": "E005",
+      "name": "Agente de Producción PELUC KIDS",
+      "departmentId": "D03",
+      "department": "Producción PELUC KIDS",
+      "role": "Preparar propuestas editoriales y materiales infantiles originales sujetos a controles de seguridad y revisión adulta.",
+      "status": "registered_not_active",
+      "permissions": {
+        "readTasks": false,
+        "editTasks": false,
+        "useAI": false,
+        "externalContact": false,
+        "publish": false,
+        "spend": false
+      },
+      "missingPermissions": [
+        "hire",
+        "commit",
+        "shareExternally"
+      ],
+      "source": "APPROVED_PROJECT_AGENTS"
+    }
   ]
 }

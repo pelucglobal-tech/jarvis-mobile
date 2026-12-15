@@ -6,7 +6,7 @@
  * No keys are exposed to the browser. No autonomous external actions.
  */
 
-const VERSION = "0.3.0";
+const VERSION = "0.4.0";
 const ALLOWED_ORIGINS = new Set([
   "https://pelucglobal-tech.github.io",
 ]);
@@ -334,7 +334,8 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
   const description = cleanJobText(body.description, 1000);
   const scope = body.scope === undefined ? "internal" : body.scope;
   if (!title || !JOB_SCOPES.has(scope) || !Array.isArray(body.steps)
-      || body.steps.length < 1 || body.steps.length > MAX_JOB_STEPS) {
+      || body.steps.length < 1 || body.steps.length > MAX_JOB_STEPS
+      || (body.metadata !== undefined && (!body.metadata || typeof body.metadata !== "object" || Array.isArray(body.metadata)))) {
     return json({ ok: false, error: "invalid_job_definition" }, 400, origin);
   }
   if (hasSensitiveJobField(body)) return json({ ok: false, error: "sensitive_fields_blocked" }, 400, origin);

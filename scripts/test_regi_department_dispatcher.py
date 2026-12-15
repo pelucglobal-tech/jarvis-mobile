@@ -97,5 +97,53 @@ class DispatcherTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "agent_permissions_not_locked"):
                 build_report(catalog_path=bad_catalog, out_dir=Path(tmp) / "out")
 
+
+    def test_duplicate_agent_ids_are_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_catalog = Path(tmp) / "bad-catalog.json"
+            data = json.loads(CATALOG.read_text(encoding="utf-8"))
+            data["agents"][1]["id"] = data["agents"][0]["id"]
+            bad_catalog.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "agent_ids_invalid_or_duplicate"):
+                build_report(catalog_path=bad_catalog, out_dir=Path(tmp) / "out")
+
+    def test_duplicate_agent_names_are_rejected_case_insensitively(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_catalog = Path(tmp) / "bad-catalog.json"
+            data = json.loads(CATALOG.read_text(encoding="utf-8"))
+            data["agents"][1]["name"] = data["agents"][0]["name"].upper()
+            bad_catalog.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "agent_names_invalid_or_duplicate"):
+                build_report(catalog_path=bad_catalog, out_dir=Path(tmp) / "out")
+
+    def test_agent_profile_requires_role_and_department_name(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_catalog = Path(tmp) / "bad-catalog.json"
+            data = json.loads(CATALOG.read_text(encoding="utf-8"))
+            data["agents"][0]["role"] = " "
+            bad_catalog.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "agent_profile_fields_incomplete"):
+                build_report(catalog_path=bad_catalog, out_dir=Path(tmp) / "out")
+
+    def test_agent_department_name_must_match_department_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_catalog = Path(tmp) / "bad-catalog.json"
+            data = json.loads(CATALOG.read_text(encoding="utf-8"))
+            data["agents"][0]["department"] = "Departamento equivocado"
+            bad_catalog.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "agent_department_name_mismatch"):
+                build_report(catalog_path=bad_catalog, out_dir=Path(tmp) / "out")
+
+    def test_report_contains_auditable_agent_profile_details(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = build_report(out_dir=Path(tmp))
+            self.assertEqual(len(report["agent_profiles"]), 28)
+            self.assertEqual(report["agent_profiles"][0]["id"], "A001")
+            self.assertEqual(report["agent_profiles"][0]["status"], "registered_not_active")
+            self.assertTrue(all(
+                all(value is False for value in row["permissions"].values())
+                for row in report["agent_profiles"]
+            ))
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

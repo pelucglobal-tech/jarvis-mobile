@@ -23,8 +23,8 @@ SOURCES = [
     ("OneForma — Spanish projects", "https://www.oneforma.com/projects/language/spanish/?category=ai-training"),
     ("Clickworker — worker information", "https://www.clickworker.com/clickworker/"),
     ("Outlier — flexible working guidelines", "https://outlier.ai/legal/flexible-working-guidelines"),
-    ("CrowdGen — project allocation criteria", "https://crowdgen.com/docs/project-faq/general-project-faq/project-allocation-criteria/"),
-    ("CrowdGen — contributor information", "https://crowdgen.com/experts/"),
+    ("CrowdGen — project allocation criteria", "https://help.crowdgen.com/s/topic/0TOTR0000005UAL4A2/general-project-faq"),
+    ("CrowdGen — contributor information", "https://help.crowdgen.com/s/article/What-you-can-expect-from-CrowdGen"),
     ("RWS TrainAI — remote roles", "https://jobs.lever.co/rws/?workplaceType=remote"),
 ]
 

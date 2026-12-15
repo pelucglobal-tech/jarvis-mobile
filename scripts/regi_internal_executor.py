@@ -54,8 +54,21 @@ def audit_registry_evidence() -> dict:
 def audit_skill_registry() -> dict:
     from regi_skill_primitives import spec_project, plan_work, test_change
     skills = {"spec_project": spec_project, "plan_work": plan_work, "test_change": test_change}
+    # Exercise the planner on a fixed, read-only internal QA sequence.
+    # This validates dependencies only; the returned plan is never executed here.
+    validated_plan = plan_work([
+        {"id": "department_catalog_review", "title": "Review the 42-department catalogue"},
+        {"id": "project_status_review", "title": "Review project status"},
+        {"id": "risk_review", "title": "Review risks and blockers",
+         "depends_on": ["project_status_review"]},
+        {"id": "owner_summary", "title": "Prepare owner summary",
+         "depends_on": ["department_catalog_review", "risk_review"]},
+    ])
     return {"skills_registered": sorted(skills),
             "skills_callable": sum(callable(skill) for skill in skills.values()),
+            "planner_status": validated_plan["status"],
+            "validated_plan_order": [task["id"] for task in validated_plan["tasks"]],
+            "plan_execution_authorized": validated_plan["execution_authorized"],
             "execution_authorized": False, "external_actions": 0, "spending_eur": 0}
 
 HANDLERS: dict[str, Callable[[], dict]] = {

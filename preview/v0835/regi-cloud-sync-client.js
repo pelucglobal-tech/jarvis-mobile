@@ -101,7 +101,7 @@
         });
       },
       push(token, expectedRevision, data) {
-        if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0) {
+        if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0 || expectedRevision === Number.MAX_SAFE_INTEGER) {
           return Promise.reject(new Error("invalid_expected_revision"));
         }
         if (!data || typeof data !== "object" || Array.isArray(data)) {

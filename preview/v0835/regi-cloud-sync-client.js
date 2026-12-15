@@ -19,6 +19,9 @@
         || typeof snapshot.categories !== "object" || Array.isArray(snapshot.categories)) {
       throw new Error("invalid_sync_snapshot");
     }
+    if (Object.keys(snapshot).some(key => key !== "schemaVersion" && key !== "categories")) {
+      throw new Error("unknown_sync_snapshot_field");
+    }
     for (const [category, categoryValue] of Object.entries(snapshot.categories)) {
       if (!ALLOWED_CATEGORIES.has(category)) throw new Error("unknown_sync_category:" + category);
       if (categoryValue === null || typeof categoryValue !== "object") {

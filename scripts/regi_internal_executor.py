@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Bounded internal executor for REGI. No arbitrary commands or external actions."""
+from __future__ import annotations
+
+import json
+import os
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Callable
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "output"
+JOURNAL = OUT / "regi-internal-execution-journal.jsonl"
+
+# Fixed operations only. No shell, user-supplied code, URLs, credentials, or payloads.
+def audit_departments() -> dict:
+    from regi_department_dispatcher import build_report
+    report = build_report(out_dir=OUT)
+    return {"departments_checked": report["departments_checked"],
+            "agent_profiles_checked": report["agent_profiles_checked"]}
+
+def review_content_queue() -> dict:
+    from regi_background_worker import build_report
+    report = build_report(out_dir=OUT, root_dir=ROOT)
+    return {"batches_checked": report["summary"]["batches_checked"],
+            "shorts_checked": report["summary"]["shorts_checked"],
+            "scripts_structurally_complete": report["summary"]["scripts_structurally_complete"]}
+
+HANDLERS: dict[str, Callable[[], dict]] = {
+    "department_audit": audit_departments,
+    "content_queue_review": review_content_queue,
+}
+PLAN = (
+    {"task_id": "REGI-INT-001", "operation": "department_audit"},
+    {"task_id": "REGI-INT-002", "operation": "content_queue_review"},
+)
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat()
+
+def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) -> dict:
+    if not isinstance(plan, (tuple, list)) or not plan:
+        raise ValueError("execution_plan_invalid")
+    seen: set[str] = set()
+    normalized = []
+    for item in plan:
+        if not isinstance(item, dict) or set(item) != {"task_id", "operation"}:
+            raise ValueError("execution_task_schema_invalid")
+        task_id, operation = item["task_id"], item["operation"]
+        if not isinstance(task_id, str) or not task_id or len(task_id) > 80 or task_id in seen:
+            raise ValueError("execution_task_id_invalid_or_duplicate")
+        if operation not in HANDLERS:
+            raise ValueError("execution_operation_not_allowlisted")
+        seen.add(task_id)
+        normalized.append((task_id, operation))
+
+    OUT.mkdir(parents=True, exist_ok=True)
+    identity = run_id or os.environ.get("GITHUB_RUN_ID", "local")
+    if not isinstance(identity, str) or not identity or len(identity) > 100:
+        raise ValueError("execution_run_id_invalid")
+    events = []
+    for task_id, operation in normalized:
+        started = utc_now()
+        try:
+            result = HANDLERS[operation]()
+            event = {"run_id": identity, "task_id": task_id, "operation": operation,
+                     "status": "completed", "started_at_utc": started,
+                     "finished_at_utc": utc_now(), "result": result}
+        except Exception as exc:  # Fail closed; do not retry automatically.
+            event = {"run_id": identity, "task_id": task_id, "operation": operation,
+                     "status": "failed", "started_at_utc": started,
+                     "finished_at_utc": utc_now(), "error_type": type(exc).__name__}
+        events.append(event)
+
+    # Append-only within the workflow run. The artifact preserves this journal after job exit.
+    with journal_path.open("a", encoding="utf-8") as handle:
+        for event in events:
+            handle.write(json.dumps(event, ensure_ascii=False, sort_keys=True) + "\\n")
+    summary = {"worker": "REGI_BOUNDED_INTERNAL_EXECUTOR", "run_id": identity,
+               "tasks_total": len(events),
+               "tasks_completed": sum(e["status"] == "completed" for e in events),
+               "tasks_failed": sum(e["status"] == "failed" for e in events),
+               "external_actions": 0, "ai_calls": 0, "spending_eur": 0,
+               "events": events}
+    (OUT / "regi-internal-execution-summary.json").write_text(
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    if summary["tasks_failed"]:
+        raise RuntimeError("internal_execution_task_failed")
+    return summary
+
+if __name__ == "__main__":
+    try:
+        result = execute()
+        print(f"REGI bounded executor: {result['tasks_completed']}/{result['tasks_total']} internal tasks completed")
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(f"REGI executor blocked safely: {exc}", file=sys.stderr)
+        raise SystemExit(1)

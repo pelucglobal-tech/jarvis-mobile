@@ -31,7 +31,7 @@ class InternalExecutorTests(unittest.TestCase):
             journal = Path(tmp) / "journal.jsonl"
             with patch("regi_internal_executor.HANDLERS", {
                 "department_audit": lambda: {"departments_checked": 42}
-            }):
+            }), patch("regi_internal_executor.OUT", Path(tmp) / "out"):
                 result = execute([{"task_id": "audit", "operation": "department_audit"}],
                                  journal, "run-123")
             self.assertEqual(result["tasks_completed"], 1)
@@ -46,7 +46,7 @@ class InternalExecutorTests(unittest.TestCase):
             journal = Path(tmp) / "journal.jsonl"
             with patch("regi_internal_executor.HANDLERS", {
                 "department_audit": lambda: (_ for _ in ()).throw(ValueError("do not expose details"))
-            }):
+            }), patch("regi_internal_executor.OUT", Path(tmp) / "out"):
                 with self.assertRaisesRegex(RuntimeError, "internal_execution_task_failed"):
                     execute([{"task_id": "audit", "operation": "department_audit"}],
                             journal, "run-456")

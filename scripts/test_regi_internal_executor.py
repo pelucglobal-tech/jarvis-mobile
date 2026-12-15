@@ -74,6 +74,46 @@ class InternalExecutorTests(unittest.TestCase):
             self.assertEqual(event["run_id"], "run-123")
             self.assertEqual(event["result"]["departments_checked"], 42)
 
+    def test_caps_concurrency_at_three_workers(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            active = 0
+            maximum = 0
+            lock = threading.Lock()
+            release = threading.Event()
+            entered = threading.Event()
+            def handler():
+                nonlocal active, maximum
+                with lock:
+                    active += 1
+                    maximum = max(maximum, active)
+                    if active >= 3:
+                        entered.set()
+                release.wait(timeout=2)
+                with lock:
+                    active -= 1
+                return {"ok": True}
+            handlers = {
+                "department_audit": handler,
+                "content_queue_review": handler,
+                "registry_evidence_audit": handler,
+                "project_status_digest": handler,
+                "risk_and_blocker_audit": handler,
+            }
+            result_box = []
+            def run():
+                with patch("regi_internal_executor.HANDLERS", handlers), patch(
+                    "regi_internal_executor.OUT", Path(tmp) / "out"
+                ):
+                    result_box.append(execute(PLAN, Path(tmp) / "journal.jsonl", "cap-test"))
+            thread = threading.Thread(target=run)
+            thread.start()
+            self.assertTrue(entered.wait(timeout=2))
+            release.set()
+            thread.join(timeout=3)
+            self.assertFalse(thread.is_alive())
+            self.assertEqual(maximum, 3)
+            self.assertEqual(result_box[0]["tasks_completed"], 5)
+
     def test_failure_is_recorded_and_not_retried(self):
         with tempfile.TemporaryDirectory() as tmp:
             journal = Path(tmp) / "journal.jsonl"

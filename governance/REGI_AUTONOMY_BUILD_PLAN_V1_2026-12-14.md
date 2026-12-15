@@ -5,7 +5,7 @@ Presupuesto objetivo: 0 EUR; ningún servicio de pago se activa.
 
 ## Estado técnico comprobado
 - El Worker actual es una pasarela Gemini autenticada, no un agente autónomo.
-- El binding D1 `REGI_DB` no está configurado; la sincronización responde 503 mientras falte.
+- El binding D1 `REGI_DB` está configurado en `cloudflare/wrangler.toml`. Se verificó una lectura autenticada real de `GET /api/sync/state` (HTTP 200); aún falta probar una escritura autenticada desde la interfaz y la sincronización entre dos dispositivos.
 - El trabajador programado de GitHub Actions ejecuta investigación pública limitada y validación de lotes; no llama a IA, no mantiene memoria persistente y no coordina agentes.
 - El registro de 42 departamentos contiene perfiles y modos de operación, pero la mayoría no son agentes ejecutores.
 - El propietario conserva la decisión final. Publicación, contacto, compras, contratación y compromisos externos permanecen bloqueados sin autorización específica.
@@ -42,9 +42,10 @@ Cloudflare Agents SDK usa Durable Objects para estado persistente, scheduling y 
 ### Hito B — pendiente de cuenta/configuración Cloudflare
 - Crear cuenta Cloudflare del propietario (no se puede crear sin su intervención).
 - Comprobar plan Workers Free y que no existe una D1 de REGI antes de crear nada.
-- Crear o confirmar una única D1; vincular `REGI_DB`; aplicar `cloudflare/d1-regi-sync-schema.sql`.
-- Configurar binding `AI` si está disponible en Workers Free y seleccionar solo modelo permitido en nivel gratuito.
-- Desplegar y probar lectura/escritura, conflicto de revisión, límites, reinicio y protección de datos.
+- D1 `regi-memory` ya creada y vinculada como `REGI_DB`; no crear otra base de datos.
+- Lectura autenticada real verificada. Pendiente: probar escritura autenticada desde la interfaz con una categoría no sensible y autorización expresa del propietario.
+- Probar conflicto de revisión, reinicio, límites y sincronización entre dos dispositivos antes de declararla operativa.
+- No habilitar inferencia de IA recurrente hasta verificar cuota, coste cero y tratamiento de datos del proveedor.
 
 ### Hito C — agente supervisor con IA
 - Convertir el planificador en un bucle limitado: observar cola → recuperar memoria pertinente → planificar una tarea → seleccionar herramienta permitida → ejecutar → verificar → guardar resultado → detenerse o reencolar.

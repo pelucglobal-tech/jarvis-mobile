@@ -31,6 +31,13 @@ jobs:
       - name: Test durable job queue schema constraints (SQLite)
         run: python -m unittest cloudflare/test_d1_job_queue_schema.py -v
 
+      - name: Apply additive REGI durable job queue migration
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 7c122c64a774cebfbe0debed4f49f5c4
+        run: npx --yes wrangler@4.173.1 d1 execute regi-memory --remote --file=d1-regi-job-queue-schema.sql --config wrangler.toml
+
       - name: Deploy REGI API to Cloudflare Workers
         uses: cloudflare/wrangler-action@v3
         with:

@@ -59,6 +59,24 @@ class DurableJobSchemaTests(unittest.TestCase):
                 ("evt-2", "missing-job", "started", "{}", "2026-12-15T00:00:00Z"),
             )
 
+    def test_job_event_updates_are_rejected(self):
+        self.insert_job()
+        self.db.execute(
+            "INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?,?,?,?)",
+            ("evt-immutable", "job-1", "created", "{}", "2026-12-15T00:00:00Z"),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE regi_job_events SET event_type='tampered' WHERE event_id='evt-immutable'")
+
+    def test_job_event_deletes_are_rejected(self):
+        self.insert_job()
+        self.db.execute(
+            "INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?,?,?,?)",
+            ("evt-retain", "job-1", "created", "{}", "2026-12-15T00:00:00Z"),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("DELETE FROM regi_job_events WHERE event_id='evt-retain'")
+
     def test_duplicate_job_ids_are_rejected(self):
         self.insert_job()
         with self.assertRaises(sqlite3.IntegrityError):

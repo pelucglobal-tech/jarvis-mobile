@@ -197,3 +197,16 @@ test("unknown job returns 404", async () => {
   const res = await worker.fetch(req("/api/jobs/00000000-0000-4000-8000-000000000000"), env(store));
   assert.equal(res.status, 404);
 });
+
+test("oversized job body is rejected without Content-Length", async () => {
+  const store = jobsDb();
+  const request = new Request(base + "/api/jobs", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ title: "Oversized", steps: [{ title: "x" }], metadata: { note: "x".repeat(20 * 1024) } })
+  });
+  const res = await worker.fetch(request, env(store));
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).error, "job_payload_too_large");
+  assert.equal(store.jobs.size, 0);
+});

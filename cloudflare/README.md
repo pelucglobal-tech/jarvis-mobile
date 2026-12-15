@@ -20,6 +20,12 @@ Pendiente de verificación:
 - La interfaz puede consultar la nube sin aplicar datos localmente y permite seleccionar categorías para una subida manual con combinación y control de revisión. No afirmar que la memoria se sincroniza entre dispositivos hasta completar una prueba real en dos dispositivos.
 - No se ha comprobado desde un navegador del propietario que el endpoint de salud responda; el smoke test de GitHub sí lo comprobó durante el despliegue.
 
+Trabajo programado supervisado (verificado):
+- Workflow `REGI - Supervised Cloud Worker`: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/49376696105
+- El ciclo programado del 14-12-2026 terminó correctamente; revisó 6 lotes internos con 24 borradores de Aula Digital y consultó 9 fuentes públicas permitidas, de las que 6 respondieron.
+- El resultado se guardó como artefacto temporal de GitHub Actions (retención de 7 días): `regi-background-work-49376696105`.
+- El proceso valida y prepara informes; no renderiza vídeos, no publica, no solicita trabajos, no crea cuentas y no genera ingresos. Las fuentes fallidas quedan señaladas para revisión.
+
 ## Endpoints
 
 - `GET /api/health`: comprueba que el Worker responde.

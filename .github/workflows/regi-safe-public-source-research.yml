@@ -13,7 +13,9 @@ on:
       - "scripts/test_regi_nightly_research_workflow.py"
       - "scripts/test_qa_regi_shorts.py"
       - "scripts/regi_internal_executor.py"
+      - "scripts/regi_registry_evidence_audit.py"
       - "scripts/test_regi_internal_executor.py"
+      - "scripts/test_regi_registry_evidence_audit.py"
       - "scripts/regi_department_dispatcher.py"
       - "scripts/test_regi_department_dispatcher.py"
       - "preview/v0835/regi-org-catalog-v1.json"
@@ -54,6 +56,7 @@ jobs:
           python -m unittest discover -s scripts -p 'test_qa_regi_shorts.py'
           python -m unittest discover -s scripts -p 'test_regi_internal_executor.py'
           python -m unittest discover -s scripts -p 'test_regi_department_dispatcher.py'
+          python -m unittest discover -s scripts -p 'test_regi_registry_evidence_audit.py'
       - name: Collect allowlisted public sources
         run: python scripts/regi_safe_source_research.py
       - name: Process internal production queue

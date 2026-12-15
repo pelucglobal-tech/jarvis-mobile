@@ -875,8 +875,8 @@
         "spend": false
       },
       "missingPermissions": [
-        "hire",
         "commit",
+        "hire",
         "shareExternally"
       ],
       "source": "APPROVED_PROJECT_AGENTS"
@@ -897,8 +897,8 @@
         "spend": false
       },
       "missingPermissions": [
-        "hire",
         "commit",
+        "hire",
         "shareExternally"
       ],
       "source": "APPROVED_PROJECT_AGENTS"
@@ -919,8 +919,8 @@
         "spend": false
       },
       "missingPermissions": [
-        "hire",
         "commit",
+        "hire",
         "shareExternally"
       ],
       "source": "APPROVED_PROJECT_AGENTS"
@@ -941,8 +941,8 @@
         "spend": false
       },
       "missingPermissions": [
-        "hire",
         "commit",
+        "hire",
         "shareExternally"
       ],
       "source": "APPROVED_PROJECT_AGENTS"
@@ -963,8 +963,8 @@
         "spend": false
       },
       "missingPermissions": [
-        "hire",
         "commit",
+        "hire",
         "shareExternally"
       ],
       "source": "APPROVED_PROJECT_AGENTS"

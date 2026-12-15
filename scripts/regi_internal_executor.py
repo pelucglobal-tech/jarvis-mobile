@@ -76,7 +76,7 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
     # Append-only within the workflow run. The artifact preserves this journal after job exit.
     with journal_path.open("a", encoding="utf-8") as handle:
         for event in events:
-            handle.write(json.dumps(event, ensure_ascii=False, sort_keys=True) + "\\n")
+            handle.write(json.dumps(event, ensure_ascii=False, sort_keys=True) + "\n")
     summary = {"worker": "REGI_BOUNDED_INTERNAL_EXECUTOR", "run_id": identity,
                "tasks_total": len(events),
                "tasks_completed": sum(e["status"] == "completed" for e in events),
@@ -84,7 +84,7 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
                "external_actions": 0, "ai_calls": 0, "spending_eur": 0,
                "events": events}
     (OUT / "regi-internal-execution-summary.json").write_text(
-        json.dumps(summary, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if summary["tasks_failed"]:
         raise RuntimeError("internal_execution_task_failed")
     return summary

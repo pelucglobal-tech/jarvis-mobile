@@ -10,12 +10,13 @@ Infraestructura verificada:
 - `cloudflare/wrangler.toml` declara el binding `REGI_DB` con el ID de la base D1.
 - Último despliegue del Worker completado correctamente: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/49317726256
 - Último despliegue de GitHub Pages completado correctamente: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/49317722482
-- El workflow comprobó `GET /api/health` (HTTP 200) y que `GET /api/sync/state` sin token devuelve HTTP 401 `owner_authentication_required`.
+- El workflow comprobó `GET /api/health` (HTTP 200), que `GET /api/sync/state` sin token devuelve HTTP 401 `owner_authentication_required` y una lectura autenticada real de `GET /api/sync/state` contra D1 (HTTP 200), validando revisión y esquema versionado sin escribir datos.
 - Las pruebas automatizadas cubren lectura/escritura simulada, autenticación, conflicto de revisión, límites de tamaño, validación estricta de `schemaVersion: 1`, lista permitida de 14 categorías y rechazo de campos sensibles.
 - La tabla D1 tiene un registro inicial en `id = 1`, revisión 0 y estado `{}`; el Worker lo expone como una copia vacía versionada.
 
 Pendiente de verificación:
-- Una prueba autenticada de extremo a extremo contra la D1 real (GET y PUT mediante la sesión temporal del propietario) sigue pendiente.
+- La lectura autenticada real de D1 está verificada desde GitHub Actions usando el secreto del propietario; la prueba no imprimió ni expuso el secreto ni modificó datos.
+- La escritura autenticada real (PUT) desde la interfaz, con una categoría no sensible autorizada, sigue pendiente.
 - La interfaz puede consultar la nube sin aplicar datos localmente y permite seleccionar categorías para una subida manual con combinación y control de revisión. No afirmar que la memoria se sincroniza entre dispositivos hasta completar una prueba real en dos dispositivos.
 - No se ha comprobado desde un navegador del propietario que el endpoint de salud responda; el smoke test de GitHub sí lo comprobó durante el despliegue.
 
@@ -40,10 +41,10 @@ CORS permite únicamente el origen `https://pelucglobal-tech.github.io`.
 
 ## Sincronización D1
 
-La tabla `regi_sync_state` y su registro inicial están creados; el binding `REGI_DB` está declarado en Wrangler. La API ofrece sesiones HMAC temporales de 15 minutos, mantiene autenticación obligatoria y aplica control de revisión optimista, tamaño máximo de 200 KiB, esquema versionado con categorías permitidas y bloqueo de campos que parezcan credenciales. La interfaz descarga sin aplicar automáticamente, y al subir vuelve a leer la última revisión, combina las categorías seleccionadas con las no seleccionadas y rechaza revisiones obsoletas (HTTP 409). Las pruebas automatizadas de sesión y API usan D1 simulada; todavía no equivalen a una prueba autenticada contra la D1 real.
+La tabla `regi_sync_state` y su registro inicial están creados; el binding `REGI_DB` está declarado en Wrangler. La API ofrece sesiones HMAC temporales de 15 minutos, mantiene autenticación obligatoria y aplica control de revisión optimista, tamaño máximo de 200 KiB, esquema versionado con categorías permitidas y bloqueo de campos que parezcan credenciales. La lectura autenticada real contra D1 ya se ha verificado mediante el workflow de producción. La interfaz descarga sin aplicar automáticamente, y al subir vuelve a leer la última revisión, combina las categorías seleccionadas con las no seleccionadas y rechaza revisiones obsoletas (HTTP 409). La escritura real y la sincronización entre dos dispositivos siguen pendientes.
 
 Antes de habilitar sincronización desde la aplicación:
-1. Ejecutar una prueba autenticada de lectura contra la D1 real desde la interfaz, sin compartir el token en el chat.
+1. Desde la interfaz, comprobar que el propietario puede iniciar una sesión temporal y leer la revisión D1 ya verificada por GitHub Actions.
 2. Con autorización expresa del propietario, subir una categoría de prueba no sensible y comprobar su lectura posterior.
 3. Probar conflicto de revisión y rechazo de campos sensibles contra la base real.
 4. Probar la recuperación en un segundo dispositivo y conservar el modo local como respaldo.

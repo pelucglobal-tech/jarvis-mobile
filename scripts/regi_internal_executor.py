@@ -51,12 +51,20 @@ def audit_registry_evidence() -> dict:
             "evidence_missing": report["counts"]["evidence_missing"],
             "trigger_not_verified": report["counts"]["trigger_not_verified"]}
 
+def audit_skill_registry() -> dict:
+    from regi_skill_primitives import spec_project, plan_work, test_change
+    skills = {"spec_project": spec_project, "plan_work": plan_work, "test_change": test_change}
+    return {"skills_registered": sorted(skills),
+            "skills_callable": sum(callable(skill) for skill in skills.values()),
+            "execution_authorized": False, "external_actions": 0, "spending_eur": 0}
+
 HANDLERS: dict[str, Callable[[], dict]] = {
     "department_audit": audit_departments,
     "content_queue_review": review_content_queue,
     "registry_evidence_audit": audit_registry_evidence,
     "project_status_digest": audit_project_status,
     "risk_and_blocker_audit": audit_risks_and_blockers,
+    "skill_registry_audit": audit_skill_registry,
 }
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
@@ -64,6 +72,7 @@ PLAN = (
     {"task_id": "REGI-INT-003", "operation": "registry_evidence_audit"},
     {"task_id": "REGI-INT-004", "operation": "project_status_digest"},
     {"task_id": "REGI-INT-005", "operation": "risk_and_blocker_audit"},
+    {"task_id": "REGI-INT-006", "operation": "skill_registry_audit"},
 )
 
 def utc_now() -> str:

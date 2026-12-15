@@ -7,6 +7,11 @@
  function requireBuilder(snapshotBuilder){
   if(!snapshotBuilder||typeof snapshotBuilder.buildSnapshot!=="function"||typeof snapshotBuilder.validateSnapshot!=="function") throw new Error("snapshot_builder_required");
  }
+ function stableStringify(value){
+  if(Array.isArray(value)) return "["+value.map(stableStringify).join(",")+"]";
+  if(value&&typeof value==="object") return "{"+Object.keys(value).sort().map(key=>JSON.stringify(key)+":"+stableStringify(value[key])).join(",")+"}";
+  return JSON.stringify(value);
+ }
  function preparePreview(storage,selectedCategories,snapshotBuilder){
   requireBuilder(snapshotBuilder);
   const snapshot=snapshotBuilder.buildSnapshot(storage,selectedCategories);
@@ -31,7 +36,7 @@
    const hasCloud=Object.prototype.hasOwnProperty.call(cloudSnapshot.categories,name);
    const local=hasLocal?localSnapshot.categories[name]:null;
    const cloud=hasCloud?cloudSnapshot.categories[name]:null;
-   const same=hasLocal===hasCloud&&(!hasLocal||JSON.stringify(local)===JSON.stringify(cloud));
+   const same=hasLocal===hasCloud&&(!hasLocal||stableStringify(local)===stableStringify(cloud));
    return Object.freeze({name,localPresent:hasLocal,cloudPresent:hasCloud,localItems:Array.isArray(local)?local.length:null,cloudItems:Array.isArray(cloud)?cloud.length:null,status:same?"identical":!hasLocal?"cloud_only":!hasCloud?"local_only":"different"});
   });
   return Object.freeze({categories:Object.freeze(categories),identical:categories.every(item=>item.status==="identical"),writesPerformed:0});

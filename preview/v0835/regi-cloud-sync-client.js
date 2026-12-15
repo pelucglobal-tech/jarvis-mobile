@@ -7,6 +7,27 @@
   const DEFAULT_ENDPOINT = "https://regi-api.pelucglobal.workers.dev/api/sync/state";
   const MAX_BYTES = 200 * 1024;
   const sensitiveKey = /token|secret|password|credential|api.?key|authorization/i;
+  const ALLOWED_CATEGORIES = new Set([
+    "tasks", "departments", "agents", "agentProposals", "memory",
+    "decisions", "ideas", "activity", "objectives", "knowledge",
+    "subtaskReviews", "durableJobs", "productionGate", "productionPipeline"
+  ]);
+
+  function validateSnapshot(snapshot) {
+    if (!snapshot || typeof snapshot !== "object" || Array.isArray(snapshot)
+        || snapshot.schemaVersion !== 1 || !snapshot.categories
+        || typeof snapshot.categories !== "object" || Array.isArray(snapshot.categories)) {
+      throw new Error("invalid_sync_snapshot");
+    }
+    for (const category of Object.keys(snapshot.categories)) {
+      if (!ALLOWED_CATEGORIES.has(category)) throw new Error("unknown_sync_category:" + category);
+    }
+    if (hasSensitiveField(snapshot)) throw new Error("sensitive_fields_blocked");
+    if (new TextEncoder().encode(JSON.stringify(snapshot)).length > MAX_BYTES) {
+      throw new Error("sync_payload_too_large");
+    }
+    return snapshot;
+  }
 
   function hasSensitiveField(value, depth) {
     depth = depth || 0;
@@ -68,11 +89,13 @@
     return Object.freeze({
       createSession,
       pull(token) {
-        return request("GET", token).then(result => ({
-          revision: result.revision,
-          updatedAt: result.updatedAt,
-          data: result.data
-        }));
+        return request("GET", token).then(result => {
+          if (!Number.isSafeInteger(result.revision) || result.revision < 0) {
+            throw new Error("invalid_sync_revision");
+          }
+          validateSnapshot(result.data);
+          return { revision: result.revision, updatedAt: result.updatedAt, data: result.data };
+        });
       },
       push(token, expectedRevision, data) {
         if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0) {
@@ -81,14 +104,17 @@
         if (!data || typeof data !== "object" || Array.isArray(data)) {
           return Promise.reject(new Error("invalid_sync_data"));
         }
-        if (hasSensitiveField(data)) return Promise.reject(new Error("sensitive_fields_blocked"));
-        return request("PUT", token, { expectedRevision, data }).then(result => ({
-          revision: result.revision,
-          updatedAt: result.updatedAt
-        }));
+        try { validateSnapshot(data); }
+        catch (error) { return Promise.reject(error); }
+        return request("PUT", token, { expectedRevision, data }).then(result => {
+          if (!Number.isSafeInteger(result.revision) || result.revision !== expectedRevision + 1) {
+            throw new Error("invalid_sync_revision");
+          }
+          return { revision: result.revision, updatedAt: result.updatedAt };
+        });
       }
     });
   }
 
-  return Object.freeze({ createCloudSyncClient, hasSensitiveField, MAX_BYTES });
+  return Object.freeze({ createCloudSyncClient, hasSensitiveField, validateSnapshot, ALLOWED_CATEGORIES, MAX_BYTES });
 });

@@ -126,6 +126,29 @@ test("comparison ignores object property order but preserves array order", () =>
   assert.equal(reorderedArray.categories[0].status, "different");
 });
 
+test("prepares a restore plan with local backup and no writes", () => {
+  const local = { schemaVersion: 1, categories: { tasks: [{ id: "local" }], memory: [{ id: "keep-local" }] } };
+  const cloud = { schemaVersion: 1, categories: { tasks: [{ id: "cloud" }], memory: [{ id: "cloud-memory" }], ideas: [{ id: "not-selected" }] } };
+  const localBefore = JSON.stringify(local);
+  const cloudBefore = JSON.stringify(cloud);
+  const plan = preview.prepareRestorePlan(local, cloud, ["tasks", "memory"], snapshotBuilder);
+  assert.deepEqual(plan.backupSnapshot.categories, { tasks: [{ id: "local" }], memory: [{ id: "keep-local" }] });
+  assert.deepEqual(plan.restoreSnapshot.categories, { tasks: [{ id: "cloud" }], memory: [{ id: "cloud-memory" }] });
+  assert.equal(plan.writesPerformed, 0);
+  assert.equal(plan.applied, false);
+  assert.equal(JSON.stringify(local), localBefore);
+  assert.equal(JSON.stringify(cloud), cloudBefore);
+});
+
+test("restore plan refuses missing cloud categories and invalid selections", () => {
+  const local = { schemaVersion: 1, categories: { tasks: [] } };
+  const cloud = { schemaVersion: 1, categories: {} };
+  assert.throws(() => preview.prepareRestorePlan(local, cloud, ["tasks"], snapshotBuilder), /cloud_category_missing/);
+  assert.throws(() => preview.prepareRestorePlan(local, cloud, [], snapshotBuilder), /explicit_category_selection_required/);
+  assert.throws(() => preview.prepareRestorePlan(local, cloud, ["finance"], snapshotBuilder), /category_not_syncable/);
+  assert.throws(() => preview.prepareRestorePlan(local, cloud, ["tasks", "tasks"], snapshotBuilder), /duplicate_category_selection/);
+});
+
 test("restore plan is frozen and scopes backup to selected categories", () => {
   const local = { schemaVersion: 1, categories: { tasks: [{ id: "local" }], ideas: [{ id: "local-idea" }] } };
   const cloud = { schemaVersion: 1, categories: { tasks: [{ id: "cloud" }], ideas: [{ id: "cloud-idea" }] } };

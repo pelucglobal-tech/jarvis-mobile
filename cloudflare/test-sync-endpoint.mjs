@@ -460,3 +460,35 @@ test("temporary owner session cannot overwrite a newer mocked D1 revision", asyn
   assert.equal(response.status, 409);
   assert.equal((await response.json()).error, "sync_revision_conflict");
 });
+
+
+test("write rejects primitive category values", async () => {
+  for (const invalidValue of [null, "unexpected", 42, true]) {
+    const res = await worker.fetch(request("PUT", {
+      expectedRevision: 0,
+      data: { schemaVersion: 1, categories: { tasks: invalidValue } }
+    }), env(stateDb()));
+    assert.equal(res.status, 400);
+    assert.equal((await res.json()).error, "invalid_sync_snapshot");
+  }
+});
+
+test("write rejects unexpected request envelope fields", async () => {
+  const res = await worker.fetch(request("PUT", {
+    expectedRevision: 0,
+    data: { schemaVersion: 1, categories: { tasks: [] } },
+    overwrite: true
+  }), env(stateDb()));
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "invalid_sync_payload");
+});
+
+test("read rejects stored primitive category values", async () => {
+  const res = await worker.fetch(request(), env(stateDb({
+    revision: 1,
+    data_json: JSON.stringify({ schemaVersion: 1, categories: { tasks: "not-an-array" } }),
+    updated_at: "2026-12-15T00:00:00Z"
+  })));
+  assert.equal(res.status, 500);
+  assert.equal((await res.json()).error, "sync_state_invalid");
+});

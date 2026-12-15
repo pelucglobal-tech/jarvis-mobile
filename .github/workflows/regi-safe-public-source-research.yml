@@ -57,6 +57,7 @@ jobs:
           python -m unittest discover -s scripts -p 'test_regi_internal_executor.py'
           python -m unittest discover -s scripts -p 'test_regi_department_dispatcher.py'
           python -m unittest discover -s scripts -p 'test_regi_registry_evidence_audit.py'
+          python -m unittest discover -s scripts -p 'test_regi_project_status_digest.py'
       - name: Collect allowlisted public sources
         run: python scripts/regi_safe_source_research.py
       - name: Process internal production queue
@@ -78,5 +79,9 @@ jobs:
             output/regi-department-automation-report.json
             output/regi-registry-evidence-audit.md
             output/regi-registry-evidence-audit.json
+            output/regi-project-status-digest.md
+            output/regi-project-status-digest.json
+            output/regi-risk-blocker-audit.md
+            output/regi-risk-blocker-audit.json
           retention-days: 7
           if-no-files-found: error

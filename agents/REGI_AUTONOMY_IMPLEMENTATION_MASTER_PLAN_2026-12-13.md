@@ -41,7 +41,7 @@ Estado: base parcial existente (REGI_OWNER_TOKEN, bloqueo de campos sensibles en
 - No sincronizar secretos, credenciales ni datos sensibles.
 - Criterio de salida: lectura/escritura autenticada, recuperación de backup y prueba de coste/plan documentada.
 
-Estado: esquema SQL, ruta API y pruebas preparadas; D1 y binding REGI_DB no creados; cliente frontend y sync multi-dispositivo no activos.
+Estado actualizado a 2026-12-15: D1 `regi-memory` y binding `REGI_DB` existen; el Worker ha completado una lectura autenticada real de `/api/sync/state` (HTTP 200). La escritura autenticada desde la interfaz, la prueba de conflicto/revisión, la restauración y la sincronización entre dos dispositivos siguen pendientes. No habilitar servicios de pago ni asumir coste cero sin revisar el plan y la facturación.
 
 ### Etapa 3 — Motor de trabajos en la nube
 - Convertir objetivos aprobados en trabajos versionados con pasos, dependencias, checkpoints, heartbeats, timeouts, reintentos limitados y cancelación.
@@ -50,7 +50,7 @@ Estado: esquema SQL, ruta API y pruebas preparadas; D1 y binding REGI_DB no crea
 - Los trabajos externos deben quedar bloqueados hasta autorización explícita.
 - Criterio de salida: pruebas de caída, reanudación, duplicados, timeout, cancelación y evidencia.
 
-Estado: motor de trabajos y puente con cola existen en la vista previa y son locales/manuales; el worker cloud actual solo prepara informes y no ejecuta la cola local.
+Estado actualizado a 2026-12-15: existe un ejecutor cloud acotado con dos operaciones internas allowlisted (auditoría de departamentos y revisión estructural de la cola de contenido), ejecutadas en paralelo y con bitácora JSONL fsync. La ejecución verificada completó 2/2 tareas. No consume la cola local de tareas del usuario, no crea trabajos nuevos, no usa IA y no es una cola durable general; recuperación automática de tareas de negocio sigue pendiente.
 
 ### Etapa 4 — Agentes y coordinación real
 - Definir perfiles por departamento, responsabilidades, herramientas permitidas, límites y criterios de calidad.
@@ -59,7 +59,7 @@ Estado: motor de trabajos y puente con cola existen en la vista previa y son loc
 - Un agente no puede conceder permisos a otro ni elevar su propio nivel.
 - Criterio de salida: pruebas de aislamiento, delegación, límites de permisos, supervisión y trazabilidad.
 
-Estado: 14 departamentos y 5 agentes aprobados se registran en la vista previa; agentes quedan registrados pero inactivos y sin permisos. Propuesta de 28 perfiles adicionales pendiente de aprobación.
+Estado actualizado a 2026-12-15: el catálogo declara 42 departamentos y 33 perfiles (5 perfiles existentes declarados y 28 perfiles nuevos enumerados). Los 28 enumerados están auditados, registrados como `registered_not_active` y sin permisos. Los 5 perfiles existentes todavía no están enumerados ni auditados individualmente; su identidad y permisos deben localizarse antes de atribuirles capacidades. No se han activado agentes ejecutores reales.
 
 ### Etapa 5 — Producción digital
 - Pipeline repetible para investigación, guion, storyboard, render, audio, subtítulos, QA y revisión del propietario.
@@ -83,7 +83,7 @@ Estado: Gmail y Calendar conectores disponibles en ChatGPT, pero no integrados e
 - Panel de salud: última ejecución, siguiente ejecución, tareas, errores, artefactos y coste estimado/real.
 - Criterio de salida: varias ejecuciones programadas verificadas, alertas probadas, límites de cuota y apagado de emergencia.
 
-Estado: worker supervisado programado cada seis horas y render semanal; el worker procesa fuentes allowlisted y lotes existentes, no es un agente general ni genera nuevos guiones automáticamente.
+Estado actualizado a 2026-12-15: el dispatcher de los 42 departamentos está programado diariamente a las 06:17 UTC; el worker de investigación y revisión sigue ejecutando lotes acotados mediante GitHub Actions. En la última ejecución verificada revisó 24 guiones en 6 lotes, consultó 9 fuentes públicas (6 disponibles) y no renderizó ni publicó vídeos. Son workflows por lotes, no un agente general ni un servicio siempre activo.
 
 ### Etapa 8 — Seguridad operativa y recuperación
 - Backups versionados, restore probado, rotación de credenciales, retención mínima y plan de incidentes.
@@ -98,8 +98,10 @@ Estado: backup/import local y controles parciales; recuperación cloud y parada 
 2. Añadir QA automatizado de MP4: resolución, duración, presencia de pista de audio, volumen no nulo, subtítulos y consistencia del manifiesto.
 3. Preparar piloto largo de Aula Digital como borrador no publicado.
 4. Completar auditoría de permisos y trazabilidad del worker.
-5. Resolver la comprobación de plan/billing antes de crear D1 o habilitar cualquier servicio cloud con posible coste.
-6. Solo después, conectar memoria/sync y pasar el motor de trabajos de local/manual a cloud.
+5. Completar auditoría de los cinco perfiles existentes y documentar sus identidades, roles y permisos reales; no activarlos por inferencia.
+6. Probar escritura autenticada de una categoría no sensible en D1, con confirmación visible, control de revisión y restauración; después validar sincronización en dos dispositivos.
+7. Verificar plan y facturación de Cloudflare antes de ampliar uso; detenerse ante cualquier coste o cuota incierta.
+8. Diseñar una cola cloud durable separada del ejecutor de auditoría, con tareas tipadas, checkpoints, idempotencia, cancelación y pruebas de recuperación.
 
 ## Definición honesta de “REGI autónoma”
 REGI estará preparada para trabajo supervisado en ausencia del propietario cuando las etapas 1–5 y 7–8 superen sus criterios de salida y existan ejecuciones programadas verificadas. Aun entonces, las acciones externas de nivel A4 seguirán necesitando autorización específica. ChatGPT no permanece trabajando por sí mismo al terminar una conversación; la continuidad debe venir de workflows/servicios desplegados y comprobables.

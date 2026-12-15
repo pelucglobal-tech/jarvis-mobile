@@ -47,14 +47,18 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
     if set(defaults) != required_permissions or any(value is not False for value in defaults.values()):
         raise ValueError("default_permissions_not_locked")
     agent_rows = catalog.get("agents", [])
+    existing_rows = catalog.get("existingAgentProfiles", [])
     declared_counts = catalog.get("counts", {})
     if not isinstance(agent_rows, list) or len(agent_rows) != declared_counts.get("newAgentProfiles"):
         raise ValueError("new_agent_profile_count_mismatch")
-    if declared_counts.get("totalAgentProfiles") != declared_counts.get("existingApprovedAgents", 0) + len(agent_rows):
+    if not isinstance(existing_rows, list) or len(existing_rows) != declared_counts.get("existingApprovedAgents"):
+        raise ValueError("existing_agent_profile_count_mismatch")
+    if declared_counts.get("totalAgentProfiles") != len(existing_rows) + len(agent_rows):
         raise ValueError("total_agent_profile_count_mismatch")
-    # Audit every enumerated profile as a real, uniquely identifiable record.
-    agent_ids = [row.get("id") for row in agent_rows]
-    agent_names = [str(row.get("name", "")).strip().casefold() for row in agent_rows]
+    # Audit both the newly proposed roster and the five preapproved legacy profiles.
+    all_rows = existing_rows + agent_rows
+    agent_ids = [row.get("id") for row in all_rows]
+    agent_names = [str(row.get("name", "")).strip().casefold() for row in all_rows]
     if any(not isinstance(value, str) or not value.strip() for value in agent_ids) or len(set(agent_ids)) != len(agent_ids):
         raise ValueError("agent_ids_invalid_or_duplicate")
     if any(not name for name in agent_names) or len(set(agent_names)) != len(agent_names):
@@ -63,24 +67,39 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
     if any(
         not isinstance(row.get("role"), str) or not row["role"].strip()
         or not isinstance(row.get("department"), str) or not row["department"].strip()
-        for row in agent_rows
+        for row in all_rows
     ):
         raise ValueError("agent_profile_fields_incomplete")
-    if any(row.get("status") != "registered_not_active" for row in agent_rows):
+    if any(row.get("status") != "registered_not_active" for row in all_rows):
         raise ValueError("agent_activation_policy_invalid")
     department_id_set = set(ids)
-    if any(row.get("departmentId") not in department_id_set for row in agent_rows):
+    if any(row.get("departmentId") not in department_id_set for row in all_rows):
         raise ValueError("agent_department_reference_invalid")
-    if any(row["department"] != department_by_id[row["departmentId"]]["name"] for row in agent_rows):
+    if any(row["department"] != department_by_id[row["departmentId"]]["name"] for row in all_rows):
         raise ValueError("agent_department_name_mismatch")
     required_permissions = {"readTasks", "editTasks", "useAI", "externalContact", "publish", "spend", "hire", "commit", "shareExternally"}
     if any(set(row.get("permissions", {})) != required_permissions or any(value is not False for value in row.get("permissions", {}).values()) for row in agent_rows):
         raise ValueError("agent_permissions_not_locked")
+    for row in existing_rows:
+        permissions = row.get("permissions", {})
+        missing = sorted(required_permissions - set(permissions))
+        if (not isinstance(permissions, dict) or any(key not in required_permissions for key in permissions)
+                or any(value is not False for value in permissions.values())
+                or sorted(row.get("missingPermissions", [])) != missing):
+            raise ValueError("existing_agent_permissions_incomplete_or_unlocked")
+        if row.get("source") != "APPROVED_PROJECT_AGENTS":
+            raise ValueError("existing_agent_source_unverified")
 
     by_id = {row["id"]: row for row in entries}
     agents_by_department = {department_id: 0 for department_id in ids}
-    for agent in agent_rows:
+    new_agents_by_department = {department_id: 0 for department_id in ids}
+    existing_agents_by_department = {department_id: 0 for department_id in ids}
+    for agent in all_rows:
         agents_by_department[agent["departmentId"]] += 1
+    for agent in agent_rows:
+        new_agents_by_department[agent["departmentId"]] += 1
+    for agent in existing_rows:
+        existing_agents_by_department[agent["departmentId"]] += 1
     report_rows = []
     counts = {mode: 0 for mode in sorted(VALID_MODES)}
     for department in sorted(departments, key=lambda row: row["id"]):
@@ -94,6 +113,8 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
         report_rows.append({
             "id": department["id"], "name": department["name"],
             "registered_agent_profiles": agents_by_department[department["id"]],
+            "new_agent_profiles": new_agents_by_department[department["id"]],
+            "existing_agent_profiles": existing_agents_by_department[department["id"]],
             "automation_mode": mode, "trigger": item["trigger"],
             "handler": item["handler"], "scope": item["scope"],
             "agent_activation": "not_active",
@@ -105,28 +126,33 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
         "generated_at_utc": generated,
         "mode": "read_only_audit_no_ai_no_secrets_no_external_actions",
         "departments_checked": len(report_rows),
-        "agent_profiles_checked": len(agent_rows),
+        "agent_profiles_checked": len(all_rows),
         "agent_profiles": [
             {
-                "id": row["id"], "name": row["name"],
-                "department_id": row["departmentId"], "department": row["department"],
-                "role": row["role"], "status": row["status"],
-                "permissions": row["permissions"]
+                "id": row["id"], "profile_type": "existing_approved" if row in existing_rows else "new_catalog",
+                "name": row["name"], "department_id": row["departmentId"],
+                "department": row["department"], "role": row["role"],
+                "status": row["status"], "permissions": row["permissions"],
+                "missing_permissions": row.get("missingPermissions", [])
             }
-            for row in agent_rows
+            for row in all_rows
         ],
         "agent_profile_coverage": {
             "new_profiles_listed_and_audited": len(agent_rows),
             "existing_approved_profiles_declared": declared_counts.get("existingApprovedAgents", 0),
+            "existing_profiles_individually_identified_and_audited": len(existing_rows),
+            "existing_profiles_with_incomplete_permission_schema": sum(1 for row in existing_rows if row.get("missingPermissions")),
             "total_profiles_declared": declared_counts.get("totalAgentProfiles", 0),
-            "existing_profiles_individually_audited_here": 0,
-            "coverage_note": "Los perfiles existentes declarados no están enumerados en este catálogo; este informe no afirma haber auditado sus permisos."
+            "total_profiles_identified_and_audited": len(all_rows),
+            "coverage_note": "Los cinco perfiles existentes se han identificado en APPROVED_PROJECT_AGENTS. Sus seis permisos presentes están desactivados; hire, commit y shareExternally no están definidos en el esquema antiguo y se marcan como desconocidos, no como autorizados."
         },
         "automation_modes": counts,
         "agent_coverage": {
             "departments_with_registered_profiles": sum(1 for count in agents_by_department.values() if count),
             "departments_without_registered_profiles": sum(1 for count in agents_by_department.values() if not count),
-            "new_profiles_by_department": agents_by_department,
+            "new_profiles_by_department": new_agents_by_department,
+            "existing_profiles_by_department": existing_agents_by_department,
+            "total_profiles_by_department": agents_by_department,
             "note": "La asignación indica perfiles registrados, no agentes activos ni ejecución autónoma."
         },
         "owner_gates": {
@@ -147,11 +173,12 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
         f"- Fecha UTC: {generated}",
         "- Modo: auditoría de solo lectura; sin IA, secretos, gastos ni acciones externas.",
         f"- Departamentos verificados: {len(report_rows)}/42",
-        f"- Perfiles nuevos enumerados y verificados: {len(agent_rows)}; todos inactivos y sin permisos.",
-        f"- Perfiles existentes declarados: {declared_counts.get('existingApprovedAgents', 0)}; no están enumerados aquí y no se afirman como auditados individualmente.",
-        f"- Total declarado por el catálogo: {declared_counts.get('totalAgentProfiles', 0)} perfiles.",
-        f"- Departamentos con perfiles nuevos registrados: {report['agent_coverage']['departments_with_registered_profiles']}/42.",
-        f"- Departamentos sin perfiles nuevos registrados: {report['agent_coverage']['departments_without_registered_profiles']}/42.",
+        f"- Perfiles nuevos enumerados y verificados: {len(agent_rows)}; todos inactivos y con los nueve permisos explícitamente desactivados.",
+        f"- Perfiles existentes identificados y auditados: {len(existing_rows)}; los seis permisos presentes están desactivados.",
+        f"- Esquema de permisos antiguo incompleto: {report['agent_profile_coverage']['existing_profiles_with_incomplete_permission_schema']} perfiles no declaran hire, commit y shareExternally; esos permisos quedan como desconocidos/bloqueados.",
+        f"- Total declarado e identificado por el catálogo: {len(all_rows)} perfiles.",
+        f"- Departamentos con perfiles registrados (antiguos o nuevos): {report['agent_coverage']['departments_with_registered_profiles']}/42.",
+        f"- Departamentos sin perfiles registrados: {report['agent_coverage']['departments_without_registered_profiles']}/42.",
         "",
         "## Estado por tipo de automatización", ""
     ]
@@ -173,7 +200,8 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
         "## Límites y lectura correcta", "",
         "- Un disparador o una auditoría no equivale a un agente de IA trabajando.",
         "- Los pipelines existentes son parciales y solo hacen las operaciones descritas.",
-        "- La cobertura de agentes es parcial: se auditan los perfiles nuevos enumerados; los perfiles existentes declarados requieren un registro verificable propio.",
+        "- Los cinco perfiles existentes ya están identificados, pero su esquema de permisos antiguo omite hire, commit y shareExternally; esos campos no se interpretan como permisos concedidos.",
+        "- Los 33 perfiles siguen inactivos; la auditoría no activa agentes ni concede permisos reales.",
         "- Los procesos manuales, bloqueados o pendientes de integración no se ejecutan.",
         "- No se ha habilitado ningún gasto, publicación, contacto o contratación.",
         "- Los informes de GitHub Actions son artefactos temporales; no son memoria sincronizada multi-dispositivo.",

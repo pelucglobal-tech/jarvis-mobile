@@ -100,6 +100,13 @@
         // This preserves every unselected category instead of replacing it.
         const localSelection = workflow.prepareUpload(localStorage, selected);
         const mergedSnapshot = workflow.mergeSnapshots(latest.data, localSelection);
+        const categoryList = selected.join(", ");
+        const confirmationMessage = "Vas a guardar en la nube compartida las categorías: " + categoryList
+          + ". Se conservarán las demás categorías. Esta operación modificará los datos compartidos de REGI. ¿Confirmas la subida?";
+        if (typeof root.confirm !== "function" || !root.confirm(confirmationMessage)) {
+          setStatus("Subida cancelada. No se han modificado los datos de la nube.");
+          return;
+        }
         const result = await client.push(current, latest.revision, mergedSnapshot);
         if (!result || result.revision !== latest.revision + 1) {
           throw new Error("invalid_upload_revision");

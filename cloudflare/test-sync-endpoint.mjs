@@ -319,3 +319,77 @@ test("AI chat rejects unsupported HTTP methods", async () => {
   const res = await worker.fetch(aiRequest(undefined, true, "GET"), { REGI_OWNER_TOKEN: token });
   assert.equal(res.status, 405);
 });
+
+
+test("temporary owner session can read AI status without the permanent owner token", async () => {
+  const login = new Request("https://regi-api.pelucglobal.workers.dev/api/auth/session", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token }
+  });
+  const loginResponse = await worker.fetch(login, env(stateDb()));
+  const loginBody = await loginResponse.json();
+  assert.equal(loginResponse.status, 200);
+  assert.equal(loginBody.expiresIn, 900);
+  assert.equal(typeof loginBody.accessToken, "string");
+  assert.notEqual(loginBody.accessToken, token);
+
+  const statusRequest = new Request("https://regi-api.pelucglobal.workers.dev/api/ai/status", {
+    headers: { Authorization: "Bearer " + loginBody.accessToken }
+  });
+  const statusResponse = await worker.fetch(statusRequest, {
+    REGI_OWNER_TOKEN: token,
+    GEMINI_API_KEY: "mock-only-key"
+  });
+  const statusBody = await statusResponse.json();
+  assert.equal(statusResponse.status, 200);
+  assert.equal(statusBody.ownerAuthenticationConfigured, true);
+  assert.equal(statusBody.providers.gemini, true);
+});
+
+test("temporary owner session can use the mocked Gemini chat gateway", async () => {
+  const login = new Request("https://regi-api.pelucglobal.workers.dev/api/auth/session", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token }
+  });
+  const loginResponse = await worker.fetch(login, env(stateDb()));
+  const { accessToken } = await loginResponse.json();
+  const previousFetch = globalThis.fetch;
+  let providerCalled = false;
+  globalThis.fetch = async (url, options) => {
+    providerCalled = true;
+    assert.equal(String(url), "https://generativelanguage.googleapis.com/v1beta/interactions");
+    assert.equal(options.headers["x-goog-api-key"], "mock-only-key");
+    return new Response(JSON.stringify({
+      model: "gemini-session-test",
+      output_text: "Respuesta de sesión simulada."
+    }), { status: 200, headers: { "Content-Type": "application/json" } });
+  };
+  try {
+    const chat = new Request("https://regi-api.pelucglobal.workers.dev/api/ai/chat", {
+      method: "POST",
+      headers: {
+        Authorization: "Bearer " + accessToken,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ provider: "gemini", message: "Comprueba la sesión" })
+    });
+    const response = await worker.fetch(chat, {
+      REGI_OWNER_TOKEN: token,
+      GEMINI_API_KEY: "mock-only-key"
+    });
+    const body = await response.json();
+    assert.equal(response.status, 200);
+    assert.equal(body.result.text, "Respuesta de sesión simulada.");
+    assert.equal(providerCalled, true);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("AI endpoints reject malformed temporary session tokens", async () => {
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/ai/status", {
+    headers: { Authorization: "Bearer not-a-valid-session" }
+  });
+  const res = await worker.fetch(req, { REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key" });
+  assert.equal(res.status, 401);
+});

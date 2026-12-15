@@ -29,13 +29,24 @@ def review_content_queue() -> dict:
             "shorts_checked": report["summary"]["shorts_checked"],
             "scripts_structurally_complete": report["summary"]["scripts_structurally_complete"]}
 
+def audit_registry_evidence() -> dict:
+    from regi_registry_evidence_audit import build_report
+    report = build_report(root=ROOT, out_dir=OUT)
+    return {"departments_checked": report["departments_checked"],
+            "evidence_present": report["counts"]["evidence_present"],
+            "declared_not_verified": report["counts"]["declared_not_verified"],
+            "evidence_missing": report["counts"]["evidence_missing"],
+            "trigger_not_verified": report["counts"]["trigger_not_verified"]}
+
 HANDLERS: dict[str, Callable[[], dict]] = {
     "department_audit": audit_departments,
     "content_queue_review": review_content_queue,
+    "registry_evidence_audit": audit_registry_evidence,
 }
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
     {"task_id": "REGI-INT-002", "operation": "content_queue_review"},
+    {"task_id": "REGI-INT-003", "operation": "registry_evidence_audit"},
 )
 
 def utc_now() -> str:

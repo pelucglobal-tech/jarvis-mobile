@@ -1,0 +1,59 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from regi_internal_executor import execute
+
+class InternalExecutorTests(unittest.TestCase):
+    def test_rejects_empty_plan(self):
+        with self.assertRaisesRegex(ValueError, "execution_plan_invalid"):
+            execute([], Path(tempfile.gettempdir()) / "unused.jsonl", "test")
+
+    def test_rejects_unknown_operation(self):
+        with self.assertRaisesRegex(ValueError, "execution_operation_not_allowlisted"):
+            execute([{"task_id": "x", "operation": "publish"}], Path(tempfile.gettempdir()) / "unused.jsonl", "test")
+
+    def test_rejects_duplicate_task_ids(self):
+        plan = [{"task_id": "x", "operation": "department_audit"},
+                {"task_id": "x", "operation": "content_queue_review"}]
+        with self.assertRaisesRegex(ValueError, "execution_task_id_invalid_or_duplicate"):
+            execute(plan, Path(tempfile.gettempdir()) / "unused.jsonl", "test")
+
+    def test_rejects_extra_task_fields(self):
+        with self.assertRaisesRegex(ValueError, "execution_task_schema_invalid"):
+            execute([{"task_id": "x", "operation": "department_audit", "command": "rm -rf /"}],
+                    Path(tempfile.gettempdir()) / "unused.jsonl", "test")
+
+    def test_runs_only_registered_internal_handlers_and_journals(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Path(tmp) / "journal.jsonl"
+            with patch("regi_internal_executor.HANDLERS", {
+                "department_audit": lambda: {"departments_checked": 42}
+            }):
+                result = execute([{"task_id": "audit", "operation": "department_audit"}],
+                                 journal, "run-123")
+            self.assertEqual(result["tasks_completed"], 1)
+            self.assertEqual(result["external_actions"], 0)
+            event = json.loads(journal.read_text(encoding="utf-8").splitlines()[0])
+            self.assertEqual(event["status"], "completed")
+            self.assertEqual(event["run_id"], "run-123")
+            self.assertEqual(event["result"]["departments_checked"], 42)
+
+    def test_failure_is_recorded_and_not_retried(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Path(tmp) / "journal.jsonl"
+            with patch("regi_internal_executor.HANDLERS", {
+                "department_audit": lambda: (_ for _ in ()).throw(ValueError("do not expose details"))
+            }):
+                with self.assertRaisesRegex(RuntimeError, "internal_execution_task_failed"):
+                    execute([{"task_id": "audit", "operation": "department_audit"}],
+                            journal, "run-456")
+            event = json.loads(journal.read_text(encoding="utf-8").splitlines()[0])
+            self.assertEqual(event["status"], "failed")
+            self.assertEqual(event["error_type"], "ValueError")
+            self.assertNotIn("do not expose details", journal.read_text(encoding="utf-8"))
+
+if __name__ == "__main__":
+    unittest.main()

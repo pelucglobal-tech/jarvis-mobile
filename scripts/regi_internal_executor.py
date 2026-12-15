@@ -72,7 +72,7 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
         # Serialize writes from concurrent workers and flush each checkpoint immediately.
         with journal_lock:
             with journal_path.open("a", encoding="utf-8") as handle:
-                handle.write(json.dumps(event, ensure_ascii=False, sort_keys=True) + "\\n")
+                handle.write(json.dumps(event, ensure_ascii=False, sort_keys=True) + "\n")
                 handle.flush()
                 os.fsync(handle.fileno())
 

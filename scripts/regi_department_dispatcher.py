@@ -46,9 +46,15 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
     if not defaults or any(value is not False for value in defaults.values()):
         raise ValueError("default_permissions_not_locked")
     agent_rows = catalog.get("agents", [])
-    if not isinstance(agent_rows, list) or any(row.get("status") != "registered_not_active" for row in agent_rows):
+    declared_counts = catalog.get("counts", {})
+    if not isinstance(agent_rows, list) or len(agent_rows) != declared_counts.get("newAgentProfiles"):
+        raise ValueError("new_agent_profile_count_mismatch")
+    if declared_counts.get("totalAgentProfiles") != declared_counts.get("existingApprovedAgents", 0) + len(agent_rows):
+        raise ValueError("total_agent_profile_count_mismatch")
+    if any(row.get("status") != "registered_not_active" for row in agent_rows):
         raise ValueError("agent_activation_policy_invalid")
-    if any(any(value is not False for value in row.get("permissions", {}).values()) for row in agent_rows):
+    required_permissions = {"readTasks", "editTasks", "useAI", "externalContact", "publish", "spend", "hire", "commit", "shareExternally"}
+    if any(set(row.get("permissions", {})) != required_permissions or any(value is not False for value in row.get("permissions", {}).values()) for row in agent_rows):
         raise ValueError("agent_permissions_not_locked")
 
     by_id = {row["id"]: row for row in entries}
@@ -76,6 +82,13 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
         "mode": "read_only_audit_no_ai_no_secrets_no_external_actions",
         "departments_checked": len(report_rows),
         "agent_profiles_checked": len(agent_rows),
+        "agent_profile_coverage": {
+            "new_profiles_listed_and_audited": len(agent_rows),
+            "existing_approved_profiles_declared": declared_counts.get("existingApprovedAgents", 0),
+            "total_profiles_declared": declared_counts.get("totalAgentProfiles", 0),
+            "existing_profiles_individually_audited_here": 0,
+            "coverage_note": "Los perfiles existentes declarados no están enumerados en este catálogo; este informe no afirma haber auditado sus permisos."
+        },
         "automation_modes": counts,
         "owner_gates": {
             "spending": "blocked",
@@ -95,7 +108,9 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
         f"- Fecha UTC: {generated}",
         "- Modo: auditoría de solo lectura; sin IA, secretos, gastos ni acciones externas.",
         f"- Departamentos verificados: {len(report_rows)}/42",
-        f"- Perfiles de agente verificados: {len(agent_rows)}; todos inactivos y sin permisos.",
+        f"- Perfiles nuevos enumerados y verificados: {len(agent_rows)}; todos inactivos y sin permisos.",
+        f"- Perfiles existentes declarados: {declared_counts.get('existingApprovedAgents', 0)}; no están enumerados aquí y no se afirman como auditados individualmente.",
+        f"- Total declarado por el catálogo: {declared_counts.get('totalAgentProfiles', 0)} perfiles.",
         "",
         "## Estado por tipo de automatización", ""
     ]
@@ -116,6 +131,7 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
         "## Límites y lectura correcta", "",
         "- Un disparador o una auditoría no equivale a un agente de IA trabajando.",
         "- Los pipelines existentes son parciales y solo hacen las operaciones descritas.",
+        "- La cobertura de agentes es parcial: se auditan los perfiles nuevos enumerados; los perfiles existentes declarados requieren un registro verificable propio.",
         "- Los procesos manuales, bloqueados o pendientes de integración no se ejecutan.",
         "- No se ha habilitado ningún gasto, publicación, contacto o contratación.",
         "- Los informes de GitHub Actions son artefactos temporales; no son memoria sincronizada multi-dispositivo.",

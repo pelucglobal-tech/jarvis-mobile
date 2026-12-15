@@ -35,6 +35,21 @@ Una publicación indexada explica un proyecto puente para dirigir solicitudes de
 - Navegador reescrito en Rust.
 La captura solo permite identificar los temas; no contiene suficiente información para reproducir los tutoriales o verificar sus promesas.
 
+
+
+### D. PhoneBox: móvil Android como panel de control
+Publicación indexada recientemente sobre PhoneBox:
+- El Reel describe un panel táctil Android para ordenador con widgets, plantillas, estadísticas del equipo, música, calendario, temporizadores y atajos.
+- También menciona aprobar o denegar solicitudes de Claude Code desde el teléfono y consultar límites de uso.
+- El post advierte que no está en Play Store, que el APK se descarga desde GitHub y que la conexión por cable requiere depuración USB.
+- Un índice externo del Reel mostraba 366.785 visualizaciones y 36.498 me gusta al rastrearlo; son cifras dinámicas de un tercero, no métricas oficiales ni necesariamente actuales.
+
+Repositorio anunciado: https://github.com/ersinkoc/phonebox
+La publicación no demuestra que PhoneBox sea seguro para controlar REGI. No instalar APK ni activar depuración USB sin auditar releases, permisos, autenticación, tráfico de red y modelo de amenazas.
+
+### E. Métricas públicas: discrepancia de contadores
+La captura directa del propietario muestra 14,1 mil seguidores y 27 publicaciones. Un índice externo consultado muestra 5.342 seguidores y 21 publicaciones. Deben tratarse como contadores discrepantes de distintas fechas/fuentes; no inferir crecimiento o caída a partir de ellos.
+
 ## 3. Fuentes públicas para profundizar
 
 - Perfil: https://www.instagram.com/pietrodrame.ai/

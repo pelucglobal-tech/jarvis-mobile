@@ -41,5 +41,27 @@
   });
   return Object.freeze({categories:Object.freeze(categories),identical:categories.every(item=>item.status==="identical"),writesPerformed:0});
  }
- return Object.freeze({preparePreview,compareSnapshots});
+ function prepareRestorePlan(localSnapshot,cloudSnapshot,selectedCategories,snapshotBuilder){
+  requireBuilder(snapshotBuilder);
+  if(!Array.isArray(selectedCategories)||selectedCategories.length===0) throw new Error("explicit_category_selection_required");
+  snapshotBuilder.validateSnapshot(localSnapshot);
+  snapshotBuilder.validateSnapshot(cloudSnapshot);
+  const seen=new Set();
+  const backupCategories={};
+  const restoreCategories={};
+  for(const name of selectedCategories){
+   if(typeof name!=="string"||!Object.prototype.hasOwnProperty.call(snapshotBuilder.CATEGORY_KEYS||{},name)) throw new Error("category_not_syncable");
+   if(seen.has(name)) throw new Error("duplicate_category_selection");
+   seen.add(name);
+   if(!Object.prototype.hasOwnProperty.call(cloudSnapshot.categories,name)) throw new Error("cloud_category_missing:"+name);
+   if(Object.prototype.hasOwnProperty.call(localSnapshot.categories,name)) backupCategories[name]=localSnapshot.categories[name];
+   restoreCategories[name]=cloudSnapshot.categories[name];
+  }
+  const backupSnapshot={schemaVersion:1,categories:backupCategories};
+  const restoreSnapshot={schemaVersion:1,categories:restoreCategories};
+  snapshotBuilder.validateSnapshot(backupSnapshot);
+  snapshotBuilder.validateSnapshot(restoreSnapshot);
+  return Object.freeze({backupSnapshot,restoreSnapshot,categories:Object.freeze([...selectedCategories]),writesPerformed:0,applied:false});
+ }
+ return Object.freeze({preparePreview,compareSnapshots,prepareRestorePlan});
 });

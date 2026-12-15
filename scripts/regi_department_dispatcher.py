@@ -54,11 +54,17 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
         raise ValueError("total_agent_profile_count_mismatch")
     if any(row.get("status") != "registered_not_active" for row in agent_rows):
         raise ValueError("agent_activation_policy_invalid")
+    department_id_set = set(ids)
+    if any(row.get("departmentId") not in department_id_set for row in agent_rows):
+        raise ValueError("agent_department_reference_invalid")
     required_permissions = {"readTasks", "editTasks", "useAI", "externalContact", "publish", "spend", "hire", "commit", "shareExternally"}
     if any(set(row.get("permissions", {})) != required_permissions or any(value is not False for value in row.get("permissions", {}).values()) for row in agent_rows):
         raise ValueError("agent_permissions_not_locked")
 
     by_id = {row["id"]: row for row in entries}
+    agents_by_department = {department_id: 0 for department_id in ids}
+    for agent in agent_rows:
+        agents_by_department[agent["departmentId"]] += 1
     report_rows = []
     counts = {mode: 0 for mode in sorted(VALID_MODES)}
     for department in sorted(departments, key=lambda row: row["id"]):
@@ -71,6 +77,7 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
         counts[mode] += 1
         report_rows.append({
             "id": department["id"], "name": department["name"],
+            "registered_agent_profiles": agents_by_department[department["id"]],
             "automation_mode": mode, "trigger": item["trigger"],
             "handler": item["handler"], "scope": item["scope"],
             "agent_activation": "not_active",
@@ -91,6 +98,12 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
             "coverage_note": "Los perfiles existentes declarados no están enumerados en este catálogo; este informe no afirma haber auditado sus permisos."
         },
         "automation_modes": counts,
+        "agent_coverage": {
+            "departments_with_registered_profiles": sum(1 for count in agents_by_department.values() if count),
+            "departments_without_registered_profiles": sum(1 for count in agents_by_department.values() if not count),
+            "new_profiles_by_department": agents_by_department,
+            "note": "La asignación indica perfiles registrados, no agentes activos ni ejecución autónoma."
+        },
         "owner_gates": {
             "spending": "blocked",
             "publishing": "blocked_until_specific_owner_approval",
@@ -112,6 +125,8 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
         f"- Perfiles nuevos enumerados y verificados: {len(agent_rows)}; todos inactivos y sin permisos.",
         f"- Perfiles existentes declarados: {declared_counts.get('existingApprovedAgents', 0)}; no están enumerados aquí y no se afirman como auditados individualmente.",
         f"- Total declarado por el catálogo: {declared_counts.get('totalAgentProfiles', 0)} perfiles.",
+        f"- Departamentos con perfiles nuevos registrados: {report['agent_coverage']['departments_with_registered_profiles']}/42.",
+        f"- Departamentos sin perfiles nuevos registrados: {report['agent_coverage']['departments_without_registered_profiles']}/42.",
         "",
         "## Estado por tipo de automatización", ""
     ]
@@ -121,6 +136,7 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
     for row in report_rows:
         lines += [
             f"### {row['id']} — {row['name']}",
+            f"- Perfiles nuevos registrados: {row['registered_agent_profiles']}",
             f"- Modo: {row['automation_mode']}",
             f"- Disparador: {row['trigger']}",
             f"- Proceso: {row['handler']}",

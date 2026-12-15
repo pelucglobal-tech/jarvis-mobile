@@ -42,6 +42,16 @@ test("missing owner token is blocked before network", async () => {
   assert.equal(f.calls.length, 0);
 });
 
+test("exhausted maximum revision is rejected before network", async () => {
+  const f = fakeFetch(async () => response({ ok: true, revision: 0 }));
+  const client = createCloudSyncClient({ fetch: f.fetch });
+  await assert.rejects(
+    client.push(token, Number.MAX_SAFE_INTEGER, { schemaVersion: 1, categories: { tasks: [] } }),
+    /invalid_expected_revision/
+  );
+  assert.equal(f.calls.length, 0);
+});
+
 test("credential fields are rejected before network", async () => {
   const f = fakeFetch(async () => response({ ok: true }));
   const client = createCloudSyncClient({ fetch: f.fetch });

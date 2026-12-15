@@ -116,6 +116,16 @@ test("compares selected local and cloud categories without mutating or writing",
   assert.equal(JSON.stringify(cloud), cloudBefore);
 });
 
+test("comparison ignores object property order but preserves array order", () => {
+  const local = { schemaVersion: 1, categories: { memory: [{ first: 1, second: 2 }], tasks: [{ id: "a" }, { id: "b" }] } };
+  const cloud = { schemaVersion: 1, categories: { tasks: [{ id: "a" }, { id: "b" }], memory: [{ second: 2, first: 1 }] } };
+  const result = preview.compareSnapshots(local, cloud, ["memory", "tasks"], snapshotBuilder);
+  assert.deepEqual(result.categories.map(item => item.status), ["identical", "identical"]);
+  cloud.categories.tasks.reverse();
+  const reorderedArray = preview.compareSnapshots(local, cloud, ["tasks"], snapshotBuilder);
+  assert.equal(reorderedArray.categories[0].status, "different");
+});
+
 test("comparison requires explicit allowlisted categories and valid snapshots", () => {
   const valid = { schemaVersion: 1, categories: { tasks: [] } };
   assert.throws(() => preview.compareSnapshots(valid, valid, [], snapshotBuilder), /explicit_category_selection_required/);

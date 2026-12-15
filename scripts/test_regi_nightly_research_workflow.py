@@ -27,7 +27,11 @@ class NightlyResearchWorkflowSafetyTests(unittest.TestCase):
         self.assertIn('test "$SESSION_TTL" = "900"', self.source)
         self.assertIn("unset REGI_OWNER_TOKEN", self.source)
         self.assertIn('Authorization: Bearer $SESSION_TOKEN', self.source)
-        self.assertNotIn('Authorization: Bearer $REGI_OWNER_TOKEN" \\\n            -H "Content-Type: application/json" --data-binary @output/request.json', self.source)
+        chat_start = self.source.index('http_code=$(curl')
+        chat_end = self.source.index('echo "REGI API HTTP status:', chat_start)
+        chat_call = self.source[chat_start:chat_end]
+        self.assertIn('-H "Authorization: Bearer $SESSION_TOKEN"', chat_call)
+        self.assertNotIn("REGI_OWNER_TOKEN", chat_call)
 
     def test_session_is_not_logged_or_saved_as_an_artifact(self):
         self.assertIn("rm -f output/session.json", self.source)

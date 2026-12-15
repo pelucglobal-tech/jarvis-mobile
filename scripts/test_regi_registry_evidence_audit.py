@@ -27,7 +27,8 @@ class RegistryEvidenceAuditTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             report = build_report(root=ROOT, out_dir=Path(tmp))
             rows = {row["handler"]: row for row in report["departments"]}
-            self.assertEqual(rows["workflow_registry_audit"]["status"], "declared_not_verified")
+            self.assertEqual(rows["workflow_registry_audit"]["status"], "evidence_present")
+            self.assertEqual(rows["governance_and_evidence_audit"]["status"], "evidence_present")
             self.assertEqual(rows["draft_metadata_for_review"]["status"], "not_executable_by_design")
 
     def test_detects_missing_evidence_file(self):

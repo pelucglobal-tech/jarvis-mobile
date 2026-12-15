@@ -10,6 +10,8 @@ on:
     paths:
       - "scripts/regi_background_worker.py"
       - "scripts/test_regi_background_worker.py"
+      - "scripts/test_qa_regi_shorts.py"
+      - "scripts/qa_regi_shorts.py"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13.json"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.json"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13-03.json"
@@ -41,6 +43,7 @@ jobs:
         run: |
           python scripts/test_regi_safe_source_research.py
           python -m unittest discover -s scripts -p 'test_regi_background_worker.py'
+          python -m unittest discover -s scripts -p 'test_qa_regi_shorts.py'
       - name: Collect allowlisted public sources
         run: python scripts/regi_safe_source_research.py
       - name: Process internal production queue

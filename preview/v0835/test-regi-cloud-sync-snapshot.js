@@ -51,3 +51,21 @@ test("omits categories not present on this device", () => {
     categories: {}
   });
 });
+
+test("validateSnapshot rejects primitive category values", () => {
+  const { validateSnapshot } = require("./regi-cloud-sync-snapshot.js");
+  for (const invalidValue of [null, "unexpected", 42, true]) {
+    assert.throws(
+      () => validateSnapshot({ schemaVersion: 1, categories: { tasks: invalidValue } }),
+      /invalid_cloud_category_value/
+    );
+  }
+});
+
+test("validateSnapshot accepts object and array category values", () => {
+  const { validateSnapshot } = require("./regi-cloud-sync-snapshot.js");
+  assert.doesNotThrow(() => validateSnapshot({
+    schemaVersion: 1,
+    categories: { tasks: [{ id: "T1" }], memory: { notes: [] } }
+  }));
+});

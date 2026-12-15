@@ -206,6 +206,7 @@ async function handleSync(request, env, origin) {
   }
   if (!body || Object.keys(body).some(key => key !== "expectedRevision" && key !== "data")
       || !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 0
+      || body.expectedRevision === Number.MAX_SAFE_INTEGER
       || !body.data || typeof body.data !== "object" || Array.isArray(body.data)) {
     return json({ ok: false, error: "invalid_sync_payload" }, 400, origin);
   }

@@ -242,6 +242,142 @@ async function handleSync(request, env, origin) {
   return json({ ok: true, revision: row.revision, updatedAt: row.updated_at }, 200, origin);
 }
 
+
+const MAX_JOB_BYTES = 16 * 1024;
+const MAX_JOB_STEPS = 20;
+const JOB_SCOPES = new Set(["internal", "external"]);
+const JOB_STATUSES = new Set(["queued", "running", "paused", "blocked", "completed", "failed", "cancelled"]);
+
+function hasSensitiveJobField(value, depth = 0) {
+  if (depth > 8) return true;
+  if (Array.isArray(value)) return value.some(item => hasSensitiveJobField(item, depth + 1));
+  if (!value || typeof value !== "object") return false;
+  return Object.entries(value).some(([key, child]) =>
+    /token|secret|password|credential|api.?key|authorization/i.test(key)
+      || hasSensitiveJobField(child, depth + 1)
+  );
+}
+
+function cleanJobText(value, max) {
+  return typeof value === "string" ? value.trim().replace(/\s+/g, " ").slice(0, max) : "";
+}
+
+async function handleJobs(request, env, origin, jobId = null, approvalAction = false) {
+  if (!await authorized(request, env)) {
+    return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
+  }
+  if (!env.REGI_DB || typeof env.REGI_DB.prepare !== "function") {
+    return json({ ok: false, error: "job_storage_not_configured" }, 503, origin);
+  }
+
+  if (approvalAction) {
+    if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+    let body;
+    try { body = await request.json(); } catch { return json({ ok: false, error: "invalid_json" }, 400, origin); }
+    if (!body || Object.keys(body).length !== 1 || !["approved", "rejected"].includes(body.decision)) {
+      return json({ ok: false, error: "invalid_approval_decision" }, 400, origin);
+    }
+    const current = await env.REGI_DB.prepare(
+      "SELECT job_id, scope, status, approval, revision FROM regi_jobs WHERE job_id = ?"
+    ).bind(jobId).first();
+    if (!current) return json({ ok: false, error: "job_not_found" }, 404, origin);
+    if (current.scope !== "external" || current.status !== "queued" || current.approval !== "pending") {
+      return json({ ok: false, error: "approval_not_available" }, 409, origin);
+    }
+    const nextStatus = body.decision === "rejected" ? "cancelled" : "queued";
+    const timestamp = new Date().toISOString();
+    const eventId = crypto.randomUUID();
+    const results = await env.REGI_DB.batch([
+      env.REGI_DB.prepare(
+        "UPDATE regi_jobs SET approval = ?, status = ?, revision = revision + 1, updated_at = ? WHERE job_id = ? AND revision = ? AND scope = 'external' AND status = 'queued' AND approval = 'pending'"
+      ).bind(body.decision, nextStatus, timestamp, jobId, current.revision),
+      env.REGI_DB.prepare(
+        "INSERT INTO regi_job_events(event_id, job_id, event_type, details_json, created_at) SELECT ?, job_id, ?, '{}', ? FROM regi_jobs WHERE job_id = ? AND revision = ?"
+      ).bind(eventId, "owner_approval_" + body.decision, timestamp, jobId, current.revision + 1)
+    ]);
+    if (!results?.[0]?.success || results[0].meta?.changes !== 1) {
+      return json({ ok: false, error: "job_revision_conflict" }, 409, origin);
+    }
+    return json({ ok: true, jobId, status: nextStatus, approval: body.decision, note: "La aprobación registra la decisión del propietario; no ejecuta la tarea." }, 200, origin);
+  }
+
+  if (jobId) {
+    if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+    const row = await env.REGI_DB.prepare(
+      "SELECT job_id, title, scope, status, approval, payload_json, revision, created_at, updated_at FROM regi_jobs WHERE job_id = ?"
+    ).bind(jobId).first();
+    if (!row) return json({ ok: false, error: "job_not_found" }, 404, origin);
+    let payload;
+    try { payload = JSON.parse(row.payload_json); } catch { return json({ ok: false, error: "job_record_corrupt" }, 500, origin); }
+    const events = await env.REGI_DB.prepare(
+      "SELECT event_type, details_json, created_at FROM regi_job_events WHERE job_id = ? ORDER BY created_at ASC LIMIT 200"
+    ).bind(jobId).all();
+    return json({ ok: true, job: { ...row, payload, events: events.results || [] } }, 200, origin);
+  }
+
+  if (request.method === "GET") {
+    const rows = await env.REGI_DB.prepare(
+      "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at FROM regi_jobs ORDER BY updated_at DESC LIMIT 100"
+    ).all();
+    return json({ ok: true, jobs: rows.results || [] }, 200, origin);
+  }
+  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (declaredLength > MAX_JOB_BYTES) return json({ ok: false, error: "job_payload_too_large" }, 413, origin);
+  let body;
+  try { body = await request.json(); } catch { return json({ ok: false, error: "invalid_json" }, 400, origin); }
+  if (!body || Object.keys(body).some(key => !["title", "description", "scope", "steps", "metadata"].includes(key))) {
+    return json({ ok: false, error: "invalid_job_fields" }, 400, origin);
+  }
+  const title = cleanJobText(body.title, 140);
+  const description = cleanJobText(body.description, 1000);
+  const scope = body.scope === undefined ? "internal" : body.scope;
+  if (!title || !JOB_SCOPES.has(scope) || !Array.isArray(body.steps)
+      || body.steps.length < 1 || body.steps.length > MAX_JOB_STEPS) {
+    return json({ ok: false, error: "invalid_job_definition" }, 400, origin);
+  }
+  if (hasSensitiveJobField(body)) return json({ ok: false, error: "sensitive_fields_blocked" }, 400, origin);
+  const steps = [];
+  const stepIds = new Set();
+  for (let index = 0; index < body.steps.length; index++) {
+    const step = body.steps[index];
+    if (!step || typeof step !== "object" || Array.isArray(step)
+        || Object.keys(step).some(key => !["id", "title"].includes(key))) {
+      return json({ ok: false, error: "invalid_job_step" }, 400, origin);
+    }
+    const stepTitle = cleanJobText(step.title, 180);
+    const stepId = cleanJobText(step.id || ("step_" + (index + 1)), 60);
+    if (!stepTitle || !stepId || stepIds.has(stepId)) return json({ ok: false, error: "invalid_or_duplicate_step" }, 400, origin);
+    stepIds.add(stepId);
+    steps.push({ id: stepId, title: stepTitle, status: "pending" });
+  }
+  const payload = { description, steps, metadata: body.metadata || {} };
+  const serialized = JSON.stringify(payload);
+  if (new TextEncoder().encode(serialized).length > MAX_JOB_BYTES) {
+    return json({ ok: false, error: "job_payload_too_large" }, 413, origin);
+  }
+
+  const jobIdNew = crypto.randomUUID();
+  const timestamp = new Date().toISOString();
+  const approval = scope === "external" ? "pending" : "not_required";
+  const eventId = crypto.randomUUID();
+  const results = await env.REGI_DB.batch([
+    env.REGI_DB.prepare(
+      "INSERT INTO regi_jobs(job_id,title,scope,status,approval,payload_json,revision,created_at,updated_at) VALUES(?,?,?,'queued',?,?,1,?,?)"
+    ).bind(jobIdNew, title, scope, approval, serialized, timestamp, timestamp),
+    env.REGI_DB.prepare(
+      "INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?, 'created', '{}', ?)"
+    ).bind(eventId, jobIdNew, timestamp)
+  ]);
+  if (!results?.every(result => result?.success)) return json({ ok: false, error: "job_create_failed" }, 503, origin);
+  return json({
+    ok: true,
+    job: { id: jobIdNew, title, scope, status: "queued", approval, createdAt: timestamp, steps },
+    note: "Tarea guardada en la cola persistente. El almacenamiento no inicia su ejecución."
+  }, 201, origin);
+}
+
 async function readProviderError(response) {
   try {
     const data = await response.json();
@@ -351,6 +487,17 @@ export default {
         expiresIn: 900,
         note: "Sesión temporal de 15 minutos. No guardar en almacenamiento persistente."
       }, 200, origin);
+    }
+
+    if (url.pathname === "/api/jobs") {
+      try { return await handleJobs(request, env, origin); }
+      catch { return json({ ok: false, error: "job_storage_unavailable" }, 503, origin); }
+    }
+
+    const jobMatch = url.pathname.match(/^\/api\/jobs\/([a-f0-9-]{36})(\/approve)?$/i);
+    if (jobMatch) {
+      try { return await handleJobs(request, env, origin, jobMatch[1], Boolean(jobMatch[2])); }
+      catch { return json({ ok: false, error: "job_storage_unavailable" }, 503, origin); }
     }
 
     if (url.pathname === "/api/sync/state") {

@@ -99,3 +99,23 @@ jobs:
                 Array.isArray(response.data.categories)) process.exit(1);
             console.log("Authenticated D1 read passed; revision:", response.revision);
           '
+
+      - name: Verify owner-authenticated Gemini configuration (no AI request)
+        env:
+          REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
+        run: |
+          set +x
+          status=$(curl -sS -o /tmp/regi-ai-status.json -w '%{http_code}' \
+            -H "Authorization: Bearer $REGI_OWNER_TOKEN" \
+            https://regi-api.pelucglobal.workers.dev/api/ai/status)
+          if [ "$status" != "200" ]; then
+            echo "Gemini status check failed; HTTP status: $status"
+            exit 1
+          fi
+          node -e '
+            const fs = require("node:fs");
+            const response = JSON.parse(fs.readFileSync("/tmp/regi-ai-status.json", "utf8"));
+            if (response.ok !== true || response.ownerAuthenticationConfigured !== true ||
+                response.providers?.gemini !== true) process.exit(1);
+            console.log("Owner authentication and Gemini secret presence verified; no AI request was sent.");
+          '

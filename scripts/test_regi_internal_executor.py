@@ -61,8 +61,9 @@ class InternalExecutorTests(unittest.TestCase):
                                  journal, "run-123")
             self.assertEqual(result["tasks_completed"], 1)
             self.assertEqual(result["external_actions"], 0)
-            event = json.loads(journal.read_text(encoding="utf-8").splitlines()[0])
-            self.assertEqual(event["status"], "completed")
+            events = [json.loads(line) for line in journal.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual([event["status"] for event in events], ["started", "completed"])
+            event = events[-1]
             self.assertEqual(event["run_id"], "run-123")
             self.assertEqual(event["result"]["departments_checked"], 42)
 
@@ -75,9 +76,9 @@ class InternalExecutorTests(unittest.TestCase):
                 with self.assertRaisesRegex(RuntimeError, "internal_execution_task_failed"):
                     execute([{"task_id": "audit", "operation": "department_audit"}],
                             journal, "run-456")
-            event = json.loads(journal.read_text(encoding="utf-8").splitlines()[0])
-            self.assertEqual(event["status"], "failed")
-            self.assertEqual(event["error_type"], "ValueError")
+            events = [json.loads(line) for line in journal.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual([event["status"] for event in events], ["started", "failed"])
+            self.assertEqual(events[-1]["error_type"], "ValueError")
             self.assertNotIn("do not expose details", journal.read_text(encoding="utf-8"))
 
 if __name__ == "__main__":

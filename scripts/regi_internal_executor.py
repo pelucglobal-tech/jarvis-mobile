@@ -71,6 +71,34 @@ def audit_skill_registry() -> dict:
             "plan_execution_authorized": validated_plan["execution_authorized"],
             "execution_authorized": False, "external_actions": 0, "spending_eur": 0}
 
+def audit_department_review_plan() -> dict:
+    from regi_department_dispatcher import build_report
+    from regi_skill_primitives import plan_work
+    # The dispatcher validates the real 42-department catalogue and permission registry.
+    audit = build_report(out_dir=OUT)
+    catalog_path = ROOT / "preview/v0835/regi-org-catalog-v1.json"
+    catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    departments = catalog["departments"]
+    priority_ids = ["D12", "D13", "D14"]  # Owner's initial focus: automated channels, online work, R&D.
+    ordered_rows = sorted(departments, key=lambda row: (
+        0 if row["id"] in priority_ids else 1,
+        priority_ids.index(row["id"]) if row["id"] in priority_ids else row["id"]
+    ))
+    plan = plan_work([
+        {"id": row["id"], "title": "Revisar registro, alcance y permisos: " + row["name"]}
+        for row in ordered_rows
+    ])
+    return {
+        "departments_in_catalogue": audit["departments_checked"],
+        "departments_in_review_plan": len(plan["tasks"]),
+        "priority_departments_first": [task["id"] for task in plan["tasks"][:3]],
+        "planner_status": plan["status"],
+        "plan_execution_authorized": plan["execution_authorized"],
+        "external_actions": 0,
+        "spending_eur": 0,
+    }
+
+
 HANDLERS: dict[str, Callable[[], dict]] = {
     "department_audit": audit_departments,
     "content_queue_review": review_content_queue,
@@ -78,6 +106,7 @@ HANDLERS: dict[str, Callable[[], dict]] = {
     "project_status_digest": audit_project_status,
     "risk_and_blocker_audit": audit_risks_and_blockers,
     "skill_registry_audit": audit_skill_registry,
+    "department_review_plan": audit_department_review_plan,
 }
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
@@ -86,6 +115,7 @@ PLAN = (
     {"task_id": "REGI-INT-004", "operation": "project_status_digest"},
     {"task_id": "REGI-INT-005", "operation": "risk_and_blocker_audit"},
     {"task_id": "REGI-INT-006", "operation": "skill_registry_audit"},
+    {"task_id": "REGI-INT-007", "operation": "department_review_plan"},
 )
 
 def utc_now() -> str:

@@ -225,7 +225,7 @@
       "automationMode": "blocked_integration",
       "trigger": "after D1 and backup validation",
       "handler": "memory_sync_recovery",
-      "scope": "D1 y sincronización multi-dispositivo no verificadas; no se habilita."
+      "scope": "D1 regi-memory vinculada y lectura autenticada verificada; escritura autenticada desde la interfaz y sincronización multi-dispositivo pendientes. No declarar memoria sincronizada hasta superar ambas pruebas."
     },
     {
       "id": "D32",

@@ -7,7 +7,7 @@ El nuevo `scripts/regi_internal_executor.py` ejecuta únicamente dos operaciones
 1. `department_audit`: genera el informe de auditoría de los 42 departamentos.
 2. `content_queue_review`: vuelve a comprobar los lotes y borradores educativos.
 
-Cada operación produce un evento con identificador de ejecución, tarea, operación, estado, marcas de tiempo y resultado resumido. Los eventos se añaden a un diario JSONL y se guarda un resumen del ciclo.
+Cada operación escribe primero un checkpoint `started` y después un evento `completed` o `failed` en el diario JSONL. Las escrituras concurrentes se serializan y cada evento se vacía al almacenamiento del runner (`flush/fsync`). Al final se guarda un resumen del ciclo. El diario es por ejecución y solo se conserva si el artefacto se sube correctamente; no equivale a persistencia duradera entre workflows.
 
 ## Barreras
 - No acepta comandos, código, URL, credenciales ni parámetros arbitrarios.
@@ -26,4 +26,4 @@ El workflow supervisado ejecuta las pruebas del módulo y después llama al ejec
 Esto es un ejecutor determinista de dos tareas internas, no un agente general ni una cola persistente con checkpoints entre ejecuciones. El diario vive en el artefacto de cada workflow y tiene retención limitada; no es memoria multi-dispositivo. Las tareas son seguras de repetir porque generan informes internos, pero todavía no existe una garantía general de idempotencia para operaciones arbitrarias.
 
 ## Validación
-Las pruebas cubren rechazo de planes vacíos, operaciones no permitidas, IDs y operaciones duplicadas, campos extra, concurrencia real de las dos tareas, registro de éxito y registro seguro de fallos. La ejecución 49438917657 completó correctamente pruebas, recogida de fuentes, revisión de lotes, las dos tareas internas y subida del artefacto `regi-background-work-49438917657` (retención hasta 2026-12-22).
+Las pruebas cubren rechazo de planes vacíos, operaciones no permitidas, IDs y operaciones duplicadas, campos extra, concurrencia real de las dos tareas, registro de éxito y registro seguro de fallos, incluidos los dos eventos de checkpoint por tarea. La ejecución 49438917657 completó correctamente pruebas, recogida de fuentes, revisión de lotes, las dos tareas internas y subida del artefacto `regi-background-work-49438917657` (retención hasta 2026-12-22).

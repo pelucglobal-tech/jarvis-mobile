@@ -12,9 +12,20 @@ class InternalExecutorTests(unittest.TestCase):
         operations = {item["operation"] for item in PLAN}
         self.assertEqual(
             operations,
-            {"department_audit", "content_queue_review", "registry_evidence_audit", "project_status_digest", "risk_and_blocker_audit"}
+            {"department_audit", "content_queue_review", "registry_evidence_audit", "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit"}
         )
-        self.assertEqual(len(PLAN), 5)
+        self.assertEqual(len(PLAN), 6)
+
+    def test_skill_registry_audit_reports_only_allowlisted_primitives(self):
+        from regi_internal_executor import audit_skill_registry
+        report = audit_skill_registry()
+        self.assertEqual(report["skills_registered"],
+                         ["plan_work", "spec_project", "test_change"])
+        self.assertEqual(report["skills_callable"], 3)
+        self.assertFalse(report["execution_authorized"])
+        self.assertEqual(report["external_actions"], 0)
+        self.assertEqual(report["spending_eur"], 0)
+
     def test_rejects_empty_plan(self):
         with self.assertRaisesRegex(ValueError, "execution_plan_invalid"):
             execute([], Path(tempfile.gettempdir()) / "unused.jsonl", "test")
@@ -98,6 +109,7 @@ class InternalExecutorTests(unittest.TestCase):
                 "registry_evidence_audit": handler,
                 "project_status_digest": handler,
                 "risk_and_blocker_audit": handler,
+                "skill_registry_audit": handler,
             }
             result_box = []
             def run():

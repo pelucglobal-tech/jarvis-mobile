@@ -121,8 +121,8 @@
           if (item.cloudItems !== null) counts.push("nube: " + item.cloudItems + " elementos");
           return item.name + " — " + labels[item.status] + (counts.length ? " (" + counts.join("; ") + ")" : "");
         });
-        compareOutput.textContent = "Comparación de revisión " + latest.revision + "\\n" + lines.join("\\n")
-          + "\\n\\nSolo lectura: no se ha aplicado, subido ni modificado ningún dato.";
+        compareOutput.textContent = "Comparación de revisión " + latest.revision + "\n" + lines.join("\n")
+          + "\n\nSolo lectura: no se ha aplicado, subido ni modificado ningún dato.";
         if (revisionLabel) revisionLabel.textContent = "Revisión en la nube: " + revision;
         setStatus("Comparación terminada. Revisa el resumen; no se ha escrito nada.");
       } catch (error) {

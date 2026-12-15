@@ -393,3 +393,70 @@ test("AI endpoints reject malformed temporary session tokens", async () => {
   const res = await worker.fetch(req, { REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key" });
   assert.equal(res.status, 401);
 });
+
+
+test("temporary owner session can write and read back a reviewed snapshot in mocked D1", async () => {
+  const db = stateDb();
+  const runtime = env(db);
+  const login = new Request("https://regi-api.pelucglobal.workers.dev/api/auth/session", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token }
+  });
+  const loginResponse = await worker.fetch(login, runtime);
+  const { accessToken } = await loginResponse.json();
+  assert.equal(loginResponse.status, 200);
+
+  const snapshot = {
+    schemaVersion: 1,
+    categories: { tasks: [{ id: "REGI-SYNC-TEST", title: "Prueba simulada" }] }
+  };
+  const write = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT",
+    headers: {
+      Authorization: "Bearer " + accessToken,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({ expectedRevision: 0, data: snapshot })
+  });
+  const writeResponse = await worker.fetch(write, runtime);
+  const writeBody = await writeResponse.json();
+  assert.equal(writeResponse.status, 200);
+  assert.equal(writeBody.revision, 1);
+
+  const read = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    headers: { Authorization: "Bearer " + accessToken }
+  });
+  const readResponse = await worker.fetch(read, runtime);
+  const readBody = await readResponse.json();
+  assert.equal(readResponse.status, 200);
+  assert.equal(readBody.revision, 1);
+  assert.deepEqual(readBody.data, snapshot);
+});
+
+test("temporary owner session cannot overwrite a newer mocked D1 revision", async () => {
+  const db = stateDb({
+    revision: 2,
+    data_json: JSON.stringify({ schemaVersion: 1, categories: { tasks: [] } }),
+    updated_at: "2026-12-15T00:00:00Z"
+  });
+  const runtime = env(db);
+  const login = new Request("https://regi-api.pelucglobal.workers.dev/api/auth/session", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token }
+  });
+  const { accessToken } = await (await worker.fetch(login, runtime)).json();
+  const write = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT",
+    headers: {
+      Authorization: "Bearer " + accessToken,
+      "Content-Type": "application/json"
+    },
+    body: JSON.stringify({
+      expectedRevision: 1,
+      data: { schemaVersion: 1, categories: { tasks: [{ id: "STALE" }] } }
+    })
+  });
+  const response = await worker.fetch(write, runtime);
+  assert.equal(response.status, 409);
+  assert.equal((await response.json()).error, "sync_revision_conflict");
+});

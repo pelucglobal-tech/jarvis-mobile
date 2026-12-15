@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""REGI supervised background worker: validate all internal content batches and summarize safe research."""
+"""REGI supervised background worker: validate internal drafts and report safe research."""
 from __future__ import annotations
 
 import json
@@ -24,6 +24,25 @@ REQUIRED_KEYS = {"id", "title", "durationSeconds", "stage", "source", "publish_a
 def load_json(path: Path):
     with path.open(encoding="utf-8") as handle:
         return json.load(handle)
+
+
+def inspect_script(source: Path, title: str) -> dict:
+    """Check structure only; this does not certify factual accuracy or rights."""
+    text = source.read_text(encoding="utf-8")
+    folded = text.casefold()
+    checks = {
+        "title_present": title.casefold() in folded,
+        "hook_present": "gancho" in folded,
+        "narration_present": "locución" in folded or "locucion" in folded,
+        "storyboard_present": "storyboard" in folded,
+        "subtitles_present": "subtítulos" in folded or "subtitulos" in folded,
+    }
+    passed = all(checks.values())
+    return {
+        "checks": checks,
+        "passed": passed,
+        "status": "structure_complete_owner_review_required" if passed else "blocked_missing_script_sections",
+    }
 
 
 def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_dir: Path = OUT, root_dir: Path = ROOT) -> dict:
@@ -52,9 +71,7 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
         for item in items:
             if not isinstance(item, dict) or not REQUIRED_KEYS.issubset(item):
                 raise ValueError("Each item must contain all required fields")
-            task_id = item["id"]
-            title = item["title"]
-            source_name = item["source"]
+            task_id, title, source_name = item["id"], item["title"], item["source"]
             if not isinstance(task_id, str) or not task_id.strip() or task_id in seen_task_ids:
                 raise ValueError("Task IDs must be non-empty and unique across all batches")
             if not isinstance(title, str) or not title.strip():
@@ -73,13 +90,19 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
             source = (root_dir / source_name).resolve()
             if root_dir.resolve() not in source.parents or not source.is_file():
                 raise ValueError(f"Missing or unsafe source package for {task_id}")
+            content_review = inspect_script(source, title)
+            next_step = (
+                "owner_editorial_review_then_render"
+                if content_review["passed"] else "complete_missing_script_sections"
+            )
             tasks.append({
                 "id": task_id,
                 "title": title,
                 "duration_seconds": duration,
-                "stage": item["stage"],
-                "next_step": "render_and_owner_review",
+                "stage": stage,
+                "next_step": next_step,
                 "source_exists": True,
+                "structural_content_review": content_review,
                 "publish_authorized": False,
                 "external_actions": False,
             })
@@ -101,6 +124,7 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
                 "error": str(record.get("error", ""))[:180],
             })
 
+    structurally_complete = sum(1 for task in tasks if task["structural_content_review"]["passed"])
     report = {
         "worker": "REGI_SUPERVISED_BACKGROUND_WORKER",
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -120,7 +144,9 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
         },
         "summary": {
             "batches_checked": len(batch_ids),
-            "shorts_ready_for_render_review": len(tasks),
+            "shorts_checked": len(tasks),
+            "scripts_structurally_complete": structurally_complete,
+            "scripts_missing_sections": len(tasks) - structurally_complete,
             "videos_rendered": 0,
             "videos_published": 0,
             "revenue_generated": 0,
@@ -131,34 +157,37 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
         json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     lines = [
-        "# REGI — Informe del trabajador supervisado",
-        "",
+        "# REGI — Informe del trabajador supervisado", "",
         f"- Generado (UTC): {report['generated_at_utc']}",
         "- Modo: tareas internas; sin IA, secretos, gastos ni acciones externas.",
         f"- Lotes revisados: {len(batch_ids)}",
-        f"- Vídeos cortos revisados: {len(tasks)}",
-        "- Vídeos renderizados en este ciclo: 0",
-        "- Publicaciones: 0",
-        "",
+        f"- Guiones comprobados: {len(tasks)}",
+        f"- Estructura completa: {structurally_complete}",
+        f"- Guiones con secciones pendientes: {len(tasks) - structurally_complete}",
+        "- La comprobación estructural no certifica exactitud factual, licencias ni calidad editorial.",
+        "- Vídeos renderizados: 0",
+        "- Publicaciones: 0", "",
         "## Cola de producción",
     ]
     for task in tasks:
+        checks = task["structural_content_review"]["checks"]
+        missing = [name for name, passed in checks.items() if not passed]
         lines += [
             f"### {task['id']} — {task['title']}",
             f"- Duración objetivo: {task['duration_seconds']} s",
-            f"- Estado: {task['stage']}",
-            "- Siguiente paso: render y revisión del propietario.",
+            f"- Estado del lote: {task['stage']}",
+            f"- Control estructural: {task['structural_content_review']['status']}",
+            f"- Siguiente paso: {task['next_step']}",
+            f"- Secciones pendientes: {', '.join(missing) if missing else 'ninguna'}",
             "",
         ]
     lines += [
         "## Investigación pública",
         f"- Fuentes disponibles: {report['public_research']['sources_available']}/{len(research_records)}",
-        "- Los extractos son señales para revisión; no confirman vacantes, elegibilidad ni pagos.",
-        "",
+        "- Los extractos son señales para revisión; no confirman vacantes, elegibilidad ni pagos.", "",
         "## Límites de autorización",
         "- Publicar, contactar, gastar, crear cuentas o solicitar trabajos sigue bloqueado.",
-        "- No se han generado ingresos ni se garantiza monetización.",
-        "",
+        "- No se han generado ingresos ni se garantiza monetización.", "",
     ]
     (out_dir / "regi-background-worker.md").write_text("\n".join(lines), encoding="utf-8")
     return report
@@ -166,7 +195,8 @@ def build_report(batch_path: Path = BATCH, research_path: Path = RESEARCH, out_d
 
 def main() -> int:
     report = build_report()
-    print(f"REGI background worker: {len(report['content_tasks'])} internal tasks checked across {len(report['batch_ids'])} batches")
+    print(f"REGI background worker: {len(report['content_tasks'])} scripts checked across {len(report['batch_ids'])} batches")
+    print(f"Structurally complete: {report['summary']['scripts_structurally_complete']}; missing sections: {report['summary']['scripts_missing_sections']}")
     print(f"Public sources available: {report['public_research']['sources_available']}/{report['public_research']['sources_checked']}")
     return 0
 

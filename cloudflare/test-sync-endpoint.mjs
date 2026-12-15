@@ -74,6 +74,29 @@ test("credential-like fields are blocked", async () => {
   assert.equal((await res.json()).error, "sensitive_fields_blocked");
 });
 
+test("maximum safe revision is rejected before D1 update", async () => {
+  let updateCalls = 0;
+  const db = {
+    prepare(sql) {
+      return {
+        bind() {
+          return {
+            async run() { if (sql.startsWith("UPDATE")) updateCalls++; return { success: true, meta: { changes: 1 } }; },
+            async first() { return { revision: 0, data_json: "{}", updated_at: "2026-12-15T00:00:00Z" }; }
+          };
+        }
+      };
+    }
+  };
+  const res = await worker.fetch(request("PUT", {
+    expectedRevision: Number.MAX_SAFE_INTEGER,
+    data: { schemaVersion: 1, categories: { tasks: [] } }
+  }), env(db));
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "invalid_sync_payload");
+  assert.equal(updateCalls, 0);
+});
+
 test("invalid payload is rejected", async () => {
   const res = await worker.fetch(request("PUT", { expectedRevision: -1, data: [] }), env(stateDb()));
   assert.equal(res.status, 400);

@@ -81,6 +81,11 @@ test("owner UI exposes exactly the allowlisted sync categories and loads modules
   assert.ok(html.indexOf('src="./regi-cloud-sync-snapshot.js"') < html.indexOf('src="./regi-cloud-sync-preview.js"'));
   assert.ok(html.includes("REGI_CLOUD_SYNC_PREVIEW.preparePreview"));
   assert.ok(html.includes("No se ha enviado nada."));
+  const ui = fs.readFileSync(path.join(__dirname, "regi-cloud-sync-ui.js"), "utf8");
+  assert.ok(ui.includes("Comparar memoria local y nube"));
+  assert.ok(ui.includes("REGI_CLOUD_SYNC_PREVIEW.compareSnapshots"));
+  assert.ok(ui.includes("No se ha aplicado, subido ni modificado ningún dato."));
+  assert.ok(ui.includes("activeToken()"));
   assert.equal(checkboxes.includes("finance"), false);
   assert.equal(checkboxes.includes("approvals"), false);
 });

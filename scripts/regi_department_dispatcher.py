@@ -52,11 +52,27 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
         raise ValueError("new_agent_profile_count_mismatch")
     if declared_counts.get("totalAgentProfiles") != declared_counts.get("existingApprovedAgents", 0) + len(agent_rows):
         raise ValueError("total_agent_profile_count_mismatch")
+    # Audit every enumerated profile as a real, uniquely identifiable record.
+    agent_ids = [row.get("id") for row in agent_rows]
+    agent_names = [str(row.get("name", "")).strip().casefold() for row in agent_rows]
+    if any(not isinstance(value, str) or not value.strip() for value in agent_ids) or len(set(agent_ids)) != len(agent_ids):
+        raise ValueError("agent_ids_invalid_or_duplicate")
+    if any(not name for name in agent_names) or len(set(agent_names)) != len(agent_names):
+        raise ValueError("agent_names_invalid_or_duplicate")
+    department_by_id = {row["id"]: row for row in departments}
+    if any(
+        not isinstance(row.get("role"), str) or not row["role"].strip()
+        or not isinstance(row.get("department"), str) or not row["department"].strip()
+        for row in agent_rows
+    ):
+        raise ValueError("agent_profile_fields_incomplete")
     if any(row.get("status") != "registered_not_active" for row in agent_rows):
         raise ValueError("agent_activation_policy_invalid")
     department_id_set = set(ids)
     if any(row.get("departmentId") not in department_id_set for row in agent_rows):
         raise ValueError("agent_department_reference_invalid")
+    if any(row["department"] != department_by_id[row["departmentId"]]["name"] for row in agent_rows):
+        raise ValueError("agent_department_name_mismatch")
     required_permissions = {"readTasks", "editTasks", "useAI", "externalContact", "publish", "spend", "hire", "commit", "shareExternally"}
     if any(set(row.get("permissions", {})) != required_permissions or any(value is not False for value in row.get("permissions", {}).values()) for row in agent_rows):
         raise ValueError("agent_permissions_not_locked")
@@ -90,6 +106,15 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
         "mode": "read_only_audit_no_ai_no_secrets_no_external_actions",
         "departments_checked": len(report_rows),
         "agent_profiles_checked": len(agent_rows),
+        "agent_profiles": [
+            {
+                "id": row["id"], "name": row["name"],
+                "department_id": row["departmentId"], "department": row["department"],
+                "role": row["role"], "status": row["status"],
+                "permissions": row["permissions"]
+            }
+            for row in agent_rows
+        ],
         "agent_profile_coverage": {
             "new_profiles_listed_and_audited": len(agent_rows),
             "existing_approved_profiles_declared": declared_counts.get("existingApprovedAgents", 0),

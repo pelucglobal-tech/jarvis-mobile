@@ -54,6 +54,17 @@ class BackgroundWorkerTests(unittest.TestCase):
         self.assertFalse(task["publish_authorized"])
         self.assertFalse(task["external_actions"])
 
+    def test_accepts_spoken_opening_without_explicit_hook_label(self):
+        self.batch_source.write_text(
+            "# Short test\n**Locución:**\n«¿Has visto esto? Comprueba la fuente.»\n"
+            "## Storyboard\n## Subtítulos",
+            encoding="utf-8"
+        )
+        report = build_report(self.batch, self.research, self.out, self.root)
+        task = report["content_tasks"][0]
+        self.assertTrue(task["structural_content_review"]["passed"])
+        self.assertTrue(task["structural_content_review"]["checks"]["hook_or_spoken_opening_present"])
+
     def test_rejects_batch_level_publish_authorization(self):
         self.payload["publishing_authorized"] = True
         self.batch.write_text(json.dumps(self.payload), encoding="utf-8")

@@ -16,11 +16,11 @@ function response(body, status = 200) {
 }
 
 test("pull reads owner-only snapshot without persisting token", async () => {
-  const f = fakeFetch(async () => response({ ok: true, revision: 4, updatedAt: "now", data: { tasks: [] } }));
+  const f = fakeFetch(async () => response({ ok: true, revision: 4, updatedAt: "now", data: { schemaVersion: 1, categories: { tasks: [] } } }));
   const client = createCloudSyncClient({ fetch: f.fetch });
   const result = await client.pull(token);
   assert.equal(result.revision, 4);
-  assert.deepEqual(result.data, { tasks: [] });
+  assert.deepEqual(result.data, { schemaVersion: 1, categories: { tasks: [] } });
   assert.equal(f.calls[0].init.method, "GET");
   assert.equal(f.calls[0].init.headers.Authorization, "Bearer " + token);
   assert.equal(f.calls[0].init.credentials, "omit");
@@ -29,10 +29,10 @@ test("pull reads owner-only snapshot without persisting token", async () => {
 test("push sends expected revision and safe snapshot", async () => {
   const f = fakeFetch(async () => response({ ok: true, revision: 5, updatedAt: "now" }));
   const client = createCloudSyncClient({ fetch: f.fetch });
-  const result = await client.push(token, 4, { tasks: [{ id: "T1" }] });
+  const result = await client.push(token, 4, { schemaVersion: 1, categories: { tasks: [{ id: "T1" }] } });
   assert.equal(result.revision, 5);
   assert.equal(f.calls[0].init.method, "PUT");
-  assert.deepEqual(JSON.parse(f.calls[0].init.body), { expectedRevision: 4, data: { tasks: [{ id: "T1" }] } });
+  assert.deepEqual(JSON.parse(f.calls[0].init.body), { expectedRevision: 4, data: { schemaVersion: 1, categories: { tasks: [{ id: "T1" }] } } });
 });
 
 test("missing owner token is blocked before network", async () => {
@@ -45,7 +45,7 @@ test("missing owner token is blocked before network", async () => {
 test("credential fields are rejected before network", async () => {
   const f = fakeFetch(async () => response({ ok: true }));
   const client = createCloudSyncClient({ fetch: f.fetch });
-  await assert.rejects(client.push(token, 0, { profile: { apiKey: "x" } }), /sensitive_fields_blocked/);
+  await assert.rejects(client.push(token, 0, { schemaVersion: 1, categories: { tasks: [{ apiKey: "x" }] } }), /sensitive_fields_blocked/);
   assert.equal(f.calls.length, 0);
   assert.equal(hasSensitiveField({ nested: [{ password: "x" }] }), true);
 });
@@ -59,14 +59,14 @@ test("invalid revision and non-object snapshots are rejected", async () => {
 test("oversized snapshot is rejected before network", async () => {
   const f = fakeFetch(async () => response({ ok: true }));
   const client = createCloudSyncClient({ fetch: f.fetch });
-  await assert.rejects(client.push(token, 0, { note: "x".repeat(MAX_BYTES) }), /sync_payload_too_large/);
+  await assert.rejects(client.push(token, 0, { schemaVersion: 1, categories: { tasks: ["x".repeat(MAX_BYTES)] } }), /sync_payload_too_large/);
   assert.equal(f.calls.length, 0);
 });
 
 test("revision conflict is surfaced to caller", async () => {
   const f = fakeFetch(async () => response({ ok: false, error: "sync_revision_conflict" }, 409));
   const client = createCloudSyncClient({ fetch: f.fetch });
-  await assert.rejects(client.push(token, 2, { tasks: [] }), error => error.message === "sync_revision_conflict" && error.status === 409);
+  await assert.rejects(client.push(token, 2, { schemaVersion: 1, categories: { tasks: [] } }), error => error.message === "sync_revision_conflict" && error.status === 409);
 });
 
 test("malformed server response is rejected", async () => {
@@ -101,4 +101,27 @@ test("session exchange rejects malformed or long-lived session responses", async
   const f = fakeFetch(async () => response({ ok: true, accessToken: "s".repeat(80), expiresIn: 3600 }));
   const client = createCloudSyncClient({ fetch: f.fetch });
   await assert.rejects(client.createSession(token), /session_request_failed/);
+});
+
+test("unversioned and unknown-category snapshots are rejected before network", async () => {
+  const f = fakeFetch(async () => response({ ok: true, revision: 1 }));
+  const client = createCloudSyncClient({ fetch: f.fetch });
+  await assert.rejects(client.push(token, 0, { tasks: [] }), /invalid_sync_snapshot/);
+  await assert.rejects(client.push(token, 0, { schemaVersion: 1, categories: { privateNotes: [] } }), /unknown_sync_category/);
+  assert.equal(f.calls.length, 0);
+});
+
+test("pull rejects malformed versioned snapshot and invalid revision", async () => {
+  const badSnapshot = createCloudSyncClient({ fetch: fakeFetch(async () =>
+    response({ ok: true, revision: 1, data: { schemaVersion: 1, categories: { unknown: [] } } })).fetch });
+  await assert.rejects(badSnapshot.pull(token), /unknown_sync_category/);
+  const badRevision = createCloudSyncClient({ fetch: fakeFetch(async () =>
+    response({ ok: true, revision: -1, data: { schemaVersion: 1, categories: {} } })).fetch });
+  await assert.rejects(badRevision.pull(token), /invalid_sync_revision/);
+});
+
+test("push rejects a server revision that does not increment exactly once", async () => {
+  const client = createCloudSyncClient({ fetch: fakeFetch(async () =>
+    response({ ok: true, revision: 8 })).fetch });
+  await assert.rejects(client.push(token, 4, { schemaVersion: 1, categories: { tasks: [] } }), /invalid_sync_revision/);
 });

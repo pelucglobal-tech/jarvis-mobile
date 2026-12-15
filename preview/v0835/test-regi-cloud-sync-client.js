@@ -137,6 +137,16 @@ test("push rejects a server revision that does not increment exactly once", asyn
 });
 
 
+test("client rejects unexpected top-level snapshot fields before network", async () => {
+  const f = fakeFetch(async () => response({ ok: true }));
+  const client = createCloudSyncClient({ fetch: f.fetch });
+  await assert.rejects(
+    client.push(token, 0, { schemaVersion: 1, categories: { tasks: [] }, deviceProfile: { id: "device" } }),
+    /unknown_sync_snapshot_field/
+  );
+  assert.equal(f.calls.length, 0);
+});
+
 test("client rejects primitive category values before network", async () => {
   const f = fakeFetch(async () => response({ ok: true, revision: 1 }));
   const client = createCloudSyncClient({ fetch: f.fetch });

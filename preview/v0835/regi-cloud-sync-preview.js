@@ -4,13 +4,37 @@
  if(root) root.REGI_CLOUD_SYNC_PREVIEW=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
  "use strict";
- function preparePreview(storage,selectedCategories,snapshotBuilder){
+ function requireBuilder(snapshotBuilder){
   if(!snapshotBuilder||typeof snapshotBuilder.buildSnapshot!=="function"||typeof snapshotBuilder.validateSnapshot!=="function") throw new Error("snapshot_builder_required");
+ }
+ function preparePreview(storage,selectedCategories,snapshotBuilder){
+  requireBuilder(snapshotBuilder);
   const snapshot=snapshotBuilder.buildSnapshot(storage,selectedCategories);
   snapshotBuilder.validateSnapshot(snapshot);
   const json=JSON.stringify(snapshot,null,2);
   const byteLength=new TextEncoder().encode(JSON.stringify(snapshot)).length;
   return Object.freeze({snapshot,json,byteLength,categoryCount:selectedCategories.length});
  }
- return Object.freeze({preparePreview});
+ // Compare a downloaded cloud copy with local data without writing either side.
+ // Only explicitly selected, allowlisted categories are inspected.
+ function compareSnapshots(localSnapshot,cloudSnapshot,selectedCategories,snapshotBuilder){
+  requireBuilder(snapshotBuilder);
+  if(!Array.isArray(selectedCategories)||selectedCategories.length===0) throw new Error("explicit_category_selection_required");
+  snapshotBuilder.validateSnapshot(localSnapshot);
+  snapshotBuilder.validateSnapshot(cloudSnapshot);
+  const seen=new Set();
+  const categories=selectedCategories.map(name=>{
+   if(typeof name!=="string"||!Object.prototype.hasOwnProperty.call(snapshotBuilder.CATEGORY_KEYS||{},name)) throw new Error("category_not_syncable");
+   if(seen.has(name)) throw new Error("duplicate_category_selection");
+   seen.add(name);
+   const hasLocal=Object.prototype.hasOwnProperty.call(localSnapshot.categories,name);
+   const hasCloud=Object.prototype.hasOwnProperty.call(cloudSnapshot.categories,name);
+   const local=hasLocal?localSnapshot.categories[name]:null;
+   const cloud=hasCloud?cloudSnapshot.categories[name]:null;
+   const same=hasLocal===hasCloud&&(!hasLocal||JSON.stringify(local)===JSON.stringify(cloud));
+   return Object.freeze({name,localPresent:hasLocal,cloudPresent:hasCloud,localItems:Array.isArray(local)?local.length:null,cloudItems:Array.isArray(cloud)?cloud.length:null,status:same?"identical":!hasLocal?"cloud_only":!hasCloud?"local_only":"different"});
+  });
+  return Object.freeze({categories:Object.freeze(categories),identical:categories.every(item=>item.status==="identical"),writesPerformed:0});
+ }
+ return Object.freeze({preparePreview,compareSnapshots});
 });

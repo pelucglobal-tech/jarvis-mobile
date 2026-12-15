@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+import threading
 from pathlib import Path
 from unittest.mock import patch
 
@@ -25,6 +26,30 @@ class InternalExecutorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "execution_task_schema_invalid"):
             execute([{"task_id": "x", "operation": "department_audit", "command": "rm -rf /"}],
                     Path(tempfile.gettempdir()) / "unused.jsonl", "test")
+
+
+    def test_rejects_repeated_operation(self):
+        plan = [{"task_id": "x", "operation": "department_audit"},
+                {"task_id": "y", "operation": "department_audit"}]
+        with self.assertRaisesRegex(ValueError, "execution_operation_duplicate"):
+            execute(plan, Path(tempfile.gettempdir()) / "unused.jsonl", "test")
+
+    def test_independent_tasks_run_concurrently(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            barrier = threading.Barrier(2)
+            def handler():
+                barrier.wait(timeout=2)
+                return {"ok": True}
+            with patch("regi_internal_executor.HANDLERS", {
+                "department_audit": handler,
+                "content_queue_review": handler
+            }), patch("regi_internal_executor.OUT", Path(tmp) / "out"):
+                result = execute([
+                    {"task_id": "a", "operation": "department_audit"},
+                    {"task_id": "b", "operation": "content_queue_review"}
+                ], Path(tmp) / "journal.jsonl", "parallel-test")
+            self.assertEqual(result["tasks_completed"], 2)
+            self.assertEqual(result["tasks_failed"], 0)
 
     def test_runs_only_registered_internal_handlers_and_journals(self):
         with tempfile.TemporaryDirectory() as tmp:

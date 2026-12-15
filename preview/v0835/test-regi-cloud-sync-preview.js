@@ -143,10 +143,11 @@ test("prepares a restore plan with local backup and no writes", () => {
 test("restore plan refuses missing cloud categories and invalid selections", () => {
   const local = { schemaVersion: 1, categories: { tasks: [] } };
   const cloud = { schemaVersion: 1, categories: {} };
+  const cloudWithTasks = { schemaVersion: 1, categories: { tasks: [] } };
   assert.throws(() => preview.prepareRestorePlan(local, cloud, ["tasks"], snapshotBuilder), /cloud_category_missing/);
   assert.throws(() => preview.prepareRestorePlan(local, cloud, [], snapshotBuilder), /explicit_category_selection_required/);
-  assert.throws(() => preview.prepareRestorePlan(local, cloud, ["finance"], snapshotBuilder), /category_not_syncable/);
-  assert.throws(() => preview.prepareRestorePlan(local, cloud, ["tasks", "tasks"], snapshotBuilder), /duplicate_category_selection/);
+  assert.throws(() => preview.prepareRestorePlan(local, cloudWithTasks, ["finance"], snapshotBuilder), /category_not_syncable/);
+  assert.throws(() => preview.prepareRestorePlan(local, cloudWithTasks, ["tasks", "tasks"], snapshotBuilder), /duplicate_category_selection/);
 });
 
 test("restore plan is frozen and scopes backup to selected categories", () => {

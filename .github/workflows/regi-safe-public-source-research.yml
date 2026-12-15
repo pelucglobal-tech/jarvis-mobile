@@ -9,6 +9,7 @@ on:
       - main
     paths:
       - "scripts/regi_background_worker.py"
+      - "scripts/regi_safe_source_research.py"
       - "scripts/test_regi_background_worker.py"
       - "scripts/test_regi_nightly_research_workflow.py"
       - "scripts/test_qa_regi_shorts.py"

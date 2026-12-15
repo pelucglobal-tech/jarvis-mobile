@@ -22,6 +22,14 @@ EVIDENCE = {
         "files": ["scripts/regi_department_dispatcher.py", ".github/workflows/regi-42-department-dispatcher.yml"],
         "trigger": "schedule",
     },
+    "project_status_digest": {
+        "files": ["scripts/regi_project_status_digest.py", ".github/workflows/regi-42-department-dispatcher.yml"],
+        "trigger": "schedule",
+    },
+    "risk_and_blocker_audit": {
+        "files": ["scripts/regi_project_status_digest.py", ".github/workflows/regi-42-department-dispatcher.yml"],
+        "trigger": "schedule",
+    },
     "workflow_registry_audit": {
         "files": ["scripts/regi_registry_evidence_audit.py", ".github/workflows/regi-safe-public-source-research.yml"],
         "trigger": "schedule",

@@ -126,6 +126,16 @@ test("comparison ignores object property order but preserves array order", () =>
   assert.equal(reorderedArray.categories[0].status, "different");
 });
 
+test("restore plan is frozen and scopes backup to selected categories", () => {
+  const local = { schemaVersion: 1, categories: { tasks: [{ id: "local" }], ideas: [{ id: "local-idea" }] } };
+  const cloud = { schemaVersion: 1, categories: { tasks: [{ id: "cloud" }], ideas: [{ id: "cloud-idea" }] } };
+  const plan = preview.prepareRestorePlan(local, cloud, ["tasks"], snapshotBuilder);
+  assert.equal(Object.isFrozen(plan), true);
+  assert.equal(Object.isFrozen(plan.categories), true);
+  assert.deepEqual(Object.keys(plan.backupSnapshot.categories), ["tasks"]);
+  assert.deepEqual(Object.keys(plan.restoreSnapshot.categories), ["tasks"]);
+});
+
 test("comparison requires explicit allowlisted categories and valid snapshots", () => {
   const valid = { schemaVersion: 1, categories: { tasks: [] } };
   assert.throws(() => preview.compareSnapshots(valid, valid, [], snapshotBuilder), /explicit_category_selection_required/);

@@ -29,7 +29,7 @@ Se añadieron pruebas automáticas para:
 ## Nueva auditoría de cobertura de agentes
 El informe departamental ahora incluye el número de perfiles nuevos registrados por departamento, un resumen de cuántos departamentos tienen perfiles asignados y cuántos no, y rechaza referencias a departamentos inexistentes. También exige que el mapa de permisos por defecto contenga exactamente las nueve capacidades protegidas, todas desactivadas; no basta con que los permisos presentes estén a false.
 
-La cobertura de agentes continúa siendo parcial: hay 28 perfiles nuevos enumerados y cinco perfiles existentes declarados sin detalle individual. La nueva auditoría no inventa esos cinco nombres ni les atribuye permisos.
+La cobertura de agentes continúa siendo parcial: hay 28 perfiles nuevos enumerados y cinco perfiles existentes declarados sin detalle individual. La ejecución 49439230190 confirmó que los 28 perfiles están repartidos entre solo seis departamentos; 36 departamentos carecen de perfiles nuevos enumerados. D12 Canales automatizados y D13 Trabajos online, dos prioridades operativas, no tienen perfiles nuevos asignados. No se inventan los cinco nombres ni se les atribuyen permisos. Informe: [cobertura por departamento](regi-agent-coverage-2026-12-15.md).
 
 ## Próxima fase técnica
 1. Añadir checkpoints recuperables y una cola persistente con control de concurrencia e idempotencia entre ejecuciones.

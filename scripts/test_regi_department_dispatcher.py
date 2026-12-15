@@ -64,6 +64,16 @@ class DispatcherTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "automation_mode_invalid"):
                 build_report(registry_path=bad, out_dir=Path(tmp) / "out")
 
+
+    def test_default_permissions_must_include_every_locked_capability(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            bad_catalog = Path(tmp) / "bad-catalog.json"
+            data = json.loads(CATALOG.read_text(encoding="utf-8"))
+            data["rules"]["defaultPermissions"].pop("publish")
+            bad_catalog.write_text(json.dumps(data), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "default_permissions_not_locked"):
+                build_report(catalog_path=bad_catalog, out_dir=Path(tmp) / "out")
+
     def test_agents_must_remain_inactive_without_permissions(self):
         with tempfile.TemporaryDirectory() as tmp:
             bad_catalog = Path(tmp) / "bad-catalog.json"

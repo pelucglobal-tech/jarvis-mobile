@@ -133,7 +133,9 @@ function isValidSyncSnapshot(value) {
       || !value.categories || typeof value.categories !== "object"
       || Array.isArray(value.categories)) return false;
   if (Object.keys(value).some(key => key !== "schemaVersion" && key !== "categories")) return false;
-  return Object.keys(value.categories).every(key => SYNC_CATEGORIES.has(key));
+  return Object.entries(value.categories).every(([key, categoryValue]) =>
+    SYNC_CATEGORIES.has(key) && categoryValue !== null && typeof categoryValue === "object"
+  );
 }
 
 function containsSensitiveField(value, depth = 0) {
@@ -202,7 +204,8 @@ async function handleSync(request, env, origin) {
   try { body = JSON.parse(rawBody); } catch {
     return json({ ok: false, error: "invalid_json" }, 400, origin);
   }
-  if (!body || !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 0
+  if (!body || Object.keys(body).some(key => key !== "expectedRevision" && key !== "data")
+      || !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 0
       || !body.data || typeof body.data !== "object" || Array.isArray(body.data)) {
     return json({ ok: false, error: "invalid_sync_payload" }, 400, origin);
   }

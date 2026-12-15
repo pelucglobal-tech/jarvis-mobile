@@ -125,3 +125,22 @@ test("push rejects a server revision that does not increment exactly once", asyn
     response({ ok: true, revision: 8 })).fetch });
   await assert.rejects(client.push(token, 4, { schemaVersion: 1, categories: { tasks: [] } }), /invalid_sync_revision/);
 });
+
+
+test("client rejects primitive category values before network", async () => {
+  const f = fakeFetch(async () => response({ ok: true, revision: 1 }));
+  const client = createCloudSyncClient({ fetch: f.fetch });
+  for (const invalidValue of [null, "unexpected", 42, true]) {
+    await assert.rejects(
+      client.push(token, 0, { schemaVersion: 1, categories: { tasks: invalidValue } }),
+      /invalid_sync_category_value/
+    );
+  }
+  assert.equal(f.calls.length, 0);
+});
+
+test("client rejects primitive category values returned by cloud", async () => {
+  const client = createCloudSyncClient({ fetch: fakeFetch(async () =>
+    response({ ok: true, revision: 1, data: { schemaVersion: 1, categories: { tasks: "unexpected" } } })).fetch });
+  await assert.rejects(client.pull(token), /invalid_sync_category_value/);
+});

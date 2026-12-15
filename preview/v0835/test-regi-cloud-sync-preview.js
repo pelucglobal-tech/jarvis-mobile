@@ -84,3 +84,37 @@ test("owner UI exposes exactly the allowlisted sync categories and loads modules
   assert.equal(checkboxes.includes("finance"), false);
   assert.equal(checkboxes.includes("approvals"), false);
 });
+
+test("compares selected local and cloud categories without mutating or writing", () => {
+  const local = {
+    schemaVersion: 1,
+    categories: {
+      tasks: [{ id: "local-1" }],
+      memory: [{ id: "same" }]
+    }
+  };
+  const cloud = {
+    schemaVersion: 1,
+    categories: {
+      tasks: [{ id: "cloud-1" }],
+      memory: [{ id: "same" }],
+      ideas: [{ id: "unselected" }]
+    }
+  };
+  const localBefore = JSON.stringify(local);
+  const cloudBefore = JSON.stringify(cloud);
+  const result = preview.compareSnapshots(local, cloud, ["tasks", "memory"], snapshotBuilder);
+  assert.deepEqual(result.categories.map(item => item.status), ["different", "identical"]);
+  assert.equal(result.identical, false);
+  assert.equal(result.writesPerformed, 0);
+  assert.equal(JSON.stringify(local), localBefore);
+  assert.equal(JSON.stringify(cloud), cloudBefore);
+});
+
+test("comparison requires explicit allowlisted categories and valid snapshots", () => {
+  const valid = { schemaVersion: 1, categories: { tasks: [] } };
+  assert.throws(() => preview.compareSnapshots(valid, valid, [], snapshotBuilder), /explicit_category_selection_required/);
+  assert.throws(() => preview.compareSnapshots(valid, valid, ["finance"], snapshotBuilder), /category_not_syncable/);
+  assert.throws(() => preview.compareSnapshots(valid, valid, ["tasks", "tasks"], snapshotBuilder), /duplicate_category_selection/);
+  assert.throws(() => preview.compareSnapshots(valid, { schemaVersion: 9, categories: {} }, ["tasks"], snapshotBuilder), /invalid_snapshot_schema/);
+});

@@ -105,8 +105,8 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
             append_event(event)
             return event
 
-    # These two independent read/check/report jobs run concurrently; output paths are separate.
-    with ThreadPoolExecutor(max_workers=2, thread_name_prefix="regi-internal") as pool:
+    # Up to three fixed read/check/report jobs run concurrently; output paths are separate.
+    with ThreadPoolExecutor(max_workers=len(normalized), thread_name_prefix="regi-internal") as pool:
         futures = [pool.submit(run_one, task_id, operation) for task_id, operation in normalized]
         events = [future.result() for future in futures]
 

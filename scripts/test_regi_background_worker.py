@@ -31,12 +31,28 @@ class BackgroundWorkerTests(unittest.TestCase):
     def tearDown(self):
         self.temp.cleanup()
 
-    def test_builds_report_without_research(self):
+    def test_builds_report_and_blocks_incomplete_script(self):
         report = build_report(self.batch, self.research, self.out, self.root)
         self.assertEqual(len(report["content_tasks"]), 1)
         self.assertEqual(report["summary"]["videos_rendered"], 0)
+        self.assertEqual(report["summary"]["scripts_structurally_complete"], 0)
+        self.assertEqual(report["summary"]["scripts_missing_sections"], 1)
+        self.assertEqual(report["content_tasks"][0]["next_step"], "complete_missing_script_sections")
         self.assertTrue((self.out / "regi-background-worker.md").is_file())
         self.assertTrue((self.out / "regi-background-worker.json").is_file())
+
+    def test_marks_complete_structure_but_still_requires_owner_review(self):
+        self.batch_source.write_text(
+            "# Short test\nGancho\nLocución\nStoryboard\nSubtítulos",
+            encoding="utf-8"
+        )
+        report = build_report(self.batch, self.research, self.out, self.root)
+        task = report["content_tasks"][0]
+        self.assertTrue(task["structural_content_review"]["passed"])
+        self.assertEqual(task["next_step"], "owner_editorial_review_then_render")
+        self.assertEqual(report["summary"]["scripts_structurally_complete"], 1)
+        self.assertFalse(task["publish_authorized"])
+        self.assertFalse(task["external_actions"])
 
     def test_rejects_batch_level_publish_authorization(self):
         self.payload["publishing_authorized"] = True
@@ -89,7 +105,6 @@ class BackgroundWorkerTests(unittest.TestCase):
         with patch("regi_background_worker.ADDITIONAL_BATCHES", [Path("batch-2.json")]):
             with self.assertRaises(ValueError):
                 build_report(self.batch, self.research, self.out, self.root)
-
 
     def test_rejects_non_string_stage(self):
         self.payload["items"][0]["stage"] = ["script"]

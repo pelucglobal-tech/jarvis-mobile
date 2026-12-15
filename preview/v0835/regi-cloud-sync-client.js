@@ -19,8 +19,11 @@
         || typeof snapshot.categories !== "object" || Array.isArray(snapshot.categories)) {
       throw new Error("invalid_sync_snapshot");
     }
-    for (const category of Object.keys(snapshot.categories)) {
+    for (const [category, categoryValue] of Object.entries(snapshot.categories)) {
       if (!ALLOWED_CATEGORIES.has(category)) throw new Error("unknown_sync_category:" + category);
+      if (categoryValue === null || typeof categoryValue !== "object") {
+        throw new Error("invalid_sync_category_value:" + category);
+      }
     }
     if (hasSensitiveField(snapshot)) throw new Error("sensitive_fields_blocked");
     if (new TextEncoder().encode(JSON.stringify(snapshot)).length > MAX_BYTES) {

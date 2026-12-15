@@ -10,6 +10,7 @@ on:
     paths:
       - "scripts/regi_background_worker.py"
       - "scripts/test_regi_background_worker.py"
+      - "scripts/test_regi_nightly_research_workflow.py"
       - "scripts/test_qa_regi_shorts.py"
       - "scripts/regi_internal_executor.py"
       - "scripts/test_regi_internal_executor.py"
@@ -48,6 +49,7 @@ jobs:
       - name: Run offline safety tests
         run: |
           python scripts/test_regi_safe_source_research.py
+          python scripts/test_regi_nightly_research_workflow.py
           python -m unittest discover -s scripts -p 'test_regi_background_worker.py'
           python -m unittest discover -s scripts -p 'test_qa_regi_shorts.py'
           python -m unittest discover -s scripts -p 'test_regi_internal_executor.py'

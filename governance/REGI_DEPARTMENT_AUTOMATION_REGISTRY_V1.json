@@ -13,7 +13,7 @@
     {
       "id": "D01",
       "automationMode": "scheduled_audit",
-      "trigger": "daily",
+      "trigger": "every 6 hours (GitHub Actions schedule; may be delayed)",
       "handler": "department_health_report",
       "scope": "Control diario de catálogo, bloqueos y coordinación; no asigna permisos."
     },
@@ -83,7 +83,7 @@
     {
       "id": "D11",
       "automationMode": "scheduled_audit",
-      "trigger": "daily",
+      "trigger": "every 6 hours (GitHub Actions schedule; may be delayed)",
       "handler": "agent_roster_policy_audit",
       "scope": "Valida perfiles, permisos y estado inactivo por defecto."
     },
@@ -188,7 +188,7 @@
     {
       "id": "D26",
       "automationMode": "scheduled_audit",
-      "trigger": "daily",
+      "trigger": "every 6 hours (GitHub Actions schedule; may be delayed)",
       "handler": "documentation_integrity_check",
       "scope": "Comprueba catálogo y estructura documental."
     },
@@ -230,7 +230,7 @@
     {
       "id": "D32",
       "automationMode": "scheduled_audit",
-      "trigger": "daily",
+      "trigger": "every 6 hours (GitHub Actions schedule; may be delayed)",
       "handler": "workflow_registry_audit",
       "scope": "Comprueba que los disparadores y procesos declarados existen."
     },
@@ -258,7 +258,7 @@
     {
       "id": "D36",
       "automationMode": "scheduled_audit",
-      "trigger": "daily",
+      "trigger": "every 6 hours (GitHub Actions schedule; may be delayed)",
       "handler": "project_status_digest",
       "scope": "Resume hitos y bloqueos disponibles en el repositorio."
     },
@@ -272,7 +272,7 @@
     {
       "id": "D38",
       "automationMode": "scheduled_audit",
-      "trigger": "daily",
+      "trigger": "every 6 hours (GitHub Actions schedule; may be delayed)",
       "handler": "risk_and_blocker_audit",
       "scope": "Detecta riesgos declarados, dependencias y controles ausentes."
     },
@@ -300,7 +300,7 @@
     {
       "id": "D42",
       "automationMode": "scheduled_audit",
-      "trigger": "daily",
+      "trigger": "every 6 hours (GitHub Actions schedule; may be delayed)",
       "handler": "governance_and_evidence_audit",
       "scope": "Audita estado de departamentos, permisos, tareas y evidencias."
     }

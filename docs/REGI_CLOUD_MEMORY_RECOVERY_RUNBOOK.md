@@ -1,6 +1,6 @@
 # REGI — Procedimiento seguro de recuperación de memoria en la nube
 
-Estado: procedimiento documentado; recuperación real entre dispositivos todavía no validada.
+Estado: sincronización autenticada y API desplegada; recuperación real entre dos dispositivos todavía no validada.
 
 ## Objetivo
 
@@ -15,6 +15,7 @@ Permitir que el propietario revise una copia de memoria de REGI antes de incorpo
 - Las subidas se basan en una revisión esperada. Si otra sesión modifica la nube antes de la escritura, el servidor debe rechazar la revisión obsoleta; no se debe reintentar a ciegas.
 - Existe una función de preparación de restauración que construye, en memoria, una copia de seguridad local y un plan con las categorías seleccionadas de la nube. Valida ambas copias, rechaza categorías ausentes y no aplica cambios (`writesPerformed: 0`).
 - La interfaz solicita confirmación explícita antes de subir y conserva las categorías no seleccionadas.
+- La API entrega sesiones temporales de propietario con caducidad máxima de 15 minutos. La clave permanente no debe pegarse en chats, incidencias ni archivos.
 
 ## Procedimiento para un dispositivo nuevo
 
@@ -28,18 +29,23 @@ Permitir que el propietario revise una copia de memoria de REGI antes de incorpo
 
 ## Estado de validación y despliegue (15-12-2026)
 
-- La suite combinada de sincronización/API ejecutó 87 pruebas: 87 correctas y 0 fallidas en la ejecución de GitHub Actions 49612730566, antes del paso de despliegue.
-- El despliegue del Worker no se completó: Cloudflare devolvió el error API `10013` al crear la nueva implementación de `regi-api`. Por ello, el código del Worker en el repositorio no debe considerarse publicado. El flujo detuvo los pasos posteriores de comprobación de salud, secretos y lectura autenticada D1.
-- GitHub Pages sí publicó el procedimiento actualizado en la ejecución 49613182016. Esto no implica que el Worker se haya actualizado.
+- GitHub Actions ejecución `49636800675`: despliegue del Worker `regi-api` completado con Wrangler 4.173.1.
+- Comprobación pública de salud: HTTP 200.
+- Ruta de sincronización sin credenciales: HTTP 401, como corresponde.
+- Autenticación de propietario y lectura autenticada de D1: correctas.
+- Comprobación de configuración Gemini: correcta; una conversación real de prueba respondió correctamente. El texto de respuesta se suprimió de los registros.
+- Prueba temporal de escritura y lectura en la categoría no sensible `tasks`: correcta. La marca temporal se retiró y se restauró la instantánea original al confirmar que la revisión no había cambiado concurrentemente.
+- Suite combinada: 90 pruebas correctas y 0 fallidas.
+- La ejecución no demuestra todavía que la interfaz haya sido probada por el propietario en su móvil ni que la recuperación entre dos dispositivos esté completa.
 
 ## Comprobaciones pendientes antes de declarar recuperación multi-dispositivo operativa
 
+- Confirmar desde el móvil del propietario que la página publicada abre correctamente, que la sesión de propietario se emite y que la comprobación Gemini funciona. No compartir la clave en el chat.
 - Validar la lectura y la sesión temporal desde dos dispositivos reales del propietario.
-- Con autorización expresa, probar una escritura real de una categoría de prueba no sensible y comprobar su revisión en D1.
 - Probar el conflicto de revisión con dos sesiones/dispositivos.
 - Conectar el plan de restauración a una interfaz de revisión del propietario y probar la escritura local con copia de seguridad recuperable, confirmación explícita y rollback; nunca fusionar o sobrescribir datos locales automáticamente.
 - Confirmar el despliegue de GitHub Pages para el commit que contiene la versión revisada.
 
 ## Límites
 
-Este procedimiento no activa agentes autónomos, no llama a Gemini, no publica contenido, no contacta a terceros ni realiza gastos. Una prueba unitaria o una lectura autenticada no equivale a una escritura real ni a una recuperación multi-dispositivo validada.
+La prueba de Gemini confirma que el backend puede procesar una solicitud real; no convierte a REGI en un agente autónomo permanente. El procedimiento no activa agentes autónomos, no publica contenido, no contacta a terceros ni realiza gastos. Los agentes siguen inactivos hasta que se implementen y autoricen por separado. La restauración automática local y la recuperación multi-dispositivo completa siguen pendientes.

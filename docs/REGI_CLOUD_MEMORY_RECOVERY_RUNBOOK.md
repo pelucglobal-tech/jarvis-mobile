@@ -26,6 +26,12 @@ Permitir que el propietario revise una copia de memoria de REGI antes de incorpo
 6. Si se necesita una copia hacia la nube, seleccionar únicamente las categorías necesarias, revisar la confirmación y subir. Una respuesta de conflicto requiere volver a descargar y revisar antes de decidir.
 7. Cerrar la sesión al terminar; la sesión temporal caduca como máximo a los 15 minutos y se elimina al salir de la página.
 
+## Estado de validación y despliegue (15-12-2026)
+
+- La suite combinada de sincronización/API ejecutó 87 pruebas: 87 correctas y 0 fallidas en la ejecución de GitHub Actions 49612730566, antes del paso de despliegue.
+- El despliegue del Worker no se completó: Cloudflare devolvió el error API `10013` al crear la nueva implementación de `regi-api`. Por ello, el código del Worker en el repositorio no debe considerarse publicado. El flujo detuvo los pasos posteriores de comprobación de salud, secretos y lectura autenticada D1.
+- GitHub Pages sí publicó el procedimiento actualizado en la ejecución 49613182016. Esto no implica que el Worker se haya actualizado.
+
 ## Comprobaciones pendientes antes de declarar recuperación multi-dispositivo operativa
 
 - Validar la lectura y la sesión temporal desde dos dispositivos reales del propietario.

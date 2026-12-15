@@ -12,7 +12,7 @@
 | Investigación de metadatos de vídeo | MANUAL, NO EJECUTADA | Ejecutar workflow manual y revisar artefacto |
 | Recopilación de fuentes públicas sin IA | ACTIVA; 7 EJECUCIONES PROGRAMADAS CORRECTAS | Revisar el contenido de los artefactos generados |
 | QA de Aula Digital | QA REFORZADO; WORKFLOW MANUAL, NO EJECUTADO | Ejecutar QA manual y revisar resultado |
-| Sincronización entre dispositivos | NO DISPONIBLE | Diseñar backend y seguridad antes de crear recursos |
+| Sincronización entre dispositivos | PARCIAL | D1 `regi-memory` vinculada; lectura autenticada real verificada; falta escritura desde la interfaz y prueba entre dos dispositivos |
 | Agentes autónomos persistentes | NO IMPLEMENTADOS | Diseñar cola, asignación, aislamiento y auditoría |
 
 ## Mejoras técnicas recientes

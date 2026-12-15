@@ -8,7 +8,7 @@ from unittest.mock import patch
 from regi_internal_executor import execute, PLAN
 
 class InternalExecutorTests(unittest.TestCase):
-    def test_default_plan_contains_five_bounded_internal_audits(self):
+    def test_default_plan_contains_six_bounded_internal_audits(self):
         operations = {item["operation"] for item in PLAN}
         self.assertEqual(
             operations,
@@ -124,7 +124,7 @@ class InternalExecutorTests(unittest.TestCase):
             thread.join(timeout=3)
             self.assertFalse(thread.is_alive())
             self.assertEqual(maximum, 3)
-            self.assertEqual(result_box[0]["tasks_completed"], 5)
+            self.assertEqual(result_box[0]["tasks_completed"], 6)
 
     def test_failure_is_recorded_and_not_retried(self):
         with tempfile.TemporaryDirectory() as tmp:

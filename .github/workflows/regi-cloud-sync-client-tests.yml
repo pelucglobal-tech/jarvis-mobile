@@ -8,6 +8,8 @@ on:
       - "preview/v0835/regi-cloud-sync-client.js"
       - "preview/v0835/test-regi-cloud-sync-client.js"
       - "preview/v0835/regi-cloud-sync-snapshot.js"
+      - "preview/v0835/regi-cloud-sync-workflow.js"
+      - "preview/v0835/test-regi-cloud-sync-workflow.js"
   workflow_dispatch:
 
 permissions:

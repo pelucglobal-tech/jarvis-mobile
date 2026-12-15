@@ -5,9 +5,16 @@ import threading
 from pathlib import Path
 from unittest.mock import patch
 
-from regi_internal_executor import execute
+from regi_internal_executor import execute, PLAN
 
 class InternalExecutorTests(unittest.TestCase):
+    def test_default_plan_contains_three_bounded_internal_audits(self):
+        operations = {item["operation"] for item in PLAN}
+        self.assertEqual(
+            operations,
+            {"department_audit", "content_queue_review", "registry_evidence_audit"}
+        )
+        self.assertEqual(len(PLAN), 3)
     def test_rejects_empty_plan(self):
         with self.assertRaisesRegex(ValueError, "execution_plan_invalid"):
             execute([], Path(tempfile.gettempdir()) / "unused.jsonl", "test")

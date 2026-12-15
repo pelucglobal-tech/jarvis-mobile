@@ -56,7 +56,7 @@ function jobsDb() {
             jobs.set(job_id, { ...row, approval, status, updated_at, revision: row.revision + 1 });
             return { success: true, meta: { changes: 1 } };
           }
-          if (sql.startsWith("INSERT INTO regi_job_events SELECT")) {
+          if (sql.includes(" SELECT ?, job_id, ?,") && sql.includes("FROM regi_jobs")) {
             const [event_id, event_type, created_at, job_id, revision] = values;
             const row = jobs.get(job_id);
             if (row && row.revision === revision) {
@@ -66,8 +66,13 @@ function jobsDb() {
             return { success: true, meta: { changes: 0 } };
           }
           if (sql.startsWith("INSERT INTO regi_job_events")) {
-            const [event_id, job_id, event_type, details_json, created_at] = values;
-            events.push({ event_id, job_id, event_type, details_json, created_at });
+            if (sql.includes("'created'")) {
+              const [event_id, job_id, created_at] = values;
+              events.push({ event_id, job_id, event_type: "created", details_json: "{}", created_at });
+            } else {
+              const [event_id, job_id, event_type, details_json, created_at] = values;
+              events.push({ event_id, job_id, event_type, details_json, created_at });
+            }
             return { success: true, meta: { changes: 1 } };
           }
           return { success: true, meta: { changes: 0 } };

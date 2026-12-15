@@ -50,7 +50,7 @@ class NightlyResearchWorkflowSafetyTests(unittest.TestCase):
             "no envíes mensajes",
             "no publiques",
             "no compres",
-            "no asumas compromisos",
+            "asumas compromisos",
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, self.source)

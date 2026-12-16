@@ -1,0 +1,23 @@
+name: REGI - Aula Digital Product Preview QA
+
+on:
+  pull_request:
+    paths:
+      - "products/aula-digital/kit-practico-ia-v1/**"
+      - "scripts/test_aula_digital_product_preview.py"
+      - ".github/workflows/regi-aula-digital-product-preview-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  preview-checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate mobile preview, local links and privacy boundaries
+        run: python -m unittest scripts.test_aula_digital_product_preview -v

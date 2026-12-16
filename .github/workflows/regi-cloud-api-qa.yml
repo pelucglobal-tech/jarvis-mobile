@@ -2,8 +2,6 @@ name: REGI Cloud API QA
 
 on:
   pull_request:
-    branches:
-      - main
     paths:
       - "cloudflare/worker.js"
       - "cloudflare/test-sync-endpoint.mjs"

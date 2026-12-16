@@ -45,12 +45,36 @@
     );
   }
 
+  function validateEndpointPair(endpoint, sessionEndpoint) {
+    let syncUrl;
+    let sessionUrl;
+    try {
+      syncUrl = new URL(endpoint);
+      sessionUrl = new URL(sessionEndpoint);
+    } catch {
+      throw new Error("unsafe_sync_endpoint_configuration");
+    }
+    if (syncUrl.protocol !== "https:" || sessionUrl.protocol !== "https:"
+        || syncUrl.username || syncUrl.password || sessionUrl.username || sessionUrl.password
+        || syncUrl.origin !== sessionUrl.origin
+        || syncUrl.pathname !== "/api/sync/state"
+        || sessionUrl.pathname !== "/api/auth/session"
+        || syncUrl.search || syncUrl.hash || sessionUrl.search || sessionUrl.hash) {
+      throw new Error("unsafe_sync_endpoint_configuration");
+    }
+    return { endpoint: syncUrl.toString(), sessionEndpoint: sessionUrl.toString() };
+  }
+
   function createCloudSyncClient(options) {
     options = options || {};
     const fetchImpl = options.fetch || (typeof fetch === "function" ? fetch.bind(globalThis) : null);
-    const endpoint = options.endpoint || DEFAULT_ENDPOINT;
-    const sessionEndpoint = options.sessionEndpoint || endpoint.replace("/api/sync/state", "/api/auth/session");
+    const configuredEndpoint = options.endpoint || DEFAULT_ENDPOINT;
+    const configuredSessionEndpoint = options.sessionEndpoint
+      || configuredEndpoint.replace("/api/sync/state", "/api/auth/session");
     if (!fetchImpl) throw new Error("fetch_unavailable");
+    const secureEndpoints = validateEndpointPair(configuredEndpoint, configuredSessionEndpoint);
+    const endpoint = secureEndpoints.endpoint;
+    const sessionEndpoint = secureEndpoints.sessionEndpoint;
 
     async function request(method, token, body) {
       if (typeof token !== "string" || token.length < 32) throw new Error("owner_token_required");

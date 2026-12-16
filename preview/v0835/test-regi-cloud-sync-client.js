@@ -164,3 +164,40 @@ test("client rejects primitive category values returned by cloud", async () => {
     response({ ok: true, revision: 1, data: { schemaVersion: 1, categories: { tasks: "unexpected" } } })).fetch });
   await assert.rejects(client.pull(token), /invalid_sync_category_value/);
 });
+
+test("client refuses insecure or cross-origin sync and session endpoints before network", () => {
+  const f = fakeFetch(async () => response({ ok: true }));
+  const invalidConfigurations = [
+    { endpoint: "http://regi.example/api/sync/state" },
+    { endpoint: "https://user:pass@regi.example/api/sync/state" },
+    { endpoint: "https://regi.example/api/sync/state", sessionEndpoint: "https://attacker.example/api/auth/session" },
+    { endpoint: "https://regi.example/api/sync/state", sessionEndpoint: "http://regi.example/api/auth/session" },
+    { endpoint: "https://regi.example/other/path" },
+    { endpoint: "https://regi.example/api/sync/state?redirect=https://attacker.example" }
+  ];
+  for (const options of invalidConfigurations) {
+    assert.throws(
+      () => createCloudSyncClient({ ...options, fetch: f.fetch }),
+      /unsafe_sync_endpoint_configuration/
+    );
+  }
+  assert.equal(f.calls.length, 0);
+});
+
+test("client permits custom HTTPS endpoints only when both routes share the exact origin", async () => {
+  const f = fakeFetch(async (url, init) => {
+    assert.equal(new URL(url).origin, "https://regi-test.example");
+    if (init.method === "POST") return response({ ok: true, accessToken: "s".repeat(80), expiresIn: 900 });
+    return response({ ok: true, revision: 1, data: { schemaVersion: 1, categories: {} } });
+  });
+  const client = createCloudSyncClient({
+    endpoint: "https://regi-test.example/api/sync/state",
+    sessionEndpoint: "https://regi-test.example/api/auth/session",
+    fetch: f.fetch
+  });
+  const session = await client.createSession(token);
+  const cloud = await client.pull(session.accessToken);
+  assert.equal(session.expiresIn, 900);
+  assert.equal(cloud.revision, 1);
+  assert.equal(f.calls.length, 2);
+});

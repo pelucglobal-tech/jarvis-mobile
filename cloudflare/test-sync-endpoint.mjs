@@ -537,3 +537,21 @@ test("read rejects stored primitive category values", async () => {
   assert.equal(res.status, 500);
   assert.equal((await res.json()).error, "sync_state_invalid");
 });
+
+test("oversized streaming sync body is cancelled before full buffering", async () => {
+  let cancelled = false;
+  const stream = new ReadableStream({
+    pull(controller) { controller.enqueue(new Uint8Array(210 * 1024)); },
+    cancel() { cancelled = true; }
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).error, "sync_payload_too_large");
+  assert.equal(cancelled, true);
+});

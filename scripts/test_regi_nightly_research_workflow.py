@@ -66,9 +66,9 @@ class NightlyResearchWorkflowSafetyTests(unittest.TestCase):
 
     def test_deploy_is_push_to_main_only_and_has_defense_in_depth_guard(self):
         deploy = (ROOT / ".github/workflows/deploy-regi-worker.yml").read_text(encoding="utf-8")
-        self.assertIn("branches:\\n      - main", deploy)
+        self.assertIn("branches:\n      - main", deploy)
         self.assertNotIn("workflow_dispatch:", deploy)
-        deploy_job = deploy.split("jobs:", 1)[1].split("\\n", 1)[1]
+        deploy_job = deploy.split("jobs:", 1)[1].split("\n", 1)[1]
         self.assertIn("if: github.ref == 'refs/heads/main'", deploy_job.split("steps:", 1)[0])
 
     def test_deploy_never_writes_production_sync_state_or_calls_gemini(self):

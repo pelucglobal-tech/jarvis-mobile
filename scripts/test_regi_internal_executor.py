@@ -60,6 +60,17 @@ class InternalExecutorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "execution_plan_invalid"):
             execute([], Path(tempfile.gettempdir()) / "unused.jsonl", "test")
 
+    def test_rejects_invalid_run_identity_before_filesystem_writes(self):
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            output_dir = Path(tmp) / "output"
+            journal_path = Path(tmp) / "journal" / "events.jsonl"
+            with patch("regi_internal_executor.OUT", output_dir):
+                with self.assertRaisesRegex(ValueError, "execution_run_id_invalid"):
+                    execute(PLAN[:1], journal_path, {"invalid": "identity"})
+            self.assertFalse(output_dir.exists())
+            self.assertFalse(journal_path.parent.exists())
+
     def test_rejects_unknown_operation(self):
         with self.assertRaisesRegex(ValueError, "execution_operation_not_allowlisted"):
             execute([{"task_id": "x", "operation": "publish"}], Path(tempfile.gettempdir()) / "unused.jsonl", "test")

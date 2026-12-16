@@ -40,12 +40,12 @@ def score_opportunity(row: Any, today: date | None = None) -> dict[str, Any]:
     elif country is not True:
         out["review_reasons"].append("spain_eligibility_unverified")
     cost = row.get("startup_cost_eur")
-    if isinstance(cost, bool) or not isinstance(cost, (int, float)) or cost < 0:
+    if isinstance(cost, bool) or not isinstance(cost, (int, float)) or not math.isfinite(cost) or cost < 0:
         out["hard_blocks"].append("startup_cost_invalid")
     elif cost > 0:
         out["hard_blocks"].append("nonzero_startup_cost")
     availability = row.get("availability", "unknown")
-    if availability not in ALLOWED_AVAILABILITY:
+    if not isinstance(availability, str) or availability not in ALLOWED_AVAILABILITY:
         out["review_reasons"].append("availability_status_invalid")
         availability = "unknown"
     if availability == "closed":
@@ -85,7 +85,7 @@ def score_opportunity(row: Any, today: date | None = None) -> dict[str, Any]:
     if pay_terms is not True:
         out["review_reasons"].append("compensation_terms_not_verified")
     effort = row.get("hours_per_week")
-    if isinstance(effort, bool) or not isinstance(effort, (int, float)) or effort <= 0 or effort > 168:
+    if isinstance(effort, bool) or not isinstance(effort, (int, float)) or not math.isfinite(effort) or effort <= 0 or effort > 168:
         out["review_reasons"].append("time_requirement_unknown_or_invalid")
     if out["hard_blocks"]:
         out["tier"] = "blocked"

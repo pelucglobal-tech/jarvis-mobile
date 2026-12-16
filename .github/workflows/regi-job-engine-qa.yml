@@ -1,6 +1,11 @@
 name: REGI - Job Engine QA
 
 on:
+  pull_request:
+    paths:
+      - "preview/v0835/regi-task-planner.js"
+      - "preview/v0835/test-regi-task-planner.js"
+      - ".github/workflows/regi-job-engine-qa.yml"
   push:
     branches:
       - main

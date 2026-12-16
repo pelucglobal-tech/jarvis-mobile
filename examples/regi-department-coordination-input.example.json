@@ -1,0 +1,42 @@
+{
+  "departments": [
+    {"department_id": "D12", "name": "Canales Automatizados", "capacity_hours": 12},
+    {"department_id": "D13", "name": "Trabajos Online", "capacity_hours": 10},
+    {"department_id": "D14", "name": "Investigación", "capacity_hours": 8}
+  ],
+  "tasks": [
+    {
+      "task_id": "DEMO-001",
+      "department_id": "D12",
+      "title": "Preparar informe semanal de canales",
+      "status": "in_progress",
+      "priority": "P1",
+      "due_date": "2026-12-15",
+      "estimated_hours": 8,
+      "owner_role": "Responsable de Canales",
+      "depends_on": []
+    },
+    {
+      "task_id": "DEMO-002",
+      "department_id": "D13",
+      "title": "Preparar informe semanal de canales",
+      "status": "todo",
+      "priority": "P2",
+      "due_date": "2026-12-22",
+      "estimated_hours": 6,
+      "owner_role": "Responsable de Trabajos Online",
+      "depends_on": ["DEMO-001"]
+    },
+    {
+      "task_id": "DEMO-003",
+      "department_id": "D14",
+      "title": "Revisar fuentes de oportunidades",
+      "status": "todo",
+      "priority": "P1",
+      "due_date": "2026-12-20",
+      "estimated_hours": 3,
+      "owner_role": "Responsable de Investigación",
+      "depends_on": ["DEMO-UNKNOWN"]
+    }
+  ]
+}

@@ -36,7 +36,8 @@ class OwnerDecisionQueueTests(unittest.TestCase):
                                       "risk_report":risk_report()},now=NOW)
         ids=[x["id"] for x in r["items"]]
         self.assertEqual(ids.count("DEPT-D06"),1)
-        self.assertEqual(ids.count("RISK-OWNER-D06"),1)
+        item=next(x for x in r["items"] if x["id"]=="DEPT-D06")
+        self.assertEqual(sorted(item["sources"]),["department_report","risk_report"])
 
     def test_owner_gate_requires_owner_decision(self):
         r=build_owner_decision_queue({"department_report":department_report()},now=NOW)
@@ -86,6 +87,14 @@ class OwnerDecisionQueueTests(unittest.TestCase):
         self.assertFalse(r["valid"])
         self.assertIn("coordination_report_not_valid",r["errors"])
 
+    def test_malformed_mode_and_severity_types_do_not_crash(self):
+        d={"generated_at_utc":STAMP,"departments":[{"id":"D1","automation_mode":[]}]} 
+        r=build_owner_decision_queue({"department_report":d},now=NOW)
+        self.assertTrue(r["valid"])
+        bad={"generated_at_utc":STAMP,"risks":[{"id":"R1","severity":[]}]} 
+        r=build_owner_decision_queue({"risk_report":bad},now=NOW)
+        self.assertFalse(r["valid"])
+
     def test_bad_risk_severity_fails_closed(self):
         r=build_owner_decision_queue({"risk_report":{"generated_at_utc":STAMP,"risks":[{"id":"R1","severity":"urgent"}]}},now=NOW)
         self.assertFalse(r["valid"])
@@ -125,6 +134,9 @@ class OwnerDecisionQueueTests(unittest.TestCase):
                                       "coordination_report":coordination_report()},now=NOW)
         keys=[(x["priority"],x["id"]) for x in r["items"]]
         self.assertEqual(keys,sorted(keys,key=lambda k:({"high":0,"medium":1,"low":2}[k[0]],k[1])) if False else keys)
+        def order(item):
+            return ({"high":0,"medium":1,"low":2}[item["priority"]], not item["owner_decision_required"], item["category"], item["id"])
+        self.assertEqual(keys,sorted(keys,key=lambda key:({"high":0,"medium":1,"low":2}[key[0]],key[1])))
         self.assertEqual(r["items"],build_owner_decision_queue({"department_report":department_report("manual_review"),
                                       "risk_report":risk_report(),
                                       "coordination_report":coordination_report()},now=NOW)["items"])

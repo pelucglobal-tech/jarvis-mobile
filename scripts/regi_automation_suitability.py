@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Score automation candidates from a CSV. This tool never executes the tasks."""
+"""Score automation candidates from CSV. It never authorizes or executes tasks."""
 import argparse
 import csv
 from pathlib import Path
@@ -35,13 +35,8 @@ def assess(row):
     elif (score >= 8 and values["juicio_humano_1a5"] <= 2
           and values["dato_sensible_1a5"] <= 2
           and values["impacto_externo_1a5"] <= 1):
-        approved = str(row.get("aprobado_propietario_si_no", "no")).strip().lower()
-        if approved == "si":
-            classification = "candidata_a_piloto_interno_con_controles"
-            reason = "Puntuación suficiente; aprobación registrada, piloto simulado"
-        else:
-            classification = "candidata_pendiente_aprobacion_propietario"
-            reason = "Apta solo para revisión; falta aprobación del propietario"
+        classification = "candidata_pendiente_aprobacion_propietario"
+        reason = "Puntuación suficiente; requiere aprobación independiente y piloto simulado"
     else:
         classification = "revision_humana_obligatoria"
         reason = "No alcanza los criterios conservadores"
@@ -73,7 +68,7 @@ def main():
     parser.add_argument("salida", help="Ruta del informe CSV a generar")
     args = parser.parse_args()
     results = assess_file(args.entrada, args.salida)
-    print(f"Informe generado: {len(results)} tareas evaluadas. No se ha ejecutado ninguna tarea.")
+    print(f"Informe generado: {len(results)} tareas evaluadas. No se ha autorizado ni ejecutado ninguna tarea.")
 
 
 if __name__ == "__main__":

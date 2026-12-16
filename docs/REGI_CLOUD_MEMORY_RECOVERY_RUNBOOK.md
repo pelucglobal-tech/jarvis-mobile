@@ -49,3 +49,17 @@ Permitir que el propietario revise una copia de memoria de REGI antes de incorpo
 ## Límites
 
 La prueba de Gemini confirma que el backend puede procesar una solicitud real; no convierte a REGI en un agente autónomo permanente. El procedimiento no activa agentes autónomos, no publica contenido, no contacta a terceros ni realiza gastos. Los agentes siguen inactivos hasta que se implementen y autoricen por separado. La restauración automática local y la recuperación multi-dispositivo completa siguen pendientes.
+
+## Estado de despliegue más reciente (16-12-2026)
+
+> Esta sección prevalece sobre cualquier estado anterior de despliegue descrito arriba.
+
+- El workflow más reciente de despliegue de REGI API, ejecución GitHub Actions `49659551686` (intento 8; commit `375ca92ff3b56250763b48cfb32da0d3663b0977`), superó las pruebas de cliente de sincronización, snapshots, workflow, API gates y esquema de cola SQLite.
+- La migración aditiva de la cola durable D1 falló con `Authentication error [code: 10000]` al llamar a la API de importación D1 de Cloudflare.
+- Por ese fallo, en esa ejecución se omitieron el despliegue del Worker, los smoke tests posteriores, la verificación de secretos y la prueba real Gemini + lectura/escritura D1.
+- Por tanto, la ejecución anterior exitosa citada en la sección histórica no acredita que el código de este último commit esté desplegado. El estado actual de este intento es **bloqueado por autenticación/permisos del token Cloudflare**; no se debe declarar completada la migración ni el despliegue hasta repetir y verificar el workflow completo.
+- Próximo paso: crear un API token de Cloudflare limitado a la cuenta REGI, con permisos mínimos D1 Edit y Workers Scripts Edit, guardarlo directamente como secreto GitHub Actions `CLOUDFLARE_API_TOKEN` y volver a ejecutar el workflow. Nunca pegar el token en el chat, commits, incidencias ni registros.
+- Tras un despliegue correcto, verificar health, rechazo 401 sin credenciales, sesión temporal del propietario, lectura/escritura de prueba en una categoría no sensible y restauración de la instantánea original antes de declarar el backend operativo.
+
+Este bloqueo de autenticación no demuestra un defecto en el esquema SQL. Tampoco autoriza a saltarse la migración, desactivar los controles o desplegar parcialmente.
+

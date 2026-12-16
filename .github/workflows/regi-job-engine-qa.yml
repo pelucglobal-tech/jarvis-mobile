@@ -22,6 +22,16 @@ on:
       - "preview/v0835/test-regi-cloud-sync-preview.js"
       - "preview/v0835/index.html"
       - ".github/workflows/regi-job-engine-qa.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "cloudflare/worker.js"
+      - "cloudflare/test-sync-endpoint.mjs"
+      - "preview/v0835/regi-cloud-sync-client.js"
+      - "preview/v0835/test-regi-cloud-sync-client.js"
+      - "preview/v0835/regi-cloud-sync-snapshot.js"
+      - "preview/v0835/test-regi-cloud-sync-snapshot.js"
   workflow_dispatch:
 
 permissions:
@@ -52,6 +62,7 @@ jobs:
           node --check preview/v0835/regi-cloud-sync-snapshot.js
           node --check preview/v0835/regi-cloud-sync-workflow.js
           node --check preview/v0835/regi-cloud-sync-preview.js
+          node --check cloudflare/worker.js
       - name: Run job engine tests
         run: node --test preview/v0835/test-regi-job-engine.js
       - name: Run task bridge tests
@@ -66,3 +77,5 @@ jobs:
         run: node --test preview/v0835/test-regi-cloud-sync-workflow.js
       - name: Run cloud sync preview safety tests
         run: node --test preview/v0835/test-regi-cloud-sync-preview.js
+      - name: Run Cloudflare Worker sync endpoint safety tests
+        run: node --test cloudflare/test-sync-endpoint.mjs

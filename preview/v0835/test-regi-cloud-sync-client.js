@@ -164,3 +164,18 @@ test("client rejects primitive category values returned by cloud", async () => {
     response({ ok: true, revision: 1, data: { schemaVersion: 1, categories: { tasks: "unexpected" } } })).fetch });
   await assert.rejects(client.pull(token), /invalid_sync_category_value/);
 });
+
+
+test("blocks additional private-key, cookie, access-key and auth-header field names", async () => {
+  const f = fakeFetch(async () => response({ ok: true }));
+  const client = createCloudSyncClient({ fetch: f.fetch });
+  for (const key of ["privateKey", "private_key", "clientSecret", "cookie", "sessionId", "accessKey", "refresh_token", "authHeader", "bearer"]) {
+    const record = { [key]: "must-not-sync" };
+    await assert.rejects(
+      client.push(token, 0, { schemaVersion: 1, categories: { tasks: [record] } }),
+      /sensitive_fields_blocked/,
+      key
+    );
+  }
+  assert.equal(f.calls.length, 0);
+});

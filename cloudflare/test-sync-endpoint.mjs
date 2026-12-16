@@ -521,9 +521,7 @@ test("chunked oversized sync body is cancelled before any D1 write and releases 
   let updates = 0;
   const stream = new ReadableStream({
     start(controller) {
-      controller.enqueue(new TextEncoder().encode('{"expectedRevision":0,"data":{"schemaVersion":1,"categories":{"tasks":['));
-      controller.enqueue(new TextEncoder().encode('"x".repeat(205 * 1024)'));
-      controller.close();
+      controller.enqueue(new TextEncoder().encode("x".repeat(205 * 1024)));
     },
     cancel() { cancelled = true; }
   });

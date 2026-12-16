@@ -1,0 +1,25 @@
+name: REGI - Content Release Gate QA
+
+on:
+  pull_request:
+    paths:
+      - "scripts/regi_content_release_gate.py"
+      - "scripts/test_regi_content_release_gate.py"
+      - ".github/workflows/regi-content-release-gate-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile release gate
+        run: python -m py_compile scripts/regi_content_release_gate.py
+      - name: Run offline release gate tests
+        run: python -m unittest scripts.test_regi_content_release_gate -v

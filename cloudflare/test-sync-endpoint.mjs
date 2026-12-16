@@ -701,6 +701,7 @@ test("owner approval fails closed unless the audit event insert is confirmed", a
   const batchOutcomes = [
     [{ success: true, meta: { changes: 1 } }, { success: true, meta: { changes: 0 } }],
     [{ success: true, meta: { changes: 1 } }, { success: false, meta: { changes: 0 } }],
+    [{ success: true, meta: { changes: 1 } }, { success: true }],
     [{ success: true, meta: { changes: 1 } }]
   ];
   for (const outcome of batchOutcomes) {

@@ -80,3 +80,4 @@ jobs:
         run: python -m py_compile scripts/regi_department_coordination.py
       - name: Run department coordination tests
         run: python -m unittest scripts.test_regi_department_coordination -v
+# Re-run pull request checks after malformed-state guard fix.

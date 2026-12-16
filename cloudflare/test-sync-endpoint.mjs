@@ -721,6 +721,31 @@ test("owner approval fails closed unless the audit event insert is confirmed", a
 });
 
 
+test("owner rejection fails closed unless its audit event insert is confirmed", async () => {
+  const jobId = "cccccccc-dddd-4eee-8fff-000000000001";
+  const batchOutcomes = [
+    [{ success: true, meta: { changes: 1 } }, { success: true, meta: { changes: 0 } }],
+    [{ success: true, meta: { changes: 1 } }, { success: false, meta: { changes: 0 } }],
+    [{ success: true, meta: { changes: 1 } }, { success: true }],
+    [{ success: true, meta: { changes: 1 } }]
+  ];
+  for (const outcome of batchOutcomes) {
+    const { db } = approvalTestDb({
+      job_id: jobId, scope: "external", status: "queued", approval: "pending", revision: 6
+    });
+    db.batch = async () => outcome;
+    const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs/" + jobId + "/approve", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ decision: "rejected" })
+    });
+    const res = await worker.fetch(req, env(db));
+    assert.equal(res.status, 503);
+    assert.equal((await res.json()).error, "job_audit_event_not_recorded");
+  }
+});
+
+
 test("owner rejection cancels a queued external job without executing it", async () => {
   const jobId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
   const { db, calls } = approvalTestDb({

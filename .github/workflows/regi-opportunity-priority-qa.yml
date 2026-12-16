@@ -25,3 +25,5 @@ jobs:
         run: git diff --check
       - name: Run offline tests
         run: python -m unittest scripts.test_regi_opportunity_priority -v
+
+# Trigger validation for the latest hardened scorecard revision.

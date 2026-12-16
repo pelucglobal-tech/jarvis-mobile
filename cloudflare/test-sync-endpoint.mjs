@@ -928,3 +928,20 @@ test("concurrent owner decisions create exactly one revision and one audit event
   assert.equal(state.events[0].eventType, "owner_approval_" + state.job.approval);
   assert.ok(bodies.some(body => body.error === "job_revision_conflict"));
 });
+
+test("job list and detail endpoints require owner authentication before database access", async () => {
+  let dbCalls = 0;
+  const db = {
+    prepare() { dbCalls++; throw new Error("database must not be queried"); }
+  };
+  const jobId = "cccccccc-dddd-4eee-8fff-000000000000";
+  for (const path of ["/api/jobs", "/api/jobs/" + jobId]) {
+    const req = new Request("https://regi-api.pelucglobal.workers.dev" + path, {
+      method: "GET"
+    });
+    const res = await worker.fetch(req, { REGI_OWNER_TOKEN: token, REGI_DB: db });
+    assert.equal(res.status, 401);
+    assert.equal((await res.json()).error, "owner_authentication_required");
+  }
+  assert.equal(dbCalls, 0);
+});

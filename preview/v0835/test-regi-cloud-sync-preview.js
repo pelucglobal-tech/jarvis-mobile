@@ -150,14 +150,33 @@ test("restore plan refuses missing cloud categories and invalid selections", () 
   assert.throws(() => preview.prepareRestorePlan(local, cloudWithTasks, ["tasks", "tasks"], snapshotBuilder), /duplicate_category_selection/);
 });
 
-test("restore plan is frozen and scopes backup to selected categories", () => {
-  const local = { schemaVersion: 1, categories: { tasks: [{ id: "local" }], ideas: [{ id: "local-idea" }] } };
-  const cloud = { schemaVersion: 1, categories: { tasks: [{ id: "cloud" }], ideas: [{ id: "cloud-idea" }] } };
+test("restore plan deeply freezes independent backups and selected cloud data", () => {
+  const local = {
+    schemaVersion: 1,
+    categories: { tasks: [{ id: "local", details: { labels: ["local"] } }], ideas: [{ id: "local-idea" }] }
+  };
+  const cloud = {
+    schemaVersion: 1,
+    categories: { tasks: [{ id: "cloud", details: { labels: ["cloud"] } }], ideas: [{ id: "cloud-idea" }] }
+  };
   const plan = preview.prepareRestorePlan(local, cloud, ["tasks"], snapshotBuilder);
+
   assert.equal(Object.isFrozen(plan), true);
   assert.equal(Object.isFrozen(plan.categories), true);
+  assert.equal(Object.isFrozen(plan.backupSnapshot), true);
+  assert.equal(Object.isFrozen(plan.backupSnapshot.categories), true);
+  assert.equal(Object.isFrozen(plan.backupSnapshot.categories.tasks), true);
+  assert.equal(Object.isFrozen(plan.backupSnapshot.categories.tasks[0].details.labels), true);
+  assert.equal(Object.isFrozen(plan.restoreSnapshot.categories.tasks[0].details.labels), true);
   assert.deepEqual(Object.keys(plan.backupSnapshot.categories), ["tasks"]);
   assert.deepEqual(Object.keys(plan.restoreSnapshot.categories), ["tasks"]);
+
+  local.categories.tasks[0].details.labels.push("mutated-local");
+  cloud.categories.tasks[0].details.labels.push("mutated-cloud");
+  assert.deepEqual(plan.backupSnapshot.categories.tasks[0].details.labels, ["local"]);
+  assert.deepEqual(plan.restoreSnapshot.categories.tasks[0].details.labels, ["cloud"]);
+  assert.throws(() => plan.restoreSnapshot.categories.tasks[0].details.labels.push("tamper"), TypeError);
+  assert.throws(() => { plan.categories[0] = "memory"; }, TypeError);
 });
 
 test("comparison requires explicit allowlisted categories and valid snapshots", () => {

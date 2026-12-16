@@ -573,3 +573,18 @@ test("oversized streaming AI body is cancelled before full buffering", async () 
   assert.equal((await res.json()).error, "ai_request_too_large");
   assert.equal(cancelled, true);
 });
+
+test("interrupted streaming AI body returns a controlled invalid-json response", async () => {
+  const stream = new ReadableStream({
+    pull(controller) { controller.error(new Error("client stream interrupted")); }
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/ai/chat", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const res = await worker.fetch(req, { REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key" });
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "invalid_json");
+});

@@ -2,6 +2,11 @@ name: REGI Task Queue Tests
 # Includes production pipeline, owner review, queue, planner and offline source safety checks.
 
 on:
+  pull_request:
+    paths:
+      - "scripts/regi_owner_decision_queue.py"
+      - "scripts/test_regi_owner_decision_queue.py"
+      - ".github/workflows/regi-task-queue-tests.yml"
   push:
     paths:
       - "preview/v0835/regi-production-pipeline.js"
@@ -66,3 +71,8 @@ jobs:
       - name: Run offline source-monitor safety tests
         working-directory: scripts
         run: python test_regi_safe_source_research.py
+
+      - name: Compile owner decision queue
+        run: python -m py_compile scripts/regi_owner_decision_queue.py
+      - name: Run owner decision queue tests
+        run: python -m unittest scripts.test_regi_owner_decision_queue -v

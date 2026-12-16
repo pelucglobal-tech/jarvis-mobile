@@ -679,6 +679,23 @@ test("owner approval records an external job decision but does not execute the j
   assert.match(calls.batchValues[1].values[1], /owner_approval_approved/);
 });
 
+test("owner approval returns unavailable when the atomic D1 batch throws", async () => {
+  const jobId = "eeeeeeee-ffff-4000-8000-222222222222";
+  const { db } = approvalTestDb({
+    job_id: jobId, scope: "external", status: "queued", approval: "pending", revision: 5
+  });
+  db.batch = async () => { throw new Error("audit_insert_constraint_failed"); };
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs/" + jobId + "/approve", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ decision: "approved" })
+  });
+  const res = await worker.fetch(req, env(db));
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error, "job_storage_unavailable");
+});
+
+
 test("owner approval fails closed unless the audit event insert is confirmed", async () => {
   const jobId = "dddddddd-eeee-4fff-8000-111111111111";
   const batchOutcomes = [

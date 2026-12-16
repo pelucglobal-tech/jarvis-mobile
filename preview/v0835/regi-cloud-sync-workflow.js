@@ -25,12 +25,15 @@
     function mergeSnapshots(existingSnapshot, selectedSnapshot) {
       snapshotBuilder.validateSnapshot(existingSnapshot);
       snapshotBuilder.validateSnapshot(selectedSnapshot);
+      // Snapshots are JSON data. Clone each category so the merged review
+      // object cannot mutate either source snapshot through shared references.
+      const mergedCategories = JSON.parse(JSON.stringify(existingSnapshot.categories));
+      for (const [category, value] of Object.entries(selectedSnapshot.categories)) {
+        mergedCategories[category] = JSON.parse(JSON.stringify(value));
+      }
       const merged = {
         schemaVersion: 1,
-        categories: {
-          ...existingSnapshot.categories,
-          ...selectedSnapshot.categories
-        }
+        categories: mergedCategories
       };
       snapshotBuilder.validateSnapshot(merged);
       return merged;

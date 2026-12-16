@@ -338,6 +338,28 @@ test("AI chat rejects malformed, empty, and oversized messages", async () => {
   assert.equal(oversized.status, 400);
 });
 
+test("AI chat rejects oversized raw JSON bodies before contacting Gemini", async () => {
+  const previousFetch = globalThis.fetch;
+  let providerCalled = false;
+  globalThis.fetch = async () => { providerCalled = true; throw new Error("provider must not be contacted"); };
+  try {
+    const oversizedBody = JSON.stringify({ provider: "gemini", message: "x".repeat(45 * 1024) });
+    const request = new Request("https://regi-api.pelucglobal.workers.dev/api/ai/chat", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: oversizedBody
+    });
+    const response = await worker.fetch(request, {
+      REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key"
+    });
+    assert.equal(response.status, 413);
+    assert.equal((await response.json()).error, "ai_request_too_large");
+    assert.equal(providerCalled, false);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
 test("AI chat rejects unsupported HTTP methods", async () => {
   const res = await worker.fetch(aiRequest(undefined, true, "GET"), { REGI_OWNER_TOKEN: token });
   assert.equal(res.status, 405);
@@ -514,4 +536,55 @@ test("read rejects stored primitive category values", async () => {
   })));
   assert.equal(res.status, 500);
   assert.equal((await res.json()).error, "sync_state_invalid");
+});
+
+test("oversized streaming sync body is cancelled before full buffering", async () => {
+  let cancelled = false;
+  const stream = new ReadableStream({
+    pull(controller) { controller.enqueue(new Uint8Array(210 * 1024)); },
+    cancel() { cancelled = true; }
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).error, "sync_payload_too_large");
+  assert.equal(cancelled, true);
+});
+
+test("oversized streaming AI body is cancelled before full buffering", async () => {
+  let cancelled = false;
+  const stream = new ReadableStream({
+    pull(controller) { controller.enqueue(new Uint8Array(41 * 1024)); },
+    cancel() { cancelled = true; }
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/ai/chat", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const res = await worker.fetch(req, { REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key" });
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).error, "ai_request_too_large");
+  assert.equal(cancelled, true);
+});
+
+test("interrupted streaming AI body returns a controlled invalid-json response", async () => {
+  const stream = new ReadableStream({
+    pull(controller) { controller.error(new Error("client stream interrupted")); }
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/ai/chat", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const res = await worker.fetch(req, { REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key" });
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "invalid_json");
 });

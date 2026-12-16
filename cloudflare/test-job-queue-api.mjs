@@ -239,7 +239,7 @@ test("approval audit insert is guarded by the immediately preceding successful u
   const originalPrepare = store.db.prepare.bind(store.db);
   const statements = [];
   store.db.prepare = sql => {
-    if (sql.includes("INSERT INTO regi_job_events") && sql.includes("owner_approval")) statements.push(sql);
+    if (sql.includes("INSERT INTO regi_job_events") && sql.includes("SELECT ?, job_id, ?") && sql.includes("changes() = 1")) statements.push(sql);
     return originalPrepare(sql);
   };
   const response = await worker.fetch(req("/api/jobs/" + id + "/approve", "POST", { decision: "approved" }), env(store));

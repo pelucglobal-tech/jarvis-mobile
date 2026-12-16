@@ -4,7 +4,7 @@ Ranks supplied evidence only. It does not assert live vacancies, apply, contact,
 create accounts, or authorize any external action.
 """
 from __future__ import annotations
-import argparse, json
+import argparse, json, math
 from datetime import date
 from pathlib import Path
 from typing import Any

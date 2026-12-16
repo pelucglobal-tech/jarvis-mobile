@@ -621,3 +621,85 @@ test("sync body reader rejects an oversized declared Content-Length before readi
   assert.equal((await res.json()).error, "sync_payload_too_large");
   assert.equal(pulls, 0);
 });
+
+
+function approvalTestDb(currentJob) {
+  const calls = { selects: 0, batches: 0, batchValues: null };
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            async first() {
+              calls.selects++;
+              assert.match(sql, /^SELECT job_id, scope, status, approval, revision FROM regi_jobs/);
+              assert.equal(values[0], currentJob.job_id);
+              return { ...currentJob };
+            },
+            sql,
+            values
+          };
+        }
+      };
+    },
+    async batch(statements) {
+      calls.batches++;
+      calls.batchValues = statements.map(statement => ({ sql: statement.sql, values: statement.values }));
+      return [
+        { success: true, meta: { changes: 1 } },
+        { success: true, meta: { changes: 1 } }
+      ];
+    }
+  };
+  return { db, calls };
+}
+
+test("owner approval records an external job decision but does not execute the job", async () => {
+  const jobId = "11111111-2222-4333-8444-555555555555";
+  const { db, calls } = approvalTestDb({
+    job_id: jobId, scope: "external", status: "queued", approval: "pending", revision: 3
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs/" + jobId + "/approve", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ decision: "approved" })
+  });
+  const res = await worker.fetch(req, env(db));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.status, "queued");
+  assert.equal(body.approval, "approved");
+  assert.match(body.note, /no ejecuta la tarea/);
+  assert.equal(calls.selects, 1);
+  assert.equal(calls.batches, 1);
+  assert.equal(calls.batchValues[0].values[0], "approved");
+  assert.equal(calls.batchValues[0].values[1], "queued");
+  assert.equal(calls.batchValues[0].values[3], jobId);
+  assert.equal(calls.batchValues[0].values[4], 3);
+  assert.match(calls.batchValues[1].values[1], /owner_approval_approved/);
+});
+
+test("owner rejection cancels a queued external job without executing it", async () => {
+  const jobId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
+  const { db, calls } = approvalTestDb({
+    job_id: jobId, scope: "external", status: "queued", approval: "pending", revision: 8
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs/" + jobId + "/approve", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ decision: "rejected" })
+  });
+  const res = await worker.fetch(req, env(db));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.status, "cancelled");
+  assert.equal(body.approval, "rejected");
+  assert.match(body.note, /no ejecuta la tarea/);
+  assert.equal(calls.selects, 1);
+  assert.equal(calls.batches, 1);
+  assert.equal(calls.batchValues[0].values[0], "rejected");
+  assert.equal(calls.batchValues[0].values[1], "cancelled");
+  assert.equal(calls.batchValues[0].values[3], jobId);
+  assert.equal(calls.batchValues[0].values[4], 8);
+  assert.match(calls.batchValues[1].values[1], /owner_approval_rejected/);
+});

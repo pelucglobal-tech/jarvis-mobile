@@ -537,6 +537,22 @@ test("sync body reader stops oversized chunked bodies without Content-Length", a
   assert.equal(cancelled, true);
 });
 
+
+test("sync body reader accepts a body exactly at the byte limit", async () => {
+  const maxBytes = 200 * 1024;
+  const exactBody = " ".repeat(maxBytes - 2) + "{}";
+  assert.equal(new TextEncoder().encode(exactBody).byteLength, maxBytes);
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: exactBody
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  // The byte guard must allow the exact limit; the empty payload is then rejected by schema validation.
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "invalid_sync_payload");
+});
+
 test("sync body reader rejects invalid UTF-8 safely", async () => {
   const stream = new ReadableStream({
     start(controller) { controller.enqueue(new Uint8Array([0xc3, 0x28])); controller.close(); }

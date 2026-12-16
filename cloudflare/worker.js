@@ -342,14 +342,14 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
     let payload;
     try { payload = JSON.parse(row.payload_json); } catch { return json({ ok: false, error: "job_record_corrupt" }, 500, origin); }
     const events = await env.REGI_DB.prepare(
-      "SELECT event_type, details_json, created_at FROM regi_job_events WHERE job_id = ? ORDER BY created_at ASC LIMIT 200"
+      "SELECT event_type, details_json, created_at FROM regi_job_events WHERE job_id = ? ORDER BY created_at ASC, event_id ASC LIMIT 200"
     ).bind(jobId).all();
     return json({ ok: true, job: { ...row, payload, events: events.results || [] } }, 200, origin);
   }
 
   if (request.method === "GET") {
     const rows = await env.REGI_DB.prepare(
-      "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at FROM regi_jobs ORDER BY updated_at DESC LIMIT 100"
+      "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at FROM regi_jobs ORDER BY updated_at DESC, job_id ASC LIMIT 100"
     ).all();
     return json({ ok: true, jobs: rows.results || [] }, 200, origin);
   }

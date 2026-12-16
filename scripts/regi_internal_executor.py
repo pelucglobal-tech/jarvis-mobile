@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
@@ -75,7 +76,11 @@ def audit_department_review_plan() -> dict:
     from regi_department_dispatcher import build_report
     from regi_skill_primitives import plan_work
     # The dispatcher validates the real 42-department catalogue and permission registry.
-    audit = build_report(out_dir=OUT)
+    # Keep this secondary validation report isolated: department_audit runs in
+    # parallel and writes the canonical daily report into OUT. Sharing that
+    # destination here would race on the same JSON/Markdown files.
+    with tempfile.TemporaryDirectory(prefix="regi-department-plan-audit-") as audit_dir:
+        audit = build_report(out_dir=Path(audit_dir))
     catalog_path = ROOT / "preview/v0835/regi-org-catalog-v1.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     departments = catalog["departments"]

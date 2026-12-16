@@ -21,5 +21,7 @@ jobs:
           python-version: "3.12"
       - name: Compile opportunity priority scorecard
         run: python -m py_compile scripts/regi_opportunity_priority.py
+      - name: Check patch whitespace
+        run: git diff --check
       - name: Run offline tests
         run: python -m unittest scripts.test_regi_opportunity_priority -v

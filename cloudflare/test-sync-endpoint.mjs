@@ -1151,3 +1151,40 @@ test("job list and detail endpoints reject unsupported methods without database 
   }
   assert.equal(dbCalls, 0);
 });
+
+
+test("bounded JSON reader releases request stream locks after oversized and interrupted bodies", async () => {
+  const oversizedStream = new ReadableStream({
+    pull(controller) { controller.enqueue(new Uint8Array(41 * 1024)); },
+    cancel() {}
+  });
+  const oversizedRequest = new Request("https://regi-api.pelucglobal.workers.dev/api/ai/chat", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: oversizedStream,
+    duplex: "half"
+  });
+  const oversizedResponse = await worker.fetch(oversizedRequest, {
+    REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key"
+  });
+  assert.equal(oversizedResponse.status, 413);
+  const oversizedReader = oversizedRequest.body.getReader();
+  oversizedReader.releaseLock();
+
+  const interruptedStream = new ReadableStream({
+    pull(controller) { controller.error(new Error("client disconnected")); }
+  });
+  const interruptedRequest = new Request("https://regi-api.pelucglobal.workers.dev/api/ai/chat", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: interruptedStream,
+    duplex: "half"
+  });
+  const interruptedResponse = await worker.fetch(interruptedRequest, {
+    REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key"
+  });
+  assert.equal(interruptedResponse.status, 400);
+  assert.equal((await interruptedResponse.json()).error, "invalid_json");
+  const interruptedReader = interruptedRequest.body.getReader();
+  interruptedReader.releaseLock();
+});

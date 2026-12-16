@@ -330,6 +330,11 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
     if (!results?.[0]?.success || results[0].meta?.changes !== 1) {
       return json({ ok: false, error: "job_revision_conflict" }, 409, origin);
     }
+    // Never report an approval as successful unless its append-only audit event
+    // was also inserted by the same D1 batch.
+    if (!results?.[1]?.success || results[1].meta?.changes !== 1) {
+      return json({ ok: false, error: "job_audit_event_not_recorded" }, 503, origin);
+    }
     return json({ ok: true, jobId, status: nextStatus, approval: body.decision, note: "La aprobación registra la decisión del propietario; no ejecuta la tarea." }, 200, origin);
   }
 

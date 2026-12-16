@@ -149,7 +149,7 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
         normalized.append((task_id, operation))
 
     # Validate run identity before creating output directories or journal files.
-    identity = run_id or os.environ.get("GITHUB_RUN_ID", "local")
+    identity = os.environ.get("GITHUB_RUN_ID", "local") if run_id is None else run_id
     if not isinstance(identity, str) or not identity or len(identity) > 100:
         raise ValueError("execution_run_id_invalid")
     OUT.mkdir(parents=True, exist_ok=True)

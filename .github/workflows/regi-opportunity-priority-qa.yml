@@ -1,0 +1,25 @@
+name: REGI - Opportunity Priority QA
+
+on:
+  pull_request:
+    paths:
+      - "scripts/regi_opportunity_priority.py"
+      - "scripts/test_regi_opportunity_priority.py"
+      - ".github/workflows/regi-opportunity-priority-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile opportunity priority scorecard
+        run: python -m py_compile scripts/regi_opportunity_priority.py
+      - name: Run offline tests
+        run: python -m unittest scripts.test_regi_opportunity_priority -v

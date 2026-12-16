@@ -107,7 +107,7 @@ def audit_coordination(payload: Any, today: date | None = None) -> dict[str, Any
         estimate = row.get("estimated_hours")
         owner = row.get("owner_role")
         deps = row.get("depends_on", [])
-        if did not in departments:
+        if not isinstance(did, str) or did not in departments:
             signals.append("department_missing_or_unknown")
         if not isinstance(title, str) or not title.strip() or len(title.strip()) > 180:
             signals.append("task_title_invalid")
@@ -116,17 +116,17 @@ def audit_coordination(payload: Any, today: date | None = None) -> dict[str, Any
             title_key = normalize_title(title)
             if not title_key:
                 signals.append("task_title_not_searchable")
-        if state not in TASK_STATES:
+        if not isinstance(state, str) or state not in TASK_STATES:
             signals.append("task_status_invalid")
-        if priority not in PRIORITIES:
+        if not isinstance(priority, str) or priority not in PRIORITIES:
             signals.append("task_priority_invalid")
         if due is None:
             signals.append("due_date_invalid")
-        elif state in ACTIVE_STATES and due < today:
+        elif isinstance(state, str) and state in ACTIVE_STATES and due < today:
             signals.append("overdue")
         if not finite_nonnegative(estimate):
             signals.append("estimated_hours_invalid")
-        elif did in departments and state in ACTIVE_STATES:
+        elif isinstance(did, str) and did in departments and isinstance(state, str) and state in ACTIVE_STATES:
             load[did] += float(estimate)
         if not isinstance(owner, str) or not owner.strip():
             signals.append("handoff_owner_role_missing")
@@ -180,7 +180,7 @@ def audit_coordination(payload: Any, today: date | None = None) -> dict[str, Any
         })
     counts = {
         "overdue": sum("overdue" in x["signals"] for x in task_results),
-        "possible_duplicates": sum("possible_duplicate_active_task" in x["signals"] for x in task_results),
+        "tasks_in_duplicate_groups": sum("possible_duplicate_active_task" in x["signals"] for x in task_results),
         "dependency_issues": sum(any(s in x["signals"] for s in ("dependency_unknown", "dependency_not_complete", "dependency_cycle", "self_dependency")) for x in task_results),
         "handoff_owner_missing": sum("handoff_owner_role_missing" in x["signals"] for x in task_results),
         "departments_over_capacity": sum(x["capacity_overrun"] for x in department_load)

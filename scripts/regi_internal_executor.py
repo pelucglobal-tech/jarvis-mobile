@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
@@ -75,7 +76,11 @@ def audit_department_review_plan() -> dict:
     from regi_department_dispatcher import build_report
     from regi_skill_primitives import plan_work
     # The dispatcher validates the real 42-department catalogue and permission registry.
-    audit = build_report(out_dir=OUT)
+    # Keep this secondary validation report isolated: department_audit runs in
+    # parallel and writes the canonical daily report into OUT. Sharing that
+    # destination here would race on the same JSON/Markdown files.
+    with tempfile.TemporaryDirectory(prefix="regi-department-plan-audit-") as audit_dir:
+        audit = build_report(out_dir=Path(audit_dir))
     catalog_path = ROOT / "preview/v0835/regi-org-catalog-v1.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     departments = catalog["departments"]
@@ -133,6 +138,8 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
         task_id, operation = item["task_id"], item["operation"]
         if not isinstance(task_id, str) or not task_id or len(task_id) > 80 or task_id in seen:
             raise ValueError("execution_task_id_invalid_or_duplicate")
+        if not isinstance(operation, str) or not operation:
+            raise ValueError("execution_operation_invalid")
         if operation not in HANDLERS:
             raise ValueError("execution_operation_not_allowlisted")
         if operation in seen_operations:
@@ -141,10 +148,11 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
         seen_operations.add(operation)
         normalized.append((task_id, operation))
 
-    OUT.mkdir(parents=True, exist_ok=True)
-    identity = run_id or os.environ.get("GITHUB_RUN_ID", "local")
+    # Validate run identity before creating output directories or journal files.
+    identity = os.environ.get("GITHUB_RUN_ID", "local") if run_id is None else run_id
     if not isinstance(identity, str) or not identity or len(identity) > 100:
         raise ValueError("execution_run_id_invalid")
+    OUT.mkdir(parents=True, exist_ok=True)
     journal_path.parent.mkdir(parents=True, exist_ok=True)
     journal_lock = Lock()
 

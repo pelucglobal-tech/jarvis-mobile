@@ -703,3 +703,58 @@ test("owner rejection cancels a queued external job without executing it", async
   assert.equal(calls.batchValues[0].values[4], 8);
   assert.match(calls.batchValues[1].values[1], /owner_approval_rejected/);
 });
+
+
+test("external job approval requires owner authentication before reading the database", async () => {
+  let dbCalls = 0;
+  const db = { prepare() { dbCalls++; throw new Error("database must not be queried"); } };
+  const jobId = "11111111-2222-4333-8444-555555555555";
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs/" + jobId + "/approve", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ decision: "approved" })
+  });
+  const res = await worker.fetch(req, { REGI_OWNER_TOKEN: token, REGI_DB: db });
+  assert.equal(res.status, 401);
+  assert.equal((await res.json()).error, "owner_authentication_required");
+  assert.equal(dbCalls, 0);
+});
+
+test("external job approval rejects unsupported methods without querying the database", async () => {
+  let dbCalls = 0;
+  const db = { prepare() { dbCalls++; throw new Error("database must not be queried"); } };
+  const jobId = "11111111-2222-4333-8444-555555555555";
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs/" + jobId + "/approve", {
+    method: "GET",
+    headers: { Authorization: "Bearer " + token }
+  });
+  const res = await worker.fetch(req, { REGI_OWNER_TOKEN: token, REGI_DB: db });
+  assert.equal(res.status, 405);
+  assert.equal((await res.json()).error, "method_not_allowed");
+  assert.equal(dbCalls, 0);
+});
+
+test("external job approval rejects malformed and ambiguous decisions before querying the database", async () => {
+  let dbCalls = 0;
+  const db = { prepare() { dbCalls++; throw new Error("database must not be queried"); } };
+  const jobId = "11111111-2222-4333-8444-555555555555";
+  const invalidBodies = [
+    "{not-json",
+    JSON.stringify({ decision: "maybe" }),
+    JSON.stringify({ decision: "approved", executeNow: true }),
+    JSON.stringify([{ decision: "approved" }]),
+    "null"
+  ];
+  for (const body of invalidBodies) {
+    const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs/" + jobId + "/approve", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body
+    });
+    const res = await worker.fetch(req, env(db));
+    assert.equal(res.status, 400);
+    const payload = await res.json();
+    assert.ok(["invalid_json", "invalid_approval_decision"].includes(payload.error));
+  }
+  assert.equal(dbCalls, 0);
+});

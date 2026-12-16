@@ -23,6 +23,19 @@ def load_json(path: Path):
     with path.open(encoding="utf-8") as handle:
         return json.load(handle)
 
+def next_step_for_mode(mode: str) -> str:
+    """Return a review prompt, never an instruction to perform external actions."""
+    return {
+        "scheduled_audit": "Revisar el último informe y confirmar la fecha de ejecución.",
+        "existing_pipeline": "Revisar los artefactos recientes y su cobertura; el modo configurado no prueba que el último run haya ocurrido.",
+        "manual_review": "Preparar una propuesta concreta para revisión del propietario.",
+        "blocked_owner_decision": "Esperar la definición expresa del propietario antes de avanzar.",
+        "blocked_owner_approval": "Solicitar aprobación específica antes de cualquier acción externa.",
+        "integration_pending": "Definir una integración de solo lectura y validar sus permisos antes de conectarla.",
+        "blocked_integration": "Mantener bloqueado hasta resolver y verificar la integración necesaria.",
+    }[mode]
+
+
 def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, out_dir: Path = OUT):
     catalog = load_json(catalog_path)
     registry = load_json(registry_path)
@@ -119,9 +132,35 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
             "handler": item["handler"], "scope": item["scope"],
             "agent_activation": "not_active",
             "external_actions": "blocked",
+            "next_review_step": next_step_for_mode(mode),
         })
     generated = datetime.now(timezone.utc).isoformat()
+    configured_modes = {"scheduled_audit", "existing_pipeline"}
+    owner_gated_modes = {"blocked_owner_decision", "blocked_owner_approval"}
+    priority_ids = ("D12", "D13")
+    priority_rows = {row["id"]: row for row in report_rows if row["id"] in priority_ids}
+    if set(priority_rows) != set(priority_ids):
+        raise ValueError("priority_department_missing")
+    readiness = {
+        "configured_pipeline_or_audit": sum(counts[mode] for mode in configured_modes),
+        "manual_review": counts["manual_review"],
+        "owner_decision_or_approval_blocked": sum(counts[mode] for mode in owner_gated_modes),
+        "integration_pending_or_blocked": counts["integration_pending"] + counts["blocked_integration"],
+        "interpretation": "Clasificación del modo declarado en el registro; no es una puntuación de rendimiento ni prueba de ejecución reciente.",
+    }
     report = {
+        "executive_readiness": readiness,
+        "priority_focus": [
+            {
+                "id": priority_rows[department_id]["id"],
+                "name": priority_rows[department_id]["name"],
+                "automation_mode": priority_rows[department_id]["automation_mode"],
+                "handler": priority_rows[department_id]["handler"],
+                "current_scope": priority_rows[department_id]["scope"],
+                "next_review_step": priority_rows[department_id]["next_review_step"],
+            }
+            for department_id in priority_ids
+        ],
         "worker": "REGI_42_DEPARTMENT_DISPATCHER",
         "generated_at_utc": generated,
         "mode": "read_only_audit_no_ai_no_secrets_no_external_actions",
@@ -180,8 +219,22 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
         f"- Departamentos con perfiles registrados (antiguos o nuevos): {report['agent_coverage']['departments_with_registered_profiles']}/42.",
         f"- Departamentos sin perfiles registrados: {report['agent_coverage']['departments_without_registered_profiles']}/42.",
         "",
-        "## Estado por tipo de automatización", ""
+        "## Resumen ejecutivo de preparación", "",
+        f"- Pipelines/auditorías configurados en el registro: {readiness['configured_pipeline_or_audit']} (no confirma ejecución reciente). ",
+        f"- Revisión manual: {readiness['manual_review']}.",
+        f"- Bloqueados por decisión/aprobación del propietario: {readiness['owner_decision_or_approval_blocked']}.",
+        f"- Integración pendiente o bloqueada: {readiness['integration_pending_or_blocked']}.",
+        f"- Interpretación: {readiness['interpretation']}",
+        "",
+        "## Prioridades iniciales: Canales Automatizados y Trabajos Online", ""
     ]
+    for item in report["priority_focus"]:
+        lines += [
+            f"- {item['id']} — {item['name']}: {item['automation_mode']}.",
+            f"  - Proceso registrado: {item['handler']}.",
+            f"  - Siguiente revisión: {item['next_review_step']}",
+        ]
+    lines += ["", "## Estado por tipo de automatización", ""]
     for mode, count in counts.items():
         lines.append(f"- {mode}: {count}")
     lines += ["", "## Departamentos", ""]
@@ -193,6 +246,7 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY, o
             f"- Disparador: {row['trigger']}",
             f"- Proceso: {row['handler']}",
             f"- Alcance: {row['scope']}",
+            f"- Siguiente revisión: {row['next_review_step']}",
             "- Agente autónomo: no activado.",
             ""
         ]

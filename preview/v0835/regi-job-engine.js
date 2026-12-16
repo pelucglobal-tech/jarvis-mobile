@@ -71,16 +71,24 @@
         if (!s || typeof s !== "object" || Array.isArray(s)) throw new Error("step_input_invalid");
         const stepTitle = clean(s.title, 180);
         if (!stepTitle) throw new Error("step_title_required");
-        const id = clean(s.id || ("step_" + (i + 1)), 60);
+        const id = clean(s.id === undefined || s.id === null ? ("step_" + (i + 1)) : s.id, 60);
+        if (!id) throw new Error("step_id_invalid");
+        if (s.maxAttempts !== undefined && (!Number.isInteger(s.maxAttempts) || s.maxAttempts < 1 || s.maxAttempts > 5)) {
+          throw new Error("step_max_attempts_invalid");
+        }
         return { id, title: stepTitle, status: "pending", attempts: 0,
-          maxAttempts: Number.isInteger(s.maxAttempts) ? Math.max(1, Math.min(5, s.maxAttempts)) : 2,
+          maxAttempts: s.maxAttempts === undefined ? 2 : s.maxAttempts,
           output: "", evidence: "", lastError: "" };
       });
       if (new Set(steps.map(s => s.id)).size !== steps.length) throw new Error("step_id_duplicate");
       const data = read();
       if (data.jobs.length >= MAX_JOBS) throw new Error("job_limit_reached");
       const stamp = now();
-      const job = { id: clean(input.id || ("job_" + stamp.replace(/\D/g, "") + "_" + Math.random().toString(36).slice(2, 7)), 100),
+      const jobId = clean(input.id === undefined || input.id === null
+        ? ("job_" + stamp.replace(/\D/g, "") + "_" + Math.random().toString(36).slice(2, 7))
+        : input.id, 100);
+      if (!jobId) throw new Error("job_id_invalid");
+      const job = { id: jobId,
         title, description: clean(input.description, 1000), scope, requiresApproval: scope === "external",
         approval: scope === "external" ? "pending" : "not_required", status: "queued", steps,
         createdAt: stamp, updatedAt: stamp, history: [{ at: stamp, event: "created", details: "" }] };

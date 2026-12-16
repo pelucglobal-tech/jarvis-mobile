@@ -126,7 +126,7 @@ def build_owner_decision_queue(payload: Any, now: datetime | None = None,
                     continue
                 seen.add(did)
                 mode = row.get("automation_mode")
-                mapped = MODE_MAP.get(mode)
+                mapped = MODE_MAP.get(mode) if isinstance(mode, str) else None
                 if mapped:
                     priority, category = mapped
                     add("DEPT-" + did, priority, category,
@@ -152,10 +152,11 @@ def build_owner_decision_queue(payload: Any, now: datetime | None = None,
                     continue
                 seen.add(rid)
                 severity = row.get("severity")
-                if severity not in PRIORITY:
+                if not isinstance(severity, str) or severity not in PRIORITY:
                     errors.append("risk_severity_invalid")
                     continue
-                add("RISK-" + rid, severity, "risk",
+                risk_item_id = "DEPT-" + rid[len("OWNER-"):] if rid.startswith("OWNER-") else "RISK-" + rid
+                add(risk_item_id, severity, "risk",
                     str(row.get("title") or rid), str(row.get("detail") or ""),
                     str(row.get("required_action") or "Review risk evidence."),
                     "owner" in rid.casefold() or "approval" in rid.casefold(), "risk_report")

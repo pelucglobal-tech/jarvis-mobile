@@ -1,0 +1,55 @@
+name: REGI Internal Executor QA
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "scripts/regi_internal_executor.py"
+      - "scripts/test_regi_internal_executor.py"
+      - "scripts/regi_department_dispatcher.py"
+      - "scripts/regi_background_worker.py"
+      - "scripts/regi_project_status_digest.py"
+      - "scripts/regi_registry_evidence_audit.py"
+      - "scripts/regi_skill_primitives.py"
+      - "preview/v0835/regi-org-catalog-v1.json"
+      - ".github/workflows/regi-internal-executor-qa.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/regi_internal_executor.py"
+      - "scripts/test_regi_internal_executor.py"
+      - "scripts/regi_department_dispatcher.py"
+      - "scripts/regi_background_worker.py"
+      - "scripts/regi_project_status_digest.py"
+      - "scripts/regi_registry_evidence_audit.py"
+      - "scripts/regi_skill_primitives.py"
+      - "preview/v0835/regi-org-catalog-v1.json"
+      - ".github/workflows/regi-internal-executor-qa.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regi-internal-executor-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  internal-executor-tests:
+    name: Validate bounded internal executor
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Python syntax
+        run: |
+          python -m py_compile scripts/regi_internal_executor.py
+          python -m py_compile scripts/test_regi_internal_executor.py
+      - name: Run internal executor safety tests
+        run: python -m unittest discover -s scripts -p "test_regi_internal_executor.py" -v

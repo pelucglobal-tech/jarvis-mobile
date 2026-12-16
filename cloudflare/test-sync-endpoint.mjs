@@ -527,7 +527,7 @@ test("sync body reader stops oversized chunked bodies without Content-Length", a
       else controller.close();
     },
     cancel() { cancelled = true; }
-  });
+  }, { highWaterMark: 0 });
   const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
     method: "PUT", headers: { Authorization: "Bearer " + token }, body: stream, duplex: "half"
   });
@@ -547,4 +547,36 @@ test("sync body reader rejects invalid UTF-8 safely", async () => {
   const res = await worker.fetch(req, env(stateDb()));
   assert.equal(res.status, 400);
   assert.equal((await res.json()).error, "invalid_json");
+});
+
+
+test("durable job endpoint rejects oversized streamed bodies before database writes", async () => {
+  let dbCalls = 0;
+  const db = {
+    prepare() {
+      dbCalls++;
+      return { bind() { dbCalls++; return { async run() { dbCalls++; return { success: true, meta: { changes: 1 } }; } }; } };
+    }
+  };
+  const chunks = [new Uint8Array(12 * 1024), new Uint8Array(8 * 1024)];
+  let index = 0;
+  let cancelled = false;
+  const stream = new ReadableStream({
+    pull(controller) {
+      if (index < chunks.length) controller.enqueue(chunks[index++]);
+      else controller.close();
+    },
+    cancel() { cancelled = true; }
+  }, { highWaterMark: 0 });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const res = await worker.fetch(req, { REGI_OWNER_TOKEN: token, REGI_DB: db });
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).error, "job_payload_too_large");
+  assert.equal(dbCalls, 0);
+  assert.equal(cancelled, true);
 });

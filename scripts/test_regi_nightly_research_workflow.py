@@ -64,12 +64,19 @@ class NightlyResearchWorkflowSafetyTests(unittest.TestCase):
         self.assertIn(guard, deploy_job.split("steps:", 1)[0])
         self.assertIn(guard, research_job.split("steps:", 1)[0])
 
-    def test_deploy_workflow_keeps_production_triggers_on_main_push_or_guarded_dispatch(self):
+    def test_deploy_is_push_to_main_only_and_has_defense_in_depth_guard(self):
         deploy = (ROOT / ".github/workflows/deploy-regi-worker.yml").read_text(encoding="utf-8")
-        self.assertIn("workflow_dispatch:", deploy)
-        self.assertIn("branches:\n      - main", deploy)
-        deploy_job = deploy.split("jobs:", 1)[1].split("\n", 1)[1]
+        self.assertIn("branches:\\n      - main", deploy)
+        self.assertNotIn("workflow_dispatch:", deploy)
+        deploy_job = deploy.split("jobs:", 1)[1].split("\\n", 1)[1]
         self.assertIn("if: github.ref == 'refs/heads/main'", deploy_job.split("steps:", 1)[0])
+
+    def test_deploy_never_writes_production_sync_state_or_calls_gemini(self):
+        deploy = (ROOT / ".github/workflows/deploy-regi-worker.yml").read_text(encoding="utf-8")
+        self.assertNotIn('"-X PUT"', deploy)
+        self.assertNotIn(" -X PUT ", deploy)
+        self.assertNotIn("/api/ai/chat", deploy)
+        self.assertNotIn("Run one real Gemini smoke test", deploy)
 
     def test_report_artifact_has_limited_retention(self):
         self.assertIn("retention-days: 14", self.source)

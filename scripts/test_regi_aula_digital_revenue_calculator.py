@@ -22,9 +22,15 @@ class RevenueCalculatorTests(unittest.TestCase):
         self.assertEqual(result["gross_revenue_eur"], "0.00")
         self.assertEqual(result["net_before_setup_cost_eur"], "0.00")
 
+    def test_full_refund_equal_to_gross_is_valid(self):
+        result = estimate(Decimal("5"), 2, Decimal("0"), Decimal("0"), Decimal("10"), Decimal("0"))
+        self.assertEqual(result["gross_revenue_eur"], "10.00")
+        self.assertEqual(result["refunds_eur"], "10.00")
+        self.assertEqual(result["net_before_setup_cost_eur"], "0.00")
+
     def test_refunds_cannot_exceed_gross(self):
         with self.assertRaisesRegex(ValueError, "refunds_exceed_gross_revenue"):
-            estimate(Decimal("5"), 2, Decimal("0"), Decimal("0"), Decimal("10"), Decimal("0"))
+            estimate(Decimal("5"), 2, Decimal("0"), Decimal("0"), Decimal("10.01"), Decimal("0"))
 
     def test_percentages_must_be_between_zero_and_one_hundred(self):
         with self.assertRaisesRegex(ValueError, "platform_percent_out_of_range"):

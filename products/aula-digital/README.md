@@ -47,3 +47,7 @@ Antes de elegir plataforma o precio habrá que validar: utilidad real con usuari
 - **Ficha de validación:** `FICHA_PRODUCTO.md` — hipótesis de público, prueba de utilidad y métricas pendientes.
 
 Estado: borrador interno, sin publicación ni ventas. Debe superar revisión de calidad y validación de utilidad antes de plantear distribución.
+
+### Herramienta complementaria: matriz de automatización
+
+Dentro de `kit-procesos-pequenos-negocios/` se ha añadido una matriz CSV y una guía para puntuar repetición, claridad de reglas, digitalización, juicio humano, sensibilidad de datos e impacto externo. El script `scripts/regi_automation_suitability.py` genera un informe CSV de clasificación; no ejecuta tareas ni concede permisos. Las tareas con impacto externo quedan bloqueadas para ejecución automática, y las candidatas internas siguen requiriendo aprobación del propietario y pruebas simuladas.

@@ -324,7 +324,7 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
         "UPDATE regi_jobs SET approval = ?, status = ?, revision = revision + 1, updated_at = ? WHERE job_id = ? AND revision = ? AND scope = 'external' AND status = 'queued' AND approval = 'pending'"
       ).bind(body.decision, nextStatus, timestamp, jobId, current.revision),
       env.REGI_DB.prepare(
-        "INSERT INTO regi_job_events(event_id, job_id, event_type, details_json, created_at) SELECT ?, job_id, ?, '{}', ? FROM regi_jobs WHERE job_id = ? AND revision = ?"
+        "INSERT INTO regi_job_events(event_id, job_id, event_type, details_json, created_at) SELECT ?, job_id, ?, '{}', ? FROM regi_jobs WHERE changes() = 1 AND job_id = ? AND revision = ?"
       ).bind(eventId, "owner_approval_" + body.decision, timestamp, jobId, current.revision + 1)
     ]);
     if (!results?.[0]?.success || results[0].meta?.changes !== 1) {

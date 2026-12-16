@@ -33,6 +33,6 @@ jobs:
       - name: Check Worker syntax
         run: node --check cloudflare/worker.js
       - name: Run owner sync and AI gateway tests
-        run: node --test cloudflare/test-sync-endpoint.mjs
+        run: node --test --test-reporter=spec cloudflare/test-sync-endpoint.mjs
       - name: Run durable job API tests
-        run: node --test cloudflare/test-job-queue-api.mjs
+        run: node --test --test-reporter=spec cloudflare/test-job-queue-api.mjs

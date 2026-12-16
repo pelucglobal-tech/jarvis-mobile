@@ -142,7 +142,11 @@ async function readJsonBodyLimited(request, maxBytes) {
       chunks.push(value);
     }
   } catch {
+    try { await reader.cancel("body_read_failed"); } catch {}
     return { error: "invalid_json" };
+  } finally {
+    // Always release the stream lock, including oversize and interrupted-body exits.
+    try { reader.releaseLock(); } catch {}
   }
   const bytes = new Uint8Array(total);
   let offset = 0;

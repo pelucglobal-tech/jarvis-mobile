@@ -1,0 +1,27 @@
+name: REGI - Project Performance QA
+
+on:
+  pull_request:
+    paths:
+      - "scripts/regi_project_performance.py"
+      - "scripts/test_regi_project_performance.py"
+      - ".github/workflows/regi-project-performance-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile performance reviewer
+        run: python -m py_compile scripts/regi_project_performance.py
+      - name: Check patch whitespace
+        run: git diff --check
+      - name: Run offline tests
+        run: python -m unittest scripts.test_regi_project_performance -v

@@ -515,3 +515,109 @@ test("read rejects stored primitive category values", async () => {
   assert.equal(res.status, 500);
   assert.equal((await res.json()).error, "sync_state_invalid");
 });
+
+
+test("sync body reader stops oversized chunked bodies without Content-Length", async () => {
+  let cancelled = false;
+  const chunks = [new Uint8Array(180 * 1024), new Uint8Array(40 * 1024)];
+  let index = 0;
+  const stream = new ReadableStream({
+    pull(controller) {
+      if (index < chunks.length) controller.enqueue(chunks[index++]);
+      else controller.close();
+    },
+    cancel() { cancelled = true; }
+  }, { highWaterMark: 0 });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT", headers: { Authorization: "Bearer " + token }, body: stream, duplex: "half"
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).error, "sync_payload_too_large");
+  assert.equal(cancelled, true);
+});
+
+
+test("sync body reader accepts a body exactly at the byte limit", async () => {
+  const maxBytes = 200 * 1024;
+  const exactBody = " ".repeat(maxBytes - 2) + "{}";
+  assert.equal(new TextEncoder().encode(exactBody).byteLength, maxBytes);
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: exactBody
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  // The byte guard must allow the exact limit; the empty payload is then rejected by schema validation.
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "invalid_sync_payload");
+});
+
+test("sync body reader rejects invalid UTF-8 safely", async () => {
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array([0xc3, 0x28])); controller.close(); }
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT", headers: { Authorization: "Bearer " + token }, body: stream, duplex: "half"
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "invalid_json");
+});
+
+
+test("durable job endpoint rejects oversized streamed bodies before database writes", async () => {
+  let dbCalls = 0;
+  const db = {
+    prepare() {
+      dbCalls++;
+      return { bind() { dbCalls++; return { async run() { dbCalls++; return { success: true, meta: { changes: 1 } }; } }; } };
+    }
+  };
+  const chunks = [new Uint8Array(12 * 1024), new Uint8Array(8 * 1024)];
+  let index = 0;
+  let cancelled = false;
+  const stream = new ReadableStream({
+    pull(controller) {
+      if (index < chunks.length) controller.enqueue(chunks[index++]);
+      else controller.close();
+    },
+    cancel() { cancelled = true; }
+  }, { highWaterMark: 0 });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const res = await worker.fetch(req, { REGI_OWNER_TOKEN: token, REGI_DB: db });
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).error, "job_payload_too_large");
+  assert.equal(dbCalls, 0);
+  assert.equal(cancelled, true);
+});
+
+
+test("sync body reader rejects an oversized declared Content-Length before reading the stream", async () => {
+  let pulls = 0;
+  const stream = new ReadableStream({
+    pull(controller) {
+      pulls++;
+      controller.enqueue(new TextEncoder().encode("{}"));
+    }
+  }, { highWaterMark: 0 });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT",
+    headers: {
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json",
+      "Content-Length": String(200 * 1024 + 1)
+    },
+    body: stream,
+    duplex: "half"
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).error, "sync_payload_too_large");
+  assert.equal(pulls, 0);
+});

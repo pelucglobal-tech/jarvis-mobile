@@ -64,6 +64,13 @@ class InternalExecutorTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "execution_operation_not_allowlisted"):
             execute([{"task_id": "x", "operation": "publish"}], Path(tempfile.gettempdir()) / "unused.jsonl", "test")
 
+    def test_rejects_non_string_operations(self):
+        for operation in (None, [], {}, 7, True):
+            with self.subTest(operation=operation):
+                with self.assertRaisesRegex(ValueError, "execution_operation_invalid"):
+                    execute([{"task_id": "x", "operation": operation}],
+                            Path(tempfile.gettempdir()) / "unused.jsonl", "test")
+
     def test_rejects_duplicate_task_ids(self):
         plan = [{"task_id": "x", "operation": "department_audit"},
                 {"task_id": "x", "operation": "content_queue_review"}]

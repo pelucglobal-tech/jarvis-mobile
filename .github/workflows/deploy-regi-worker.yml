@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   deploy:
-    # workflow_dispatch can target any branch; never expose production secrets off main.
+    # Defense in depth: production secrets are available only to trusted main-branch code.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:

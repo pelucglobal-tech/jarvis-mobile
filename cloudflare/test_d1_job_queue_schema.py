@@ -93,6 +93,70 @@ class DurableJobSchemaTests(unittest.TestCase):
             self.db.execute("DELETE FROM regi_jobs WHERE job_id='job-1'")
 
 
+    def test_job_title_must_be_between_one_and_140_characters(self):
+        for title in ("", "x" * 141):
+            with self.subTest(length=len(title)):
+                with self.assertRaises(sqlite3.IntegrityError):
+                    self.insert_job(title=title)
+
+    def test_job_revision_must_be_positive(self):
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.insert_job(revision=0)
+
+    def test_job_scope_and_approval_must_be_consistent(self):
+        invalid_rows = (
+            {"scope": "unknown"},
+            {"scope": "internal", "approval": "pending"},
+            {"scope": "internal", "approval": "approved"},
+            {"scope": "external", "approval": "not_required"},
+        )
+        for overrides in invalid_rows:
+            with self.subTest(overrides=overrides):
+                with self.assertRaises(sqlite3.IntegrityError):
+                    self.insert_job(**overrides)
+
+    def test_external_running_job_requires_approved_decision(self):
+        self.insert_job(scope="external", status="running", approval="approved")
+        self.assertEqual(
+            self.db.execute("SELECT status, approval FROM regi_jobs").fetchone(),
+            ("running", "approved"),
+        )
+
+    def test_audit_event_type_must_be_between_one_and_80_characters(self):
+        self.insert_job()
+        for event_type in ("", "x" * 81):
+            with self.subTest(length=len(event_type)):
+                with self.assertRaises(sqlite3.IntegrityError):
+                    self.db.execute(
+                        "INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?,?,?,?)",
+                        ("evt-invalid-type-" + str(len(event_type)), "job-1", event_type, "{}", "2026-12-15T00:00:00Z"),
+                    )
+
+    def test_job_identity_fields_are_immutable(self):
+        self.insert_job()
+        for statement in (
+            "UPDATE regi_jobs SET job_id='job-renamed' WHERE job_id='job-1'",
+            "UPDATE regi_jobs SET scope='external', approval='pending' WHERE job_id='job-1'",
+            "UPDATE regi_jobs SET created_at='2026-12-16T00:00:00Z' WHERE job_id='job-1'",
+        ):
+            with self.subTest(statement=statement):
+                with self.assertRaises(sqlite3.IntegrityError):
+                    self.db.execute(statement)
+
+    def test_every_job_update_must_increment_revision_exactly_once(self):
+        self.insert_job()
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE regi_jobs SET title='Changed' WHERE job_id='job-1'")
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("UPDATE regi_jobs SET title='Changed', revision=revision+2 WHERE job_id='job-1'")
+        self.db.execute("UPDATE regi_jobs SET title='Changed', revision=revision+1 WHERE job_id='job-1'")
+        self.assertEqual(self.db.execute("SELECT revision FROM regi_jobs").fetchone()[0], 2)
+
+    def test_job_records_cannot_be_deleted(self):
+        self.insert_job()
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("DELETE FROM regi_jobs WHERE job_id='job-1'")
+
     def test_job_payload_must_be_valid_json(self):
         with self.assertRaises(sqlite3.IntegrityError):
             self.insert_job(payload_json="{not-json")

@@ -1,14 +1,12 @@
 #!/usr/bin/env python3
-"""Build a reproducible ZIP draft of an Aula Digital product; never publish it."""
+"""Build a ZIP draft of an Aula Digital product; never publish it."""
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
-import re
 import sys
 import zipfile
-from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -28,14 +26,9 @@ def sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def safe_slug(value: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
-    if not slug:
-        raise ValueError("product_slug_invalid")
-    return slug[:64]
-
-
 def build_package(source_dir: Path, output_zip: Path, product_name: str, owner_approved: bool = False) -> dict:
+    if not isinstance(product_name, str) or not product_name.strip():
+        raise ValueError("product_name_empty")
     if not source_dir.is_dir():
         raise ValueError("product_source_directory_missing")
     files = []
@@ -70,7 +63,6 @@ def build_package(source_dir: Path, output_zip: Path, product_name: str, owner_a
             "Review platform terms, fees, tax, consumer obligations, privacy, accessibility, and rights before launch.",
         ],
     }
-    manifest_path = source_dir / "PACKAGE_MANIFEST.json"
     manifest_bytes = (json.dumps(manifest, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
     with zipfile.ZipFile(output_zip, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for path in files:

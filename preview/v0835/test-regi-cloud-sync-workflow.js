@@ -56,6 +56,37 @@ test("mergeSnapshots updates selected categories and preserves unselected cloud 
   });
 });
 
+test("mergeSnapshots deep-clones nested category data in both directions", () => {
+  const workflow = createSyncWorkflow({
+    client: { async pull() {}, async push() {} },
+    snapshotBuilder: realSnapshotBuilder
+  });
+  const cloud = {
+    schemaVersion: 1,
+    categories: {
+      tasks: [{ id: "cloud-task", details: { labels: ["cloud"] } }],
+      memory: { notes: [{ text: "preserve" }] }
+    }
+  };
+  const local = {
+    schemaVersion: 1,
+    categories: { tasks: [{ id: "local-task", details: { labels: ["local"] } }] }
+  };
+  const merged = workflow.mergeSnapshots(cloud, local);
+
+  merged.categories.tasks[0].details.labels.push("merged-only");
+  merged.categories.memory.notes[0].text = "changed-merged";
+  assert.deepEqual(cloud.categories.tasks[0].details.labels, ["cloud"]);
+  assert.equal(cloud.categories.memory.notes[0].text, "preserve");
+  assert.deepEqual(local.categories.tasks[0].details.labels, ["local"]);
+
+  cloud.categories.memory.notes[0].text = "changed-cloud";
+  local.categories.tasks[0].details.labels.push("changed-local");
+  assert.equal(merged.categories.memory.notes[0].text, "changed-merged");
+  assert.deepEqual(merged.categories.tasks[0].details.labels, ["local", "merged-only"]);
+});
+
+
 test("mergeSnapshots rejects malformed or unsafe snapshots", () => {
   const workflow = createSyncWorkflow({
     client: { async pull() {}, async push() {} },

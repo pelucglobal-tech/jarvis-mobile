@@ -515,3 +515,36 @@ test("read rejects stored primitive category values", async () => {
   assert.equal(res.status, 500);
   assert.equal((await res.json()).error, "sync_state_invalid");
 });
+
+
+test("sync body reader stops oversized chunked bodies without Content-Length", async () => {
+  let cancelled = false;
+  const chunks = [new Uint8Array(180 * 1024), new Uint8Array(40 * 1024)];
+  let index = 0;
+  const stream = new ReadableStream({
+    pull(controller) {
+      if (index < chunks.length) controller.enqueue(chunks[index++]);
+      else controller.close();
+    },
+    cancel() { cancelled = true; }
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT", headers: { Authorization: "Bearer " + token }, body: stream, duplex: "half"
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).error, "sync_payload_too_large");
+  assert.equal(cancelled, true);
+});
+
+test("sync body reader rejects invalid UTF-8 safely", async () => {
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array([0xc3, 0x28])); controller.close(); }
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT", headers: { Authorization: "Bearer " + token }, body: stream, duplex: "half"
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "invalid_json");
+});

@@ -134,10 +134,10 @@ def main() -> int:
     with (OUT / "sources.txt").open("w", encoding="utf-8") as handle:
         for item in records:
             handle.write(
-                f"SOURCE: {item['title']}\\n"
-                f"URL: {item['url']}\\n"
-                f"FETCH_OK: {item['fetch_ok']} HTTP: {item.get('http_status', 'n/a')}\\n"
-                f"EXCERPT: {item['excerpt'] or item.get('error', 'No se pudo obtener contenido')}\\n\\n"
+                f"SOURCE: {item['title']}\n"
+                f"URL: {item['url']}\n"
+                f"FETCH_OK: {item['fetch_ok']} HTTP: {item.get('http_status', 'n/a')}\n"
+                f"EXCERPT: {item['excerpt'] or item.get('error', 'No se pudo obtener contenido')}\n\n"
             )
     lines = [
         "# REGI — Recopilación de fuentes públicas",
@@ -164,7 +164,7 @@ def main() -> int:
         "- Si una fuente falla, se registra el error y no se sustituye por una fuente no autorizada.",
         "",
     ]
-    (OUT / "safe-source-research.md").write_text("\\n".join(lines), encoding="utf-8")
+    (OUT / "safe-source-research.md").write_text("\n".join(lines), encoding="utf-8")
     ok = sum(bool(item["fetch_ok"]) for item in records)
     print(f"Sources fetched: {ok}/{len(records)}")
     print("Reports: output/sources.txt, output/sources.json and output/safe-source-research.md")

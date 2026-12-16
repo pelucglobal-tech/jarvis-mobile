@@ -120,6 +120,43 @@ async function authorized(request, env) {
 }
 
 
+
+async function readJsonBodyLimited(request, maxBytes) {
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (Number.isFinite(declaredLength) && declaredLength > maxBytes) {
+    return { error: "too_large" };
+  }
+  if (!request.body) return { error: "invalid_json" };
+  const reader = request.body.getReader();
+  const chunks = [];
+  let total = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try { await reader.cancel("body_limit_exceeded"); } catch {}
+        return { error: "too_large" };
+      }
+      chunks.push(value);
+    }
+  } catch {
+    return { error: "invalid_json" };
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    return { value: JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)) };
+  } catch {
+    return { error: "invalid_json" };
+  }
+}
+
 const MAX_SYNC_BYTES = 200 * 1024;
 const SYNC_CATEGORIES = new Set([
   "tasks", "departments", "agents", "agentProposals", "memory",
@@ -189,21 +226,12 @@ async function handleSync(request, env, origin) {
     return json({ ok: true, revision: row.revision, updatedAt: row.updated_at, data }, 200, origin);
   }
 
-  const declaredLength = Number(request.headers.get("Content-Length") || 0);
-  if (declaredLength > MAX_SYNC_BYTES) {
+  const parsedBody = await readJsonBodyLimited(request, MAX_SYNC_BYTES);
+  if (parsedBody.error === "too_large") {
     return json({ ok: false, error: "sync_payload_too_large" }, 413, origin);
   }
-  let rawBody;
-  try { rawBody = await request.text(); } catch {
-    return json({ ok: false, error: "invalid_json" }, 400, origin);
-  }
-  if (new TextEncoder().encode(rawBody).length > MAX_SYNC_BYTES) {
-    return json({ ok: false, error: "sync_payload_too_large" }, 413, origin);
-  }
-  let body;
-  try { body = JSON.parse(rawBody); } catch {
-    return json({ ok: false, error: "invalid_json" }, 400, origin);
-  }
+  if (parsedBody.error) return json({ ok: false, error: "invalid_json" }, 400, origin);
+  const body = parsedBody.value;
   if (!body || Object.keys(body).some(key => key !== "expectedRevision" && key !== "data")
       || !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 0
       || body.expectedRevision === Number.MAX_SAFE_INTEGER
@@ -270,14 +298,7 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
     return json({ ok: false, error: "job_storage_not_configured" }, 503, origin);
   }
 
-  async function readBoundedJson(maxBytes) {
-    const declaredLength = Number(request.headers.get("Content-Length") || 0);
-    if (declaredLength > maxBytes) return { error: "too_large" };
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).length > maxBytes) return { error: "too_large" };
-    try { return { value: JSON.parse(raw) }; }
-    catch { return { error: "invalid_json" }; }
-  }
+  const readBoundedJson = (maxBytes) => readJsonBodyLimited(request, maxBytes);
 
   if (approvalAction) {
     if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
@@ -303,7 +324,7 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
         "UPDATE regi_jobs SET approval = ?, status = ?, revision = revision + 1, updated_at = ? WHERE job_id = ? AND revision = ? AND scope = 'external' AND status = 'queued' AND approval = 'pending'"
       ).bind(body.decision, nextStatus, timestamp, jobId, current.revision),
       env.REGI_DB.prepare(
-        "INSERT INTO regi_job_events(event_id, job_id, event_type, details_json, created_at) SELECT ?, job_id, ?, '{}', ? FROM regi_jobs WHERE job_id = ? AND revision = ?"
+        "INSERT INTO regi_job_events(event_id, job_id, event_type, details_json, created_at) SELECT ?, job_id, ?, '{}', ? FROM regi_jobs WHERE changes() = 1 AND job_id = ? AND revision = ?"
       ).bind(eventId, "owner_approval_" + body.decision, timestamp, jobId, current.revision + 1)
     ]);
     if (!results?.[0]?.success || results[0].meta?.changes !== 1) {
@@ -321,14 +342,14 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
     let payload;
     try { payload = JSON.parse(row.payload_json); } catch { return json({ ok: false, error: "job_record_corrupt" }, 500, origin); }
     const events = await env.REGI_DB.prepare(
-      "SELECT event_type, details_json, created_at FROM regi_job_events WHERE job_id = ? ORDER BY created_at ASC LIMIT 200"
+      "SELECT event_type, details_json, created_at FROM regi_job_events WHERE job_id = ? ORDER BY created_at ASC, event_id ASC LIMIT 200"
     ).bind(jobId).all();
     return json({ ok: true, job: { ...row, payload, events: events.results || [] } }, 200, origin);
   }
 
   if (request.method === "GET") {
     const rows = await env.REGI_DB.prepare(
-      "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at FROM regi_jobs ORDER BY updated_at DESC LIMIT 100"
+      "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at FROM regi_jobs ORDER BY updated_at DESC, job_id ASC LIMIT 100"
     ).all();
     return json({ ok: true, jobs: rows.results || [] }, 200, origin);
   }

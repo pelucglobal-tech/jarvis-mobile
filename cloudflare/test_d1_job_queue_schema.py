@@ -83,5 +83,15 @@ class DurableJobSchemaTests(unittest.TestCase):
             self.insert_job()
 
 
+    def test_job_cannot_be_deleted_while_audit_events_reference_it(self):
+        self.insert_job()
+        self.db.execute(
+            "INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?,?,?,?)",
+            ("evt-protect-parent", "job-1", "created", "{}", "2026-12-15T00:00:00Z"),
+        )
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.db.execute("DELETE FROM regi_jobs WHERE job_id='job-1'")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

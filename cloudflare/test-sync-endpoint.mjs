@@ -515,3 +515,51 @@ test("read rejects stored primitive category values", async () => {
   assert.equal(res.status, 500);
   assert.equal((await res.json()).error, "sync_state_invalid");
 });
+
+test("chunked oversized sync body is cancelled before any D1 write and releases its stream lock", async () => {
+  let cancelled = false;
+  let updates = 0;
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode('{"expectedRevision":0,"data":{"schemaVersion":1,"categories":{"tasks":['));
+      controller.enqueue(new TextEncoder().encode('"x".repeat(205 * 1024)'));
+      controller.close();
+    },
+    cancel() { cancelled = true; }
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const db = {
+    prepare(sql) {
+      return {
+        bind() { return { async run() { if (sql.startsWith("UPDATE")) updates++; return { success: true, meta: { changes: 1 } }; } }; },
+        async first() { return { revision: 0, data_json: "{}", updated_at: "now" }; }
+      };
+    }
+  };
+  const res = await worker.fetch(req, env(db));
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).error, "sync_payload_too_large");
+  assert.equal(updates, 0);
+  assert.equal(cancelled, true);
+  assert.doesNotThrow(() => req.body.getReader().releaseLock());
+});
+
+test("bounded JSON reader rejects invalid UTF-8 for sync writes", async () => {
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array([0xc3, 0x28])); controller.close(); }
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "invalid_json");
+});

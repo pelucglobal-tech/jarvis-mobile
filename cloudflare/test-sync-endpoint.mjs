@@ -848,3 +848,83 @@ test("job creation rejects excessively nested metadata before database access", 
   assert.equal((await res.json()).error, "sensitive_fields_blocked");
   assert.equal(dbCalls, 0);
 });
+
+
+test("concurrent owner decisions create exactly one revision and one audit event", async () => {
+  const jobId = "bbbbbbbb-cccc-4ddd-8eee-ffffffffffff";
+  const state = {
+    job: { job_id: jobId, scope: "external", status: "queued", approval: "pending", revision: 12 },
+    events: [],
+    selects: 0
+  };
+  let releaseSelects;
+  const bothSelects = new Promise(resolve => { releaseSelects = resolve; });
+  const db = {
+    prepare(sql) {
+      return {
+        bind(...values) {
+          return {
+            async first() {
+              const snapshot = { ...state.job };
+              state.selects++;
+              if (state.selects === 2) releaseSelects();
+              await bothSelects;
+              return snapshot;
+            },
+            sql,
+            values
+          };
+        }
+      };
+    },
+    async batch(statements) {
+      // Model D1's sequential statements in one atomic batch. changes() reflects
+      // the immediately preceding UPDATE, so a losing revision cannot journal.
+      const update = statements[0];
+      const event = statements[1];
+      assert.match(update.sql, /^UPDATE regi_jobs SET/);
+      assert.match(event.sql, /WHERE changes\(\) = 1 AND job_id = \? AND revision = \?/);
+      const [approval, status, updatedAt, targetId, expectedRevision] = update.values;
+      let changed = 0;
+      if (state.job.job_id === targetId
+          && state.job.revision === expectedRevision
+          && state.job.scope === "external"
+          && state.job.status === "queued"
+          && state.job.approval === "pending") {
+        state.job = { ...state.job, approval, status, revision: state.job.revision + 1, updated_at: updatedAt };
+        changed = 1;
+      }
+      let eventChanges = 0;
+      if (changed === 1) {
+        const [eventId, eventType, createdAt, eventJobId, eventRevision] = event.values;
+        if (state.job.job_id === eventJobId && state.job.revision === eventRevision) {
+          state.events.push({ eventId, eventType, createdAt });
+          eventChanges = 1;
+        }
+      }
+      return [
+        { success: true, meta: { changes: changed } },
+        { success: true, meta: { changes: eventChanges } }
+      ];
+    }
+  };
+  const makeRequest = decision => new Request(
+    "https://regi-api.pelucglobal.workers.dev/api/jobs/" + jobId + "/approve",
+    {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ decision })
+    }
+  );
+  const responses = await Promise.all([
+    worker.fetch(makeRequest("approved"), env(db)),
+    worker.fetch(makeRequest("rejected"), env(db))
+  ]);
+  const bodies = await Promise.all(responses.map(response => response.json()));
+  assert.deepEqual(responses.map(response => response.status).sort(), [200, 409]);
+  assert.equal(state.selects, 2);
+  assert.equal(state.job.revision, 13);
+  assert.equal(state.events.length, 1);
+  assert.equal(state.events[0].eventType, "owner_approval_" + state.job.approval);
+  assert.ok(bodies.some(body => body.error === "job_revision_conflict"));
+});

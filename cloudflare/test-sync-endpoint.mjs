@@ -555,3 +555,21 @@ test("oversized streaming sync body is cancelled before full buffering", async (
   assert.equal((await res.json()).error, "sync_payload_too_large");
   assert.equal(cancelled, true);
 });
+
+test("oversized streaming AI body is cancelled before full buffering", async () => {
+  let cancelled = false;
+  const stream = new ReadableStream({
+    pull(controller) { controller.enqueue(new Uint8Array(41 * 1024)); },
+    cancel() { cancelled = true; }
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/ai/chat", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const res = await worker.fetch(req, { REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key" });
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).error, "ai_request_too_large");
+  assert.equal(cancelled, true);
+});

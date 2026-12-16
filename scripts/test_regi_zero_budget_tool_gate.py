@@ -29,6 +29,10 @@ class ZeroBudgetToolGateTests(unittest.TestCase):
         r=evaluate_tool(good(payment_card_required=True),today=date(2026,12,16))
         self.assertEqual(r["decision"],"blocked_card_required")
 
+    def test_integer_truthy_card_flag_is_not_accepted_as_boolean(self):
+        r=evaluate_tool(good(payment_card_required=1),today=date(2026,12,16))
+        self.assertIn("payment_card_requirement_invalid",r["reasons"])
+
     def test_trial_not_mistaken_for_free_tier(self):
         r=evaluate_tool(good(pricing_status="trial",trial_only=True),today=date(2026,12,16))
         self.assertEqual(r["decision"],"blocked_trial_only")

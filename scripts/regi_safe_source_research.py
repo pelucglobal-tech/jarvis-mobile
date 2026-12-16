@@ -29,8 +29,8 @@ SOURCES = [
 ]
 
 TERMS = re.compile(
-    r"\\b(?:Spain|Spanish|country|countries|location|eligible|eligibility|remote|"
-    r"project|payment|payout|fee|cost|age|residency|language|assessment)\\b",
+    r"\b(?:Spain|Spanish|country|countries|location|eligible|eligibility|remote|"
+    r"project|payment|payout|fee|cost|age|residency|language|assessment)\b",
     re.I,
 )
 

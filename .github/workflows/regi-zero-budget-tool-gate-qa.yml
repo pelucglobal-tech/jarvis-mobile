@@ -1,0 +1,25 @@
+name: REGI - Zero Budget Tool Gate QA
+
+on:
+  pull_request:
+    paths:
+      - "scripts/regi_zero_budget_tool_gate.py"
+      - "scripts/test_regi_zero_budget_tool_gate.py"
+      - ".github/workflows/regi-zero-budget-tool-gate-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile tool adoption gate
+        run: python -m py_compile scripts/regi_zero_budget_tool_gate.py
+      - name: Run offline tests
+        run: python -m unittest scripts.test_regi_zero_budget_tool_gate -v

@@ -136,7 +136,7 @@ def audit_coordination(payload: Any, today: date | None = None) -> dict[str, Any
         if tid in deps:
             signals.append("self_dependency")
         graph[tid] = deps
-        if title_key and state in ACTIVE_STATES:
+        if title_key and isinstance(state, str) and state in ACTIVE_STATES:
             normalized[title_key].append(tid)
         reviewed[tid] = {"task_id": tid, "title": title.strip() if isinstance(title, str) else None,
                          "department_id": did if isinstance(did, str) else None,

@@ -28,6 +28,55 @@ SOURCES = [
     ("RWS TrainAI — remote roles", "https://jobs.lever.co/rws/?workplaceType=remote"),
 ]
 
+# These are review prompts, not claims that a platform currently has open work.
+SOURCE_REVIEW = {
+    "TELUS Digital AI Community — Spain": {
+        "market_scope": "Spain-focused",
+        "opportunity_type": "AI data and language tasks",
+        "review_fields": ["Spain residency", "Spanish language level", "task availability", "rate and payment threshold", "equipment and tax requirements", "fees or required costs"],
+    },
+    "Prolific — participant eligibility": {
+        "market_scope": "Country eligibility varies",
+        "opportunity_type": "Research studies",
+        "review_fields": ["supported country", "identity and age rules", "study availability", "hourly reward", "payment method", "cash-out threshold and fees"],
+    },
+    "OneForma — projects": {
+        "market_scope": "International; project-specific",
+        "opportunity_type": "AI data, language and evaluation projects",
+        "review_fields": ["country restrictions", "language and skill tests", "project duration", "payment method and schedule", "equipment or onboarding costs"],
+    },
+    "OneForma — Spanish projects": {
+        "market_scope": "Spanish-language; country varies",
+        "opportunity_type": "Spanish AI training projects",
+        "review_fields": ["eligible residence", "dialect requirement", "assessment", "task volume", "payment terms and fees"],
+    },
+    "Clickworker — worker information": {
+        "market_scope": "International; registration availability varies",
+        "opportunity_type": "Microtasks and UHRS-related work",
+        "review_fields": ["country registration", "available task types", "qualification tests", "payment method and minimum", "fees and tax obligations"],
+    },
+    "Outlier — flexible working guidelines": {
+        "market_scope": "Country and project dependent",
+        "opportunity_type": "AI evaluation and specialist tasks",
+        "review_fields": ["country eligibility", "language and expertise", "screening", "rate and paid-time rules", "payment schedule and tax status", "fees or required costs"],
+    },
+    "CrowdGen — project allocation criteria": {
+        "market_scope": "Country and project dependent",
+        "opportunity_type": "Crowdsourced AI projects",
+        "review_fields": ["residence", "language", "qualification", "project capacity", "compensation and payment method", "fees or required costs"],
+    },
+    "CrowdGen — contributor information": {
+        "market_scope": "International; project dependent",
+        "opportunity_type": "AI data contribution",
+        "review_fields": ["country availability", "identity checks", "task supply", "payment schedule", "fees and support rules"],
+    },
+    "RWS TrainAI — remote roles": {
+        "market_scope": "Remote; role-specific geography",
+        "opportunity_type": "Language and AI data roles",
+        "review_fields": ["country or residency restrictions", "contract type", "language level", "rate or salary", "hours and payment terms", "fees or required costs"],
+    },
+}
+
 TERMS = re.compile(
     r"Spain|Spanish|country|countries|location|eligible|eligibility|remote|"
     r"project|payment|payout|fee|cost|age|residency|language|assessment",
@@ -99,6 +148,11 @@ def fetch(title: str, url: str) -> dict[str, object]:
         "title": title,
         "url": url,
         "checked_at_utc": time.strftime("%Y-%m-%d %H:%M:%S UTC", time.gmtime()),
+        **SOURCE_REVIEW.get(title, {
+            "market_scope": "Not classified",
+            "opportunity_type": "Not classified",
+            "review_fields": ["country eligibility", "requirements", "compensation", "payment terms", "fees"],
+        }),
     }
     try:
         request = Request(url, headers={"User-Agent": "REGI-PublicSourceMonitor/1.0"})
@@ -142,6 +196,9 @@ def main() -> int:
             f"## {item['title']} — {status}",
             f"- Fuente: {item['url']}",
             f"- Consultado: {item['checked_at_utc']}",
+            f"- Alcance geográfico declarado para revisión: {item['market_scope']}",
+            f"- Tipo de oportunidad: {item['opportunity_type']}",
+            f"- Comprobar antes de considerar: {', '.join(item['review_fields'])}",
             f"- Extracto: {item['excerpt'] or item.get('error', 'Sin contenido')}",
             "",
         ]

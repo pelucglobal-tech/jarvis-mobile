@@ -1,0 +1,31 @@
+name: REGI - Opportunity Evidence Review QA
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "scripts/regi_safe_source_research.py"
+      - "scripts/test_regi_safe_source_research.py"
+      - ".github/workflows/regi-opportunity-review-qa.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regi-opportunity-review-qa-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-review-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run offline source and evidence metadata tests
+        run: python scripts/test_regi_safe_source_research.py

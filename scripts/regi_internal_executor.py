@@ -148,10 +148,11 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
         seen_operations.add(operation)
         normalized.append((task_id, operation))
 
-    OUT.mkdir(parents=True, exist_ok=True)
+    # Validate run identity before creating output directories or journal files.
     identity = run_id or os.environ.get("GITHUB_RUN_ID", "local")
     if not isinstance(identity, str) or not identity or len(identity) > 100:
         raise ValueError("execution_run_id_invalid")
+    OUT.mkdir(parents=True, exist_ok=True)
     journal_path.parent.mkdir(parents=True, exist_ok=True)
     journal_lock = Lock()
 

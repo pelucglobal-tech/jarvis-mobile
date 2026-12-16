@@ -24,7 +24,7 @@
     productionPipeline: "regi_production_pipeline_v1"
   });
   const MAX_BYTES = 200 * 1024;
-  const SENSITIVE_KEY = /token|secret|password|credential|api.?key|authorization/i;
+  const SENSITIVE_KEY = /token|secret|password|credential|api.?key|authorization|private.?key|client.?secret|cookie|session.?id|access.?key|refresh.?token|auth.?header|bearer/i;
 
   function hasSensitiveField(value, depth) {
     depth = depth || 0;

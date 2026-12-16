@@ -43,13 +43,46 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertEqual(report["external_actions"], 0)
         self.assertEqual(report["spending_eur"], 0)
 
+    def test_department_review_plan_uses_isolated_audit_output(self):
+        from regi_internal_executor import audit_department_review_plan
+        from pathlib import Path
+        shared_output = Path(__file__).resolve().parents[1] / "output"
+        with patch("regi_department_dispatcher.build_report",
+                   return_value={"departments_checked": 42}) as build_report:
+            report = audit_department_review_plan()
+        audit_output = Path(build_report.call_args.kwargs["out_dir"])
+        self.assertNotEqual(audit_output, shared_output)
+        self.assertFalse(audit_output.exists(), "temporary audit output should be cleaned up")
+        self.assertEqual(report["departments_in_catalogue"], 42)
+        self.assertEqual(report["departments_in_review_plan"], 42)
+
     def test_rejects_empty_plan(self):
         with self.assertRaisesRegex(ValueError, "execution_plan_invalid"):
             execute([], Path(tempfile.gettempdir()) / "unused.jsonl", "test")
 
+    def test_rejects_invalid_run_identity_before_filesystem_writes(self):
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            output_dir = Path(tmp) / "output"
+            journal_path = Path(tmp) / "journal" / "events.jsonl"
+            with patch("regi_internal_executor.OUT", output_dir):
+                for invalid_identity in ("", {}, 7, "x" * 101):
+                    with self.subTest(run_id=invalid_identity):
+                        with self.assertRaisesRegex(ValueError, "execution_run_id_invalid"):
+                            execute(PLAN[:1], journal_path, invalid_identity)
+                        self.assertFalse(output_dir.exists())
+                        self.assertFalse(journal_path.parent.exists())
+
     def test_rejects_unknown_operation(self):
         with self.assertRaisesRegex(ValueError, "execution_operation_not_allowlisted"):
             execute([{"task_id": "x", "operation": "publish"}], Path(tempfile.gettempdir()) / "unused.jsonl", "test")
+
+    def test_rejects_non_string_operations(self):
+        for operation in (None, [], {}, 7, True):
+            with self.subTest(operation=operation):
+                with self.assertRaisesRegex(ValueError, "execution_operation_invalid"):
+                    execute([{"task_id": "x", "operation": operation}],
+                            Path(tempfile.gettempdir()) / "unused.jsonl", "test")
 
     def test_rejects_duplicate_task_ids(self):
         plan = [{"task_id": "x", "operation": "department_audit"},

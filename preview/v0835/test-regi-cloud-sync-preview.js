@@ -30,6 +30,24 @@ test("prepares readable preview with the real allowlisted snapshot builder", () 
   assert.equal(storage.reads.includes("regi_owner_token_v1"), false);
 });
 
+test("preview deeply freezes nested snapshot data after generating the review JSON", () => {
+  const storage = makeStorage({
+    [snapshotBuilder.CATEGORY_KEYS.tasks]: JSON.stringify([
+      { id: "T2", details: { labels: ["reviewed"] } }
+    ])
+  });
+  const result = preview.preparePreview(storage, ["tasks"], snapshotBuilder);
+  assert.equal(Object.isFrozen(result), true);
+  assert.equal(Object.isFrozen(result.snapshot), true);
+  assert.equal(Object.isFrozen(result.snapshot.categories), true);
+  assert.equal(Object.isFrozen(result.snapshot.categories.tasks), true);
+  assert.equal(Object.isFrozen(result.snapshot.categories.tasks[0].details.labels), true);
+  assert.throws(() => result.snapshot.categories.tasks[0].details.labels.push("tamper"), TypeError);
+  assert.match(result.json, /reviewed/);
+  assert.doesNotMatch(result.json, /tamper/);
+  assert.equal(storage.writes, 0);
+});
+
 test("rejects empty or missing explicit category selection", () => {
   const storage = makeStorage({});
   assert.throws(() => preview.preparePreview(storage, [], snapshotBuilder), /explicit_category_selection_required/);

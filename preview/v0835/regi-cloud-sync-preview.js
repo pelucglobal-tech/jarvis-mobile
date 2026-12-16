@@ -41,6 +41,16 @@
   });
   return Object.freeze({categories:Object.freeze(categories),identical:categories.every(item=>item.status==="identical"),writesPerformed:0});
  }
+ function cloneJson(value){
+  return JSON.parse(JSON.stringify(value));
+ }
+ function deepFreeze(value){
+  if(value&&typeof value==="object"&&!Object.isFrozen(value)){
+   Object.freeze(value);
+   for(const child of Object.values(value)) deepFreeze(child);
+  }
+  return value;
+ }
  function prepareRestorePlan(localSnapshot,cloudSnapshot,selectedCategories,snapshotBuilder){
   requireBuilder(snapshotBuilder);
   if(!Array.isArray(selectedCategories)||selectedCategories.length===0) throw new Error("explicit_category_selection_required");
@@ -54,14 +64,17 @@
    if(seen.has(name)) throw new Error("duplicate_category_selection");
    seen.add(name);
    if(!Object.prototype.hasOwnProperty.call(cloudSnapshot.categories,name)) throw new Error("cloud_category_missing:"+name);
-   if(Object.prototype.hasOwnProperty.call(localSnapshot.categories,name)) backupCategories[name]=localSnapshot.categories[name];
-   restoreCategories[name]=cloudSnapshot.categories[name];
+   if(Object.prototype.hasOwnProperty.call(localSnapshot.categories,name)) backupCategories[name]=cloneJson(localSnapshot.categories[name]);
+   restoreCategories[name]=cloneJson(cloudSnapshot.categories[name]);
   }
   const backupSnapshot={schemaVersion:1,categories:backupCategories};
   const restoreSnapshot={schemaVersion:1,categories:restoreCategories};
   snapshotBuilder.validateSnapshot(backupSnapshot);
   snapshotBuilder.validateSnapshot(restoreSnapshot);
-  return Object.freeze({backupSnapshot,restoreSnapshot,categories:Object.freeze([...selectedCategories]),writesPerformed:0,applied:false});
+  // Freeze the complete plan, including nested records and arrays. The plan
+  // must remain an immutable review artifact even if callers later mutate
+  // either source snapshot or attempt to edit a nested plan value.
+  return deepFreeze({backupSnapshot,restoreSnapshot,categories:[...selectedCategories],writesPerformed:0,applied:false});
  }
  return Object.freeze({preparePreview,compareSnapshots,prepareRestorePlan});
 });

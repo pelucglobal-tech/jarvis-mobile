@@ -20,6 +20,7 @@ function jobsDb() {
     prepare(sql) {
       let values = [];
       const statement = {
+        sql,
         bind(...args) { values = args; return statement; },
         async first() {
           if (sql.includes("FROM regi_jobs WHERE job_id = ?")) {
@@ -85,9 +86,15 @@ function jobsDb() {
       const snapshot = new Map([...jobs].map(([key, value]) => [key, { ...value }]));
       const eventCount = events.length;
       const results = [];
+      let previousChanges = null;
       for (const statement of statements) {
+        if (statement.sql.includes("changes() = 1") && previousChanges !== 1) {
+          results.push({ success: true, meta: { changes: 0 } });
+          continue;
+        }
         const result = await statement.run();
         results.push(result);
+        previousChanges = result.meta?.changes ?? null;
         if (!result.success) {
           jobs.clear();
           for (const [key, value] of snapshot) jobs.set(key, value);
@@ -209,4 +216,34 @@ test("oversized job body is rejected without Content-Length", async () => {
   assert.equal(res.status, 413);
   assert.equal((await res.json()).error, "job_payload_too_large");
   assert.equal(store.jobs.size, 0);
+});
+
+test("approval fails closed when the audit event is not recorded", async () => {
+  const store = jobsDb();
+  const created = await worker.fetch(req("/api/jobs", "POST", task("external")), env(store));
+  const id = (await created.json()).job.id;
+  const originalBatch = store.db.batch.bind(store.db);
+  store.db.batch = async statements => {
+    const results = await originalBatch(statements);
+    return [results[0], { success: true, meta: { changes: 0 } }];
+  };
+  const response = await worker.fetch(req("/api/jobs/" + id + "/approve", "POST", { decision: "approved" }), env(store));
+  assert.equal(response.status, 503);
+  assert.equal((await response.json()).error, "job_audit_event_not_recorded");
+});
+
+test("approval audit insert is guarded by the immediately preceding successful update", async () => {
+  const store = jobsDb();
+  const created = await worker.fetch(req("/api/jobs", "POST", task("external")), env(store));
+  const id = (await created.json()).job.id;
+  const originalPrepare = store.db.prepare.bind(store.db);
+  const statements = [];
+  store.db.prepare = sql => {
+    if (sql.includes("INSERT INTO regi_job_events") && sql.includes("owner_approval")) statements.push(sql);
+    return originalPrepare(sql);
+  };
+  const response = await worker.fetch(req("/api/jobs/" + id + "/approve", "POST", { decision: "approved" }), env(store));
+  assert.equal(response.status, 200);
+  assert.equal(statements.length, 1);
+  assert.match(statements[0], /WHERE changes\(\) = 1 AND job_id = \? AND revision = \?/);
 });

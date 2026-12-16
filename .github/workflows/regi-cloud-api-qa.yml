@@ -7,6 +7,8 @@ on:
     paths:
       - "cloudflare/worker.js"
       - "cloudflare/test-sync-endpoint.mjs"
+      - "cloudflare/d1-regi-job-queue-schema.sql"
+      - "cloudflare/test_d1_job_queue_schema.py"
       - ".github/workflows/regi-cloud-api-qa.yml"
 
 permissions:
@@ -31,3 +33,9 @@ jobs:
         run: node --check cloudflare/worker.js
       - name: Run Cloudflare API tests
         run: node --test cloudflare/test-sync-endpoint.mjs
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run D1 schema contract tests
+        run: python -m unittest cloudflare.test_d1_job_queue_schema -v

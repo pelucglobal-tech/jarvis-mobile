@@ -60,6 +60,12 @@ class OpportunityPriorityTests(unittest.TestCase):
         r=score_opportunity(candidate(checked_at="2027-01-01"),today=TODAY)
         self.assertIn("evidence_date_in_future",r["review_reasons"])
 
+    def test_malformed_and_nonfinite_numeric_fields_fail_closed(self):
+        for changes in ({"startup_cost_eur":float("nan")},{"startup_cost_eur":float("inf")},{"hours_per_week":float("nan")},{"availability":[]}):
+            with self.subTest(changes=changes):
+                r=score_opportunity(candidate(**changes),today=TODAY)
+                self.assertNotEqual(r["tier"],"priority_review")
+
     def test_ranking_is_deterministic(self):
         r=rank_opportunities({"opportunities":[candidate(name="B",payment_method_verified=False),candidate(name="A")]},today=TODAY)
         self.assertEqual([x["name"] for x in r["ranked"]],["A","B"])

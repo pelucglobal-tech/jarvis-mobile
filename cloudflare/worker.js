@@ -273,6 +273,7 @@ async function handleSync(request, env, origin) {
 
 const MAX_JOB_BYTES = 16 * 1024;
 const MAX_JOB_STEPS = 20;
+const MAX_AI_REQUEST_BYTES = 40 * 1024;
 const JOB_SCOPES = new Set(["internal", "external"]);
 const JOB_STATUSES = new Set(["queued", "running", "paused", "blocked", "completed", "failed", "cancelled"]);
 
@@ -563,10 +564,12 @@ export default {
       if (!await authorized(request, env)) {
         return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
       }
-      let body;
-      try { body = await request.json(); } catch {
-        return json({ ok: false, error: "invalid_json" }, 400, origin);
+      const parsed = await readJsonBodyLimited(request, MAX_AI_REQUEST_BYTES);
+      if (parsed.error === "too_large") {
+        return json({ ok: false, error: "ai_request_too_large" }, 413, origin);
       }
+      if (parsed.error) return json({ ok: false, error: "invalid_json" }, 400, origin);
+      const body = parsed.value;
       const provider = body?.provider;
       const message = typeof body?.message === "string" ? body.message.trim() : "";
       // Free-only safeguard: block paid-provider routes even if secrets exist.

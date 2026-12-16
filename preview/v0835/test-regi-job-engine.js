@@ -17,6 +17,21 @@ test("reintenta automáticamente dentro del máximo configurado", () => { const 
 test("bloquea al agotar intentos y no continúa automáticamente", () => { const e=createJobEngine(memory()),j=make(e); e.start(j.id); e.claimNextStep(j.id); e.failStep(j.id,"a","primer fallo"); e.claimNextStep(j.id); const after=e.failStep(j.id,"a","segundo fallo"); assert.equal(after.status,"blocked"); assert.throws(()=>e.start(j.id),/job_cannot_start|failed_step_requires_retry/); });
 test("no permite saltar pasos ni completar uno no reclamado", () => { const e=createJobEngine(memory()),j=make(e); e.start(j.id); assert.throws(()=>e.completeStep(j.id,"a"),/step_not_running/); assert.throws(()=>e.completeStep(j.id,"b"),/step_not_running/); });
 test("pausar devuelve paso activo a pendiente para reanudar", () => { const e=createJobEngine(memory()),j=make(e); e.start(j.id); e.claimNextStep(j.id); const paused=e.pause(j.id,"esperando revisión"); assert.equal(paused.status,"paused"); assert.equal(paused.steps[0].status,"pending"); assert.equal(e.start(j.id).status,"running"); });
+test("rechaza identificadores de trabajo y pasos vacíos antes de persistir", () => {
+  const s=memory(),e=createJobEngine(s);
+  assert.throws(()=>e.create({id:"   ",title:"Trabajo",steps:[{title:"Paso"}]}),/job_id_invalid/);
+  assert.throws(()=>e.create({title:"Trabajo",steps:[{id:"   ",title:"Paso"}]}),/step_id_invalid/);
+  assert.equal(s.getItem("regi_durable_jobs_v1"),null);
+  assert.deepEqual(e.list(),[]);
+});
+test("rechaza límites de intentos inválidos en vez de corregirlos silenciosamente", () => {
+  const e=createJobEngine(memory());
+  for (const maxAttempts of [0,-1,6,1.5,"2",null]) {
+    assert.throws(()=>e.create({title:"Trabajo",steps:[{title:"Paso",maxAttempts}]}),/step_max_attempts_invalid/);
+  }
+  assert.equal(e.create({title:"Trabajo",steps:[{title:"Paso",maxAttempts:5}]}).steps[0].maxAttempts,5);
+});
+
 test("rechaza identificadores duplicados de pasos", () => { const e=createJobEngine(memory()); assert.throws(()=>e.create({title:"Duplicado",steps:[{id:"x",title:"uno"},{id:"x",title:"dos"}]}),/step_id_duplicate/); });
 test("rechaza datos persistidos corruptos", () => { const s=memory(); s.setItem("regi_durable_jobs_v1","{mal"); assert.throws(()=>createJobEngine(s).list(),/job_data_invalid/); });
 test("exige confirmación del propietario para reintento manual", () => { const e=createJobEngine(memory()),j=make(e); e.start(j.id); e.claimNextStep(j.id); e.failStep(j.id,"a","uno"); e.claimNextStep(j.id); e.failStep(j.id,"a","dos"); assert.throws(()=>e.retryStep(j.id,"a",false),/owner_confirmation_required/); const retried=e.retryStep(j.id,"a",true); assert.equal(retried.status,"paused"); assert.equal(retried.steps[0].maxAttempts,3); assert.ok(retried.history.some(h=>h.event==="owner_authorized_manual_retry")); });

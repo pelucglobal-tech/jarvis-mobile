@@ -33,12 +33,12 @@ SOURCE_REVIEW = {
     "TELUS Digital AI Community — Spain": {
         "market_scope": "Spain-focused",
         "opportunity_type": "AI data and language tasks",
-        "review_fields": ["Spain residency", "Spanish language level", "task availability", "rate and payment threshold", "equipment and tax requirements"],
+        "review_fields": ["Spain residency", "Spanish language level", "task availability", "rate and payment threshold", "equipment and tax requirements", "fees or required costs"],
     },
     "Prolific — participant eligibility": {
         "market_scope": "Country eligibility varies",
         "opportunity_type": "Research studies",
-        "review_fields": ["supported country", "identity and age rules", "study availability", "hourly reward", "cash-out threshold and fees"],
+        "review_fields": ["supported country", "identity and age rules", "study availability", "hourly reward", "payment method", "cash-out threshold and fees"],
     },
     "OneForma — projects": {
         "market_scope": "International; project-specific",
@@ -58,12 +58,12 @@ SOURCE_REVIEW = {
     "Outlier — flexible working guidelines": {
         "market_scope": "Country and project dependent",
         "opportunity_type": "AI evaluation and specialist tasks",
-        "review_fields": ["country eligibility", "language and expertise", "screening", "rate and paid-time rules", "payment schedule and tax status"],
+        "review_fields": ["country eligibility", "language and expertise", "screening", "rate and paid-time rules", "payment schedule and tax status", "fees or required costs"],
     },
     "CrowdGen — project allocation criteria": {
         "market_scope": "Country and project dependent",
         "opportunity_type": "Crowdsourced AI projects",
-        "review_fields": ["residence", "language", "qualification", "project capacity", "compensation and payment method"],
+        "review_fields": ["residence", "language", "qualification", "project capacity", "compensation and payment method", "fees or required costs"],
     },
     "CrowdGen — contributor information": {
         "market_scope": "International; project dependent",
@@ -73,7 +73,7 @@ SOURCE_REVIEW = {
     "RWS TrainAI — remote roles": {
         "market_scope": "Remote; role-specific geography",
         "opportunity_type": "Language and AI data roles",
-        "review_fields": ["countries accepted", "contract type", "language level", "rate or salary", "hours and payment terms"],
+        "review_fields": ["country or residency restrictions", "contract type", "language level", "rate or salary", "hours and payment terms", "fees or required costs"],
     },
 }
 

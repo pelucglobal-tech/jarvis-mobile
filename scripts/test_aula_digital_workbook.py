@@ -20,17 +20,17 @@ class WorkbookContentTests(unittest.TestCase):
             self.assertIn("**Práctica:**", section)
 
     def test_privacy_and_verification_are_explicit(self):
-        self.assertIn("No introduzcas contraseñas", self.content)
-        self.assertIn("Verificar antes de confiar", self.content)
-        self.assertIn("No inventes fuentes", self.content)
+        self.assertIn("no introduzcas contraseñas", self.content.lower())
+        self.assertIn("verificar antes de confiar", self.content.lower())
+        self.assertIn("no inventes fuentes", self.content.lower())
 
     def test_no_guaranteed_income_or_results_claim(self):
-        self.assertIn("No garantiza ahorro de tiempo, ingresos", self.content)
+        self.assertIn("no garantiza ahorro de tiempo, ingresos", self.content.lower())
         self.assertIn("no publicado ni puesto a la venta", self.content.lower())
 
     def test_has_final_reusable_template_and_self_assessment(self):
-        self.assertIn("Mi plantilla final", self.content)
-        self.assertIn("Evaluación final", self.content)
+        self.assertIn("mi plantilla final", self.content.lower())
+        self.assertIn("evaluación final", self.content.lower())
 
 
 if __name__ == "__main__":

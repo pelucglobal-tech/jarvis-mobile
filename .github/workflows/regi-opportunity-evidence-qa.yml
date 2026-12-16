@@ -1,0 +1,25 @@
+name: REGI - Opportunity Evidence QA
+
+on:
+  pull_request:
+    paths:
+      - "scripts/regi_safe_source_research.py"
+      - "scripts/test_regi_safe_source_research.py"
+      - ".github/workflows/regi-opportunity-evidence-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-evidence-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run offline source-monitor safety tests
+        run: python scripts/test_regi_safe_source_research.py

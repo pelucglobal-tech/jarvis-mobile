@@ -679,6 +679,26 @@ test("owner approval records an external job decision but does not execute the j
   assert.match(calls.batchValues[1].values[1], /owner_approval_approved/);
 });
 
+test("owner approval fails closed when the audit event is not inserted", async () => {
+  const jobId = "dddddddd-eeee-4fff-8000-111111111111";
+  const { db } = approvalTestDb({
+    job_id: jobId, scope: "external", status: "queued", approval: "pending", revision: 4
+  });
+  db.batch = async () => [
+    { success: true, meta: { changes: 1 } },
+    { success: true, meta: { changes: 0 } }
+  ];
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs/" + jobId + "/approve", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ decision: "approved" })
+  });
+  const res = await worker.fetch(req, env(db));
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error, "job_audit_event_not_recorded");
+});
+
+
 test("owner rejection cancels a queued external job without executing it", async () => {
   const jobId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
   const { db, calls } = approvalTestDb({

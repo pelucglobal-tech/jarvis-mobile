@@ -30,6 +30,36 @@ class DispatcherTests(unittest.TestCase):
             self.assertTrue((Path(tmp) / "regi-department-automation-report.json").is_file())
             self.assertTrue((Path(tmp) / "regi-department-automation-report.md").is_file())
 
+    def test_report_contains_executive_readiness_and_priority_focus(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = build_report(out_dir=Path(tmp))
+            readiness = report["executive_readiness"]
+            self.assertEqual(
+                readiness["configured_pipeline_or_audit"],
+                report["automation_modes"]["scheduled_audit"] + report["automation_modes"]["existing_pipeline"],
+            )
+            self.assertEqual(
+                readiness["owner_decision_or_approval_blocked"],
+                report["automation_modes"]["blocked_owner_decision"] + report["automation_modes"]["blocked_owner_approval"],
+            )
+            self.assertIn("no es una puntuación", readiness["interpretation"])
+            focus = {item["id"]: item for item in report["priority_focus"]}
+            self.assertEqual(set(focus), {"D12", "D13"})
+            self.assertEqual(focus["D12"]["automation_mode"], "manual_review")
+            self.assertEqual(focus["D13"]["automation_mode"], "existing_pipeline")
+            self.assertIn("propuesta", focus["D12"]["next_review_step"])
+            self.assertIn("no prueba", focus["D13"]["next_review_step"])
+            markdown = (Path(tmp) / "regi-department-automation-report.md").read_text(encoding="utf-8")
+            self.assertIn("Resumen ejecutivo de preparación", markdown)
+            self.assertIn("Prioridades iniciales", markdown)
+
+    def test_every_department_has_a_non_executing_next_review_step(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = build_report(out_dir=Path(tmp))
+            self.assertTrue(all(row["next_review_step"] for row in report["departments"]))
+            self.assertTrue(all(row["external_actions"] == "blocked" for row in report["departments"]))
+            self.assertTrue(all(row["agent_activation"] == "not_active" for row in report["departments"]))
+
     def test_catalog_has_all_42_unique_department_ids(self):
         catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
         ids = [row["id"] for row in catalog["departments"]]

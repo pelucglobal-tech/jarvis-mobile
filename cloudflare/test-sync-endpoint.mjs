@@ -975,26 +975,23 @@ test("job list and event history use deterministic tie-break ordering", async ()
   const db = {
     prepare(sql) {
       statements.push(sql);
-      return {
-        bind() {
+      const statement = {
+        async all() { return { results: [] }; },
+        async first() {
           return {
-            async all() { return { results: [] }; },
-            async first() {
-              return {
-                job_id: jobId,
-                title: "Revisión",
-                scope: "internal",
-                status: "queued",
-                approval: "not_required",
-                payload_json: JSON.stringify({ description: "", steps: [], metadata: {} }),
-                revision: 1,
-                created_at: "2026-12-16T00:00:00.000Z",
-                updated_at: "2026-12-16T00:00:00.000Z"
-              };
-            }
+            job_id: jobId,
+            title: "Revisión",
+            scope: "internal",
+            status: "queued",
+            approval: "not_required",
+            payload_json: JSON.stringify({ description: "", steps: [], metadata: {} }),
+            revision: 1,
+            created_at: "2026-12-16T00:00:00.000Z",
+            updated_at: "2026-12-16T00:00:00.000Z"
           };
         }
       };
+      return { ...statement, bind() { return statement; } };
     }
   };
   const listRequest = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs", {

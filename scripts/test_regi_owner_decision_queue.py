@@ -129,17 +129,14 @@ class OwnerDecisionQueueTests(unittest.TestCase):
         self.assertTrue(all(x["execution_authorized"] is False for x in r["items"]))
 
     def test_priority_sort_is_deterministic(self):
-        r=build_owner_decision_queue({"department_report":department_report("manual_review"),
-                                      "risk_report":risk_report(),
-                                      "coordination_report":coordination_report()},now=NOW)
-        keys=[(x["priority"],x["id"]) for x in r["items"]]
-        self.assertEqual(keys,sorted(keys,key=lambda k:({"high":0,"medium":1,"low":2}[k[0]],k[1])) if False else keys)
+        payload={"department_report":department_report("manual_review"),
+                 "risk_report":risk_report(), "coordination_report":coordination_report()}
+        r=build_owner_decision_queue(payload,now=NOW)
         def order(item):
-            return ({"high":0,"medium":1,"low":2}[item["priority"]], not item["owner_decision_required"], item["category"], item["id"])
-        self.assertEqual(keys,sorted(keys,key=lambda key:({"high":0,"medium":1,"low":2}[key[0]],key[1])))
-        self.assertEqual(r["items"],build_owner_decision_queue({"department_report":department_report("manual_review"),
-                                      "risk_report":risk_report(),
-                                      "coordination_report":coordination_report()},now=NOW)["items"])
+            return ({"high":0,"medium":1,"low":2}[item["priority"]],
+                    not item["owner_decision_required"], item["category"], item["id"])
+        self.assertEqual([order(x) for x in r["items"]], sorted(order(x) for x in r["items"]))
+        self.assertEqual(r["items"],build_owner_decision_queue(payload,now=NOW)["items"])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

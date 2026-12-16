@@ -34,7 +34,6 @@ Completa:
 **Comprueba:** ¿has dado contexto suficiente sin incluir datos privados? ¿La tarea se puede comprobar?
 
 **Mi aprendizaje:**
-
 - Lo que funcionó:
 - Lo que cambiaría:
 
@@ -61,7 +60,7 @@ Rellena:
 
 **Objetivo:** pedir una salida que puedas utilizar sin rehacerla.
 
-Prueba la misma tarea solicitando dos formatos diferentes:
+**Práctica:** prueba la misma tarea solicitando dos formatos diferentes:
 1. Lista numerada de pasos.
 2. Tabla con tarea, responsable, fecha pendiente y criterio de finalización.
 
@@ -76,11 +75,11 @@ Prueba la misma tarea solicitando dos formatos diferentes:
 
 **Objetivo:** enseñar al asistente a reconocer lo que no sabe.
 
-Usa esta instrucción:
+**Práctica:** usa esta instrucción con un texto público o ficticio que contenga un dato ausente:
 
 > Trabaja únicamente con los datos que te proporciono. Separa hechos, estimaciones e hipótesis. Si un dato no está disponible, escribe «pendiente de verificar». No inventes fuentes, cifras, fechas ni decisiones.
 
-**Práctica:** proporciona un pequeño texto público o ficticio con un dato deliberadamente ausente. Comprueba si el asistente reconoce la laguna.
+Comprueba si el asistente reconoce la laguna.
 
 **Registra:**
 - ¿Qué dato identificó como ausente?
@@ -91,7 +90,7 @@ Usa esta instrucción:
 
 **Objetivo:** crear un hábito de revisión.
 
-Elige una respuesta obtenida en días anteriores. Comprueba:
+**Práctica:** elige una respuesta obtenida en días anteriores y audítala. Comprueba:
 - Nombres, fechas y cifras.
 - Coherencia entre las partes.
 - Fuentes y vigencia, si las hay.
@@ -109,7 +108,7 @@ No uses una respuesta no verificada como base única para decisiones importantes
 
 **Objetivo:** iterar sin empezar de cero.
 
-Prueba:
+**Práctica:** toma una respuesta anterior y aplica esta segunda instrucción:
 
 > Mejora tu respuesta anterior teniendo en cuenta estos comentarios: [comentarios]. Conserva lo que ya es correcto. Cambia únicamente [aspectos]. Al final, enumera qué has cambiado y qué sigue pendiente de verificar.
 
@@ -123,7 +122,7 @@ Prueba:
 
 **Objetivo:** guardar una instrucción que puedas volver a utilizar.
 
-Completa la plantilla final:
+**Práctica:** completa y prueba la plantilla final con una tarea sencilla:
 
 > **Contexto:** [situación general].  
 > **Tarea:** [acción concreta].  
@@ -133,7 +132,6 @@ Completa la plantilla final:
 > **Pregunta previa:** si falta [dato esencial], pregúntame antes de continuar.
 
 **Mi plantilla final:**
-
 - Nombre:
 - Cuándo la utilizaré:
 - Instrucción completa:

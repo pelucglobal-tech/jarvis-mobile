@@ -21,6 +21,11 @@ class NightlyResearchWorkflowSafetyTests(unittest.TestCase):
         self.assertNotIn("  push:", self.source)
         self.assertNotIn("  pull_request:", self.source)
 
+    def test_research_uses_bounded_same_host_source_reader(self):
+        self.assertIn("run: python3 scripts/regi_safe_source_research.py", self.source)
+        self.assertNotIn("urlopen(", self.source)
+        self.assertNotIn("from urllib.request import Request, urlopen", self.source)
+
     def test_owner_token_is_only_used_to_create_short_lived_session(self):
         self.assertIn("https://regi-api.pelucglobal.workers.dev/api/auth/session", self.source)
         self.assertIn('Authorization: Bearer $REGI_OWNER_TOKEN', self.source)

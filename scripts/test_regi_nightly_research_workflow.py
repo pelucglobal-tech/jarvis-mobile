@@ -75,6 +75,7 @@ class NightlyResearchWorkflowSafetyTests(unittest.TestCase):
         deploy = (ROOT / ".github/workflows/deploy-regi-worker.yml").read_text(encoding="utf-8")
         self.assertNotIn('"-X PUT"', deploy)
         self.assertNotIn(" -X PUT ", deploy)
+        self.assertNotIn('method: "PUT"', deploy)
         self.assertNotIn("/api/ai/chat", deploy)
         self.assertNotIn("Run one real Gemini smoke test", deploy)
 

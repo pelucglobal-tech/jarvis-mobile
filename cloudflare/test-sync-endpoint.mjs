@@ -338,6 +338,54 @@ test("AI chat rejects malformed, empty, and oversized messages", async () => {
   assert.equal(oversized.status, 400);
 });
 
+test("AI chat rejects oversized raw JSON bodies before contacting Gemini", async () => {
+  const previousFetch = globalThis.fetch;
+  let providerCalled = false;
+  globalThis.fetch = async () => { providerCalled = true; throw new Error("provider must not be contacted"); };
+  try {
+    const oversizedBody = JSON.stringify({ provider: "gemini", message: "x".repeat(45 * 1024) });
+    const req = new Request("https://regi-api.pelucglobal.workers.dev/api/ai/chat", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: oversizedBody
+    });
+    const response = await worker.fetch(req, {
+      REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key"
+    });
+    assert.equal(response.status, 413);
+    assert.equal((await response.json()).error, "ai_request_too_large");
+    assert.equal(providerCalled, false);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
+test("oversized streaming AI body is cancelled before full buffering", async () => {
+  let cancelled = false;
+  const stream = new ReadableStream({
+    pull(controller) { controller.enqueue(new Uint8Array(41 * 1024)); },
+    cancel() { cancelled = true; }
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/ai/chat", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const previousFetch = globalThis.fetch;
+  globalThis.fetch = async () => { throw new Error("provider must not be contacted"); };
+  try {
+    const response = await worker.fetch(req, {
+      REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key"
+    });
+    assert.equal(response.status, 413);
+    assert.equal((await response.json()).error, "ai_request_too_large");
+    assert.equal(cancelled, true);
+  } finally {
+    globalThis.fetch = previousFetch;
+  }
+});
+
 test("AI chat rejects unsupported HTTP methods", async () => {
   const res = await worker.fetch(aiRequest(undefined, true, "GET"), { REGI_OWNER_TOKEN: token });
   assert.equal(res.status, 405);
@@ -678,6 +726,73 @@ test("owner approval records an external job decision but does not execute the j
   assert.equal(calls.batchValues[0].values[4], 3);
   assert.match(calls.batchValues[1].values[1], /owner_approval_approved/);
 });
+
+test("owner approval returns unavailable when the atomic D1 batch throws", async () => {
+  const jobId = "eeeeeeee-ffff-4000-8000-222222222222";
+  const { db } = approvalTestDb({
+    job_id: jobId, scope: "external", status: "queued", approval: "pending", revision: 5
+  });
+  db.batch = async () => { throw new Error("audit_insert_constraint_failed"); };
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs/" + jobId + "/approve", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({ decision: "approved" })
+  });
+  const res = await worker.fetch(req, env(db));
+  assert.equal(res.status, 503);
+  assert.equal((await res.json()).error, "job_storage_unavailable");
+});
+
+
+test("owner approval fails closed unless the audit event insert is confirmed", async () => {
+  const jobId = "dddddddd-eeee-4fff-8000-111111111111";
+  const batchOutcomes = [
+    [{ success: true, meta: { changes: 1 } }, { success: true, meta: { changes: 0 } }],
+    [{ success: true, meta: { changes: 1 } }, { success: false, meta: { changes: 0 } }],
+    [{ success: true, meta: { changes: 1 } }, { success: true }],
+    [{ success: true, meta: { changes: 1 } }]
+  ];
+  for (const outcome of batchOutcomes) {
+    const { db } = approvalTestDb({
+      job_id: jobId, scope: "external", status: "queued", approval: "pending", revision: 4
+    });
+    db.batch = async () => outcome;
+    const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs/" + jobId + "/approve", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ decision: "approved" })
+    });
+    const res = await worker.fetch(req, env(db));
+    assert.equal(res.status, 503);
+    assert.equal((await res.json()).error, "job_audit_event_not_recorded");
+  }
+});
+
+
+test("owner rejection fails closed unless its audit event insert is confirmed", async () => {
+  const jobId = "cccccccc-dddd-4eee-8fff-000000000001";
+  const batchOutcomes = [
+    [{ success: true, meta: { changes: 1 } }, { success: true, meta: { changes: 0 } }],
+    [{ success: true, meta: { changes: 1 } }, { success: false, meta: { changes: 0 } }],
+    [{ success: true, meta: { changes: 1 } }, { success: true }],
+    [{ success: true, meta: { changes: 1 } }]
+  ];
+  for (const outcome of batchOutcomes) {
+    const { db } = approvalTestDb({
+      job_id: jobId, scope: "external", status: "queued", approval: "pending", revision: 6
+    });
+    db.batch = async () => outcome;
+    const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs/" + jobId + "/approve", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ decision: "rejected" })
+    });
+    const res = await worker.fetch(req, env(db));
+    assert.equal(res.status, 503);
+    assert.equal((await res.json()).error, "job_audit_event_not_recorded");
+  }
+});
+
 
 test("owner rejection cancels a queued external job without executing it", async () => {
   const jobId = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee";
@@ -1035,4 +1150,41 @@ test("job list and detail endpoints reject unsupported methods without database 
     assert.equal((await res.json()).error, "method_not_allowed");
   }
   assert.equal(dbCalls, 0);
+});
+
+
+test("bounded JSON reader releases request stream locks after oversized and interrupted bodies", async () => {
+  const oversizedStream = new ReadableStream({
+    pull(controller) { controller.enqueue(new Uint8Array(41 * 1024)); },
+    cancel() {}
+  });
+  const oversizedRequest = new Request("https://regi-api.pelucglobal.workers.dev/api/ai/chat", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: oversizedStream,
+    duplex: "half"
+  });
+  const oversizedResponse = await worker.fetch(oversizedRequest, {
+    REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key"
+  });
+  assert.equal(oversizedResponse.status, 413);
+  const oversizedReader = oversizedRequest.body.getReader();
+  oversizedReader.releaseLock();
+
+  const interruptedStream = new ReadableStream({
+    pull(controller) { controller.error(new Error("client disconnected")); }
+  });
+  const interruptedRequest = new Request("https://regi-api.pelucglobal.workers.dev/api/ai/chat", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: interruptedStream,
+    duplex: "half"
+  });
+  const interruptedResponse = await worker.fetch(interruptedRequest, {
+    REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key"
+  });
+  assert.equal(interruptedResponse.status, 400);
+  assert.equal((await interruptedResponse.json()).error, "invalid_json");
+  const interruptedReader = interruptedRequest.body.getReader();
+  interruptedReader.releaseLock();
 });

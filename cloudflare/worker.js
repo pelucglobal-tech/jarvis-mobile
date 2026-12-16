@@ -142,7 +142,11 @@ async function readJsonBodyLimited(request, maxBytes) {
       chunks.push(value);
     }
   } catch {
+    try { await reader.cancel("body_read_failed"); } catch {}
     return { error: "invalid_json" };
+  } finally {
+    // Always release the stream lock, including oversize and interrupted-body exits.
+    try { reader.releaseLock(); } catch {}
   }
   const bytes = new Uint8Array(total);
   let offset = 0;
@@ -273,6 +277,7 @@ async function handleSync(request, env, origin) {
 
 const MAX_JOB_BYTES = 16 * 1024;
 const MAX_JOB_STEPS = 20;
+const MAX_AI_REQUEST_BYTES = 40 * 1024;
 const JOB_SCOPES = new Set(["internal", "external"]);
 const JOB_STATUSES = new Set(["queued", "running", "paused", "blocked", "completed", "failed", "cancelled"]);
 
@@ -329,6 +334,11 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
     ]);
     if (!results?.[0]?.success || results[0].meta?.changes !== 1) {
       return json({ ok: false, error: "job_revision_conflict" }, 409, origin);
+    }
+    // Never report an approval as successful unless its append-only audit event
+    // was also inserted by the same D1 batch.
+    if (!results?.[1]?.success || results[1].meta?.changes !== 1) {
+      return json({ ok: false, error: "job_audit_event_not_recorded" }, 503, origin);
     }
     return json({ ok: true, jobId, status: nextStatus, approval: body.decision, note: "La aprobación registra la decisión del propietario; no ejecuta la tarea." }, 200, origin);
   }
@@ -558,10 +568,12 @@ export default {
       if (!await authorized(request, env)) {
         return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
       }
-      let body;
-      try { body = await request.json(); } catch {
-        return json({ ok: false, error: "invalid_json" }, 400, origin);
+      const parsed = await readJsonBodyLimited(request, MAX_AI_REQUEST_BYTES);
+      if (parsed.error === "too_large") {
+        return json({ ok: false, error: "ai_request_too_large" }, 413, origin);
       }
+      if (parsed.error) return json({ ok: false, error: "invalid_json" }, 400, origin);
+      const body = parsed.value;
       const provider = body?.provider;
       const message = typeof body?.message === "string" ? body.message.trim() : "";
       // Free-only safeguard: block paid-provider routes even if secrets exist.

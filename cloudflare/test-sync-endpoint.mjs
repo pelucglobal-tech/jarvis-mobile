@@ -945,3 +945,26 @@ test("job list and detail endpoints require owner authentication before database
   }
   assert.equal(dbCalls, 0);
 });
+
+test("owner approval is unavailable for internal, non-queued, or already-decided jobs", async () => {
+  const cases = [
+    { scope: "internal", status: "queued", approval: "not_required", revision: 1 },
+    { scope: "external", status: "running", approval: "pending", revision: 2 },
+    { scope: "external", status: "queued", approval: "approved", revision: 3 },
+    { scope: "external", status: "cancelled", approval: "rejected", revision: 4 }
+  ];
+  for (const [index, current] of cases.entries()) {
+    const jobId = "dddddddd-eeee-4fff-8000-" + String(index + 1).padStart(12, "0");
+    const { db, calls } = approvalTestDb({ job_id: jobId, ...current });
+    const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs/" + jobId + "/approve", {
+      method: "POST",
+      headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+      body: JSON.stringify({ decision: "approved" })
+    });
+    const res = await worker.fetch(req, env(db));
+    assert.equal(res.status, 409);
+    assert.equal((await res.json()).error, "approval_not_available");
+    assert.equal(calls.selects, 1);
+    assert.equal(calls.batches, 0);
+  }
+});

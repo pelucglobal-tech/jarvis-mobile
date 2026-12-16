@@ -7,6 +7,8 @@ on:
       - ".github/workflows/regi-nightly-research.yml"
       - ".github/workflows/regi-security-static-tests.yml"
       - "scripts/test_regi_nightly_research_workflow.py"
+      - "scripts/regi_safe_source_research.py"
+      - "scripts/test_regi_safe_source_research.py"
   push:
     branches:
       - main
@@ -15,6 +17,8 @@ on:
       - ".github/workflows/regi-nightly-research.yml"
       - ".github/workflows/regi-security-static-tests.yml"
       - "scripts/test_regi_nightly_research_workflow.py"
+      - "scripts/regi_safe_source_research.py"
+      - "scripts/test_regi_safe_source_research.py"
 
 permissions:
   contents: read
@@ -32,3 +36,5 @@ jobs:
           python-version: "3.12"
       - name: Verify secret-bearing workflow guards
         run: python scripts/test_regi_nightly_research_workflow.py
+      - name: Test safe public-source research
+        run: python -m unittest discover -s scripts -p "test_regi_safe_source_research.py" -v

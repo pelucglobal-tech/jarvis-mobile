@@ -968,3 +968,49 @@ test("owner approval is unavailable for internal, non-queued, or already-decided
     assert.equal(calls.batches, 0);
   }
 });
+
+test("job list and event history use deterministic tie-break ordering", async () => {
+  const statements = [];
+  const jobId = "eeeeeeee-ffff-4000-8111-222222222222";
+  const db = {
+    prepare(sql) {
+      statements.push(sql);
+      return {
+        bind() {
+          return {
+            async all() { return { results: [] }; },
+            async first() {
+              return {
+                job_id: jobId,
+                title: "Revisión",
+                scope: "internal",
+                status: "queued",
+                approval: "not_required",
+                payload_json: JSON.stringify({ description: "", steps: [], metadata: {} }),
+                revision: 1,
+                created_at: "2026-12-16T00:00:00.000Z",
+                updated_at: "2026-12-16T00:00:00.000Z"
+              };
+            }
+          };
+        }
+      };
+    }
+  };
+  const listRequest = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs", {
+    method: "GET",
+    headers: { Authorization: "Bearer " + token }
+  });
+  const listResponse = await worker.fetch(listRequest, env(db));
+  assert.equal(listResponse.status, 200);
+  assert.match(statements[0], /ORDER BY updated_at DESC, job_id ASC LIMIT 100/);
+
+  statements.length = 0;
+  const detailRequest = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs/" + jobId, {
+    method: "GET",
+    headers: { Authorization: "Bearer " + token }
+  });
+  const detailResponse = await worker.fetch(detailRequest, env(db));
+  assert.equal(detailResponse.status, 200);
+  assert.match(statements[1], /ORDER BY created_at ASC, event_id ASC LIMIT 200/);
+});

@@ -37,11 +37,11 @@ class DepartmentCoordinationTests(unittest.TestCase):
 
     def test_duplicate_active_tasks_detected_across_departments(self):
         r = audit_coordination(payload([task("T1"), task("T2", department_id="D02", title="PREPARE weekly report!")]), today=TODAY)
-        self.assertEqual(r["summary"]["possible_duplicates"], 2)
+        self.assertEqual(r["summary"]["tasks_in_duplicate_groups"], 2)
 
     def test_done_tasks_excluded_from_duplicate_detection(self):
         r = audit_coordination(payload([task("T1", status="done"), task("T2")]), today=TODAY)
-        self.assertEqual(r["summary"]["possible_duplicates"], 0)
+        self.assertEqual(r["summary"]["tasks_in_duplicate_groups"], 0)
 
     def test_unknown_dependency_flagged(self):
         r = audit_coordination(payload([task(depends_on=["missing"])]), today=TODAY)
@@ -95,6 +95,13 @@ class DepartmentCoordinationTests(unittest.TestCase):
         self.assertEqual(r["external_actions"], 0)
         self.assertEqual(r["spending_eur"], 0)
         self.assertIn("No automatic assignment", r["policy"])
+
+    def test_unexpected_container_types_do_not_crash(self):
+        for changes in ({"department_id": []}, {"status": []}, {"priority": {}}, {"status": True}):
+            with self.subTest(changes=changes):
+                r = audit_coordination(payload([task(**changes)]), today=TODAY)
+                self.assertTrue(r["valid"])
+                self.assertTrue(r["tasks"][0]["signals"])
 
     def test_invalid_top_level_payload_rejected(self):
         r = audit_coordination({"tasks": []}, today=TODAY)

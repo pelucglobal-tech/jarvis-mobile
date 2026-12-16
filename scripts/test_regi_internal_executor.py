@@ -66,10 +66,12 @@ class InternalExecutorTests(unittest.TestCase):
             output_dir = Path(tmp) / "output"
             journal_path = Path(tmp) / "journal" / "events.jsonl"
             with patch("regi_internal_executor.OUT", output_dir):
-                with self.assertRaisesRegex(ValueError, "execution_run_id_invalid"):
-                    execute(PLAN[:1], journal_path, {"invalid": "identity"})
-            self.assertFalse(output_dir.exists())
-            self.assertFalse(journal_path.parent.exists())
+                for invalid_identity in ("", {}, 7, "x" * 101):
+                    with self.subTest(run_id=invalid_identity):
+                        with self.assertRaisesRegex(ValueError, "execution_run_id_invalid"):
+                            execute(PLAN[:1], journal_path, invalid_identity)
+                        self.assertFalse(output_dir.exists())
+                        self.assertFalse(journal_path.parent.exists())
 
     def test_rejects_unknown_operation(self):
         with self.assertRaisesRegex(ValueError, "execution_operation_not_allowlisted"):

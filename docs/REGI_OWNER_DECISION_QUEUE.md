@@ -17,6 +17,10 @@ Cada informe debe incluir una fecha ISO 8601 con zona horaria. Los informes de m
 
 La cola normaliza bloqueos de propietario, integraciones pendientes, revisiones manuales, riesgos, tareas vencidas, dependencias, duplicados potenciales y sobrecargas. Deduplica por identificador estable cuando varias fuentes reportan el mismo riesgo. Ordena por prioridad y señala cuándo se requiere decisión del propietario.
 
+## Ejemplo
+
+Consulta `examples/regi-owner-decision-queue-input.example.json` para ver cómo combinar tres informes ficticios en una misma entrada.
+
 ## Ejecución
 
 \`\`\`bash

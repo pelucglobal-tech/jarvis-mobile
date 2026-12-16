@@ -58,23 +58,25 @@ def safe_output_file(output_dir: Path, filename: str) -> Path:
 
 
 def validate_srt(path: Path, target_seconds: float) -> None:
-    text = path.read_text(encoding="utf-8").strip()
+    text = path.read_text(encoding="utf-8-sig").replace("\r\n", "\n").replace("\r", "\n").strip()
     if not text:
         raise ValueError(f"{path}: subtitles are empty")
-    blocks = [block for block in text.split("\n\n") if block.strip()]
+    blocks = [block for block in re.split(r"\n[ \t]*\n+", text) if block.strip()]
     if not blocks:
         raise ValueError(f"{path}: no SRT cue blocks")
     previous_end = 0.0
 
     def parse_time(value: str) -> float:
-        hh, mm, rest = value.strip().split(":")
-        ss, millis = rest.split(",")
-        return int(hh) * 3600 + int(mm) * 60 + int(ss) + int(millis) / 1000
+        match = re.fullmatch(r"(\d{2,}):([0-5]\d):([0-5]\d),(\d{3})", value.strip())
+        if not match:
+            raise ValueError(f"{path}: malformed SRT timestamp {value!r}")
+        hh, mm, ss, millis = (int(part) for part in match.groups())
+        return hh * 3600 + mm * 60 + ss + millis / 1000
 
     for number, block in enumerate(blocks, start=1):
         lines = block.splitlines()
-        if len(lines) < 3 or not lines[0].strip().isdigit() or " --> " not in lines[1]:
-            raise ValueError(f"{path}: malformed SRT cue {number}")
+        if len(lines) < 3 or lines[0].strip() != str(number) or " --> " not in lines[1]:
+            raise ValueError(f"{path}: malformed or non-sequential SRT cue {number}")
         start_text, end_text = lines[1].split(" --> ", 1)
         start, end = parse_time(start_text), parse_time(end_text)
         if start < previous_end - 0.001 or end <= start or end > target_seconds + 0.05:

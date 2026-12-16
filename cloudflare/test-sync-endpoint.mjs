@@ -515,3 +515,16 @@ test("read rejects stored primitive category values", async () => {
   assert.equal(res.status, 500);
   assert.equal((await res.json()).error, "sync_state_invalid");
 });
+
+
+test("blocks additional credential-like field names in cloud sync payloads", async () => {
+  for (const key of ["privateKey", "private_key", "clientSecret", "cookie", "sessionId", "accessKey", "refresh_token", "authHeader", "bearer"]) {
+    const db = stateDb();
+    const res = await worker.fetch(request("PUT", {
+      expectedRevision: 0,
+      data: { schemaVersion: 1, categories: { tasks: [{ [key]: "must-not-store" }] } }
+    }), env(db));
+    assert.equal(res.status, 400, key);
+    assert.equal((await res.json()).error, "sensitive_fields_blocked", key);
+  }
+});

@@ -63,6 +63,26 @@ class SourceCatalogSafetyTests(unittest.TestCase):
         self.assertLessEqual(len(SOURCES), 20)
 
 
+class EvidenceClassificationTests(unittest.TestCase):
+    def test_relevant_public_text_is_distinguished(self) -> None:
+        from regi_safe_source_research import classify_evidence
+        self.assertEqual(
+            classify_evidence(True, "Spanish contributors in Spain may be eligible"),
+            "relevant_public_text_found",
+        )
+
+    def test_successful_page_without_relevant_terms_is_not_evidence(self) -> None:
+        from regi_safe_source_research import classify_evidence
+        self.assertEqual(
+            classify_evidence(True, "Welcome to our corporate homepage"),
+            "page_loaded_no_matching_terms",
+        )
+
+    def test_failed_fetch_is_not_evidence(self) -> None:
+        from regi_safe_source_research import classify_evidence
+        self.assertEqual(classify_evidence(False, "Spain remote project"), "fetch_failed")
+
+
 class PublicTextExtractionTests(unittest.TestCase):
     def test_ignores_hidden_page_sections(self) -> None:
         html = (

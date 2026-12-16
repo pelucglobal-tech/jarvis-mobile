@@ -1011,3 +1011,28 @@ test("job list and event history use deterministic tie-break ordering", async ()
   assert.equal(detailResponse.status, 200);
   assert.match(statements[1], /ORDER BY created_at ASC, event_id ASC LIMIT 200/);
 });
+
+test("job list and detail endpoints reject unsupported methods without database queries", async () => {
+  let dbCalls = 0;
+  const db = {
+    prepare() { dbCalls++; throw new Error("unsupported method must not query D1"); }
+  };
+  const jobId = "ffffffff-aaaa-4bbb-8ccc-111111111111";
+  const cases = [
+    { path: "/api/jobs", method: "PUT" },
+    { path: "/api/jobs", method: "DELETE" },
+    { path: "/api/jobs/" + jobId, method: "POST" },
+    { path: "/api/jobs/" + jobId, method: "PATCH" },
+    { path: "/api/jobs/" + jobId, method: "DELETE" }
+  ];
+  for (const item of cases) {
+    const req = new Request("https://regi-api.pelucglobal.workers.dev" + item.path, {
+      method: item.method,
+      headers: { Authorization: "Bearer " + token }
+    });
+    const res = await worker.fetch(req, env(db));
+    assert.equal(res.status, 405, item.method + " " + item.path);
+    assert.equal((await res.json()).error, "method_not_allowed");
+  }
+  assert.equal(dbCalls, 0);
+});

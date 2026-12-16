@@ -120,3 +120,16 @@ const assignedCandidates=p.draftSubtasks([{id:"candidate-parent",text:"Lección"
 assert.deepEqual(assignedCandidates.groups[0].proposals[0].candidateAgents,["Agente activo Aula"]);
 assert.equal(assignedCandidates.groups[0].proposals[0].agent,null);
 assert.equal(assignedCandidates.groups[0].proposals[0].executionAllowed,false);
+const impossibleDateTask={id:"bad-date",text:"Fecha imposible",status:"Pendiente",dueDate:"2026-02-31",department:"Aula Digital",steps:[{text:"Paso",done:false}],successCriteria:"OK"};
+const leapDateTask={id:"leap-date",text:"Año bisiesto",status:"Pendiente",dueDate:"2024-02-29",department:"Aula Digital",steps:[{text:"Paso",done:false}],successCriteria:"OK"};
+const impossibleAnalysis=p.analyzeTask(impossibleDateTask,today,context);
+const leapAnalysis=p.analyzeTask(leapDateTask,today,context);
+assert.ok(impossibleAnalysis.warnings.includes("la fecha límite no tiene un formato válido"));
+assert.equal(impossibleAnalysis.overdue,false);
+assert.equal(leapAnalysis.warnings.includes("la fecha límite no tiene un formato válido"),false);
+const dateRank=p.rankTasks([
+ {...impossibleDateTask,priority:"Alta"},
+ {id:"valid-date",text:"Fecha válida",status:"Pendiente",dueDate:"2026-12-10",priority:"Alta",department:"Aula Digital",steps:[{text:"Paso",done:false}],successCriteria:"OK"}
+],"2026-12-16",context);
+assert.equal(dateRank.find(x=>x.task.id==="bad-date").analysis.overdue,false);
+assert.equal(dateRank[0].task.id,"valid-date");

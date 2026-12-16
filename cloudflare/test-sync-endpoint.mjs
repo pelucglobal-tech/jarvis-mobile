@@ -758,3 +758,93 @@ test("external job approval rejects malformed and ambiguous decisions before que
   }
   assert.equal(dbCalls, 0);
 });
+
+
+function jobCreationTestDb() {
+  const calls = { prepared: [], batches: 0, statements: [] };
+  const db = {
+    prepare(sql) {
+      calls.prepared.push(sql);
+      return {
+        bind(...values) { return { sql, values }; }
+      };
+    },
+    async batch(statements) {
+      calls.batches++;
+      calls.statements = statements.map(statement => ({ sql: statement.sql, values: statement.values }));
+      return statements.map(() => ({ success: true, meta: { changes: 1 } }));
+    }
+  };
+  return { db, calls };
+}
+
+test("external job creation stores a pending approval and never starts execution", async () => {
+  const { db, calls } = jobCreationTestDb();
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: "Investigar una oportunidad",
+      description: "Preparar un análisis para revisión",
+      scope: "external",
+      steps: [{ id: "research", title: "Revisar fuentes públicas" }]
+    })
+  });
+  const res = await worker.fetch(req, env(db));
+  const body = await res.json();
+  assert.equal(res.status, 201);
+  assert.equal(body.job.scope, "external");
+  assert.equal(body.job.status, "queued");
+  assert.equal(body.job.approval, "pending");
+  assert.equal(body.job.steps[0].status, "pending");
+  assert.match(body.note, /no inicia su ejecución/);
+  assert.equal(calls.batches, 1);
+  assert.equal(calls.statements.length, 2);
+  assert.match(calls.statements[0].sql, /^INSERT INTO regi_jobs/);
+  assert.match(calls.statements[1].sql, /^INSERT INTO regi_job_events/);
+  assert.equal(calls.prepared.some(sql => /UPDATE|DELETE|SELECT/i.test(sql)), false);
+});
+
+test("job creation blocks credential-like fields nested inside metadata before database access", async () => {
+  let dbCalls = 0;
+  const db = {
+    prepare() { dbCalls++; throw new Error("database must not be queried"); }
+  };
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: "Tarea segura",
+      scope: "internal",
+      steps: [{ title: "Revisar" }],
+      metadata: { project: { integration: { apiKey: "never-store-this" } } }
+    })
+  });
+  const res = await worker.fetch(req, env(db));
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "sensitive_fields_blocked");
+  assert.equal(dbCalls, 0);
+});
+
+test("job creation rejects excessively nested metadata before database access", async () => {
+  let dbCalls = 0;
+  const db = {
+    prepare() { dbCalls++; throw new Error("database must not be queried"); }
+  };
+  let metadata = { value: "safe" };
+  for (let depth = 0; depth < 10; depth++) metadata = { nested: metadata };
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/jobs", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({
+      title: "Tarea profunda",
+      scope: "internal",
+      steps: [{ title: "Revisar" }],
+      metadata
+    })
+  });
+  const res = await worker.fetch(req, env(db));
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "sensitive_fields_blocked");
+  assert.equal(dbCalls, 0);
+});

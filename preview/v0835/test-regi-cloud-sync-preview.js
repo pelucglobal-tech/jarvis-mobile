@@ -167,3 +167,24 @@ test("comparison requires explicit allowlisted categories and valid snapshots", 
   assert.throws(() => preview.compareSnapshots(valid, valid, ["tasks", "tasks"], snapshotBuilder), /duplicate_category_selection/);
   assert.throws(() => preview.compareSnapshots(valid, { schemaVersion: 9, categories: {} }, ["tasks"], snapshotBuilder), /invalid_cloud_snapshot/);
 });
+
+test("restore plan is detached from source snapshots and deeply immutable", () => {
+  const local = { schemaVersion: 1, categories: { tasks: [{ id: "local", meta: { label: "before" } }] } };
+  const cloud = { schemaVersion: 1, categories: { tasks: [{ id: "cloud", meta: { label: "restore" } }] } };
+  const plan = preview.prepareRestorePlan(local, cloud, ["tasks"], snapshotBuilder);
+
+  assert.notEqual(plan.backupSnapshot.categories.tasks, local.categories.tasks);
+  assert.notEqual(plan.restoreSnapshot.categories.tasks, cloud.categories.tasks);
+  assert.equal(Object.isFrozen(plan.backupSnapshot), true);
+  assert.equal(Object.isFrozen(plan.backupSnapshot.categories), true);
+  assert.equal(Object.isFrozen(plan.backupSnapshot.categories.tasks), true);
+  assert.equal(Object.isFrozen(plan.backupSnapshot.categories.tasks[0].meta), true);
+  assert.equal(Object.isFrozen(plan.restoreSnapshot.categories.tasks[0].meta), true);
+
+  local.categories.tasks[0].meta.label = "changed-local";
+  cloud.categories.tasks[0].meta.label = "changed-cloud";
+  assert.equal(plan.backupSnapshot.categories.tasks[0].meta.label, "before");
+  assert.equal(plan.restoreSnapshot.categories.tasks[0].meta.label, "restore");
+  assert.equal(plan.writesPerformed, 0);
+  assert.equal(plan.applied, false);
+});

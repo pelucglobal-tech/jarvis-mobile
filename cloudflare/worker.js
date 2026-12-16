@@ -390,6 +390,35 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
   }, 201, origin);
 }
 
+const MAX_AI_REQUEST_BYTES = 40 * 1024;
+
+async function readJsonBodyLimited(request, maxBytes) {
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (declaredLength > maxBytes) return { error: "too_large" };
+  const reader = request.body?.getReader();
+  if (!reader) return { error: "invalid_json" };
+  const chunks = [];
+  let total = 0;
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > maxBytes) {
+      try { await reader.cancel(); } catch {}
+      return { error: "too_large" };
+    }
+    chunks.push(value);
+  }
+  const bytes = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    bytes.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try { return { value: JSON.parse(new TextDecoder().decode(bytes)) }; }
+  catch { return { error: "invalid_json" }; }
+}
+
 async function readProviderError(response) {
   try {
     const data = await response.json();
@@ -537,10 +566,12 @@ export default {
       if (!await authorized(request, env)) {
         return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
       }
-      let body;
-      try { body = await request.json(); } catch {
-        return json({ ok: false, error: "invalid_json" }, 400, origin);
+      const parsed = await readJsonBodyLimited(request, MAX_AI_REQUEST_BYTES);
+      if (parsed.error === "too_large") {
+        return json({ ok: false, error: "ai_request_too_large" }, 413, origin);
       }
+      if (parsed.error) return json({ ok: false, error: parsed.error }, 400, origin);
+      const body = parsed.value;
       const provider = body?.provider;
       const message = typeof body?.message === "string" ? body.message.trim() : "";
       // Free-only safeguard: block paid-provider routes even if secrets exist.

@@ -138,6 +138,8 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
         task_id, operation = item["task_id"], item["operation"]
         if not isinstance(task_id, str) or not task_id or len(task_id) > 80 or task_id in seen:
             raise ValueError("execution_task_id_invalid_or_duplicate")
+        if not isinstance(operation, str) or not operation:
+            raise ValueError("execution_operation_invalid")
         if operation not in HANDLERS:
             raise ValueError("execution_operation_not_allowlisted")
         if operation in seen_operations:

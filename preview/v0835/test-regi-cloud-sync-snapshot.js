@@ -69,3 +69,12 @@ test("validateSnapshot accepts object and array category values", () => {
     categories: { tasks: [{ id: "T1" }], memory: { notes: [] } }
   }));
 });
+
+
+test("blocks private keys, cookies, access keys and session identifiers in local snapshots", () => {
+  for (const key of ["privateKey", "private_key", "clientSecret", "cookie", "sessionId", "accessKey", "refresh_token", "authHeader", "bearer"]) {
+    assert.throws(() => buildSnapshot(storage({
+      [CATEGORY_KEYS.memory]: JSON.stringify({ nested: [{ [key]: "must-not-sync" }] })
+    }), ["memory"]), /sensitive_fields_blocked/, key);
+  }
+});

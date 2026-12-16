@@ -37,3 +37,13 @@ Este índice organiza los materiales preparados para Aula Digital. Los estados d
 ## Próxima validación comercial
 
 Antes de elegir plataforma o precio habrá que validar: utilidad real con usuarios de prueba, claridad de licencia y derechos, costes y comisiones vigentes, tratamiento fiscal aplicable y proceso de reembolso. No se debe asumir que una plataforma es gratuita o adecuada sin comprobar sus condiciones actuales.
+
+## Kit de procesos para pequeños negocios v1
+
+**Carpeta:** `kit-procesos-pequenos-negocios/`
+
+- **Guía:** `GUIA_20_PROCESOS.md` — 20 procesos agrupados en cuatro áreas.
+- **Muestra:** `MUESTRA_5_PROCESOS.md` — cinco fichas de ejemplo.
+- **Ficha de validación:** `FICHA_PRODUCTO.md` — hipótesis de público, prueba de utilidad y métricas pendientes.
+
+Estado: borrador interno, sin publicación ni ventas. Debe superar revisión de calidad y validación de utilidad antes de plantear distribución.

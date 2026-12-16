@@ -47,3 +47,27 @@ BEFORE DELETE ON regi_job_events
 BEGIN
   SELECT RAISE(ABORT, 'regi_job_events_are_append_only');
 END;
+
+-- Preserve job identity and enforce monotonic revision changes at the database layer.
+CREATE TRIGGER IF NOT EXISTS trg_regi_jobs_identity_immutable
+BEFORE UPDATE ON regi_jobs
+WHEN NEW.job_id != OLD.job_id
+  OR NEW.scope != OLD.scope
+  OR NEW.created_at != OLD.created_at
+BEGIN
+  SELECT RAISE(ABORT, 'regi_job_identity_is_immutable');
+END;
+
+CREATE TRIGGER IF NOT EXISTS trg_regi_jobs_revision_increment
+BEFORE UPDATE ON regi_jobs
+WHEN NEW.revision != OLD.revision + 1
+BEGIN
+  SELECT RAISE(ABORT, 'regi_job_revision_must_increment');
+END;
+
+-- Retain job records so their audit history cannot be orphaned or erased.
+CREATE TRIGGER IF NOT EXISTS trg_regi_jobs_no_delete
+BEFORE DELETE ON regi_jobs
+BEGIN
+  SELECT RAISE(ABORT, 'regi_jobs_are_retained');
+END;

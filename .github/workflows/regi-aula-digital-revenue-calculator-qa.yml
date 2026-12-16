@@ -1,0 +1,23 @@
+name: REGI - Aula Digital Revenue Calculator QA
+
+on:
+  pull_request:
+    paths:
+      - "scripts/regi_aula_digital_revenue_calculator.py"
+      - "scripts/test_regi_aula_digital_revenue_calculator.py"
+      - ".github/workflows/regi-aula-digital-revenue-calculator-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  calculator-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test offline revenue scenarios
+        run: python -m unittest scripts.test_regi_aula_digital_revenue_calculator -v

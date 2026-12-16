@@ -1,0 +1,39 @@
+# Aula Digital · Catálogo de productos
+
+Este índice organiza los materiales preparados para Aula Digital. Los estados describen el trabajo dentro del repositorio; no implican publicación, ventas ni disponibilidad comercial.
+
+## Kit práctico de IA v1
+
+**Carpeta:** `kit-practico-ia-v1/`
+
+- **Guía completa:** `GUIA_25_PLANTILLAS.md` — 25 plantillas en cinco bloques prácticos.
+- **Muestra gratuita:** `MUESTRA_GRATUITA_5_PLANTILLAS.md` — selección breve para evaluar el enfoque.
+- **Cuaderno de siete días:** `CUADERNO_7_DIAS.md` — práctica progresiva y revisión crítica.
+- **Ficha de producto:** `FICHA_PRODUCTO_Y_VALIDACION.md` — público, propuesta de valor, hipótesis y métricas que faltan por validar.
+- **Vista previa web:** `vista-previa/index.html` — demostración estática, sin pagos ni recogida de datos.
+
+## Preparación técnica
+
+- El empaquetador ZIP y el manifiesto de integridad se mantienen como herramientas de preparación.
+- La calculadora económica sirve para simular escenarios; no sustituye tarifas reales, asesoramiento fiscal ni datos de ventas.
+- Los controles de calidad revisan originalidad, utilidad, derechos y revisión editorial antes de considerar un contenido apto para revisión del propietario.
+
+## Flujo de trabajo
+
+1. Redactar y revisar el material.
+2. Ejecutar las comprobaciones automáticas.
+3. Corregir fallos y verificar enlaces y archivos.
+4. Presentar el paquete al propietario para su aprobación.
+5. Solo después de una autorización expresa, estudiar plataforma, precio, condiciones, impuestos y publicación.
+
+## Límites permanentes
+
+- No se publican productos ni se abren cuentas comerciales automáticamente.
+- No se realizan compras, gastos, pagos ni compromisos.
+- No se contacta con terceros ni se comparten datos sin autorización expresa.
+- No se prometen ingresos ni se presentan hipótesis como demanda validada.
+- La decisión final corresponde al propietario.
+
+## Próxima validación comercial
+
+Antes de elegir plataforma o precio habrá que validar: utilidad real con usuarios de prueba, claridad de licencia y derechos, costes y comisiones vigentes, tratamiento fiscal aplicable y proceso de reembolso. No se debe asumir que una plataforma es gratuita o adecuada sin comprobar sus condiciones actuales.

@@ -189,21 +189,12 @@ async function handleSync(request, env, origin) {
     return json({ ok: true, revision: row.revision, updatedAt: row.updated_at, data }, 200, origin);
   }
 
-  const declaredLength = Number(request.headers.get("Content-Length") || 0);
-  if (declaredLength > MAX_SYNC_BYTES) {
+  const parsed = await readJsonBodyLimited(request, MAX_SYNC_BYTES);
+  if (parsed.error === "too_large") {
     return json({ ok: false, error: "sync_payload_too_large" }, 413, origin);
   }
-  let rawBody;
-  try { rawBody = await request.text(); } catch {
-    return json({ ok: false, error: "invalid_json" }, 400, origin);
-  }
-  if (new TextEncoder().encode(rawBody).length > MAX_SYNC_BYTES) {
-    return json({ ok: false, error: "sync_payload_too_large" }, 413, origin);
-  }
-  let body;
-  try { body = JSON.parse(rawBody); } catch {
-    return json({ ok: false, error: "invalid_json" }, 400, origin);
-  }
+  if (parsed.error) return json({ ok: false, error: "invalid_json" }, 400, origin);
+  const body = parsed.value;
   if (!body || Object.keys(body).some(key => key !== "expectedRevision" && key !== "data")
       || !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 0
       || body.expectedRevision === Number.MAX_SAFE_INTEGER
@@ -271,12 +262,7 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
   }
 
   async function readBoundedJson(maxBytes) {
-    const declaredLength = Number(request.headers.get("Content-Length") || 0);
-    if (declaredLength > maxBytes) return { error: "too_large" };
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).length > maxBytes) return { error: "too_large" };
-    try { return { value: JSON.parse(raw) }; }
-    catch { return { error: "invalid_json" }; }
+    return await readJsonBodyLimited(request, maxBytes);
   }
 
   if (approvalAction) {

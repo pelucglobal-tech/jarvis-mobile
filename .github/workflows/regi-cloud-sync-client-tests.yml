@@ -1,6 +1,20 @@
 name: REGI - Cloud Sync Client Safety Tests
 
 on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "preview/v0835/regi-cloud-sync-client.js"
+      - "preview/v0835/test-regi-cloud-sync-client.js"
+      - "preview/v0835/test-regi-cloud-sync-snapshot.js"
+      - "preview/v0835/regi-cloud-sync-snapshot.js"
+      - "preview/v0835/regi-cloud-sync-preview.js"
+      - "preview/v0835/regi-cloud-sync-ui.js"
+      - "preview/v0835/test-regi-cloud-sync-preview.js"
+      - ".github/workflows/regi-cloud-sync-client-tests.yml"
+      - "preview/v0835/regi-cloud-sync-workflow.js"
+      - "preview/v0835/test-regi-cloud-sync-workflow.js"
   push:
     branches:
       - main

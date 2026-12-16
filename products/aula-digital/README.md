@@ -51,3 +51,13 @@ Estado: borrador interno, sin publicación ni ventas. Debe superar revisión de 
 ### Herramienta complementaria: matriz de automatización
 
 Dentro de `kit-procesos-pequenos-negocios/` se ha añadido una matriz CSV y una guía para puntuar repetición, claridad de reglas, digitalización, juicio humano, sensibilidad de datos e impacto externo. El script `scripts/regi_automation_suitability.py` genera un informe CSV de clasificación; no ejecuta tareas ni concede permisos. Las tareas con impacto externo quedan bloqueadas para ejecución automática, y las candidatas internas siguen requiriendo aprobación del propietario y pruebas simuladas.
+
+## Kit de calendario editorial de 30 días v1
+
+**Carpeta:** `kit-calendario-editorial-30-dias/`
+
+- **Guía:** `GUIA_CALENDARIO_30_DIAS.md` — 30 ideas variadas, cinco pilares y controles editoriales.
+- **Muestra gratuita:** `MUESTRA_7_IDEAS.md` — siete ideas y ficha breve de producción.
+- **Ficha de producto:** `FICHA_PRODUCTO.md` — público hipotético, valor propuesto y validación pendiente.
+
+Estado: borrador interno. No programa ni publica contenido. Las publicaciones requieren revisión y autorización específicas.

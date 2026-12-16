@@ -43,6 +43,19 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertEqual(report["external_actions"], 0)
         self.assertEqual(report["spending_eur"], 0)
 
+    def test_department_review_plan_uses_isolated_audit_output(self):
+        from regi_internal_executor import audit_department_review_plan
+        from pathlib import Path
+        shared_output = Path(__file__).resolve().parents[1] / "output"
+        with patch("regi_department_dispatcher.build_report",
+                   return_value={"departments_checked": 42}) as build_report:
+            report = audit_department_review_plan()
+        audit_output = Path(build_report.call_args.kwargs["out_dir"])
+        self.assertNotEqual(audit_output, shared_output)
+        self.assertFalse(audit_output.exists(), "temporary audit output should be cleaned up")
+        self.assertEqual(report["departments_in_catalogue"], 42)
+        self.assertEqual(report["departments_in_review_plan"], 42)
+
     def test_rejects_empty_plan(self):
         with self.assertRaisesRegex(ValueError, "execution_plan_invalid"):
             execute([], Path(tempfile.gettempdir()) / "unused.jsonl", "test")

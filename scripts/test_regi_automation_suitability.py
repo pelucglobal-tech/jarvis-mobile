@@ -15,22 +15,21 @@ class AutomationSuitabilityTests(unittest.TestCase):
             "juicio_humano_1a5": "1",
             "dato_sensible_1a5": "1",
             "impacto_externo_1a5": "1",
-            "aprobado_propietario_si_no": "no",
         }
         values.update(overrides)
         return values
 
-    def test_safe_candidate_still_requires_owner_approval(self):
+    def test_safe_candidate_still_requires_independent_owner_approval(self):
         result = assess(self.row())
         self.assertEqual(result["clasificacion"], "candidata_pendiente_aprobacion_propietario")
 
-    def test_external_effect_blocks_automatic_execution(self):
-        result = assess(self.row(impacto_externo_1a5="5", aprobado_propietario_si_no="si"))
-        self.assertEqual(result["clasificacion"], "bloqueada_para_ejecucion_automatica")
-
-    def test_owner_approved_candidate_is_only_a_controlled_pilot(self):
+    def test_csv_cannot_self_authorize_a_task(self):
         result = assess(self.row(aprobado_propietario_si_no="si"))
-        self.assertEqual(result["clasificacion"], "candidata_a_piloto_interno_con_controles")
+        self.assertEqual(result["clasificacion"], "candidata_pendiente_aprobacion_propietario")
+
+    def test_external_effect_blocks_automatic_execution(self):
+        result = assess(self.row(impacto_externo_1a5="5"))
+        self.assertEqual(result["clasificacion"], "bloqueada_para_ejecucion_automatica")
 
     def test_out_of_range_score_is_rejected(self):
         with self.assertRaises(ValueError):
@@ -42,9 +41,8 @@ class AutomationSuitabilityTests(unittest.TestCase):
             target = Path(directory) / "report.csv"
             source.write_text(
                 "proceso,repeticion_1a5,reglas_claras_1a5,entrada_digital_1a5,"
-                "juicio_humano_1a5,dato_sensible_1a5,impacto_externo_1a5,"
-                "aprobado_propietario_si_no\n"
-                "Resumen,5,5,5,1,1,1,no\n",
+                "juicio_humano_1a5,dato_sensible_1a5,impacto_externo_1a5\n"
+                "Resumen,5,5,5,1,1,1\n",
                 encoding="utf-8",
             )
             results = assess_file(source, target)

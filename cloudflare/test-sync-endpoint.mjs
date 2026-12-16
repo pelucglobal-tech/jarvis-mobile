@@ -802,7 +802,7 @@ test("external job creation stores a pending approval and never starts execution
   assert.equal(calls.statements.length, 2);
   assert.match(calls.statements[0].sql, /^INSERT INTO regi_jobs/);
   assert.match(calls.statements[1].sql, /^INSERT INTO regi_job_events/);
-  assert.equal(calls.prepared.some(sql => /UPDATE|DELETE/i.test(sql)), false);
+  assert.equal(calls.prepared.some(sql => /\b(?:UPDATE|DELETE)\b/i.test(sql)), false);
 });
 
 test("job creation blocks credential-like fields nested inside metadata before database access", async () => {

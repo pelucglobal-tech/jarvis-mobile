@@ -385,15 +385,22 @@ async function readJsonBodyLimited(request, maxBytes) {
   if (!reader) return { error: "invalid_json" };
   const chunks = [];
   let total = 0;
-  while (true) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    total += value.byteLength;
-    if (total > maxBytes) {
-      try { await reader.cancel(); } catch {}
-      return { error: "too_large" };
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try { await reader.cancel(); } catch {}
+        return { error: "too_large" };
+      }
+      chunks.push(value);
     }
-    chunks.push(value);
+  } catch {
+    try { await reader.cancel(); } catch {}
+    return { error: "invalid_json" };
+  } finally {
+    try { reader.releaseLock(); } catch {}
   }
   const bytes = new Uint8Array(total);
   let offset = 0;

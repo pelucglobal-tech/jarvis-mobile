@@ -41,7 +41,7 @@ def evaluate_tool(record: Any, today: date | None = None) -> dict[str, Any]:
     if status not in STATUSES:
         result["reasons"].append("pricing_status_invalid")
     card = record.get("payment_card_required")
-    if card not in (True, False, None):
+    if card is not None and not isinstance(card, bool):
         result["reasons"].append("payment_card_requirement_invalid")
     trial_only = record.get("trial_only")
     if not isinstance(trial_only, bool):

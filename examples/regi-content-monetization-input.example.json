@@ -1,0 +1,20 @@
+{
+  "videos": [
+    {
+      "id": "AULA-DEMO-001",
+      "title": "Cómo detectar un enlace sospechoso",
+      "script": "Ejemplo ficticio de una lección original. Sustituir por el guion completo y revisado antes de evaluar el lote.",
+      "original_contribution": "Describir qué explicación, demostración o perspectiva propia aporta este vídeo frente a materiales genéricos.",
+      "viewer_value": "Explicar qué podrá identificar, comprender o hacer mejor la audiencia después de ver la lección.",
+      "source_materials": [
+        {
+          "kind": "visuals",
+          "rights_status": "original"
+        }
+      ],
+      "realistic_synthetic_media": false,
+      "ai_disclosure_applied": false,
+      "human_editorial_review_passed": false
+    }
+  ]
+}

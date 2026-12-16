@@ -12,6 +12,8 @@ concurrency:
 
 jobs:
   research:
+    # The job uses REGI_OWNER_TOKEN; only trusted main-branch code may receive it.
+    if: github.ref == 'refs/heads/main'
     name: Research official opportunities and prepare next actions
     runs-on: ubuntu-latest
     timeout-minutes: 12

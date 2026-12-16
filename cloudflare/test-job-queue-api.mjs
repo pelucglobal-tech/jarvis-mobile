@@ -213,12 +213,10 @@ test("oversized job body is rejected without Content-Length", async () => {
 
 test("chunked oversized job body is cancelled before job storage writes and releases its stream lock", async () => {
   const store = jobsDb();
+  let cancelled = false;
   const stream = new ReadableStream({
-    start(controller) {
-      controller.enqueue(new TextEncoder().encode('{"title":"Large","steps":[{"title":"x"}],"metadata":{"note":"'));
-      controller.enqueue(new TextEncoder().encode("x".repeat(20 * 1024)));
-      controller.close();
-    }
+    start(controller) { controller.enqueue(new TextEncoder().encode("x".repeat(20 * 1024))); },
+    cancel() { cancelled = true; }
   });
   const request = new Request(base + "/api/jobs", {
     method: "POST",
@@ -230,5 +228,6 @@ test("chunked oversized job body is cancelled before job storage writes and rele
   assert.equal(res.status, 413);
   assert.equal((await res.json()).error, "job_payload_too_large");
   assert.equal(store.jobs.size, 0);
+  assert.equal(cancelled, true);
   assert.doesNotThrow(() => request.body.getReader().releaseLock());
 });

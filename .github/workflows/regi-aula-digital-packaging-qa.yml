@@ -1,0 +1,23 @@
+name: REGI - Aula Digital Product Packaging QA
+
+on:
+  pull_request:
+    paths:
+      - "scripts/regi_aula_digital_packager.py"
+      - "scripts/test_regi_aula_digital_packager.py"
+      - ".github/workflows/regi-aula-digital-packaging-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  package-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test safe local packaging
+        run: python -m unittest scripts.test_regi_aula_digital_packager -v

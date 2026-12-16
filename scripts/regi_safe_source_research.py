@@ -17,15 +17,18 @@ TIMEOUT = 15
 OUT = Path("output")
 
 SOURCES = [
-    ("TELUS Digital AI Community — Spain", "https://jobs.telusdigital.com/search/cfm5/ai-community-artificial-intelligence/jobs/in/country/spain?ns_category=artificial-intelligence"),
-    ("Prolific — participant eligibility", "https://participant-help.prolific.com/en/articles/445007-who-can-participate-in-studies-on-prolific"),
-    ("OneForma — projects", "https://www.oneforma.com/projects/"),
-    ("OneForma — Spanish projects", "https://www.oneforma.com/projects/language/spanish/?category=ai-training"),
-    ("Clickworker — worker information", "https://www.clickworker.com/clickworker/"),
-    ("Outlier — flexible working guidelines", "https://outlier.ai/legal/flexible-working-guidelines"),
-    ("CrowdGen — project allocation criteria", "https://help.crowdgen.com/s/topic/0TOTR0000005UAL4A2/general-project-faq"),
-    ("CrowdGen — contributor information", "https://help.crowdgen.com/s/article/What-you-can-expect-from-CrowdGen"),
-    ("RWS TrainAI — remote roles", "https://jobs.lever.co/rws/?workplaceType=remote"),
+    ("TELUS Digital AI Community — vacantes en España", "https://jobs.telusdigital.com/search/cfm5/ai-community-artificial-intelligence/jobs/in/country/spain?ns_category=artificial-intelligence"),
+    ("Prolific — países admitidos para participantes", "https://participant-help.prolific.com/en/articles/445007-who-can-participate-in-studies-on-prolific"),
+    ("OneForma — proyectos abiertos", "https://www.oneforma.com/projects/"),
+    ("OneForma — proyectos de español", "https://www.oneforma.com/projects/language/spanish/?category=ai-training"),
+    ("Clickworker — información oficial para trabajadores", "https://www.clickworker.com/clickworker/"),
+    ("Outlier — países donde se permite trabajar", "https://outlier.ai/legal/flexible-working-guidelines"),
+    ("Outlier — oportunidades disponibles", "https://app.outlier.ai/opportunities"),
+    ("CrowdGen by Appen — criterios de asignación de proyectos", "https://crowdgen.com/docs/project-faq/general-project-faq/project-allocation-criteria/"),
+    ("CrowdGen by Appen — información para colaboradores", "https://crowdgen.com/experts/"),
+    ("RWS TrainAI — vacantes remotas", "https://jobs.lever.co/rws/?workplaceType=remote"),
+    ("RWS — Generative Audio Evaluation Spanish Spain", "https://jobs.lever.co/rws/131622c9-967d-40ca-b307-7995126f67c7"),
+    ("RWS — Search Engine Evaluator Spanish Spain", "https://jobs.lever.co/rws/05913cea-a24e-4994-a571-0b242216d767"),
 ]
 
 TERMS = re.compile(
@@ -126,13 +129,21 @@ def fetch(title: str, url: str) -> dict[str, object]:
 def main() -> int:
     OUT.mkdir(exist_ok=True)
     records = [fetch(title, url) for title, url in SOURCES]
-    with (OUT / "safe-source-research.json").open("w", encoding="utf-8") as handle:
+    with (OUT / "sources.json").open("w", encoding="utf-8") as handle:
         json.dump(records, handle, ensure_ascii=False, indent=2)
+    with (OUT / "sources.txt").open("w", encoding="utf-8") as handle:
+        for item in records:
+            handle.write(
+                f"SOURCE: {item['title']}\\n"
+                f"URL: {item['url']}\\n"
+                f"FETCH_OK: {item['fetch_ok']} HTTP: {item.get('http_status', 'n/a')}\\n"
+                f"EXCERPT: {item['excerpt'] or item.get('error', 'No se pudo obtener contenido')}\\n\\n"
+            )
     lines = [
         "# REGI — Recopilación de fuentes públicas",
         "",
         f"- Fecha UTC: {time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime())}",
-        "- Método: lectura pública de lista permitida; sin IA, credenciales ni inicio de sesión.",
+        "- Método: lectura pública de lista permitida; redirecciones HTTPS limitadas al mismo host; sin IA, credenciales ni inicio de sesión.",
         "- Alcance: extractos orientativos; no equivalen a confirmar vacantes, elegibilidad ni pagos.",
         "",
     ]
@@ -153,10 +164,10 @@ def main() -> int:
         "- Si una fuente falla, se registra el error y no se sustituye por una fuente no autorizada.",
         "",
     ]
-    (OUT / "safe-source-research.md").write_text("\n".join(lines), encoding="utf-8")
+    (OUT / "safe-source-research.md").write_text("\\n".join(lines), encoding="utf-8")
     ok = sum(bool(item["fetch_ok"]) for item in records)
     print(f"Sources fetched: {ok}/{len(records)}")
-    print("Reports: output/safe-source-research.md and output/safe-source-research.json")
+    print("Reports: output/sources.txt, output/sources.json and output/safe-source-research.md")
     return 0 if ok else 1
 
 

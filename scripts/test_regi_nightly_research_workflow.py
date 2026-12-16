@@ -55,6 +55,22 @@ class NightlyResearchWorkflowSafetyTests(unittest.TestCase):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, self.source)
 
+
+    def test_secret_bearing_jobs_are_restricted_to_main(self):
+        deploy = (ROOT / ".github/workflows/deploy-regi-worker.yml").read_text(encoding="utf-8")
+        deploy_job = deploy.split("jobs:", 1)[1].split("\n", 1)[1]
+        research_job = self.source.split("jobs:", 1)[1].split("\n", 1)[1]
+        guard = "if: github.ref == 'refs/heads/main'"
+        self.assertIn(guard, deploy_job.split("steps:", 1)[0])
+        self.assertIn(guard, research_job.split("steps:", 1)[0])
+
+    def test_deploy_workflow_keeps_production_triggers_on_main_push_or_guarded_dispatch(self):
+        deploy = (ROOT / ".github/workflows/deploy-regi-worker.yml").read_text(encoding="utf-8")
+        self.assertIn("workflow_dispatch:", deploy)
+        self.assertIn("branches:\n      - main", deploy)
+        deploy_job = deploy.split("jobs:", 1)[1].split("\n", 1)[1]
+        self.assertIn("if: github.ref == 'refs/heads/main'", deploy_job.split("steps:", 1)[0])
+
     def test_report_artifact_has_limited_retention(self):
         self.assertIn("retention-days: 14", self.source)
 

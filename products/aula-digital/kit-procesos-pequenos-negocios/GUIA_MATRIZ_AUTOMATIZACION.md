@@ -21,15 +21,15 @@ La puntuación ayuda a ordenar la revisión, pero no concede permisos.
 
 ## Clasificación conservadora
 
-- **Candidata a piloto interno:** puntuación igual o superior a 8, juicio humano máximo 2, dato sensible máximo 2 e impacto externo máximo 1.
+- **Candidata pendiente de aprobación:** puntuación igual o superior a 8, juicio humano máximo 2, dato sensible máximo 2 e impacto externo máximo 1.
 - **Revisión humana obligatoria:** cualquier otro caso.
 - **Bloqueada para ejecución automática:** cuando hay impacto externo superior a 1, dato sensible superior a 2 o juicio humano superior a 3.
 
-Incluso una tarea candidata solo puede probarse con datos ficticios o anonimizados y en modo de simulación. Para automatizar una rutina real hace falta una regla concreta aprobada por el propietario, permisos mínimos, registro de actividad y mecanismo de parada.
+La matriz nunca registra ni concede aprobación. Una tarea candidata solo puede probarse con datos ficticios o anonimizados y en modo de simulación. Cualquier automatización real requiere aprobación independiente y explícita del propietario, alcance concreto, permisos mínimos, registro de actividad y mecanismo de parada.
 
 ## Ejemplos
 
-- Preparar un resumen interno puede ser candidata a piloto si usa datos no sensibles y se revisa antes de utilizarlo.
+- Preparar un resumen interno puede ser candidata pendiente de aprobación si usa datos no sensibles y se revisa antes de utilizarlo.
 - Enviar un mensaje a un cliente tiene impacto externo: debe permanecer bajo aprobación humana.
 - Ejecutar pagos, compras, publicaciones o aceptar compromisos no se autoriza mediante esta matriz.
 

@@ -18,6 +18,9 @@
   snapshotBuilder.validateSnapshot(snapshot);
   const json=JSON.stringify(snapshot,null,2);
   const byteLength=new TextEncoder().encode(JSON.stringify(snapshot)).length;
+  // A preview is a review artifact, not a mutable working copy. Freeze all
+  // nested records and arrays so callers cannot silently alter what was shown.
+  deepFreeze(snapshot);
   return Object.freeze({snapshot,json,byteLength,categoryCount:selectedCategories.length});
  }
  // Compare a downloaded cloud copy with local data without writing either side.

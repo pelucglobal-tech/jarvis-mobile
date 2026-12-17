@@ -103,6 +103,12 @@ class AulaBatchPipelineTests(unittest.TestCase):
             scaffold = output / "borradores-productos" / "organizacion-digital"
             self.assertTrue((scaffold / "GUIA_BORRADOR.md").is_file())
             self.assertTrue((scaffold / "REVISION_CALIDAD.md").is_file())
+            self.assertTrue((output / "AUDITORIA_BORRADORES.json").is_file())
+            draft_audit = json.loads((output / "AUDITORIA_BORRADORES.json").read_text(encoding="utf-8"))
+            self.assertEqual(draft_audit["products_audited"], 1)
+            self.assertGreater(draft_audit["issue_count"], 0)
+            self.assertFalse(draft_audit["publication_authorized"])
+            self.assertGreater(summary["draft_content_issue_count"], 0)
             self.assertEqual(summary["product_scaffolds_created"], 1)
             self.assertEqual(summary["product_scaffold_status"],
                              "borradores_generados_revision_humana_pendiente")

@@ -15,6 +15,7 @@
   const fetchImpl=options.fetch||(typeof fetch==="function"?fetch.bind(globalThis):null);
   const endpoint=options.endpoint||DEFAULT_ENDPOINT;
   const maxSteps=Math.min(MAX_STEPS_PER_RUN,Math.max(1,Number(options.maxSteps)||MAX_STEPS_PER_RUN));
+  const zeroCostConfirmed=options.zeroCostConfirmed===true;
   if(!engine||!getSession||!fetchImpl)throw new Error("runner_dependencies_missing");
   const active=new Set();
   async function ask(prompt){
@@ -45,6 +46,7 @@
    ].filter(Boolean).join("\n\n").slice(0,MAX_PROMPT_CHARS);
   }
   async function run(jobId){
+   if(!zeroCostConfirmed)throw new Error("zero_cost_provider_not_verified");
    if(active.has(jobId))throw new Error("job_already_running");
    active.add(jobId);
    try{

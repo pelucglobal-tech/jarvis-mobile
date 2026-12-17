@@ -48,11 +48,12 @@ test("blocks failed provider steps until the owner explicitly authorizes a retry
 });
 test("interrupted running steps require explicit owner recovery before another run",async()=>{
  const {e,j}=makeEngine();e.start(j.id);e.claimNextStep(j.id);
- const runner=createRunner({engine:e,zeroCostConfirmed:true,getSession:async()=>"x".repeat(48),fetch:async()=>{throw Error("must_not_run");}});
- await assert.rejects(runner.run(j.id),/job_not_runnable/);
+ let calls=0;
+ const runner=createRunner({engine:e,zeroCostConfirmed:true,getSession:async()=>"x".repeat(48),fetch:async()=>{calls++;return{ok:true,status:200,json:async()=>({ok:true,result:{text:"Paso recuperado con revisión"}})};}});
+ await assert.rejects(runner.run(j.id),/job_not_runnable/);assert.equal(calls,0);
  assert.throws(()=>e.recoverInterrupted(j.id,false),/owner_confirmation_required/);
  e.recoverInterrupted(j.id,true);assert.equal(e.get(j.id).status,"paused");
- const resumed=await runner.run(j.id);assert.equal(resumed.job.status,"completed");
+ const resumed=await runner.run(j.id);assert.equal(resumed.job.status,"completed");assert.equal(calls,2);
 });
 
 test("does not call Gemini unless zero-cost operation has been explicitly verified",async()=>{

@@ -66,10 +66,16 @@ function jobsDb() {
             return { success: true, meta: { changes: 1 } };
           }
           if (sql.includes(" SELECT ?, job_id, ?,") && sql.includes("FROM regi_jobs")) {
-            const [event_id, event_type, created_at, job_id, revision] = values;
+            let event_id, event_type, details_json, created_at, job_id, revision;
+            if (values.length === 6) {
+              [event_id, event_type, details_json, created_at, job_id, revision] = values;
+            } else {
+              [event_id, event_type, created_at, job_id, revision] = values;
+              details_json = "{}";
+            }
             const row = jobs.get(job_id);
             if (row && row.revision === revision) {
-              events.push({ event_id, job_id, event_type, details_json: "{}", created_at });
+              events.push({ event_id, job_id, event_type, details_json, created_at });
               return { success: true, meta: { changes: 1 } };
             }
             return { success: true, meta: { changes: 0 } };

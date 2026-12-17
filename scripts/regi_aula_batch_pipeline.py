@@ -12,6 +12,7 @@ from scripts.regi_catalog_readiness import audit_catalog
 from scripts.regi_editorial_brief_generator import generate
 from scripts.regi_product_manifest import write_manifest
 from scripts.regi_product_package import package_product
+from scripts.regi_content_repetition_audit import find_repetitions, render_report
 from scripts.regi_production_planner import build_plan
 
 DEFAULT_CATALOG = Path("products/aula-digital")
@@ -85,6 +86,10 @@ def run_pipeline(catalog, ideas, plan_input, output):
         )
         plan_rows = build_plan(plan_input, stage / "plan-produccion.csv")
         brief_files = generate(ideas, stage / "briefs-editoriales")
+        repetition_matches = find_repetitions(products)
+        (stage / "INFORME_REPETICION_CONTENIDO.md").write_text(
+            render_report(repetition_matches, len(products)), encoding="utf-8"
+        )
         manifests = []
         packages = []
         for product in products:
@@ -110,6 +115,7 @@ def run_pipeline(catalog, ideas, plan_input, output):
             "editorial_briefs_created": len(brief_files),
             "inventories_created": manifests,
             "packages_created": packages,
+            "content_repetition_candidates": len(repetition_matches),
             "publication_authorized": False,
             "external_actions_performed": False,
             "spending_authorized": False,

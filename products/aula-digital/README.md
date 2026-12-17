@@ -233,3 +233,16 @@ python scripts/regi_product_scaffold_generator.py products/aula-digital/IDEAS_PR
 ```
 
 La salida incluye `GENERACION.json` y marca siempre aprobación del propietario requerida, publicación no autorizada, gasto no autorizado y acciones externas no realizadas. Los borradores deben ser completados, verificados y revisados antes de cualquier decisión.
+
+
+### Generación integrada de nuevos productos
+
+El pipeline integral también acepta un CSV de ideas de producto mediante `--ideas-productos` (por defecto usa `IDEAS_PRODUCTOS_BORRADOR.csv`). En la misma ejecución crea las estructuras preliminares en `borradores-productos/`, junto con la auditoría del catálogo, briefs, inventarios, ZIPs y expediente de revisión. Si el CSV de productos es inválido, se cancela toda la ejecución y se elimina la carpeta temporal; no queda una salida parcial. El resumen registra cuántas estructuras se crearon. Estos documentos son esqueletos, no contenido final ni productos listos para vender.
+
+Ejemplo:
+
+```bash
+python scripts/regi_aula_batch_pipeline.py --salida ./salidas/regi-aula-lote-01
+```
+
+La generación de estructuras está integrada en la ejecución de consola y no modifica el catálogo fuente. Sigue siendo obligatorio completar y verificar el contenido, y obtener autorización expresa antes de cualquier publicación, gasto o contacto externo.

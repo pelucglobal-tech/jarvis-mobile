@@ -251,3 +251,8 @@ La generación de estructuras está integrada en la ejecución de consola y no m
 ### Panel de cartera integrado
 
 Cada ejecución del pipeline genera también `PANEL_CARTERA.json`, un resumen consolidado de productos listos para revisión humana, ideas pendientes y bloqueos documentales. El panel se construye a partir de los CSV generados en esa misma ejecución, por lo que no necesita informes externos ni datos comerciales inventados. Sus indicadores de publicación, gasto y acciones externas permanecen desactivados; no es una previsión de ventas ni una autorización.
+
+
+### Control de calidad del lote
+
+El pipeline genera `CONTROL_CALIDAD.json` para separar las comprobaciones técnicas de la aprobación humana. Resume documentación incompleta, posibles repeticiones editoriales, paquetes ZIP no verificados y nuevos esqueletos aún sin revisión. Un resultado sin bloqueos técnicos no significa que el producto esté aprobado ni listo para vender: la revisión humana sigue siendo obligatoria y las autorizaciones de publicación, gasto y acciones externas permanecen en `false`.

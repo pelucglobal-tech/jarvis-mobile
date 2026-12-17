@@ -1,0 +1,52 @@
+name: REGI Cloud Worker API Safety Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "cloudflare/worker.js"
+      - "cloudflare/test-sync-endpoint.mjs"
+      - "cloudflare/test-job-queue-api.mjs"
+      - "cloudflare/d1-regi-job-queue-schema.sql"
+      - "cloudflare/test_d1_job_queue_schema.py"
+      - ".github/workflows/regi-cloud-worker-api-qa.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "cloudflare/worker.js"
+      - "cloudflare/test-sync-endpoint.mjs"
+      - "cloudflare/test-job-queue-api.mjs"
+      - "cloudflare/d1-regi-job-queue-schema.sql"
+      - "cloudflare/test_d1_job_queue_schema.py"
+      - ".github/workflows/regi-cloud-worker-api-qa.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regi-cloud-worker-api-qa
+  cancel-in-progress: true
+
+jobs:
+  cloud-worker-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Worker syntax
+        run: node --check cloudflare/worker.js
+      - name: Run sync and job API tests
+        run: node --test cloudflare/test-sync-endpoint.mjs cloudflare/test-job-queue-api.mjs
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run D1 schema tests
+        run: python -m unittest cloudflare.test_d1_job_queue_schema -v

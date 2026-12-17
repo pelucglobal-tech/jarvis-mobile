@@ -170,3 +170,12 @@ python scripts/regi_content_repetition_audit.py products/aula-digital/kit-practi
 ```bash
 python scripts/regi_version_review.py anterior/MANIFEST.json actual/MANIFEST.json --version-actual 1.0.0 --salida revision-version.md
 ```
+
+
+## Cola de trabajo por dependencias
+
+`scripts/regi_work_queue.py` organiza tareas en bloques paralelos según sus dependencias declaradas. Comprueba IDs duplicados, dependencias inexistentes, autorreferencias y ciclos. Las tareas del mismo bloque no dependen entre sí; los bloques posteriores esperan a los anteriores. La salida queda siempre como `pendiente_revision_propietario`: es una planificación, no una ejecución, asignación a agentes ni autorización. Entrada CSV: `id,tarea,depende_de`; separa varios IDs con punto y coma. Ejemplo:
+
+```bash
+python scripts/regi_work_queue.py tareas.csv cola-planificada.csv
+```

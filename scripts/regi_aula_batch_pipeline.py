@@ -66,7 +66,7 @@ def build_owner_review_checklist(catalog_rows):
     return chr(10).join(lines)
 
 
-def build_quality_gate(catalog_rows, repetition_matches, packages, scaffold_manifest):
+def build_quality_gate(catalog_rows, repetition_matches, packages, scaffold_manifest, draft_audit=None):
     """Summarize technical checks without granting release or publication approval."""
     blockers = []
     incomplete = [row.get("product", "producto") for row in catalog_rows
@@ -79,6 +79,11 @@ def build_quality_gate(catalog_rows, repetition_matches, packages, scaffold_mani
     unverified = [item.get("product", "producto") for item in packages if not item.get("verified")]
     if unverified:
         blockers.append({"type": "paquete_no_verificado", "products": unverified})
+    if draft_audit and draft_audit.get("issue_count", 0):
+        blockers.append({"type": "incidencias_en_borradores",
+                         "products_with_issues": draft_audit.get("products_with_issues", 0),
+                         "issue_count": draft_audit.get("issue_count", 0),
+                         "action": "Resolver incidencias documentales antes de la revisión editorial."})
     scaffold_count = scaffold_manifest["products_created"] if scaffold_manifest else 0
     if scaffold_count:
         blockers.append({"type": "nuevos_borradores_sin_revision",
@@ -147,7 +152,7 @@ def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
                              "file_count": package["file_count"], "zip_bytes": package["zip_bytes"],
                              "sha256": package["sha256"], "verified": package["verified"]})
 
-        quality_gate = build_quality_gate(catalog_rows, repetition_matches, packages, scaffold_manifest)
+        quality_gate = build_quality_gate(catalog_rows, repetition_matches, packages, scaffold_manifest, draft_audit)
         (stage / "CONTROL_CALIDAD.json").write_text(
             json.dumps(quality_gate, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
@@ -166,7 +171,7 @@ def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
             "product_scaffolds_created": scaffold_manifest["products_created"] if scaffold_manifest else 0,
             "product_scaffold_status": scaffold_manifest["status"] if scaffold_manifest else "no_solicitado",
             "drafts_with_content_issues": draft_audit["products_with_issues"] if draft_audit else 0,
-            "draft_content_issue_count": draft_audit["issue_count"] if draft_audit else 0,
+            "draft_content_issue_count": draft_audit["issue_count"] if draft_audit else 0,\n            "drafts_audited": draft_audit["products_audited"] if draft_audit else 0,
             "portfolio_blockers": len(portfolio["blockers"]),
             "portfolio_products_ready_for_review": portfolio["catalog"]["ready_for_human_review"],
             "quality_gate_status": quality_gate["status"],

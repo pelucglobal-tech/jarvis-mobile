@@ -5,7 +5,7 @@ import argparse
 import json
 from pathlib import Path
 
-REQUIRED = ("GUIA_BORRADOR.md", "MUESTRA_BORRADOR.md", "FICHA_PRODUCTO.md", "REVISION_CALIDAD.md")
+REQUIRED = ("GUIA_BORRADOR.md", "MUESTRA_BORRADOR.md", "FICHA_PRODUCTO.md", "REVISION_CALIDAD.md", "PLAN_VALIDACION.md")
 PLACEHOLDERS = (
     "[crear ", "[indicar ", "[añadir ", "[completar", "desarrollar aquí",
     "añadir aquí", "pendiente de verificar", "fuentes pendientes",

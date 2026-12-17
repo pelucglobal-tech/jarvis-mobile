@@ -64,6 +64,37 @@ def build_owner_review_checklist(catalog_rows):
     ])
     return chr(10).join(lines)
 
+
+def build_quality_gate(catalog_rows, repetition_matches, packages, scaffold_manifest):
+    """Summarize technical checks without granting release or publication approval."""
+    blockers = []
+    incomplete = [row.get("product", "producto") for row in catalog_rows
+                  if row.get("readiness") != "listo_para_revision_humana"]
+    if incomplete:
+        blockers.append({"type": "documentacion_incompleta", "products": incomplete})
+    if repetition_matches:
+        blockers.append({"type": "posible_repeticion", "candidate_count": len(repetition_matches),
+                         "action": "Revisión editorial humana obligatoria."})
+    unverified = [item.get("product", "producto") for item in packages if not item.get("verified")]
+    if unverified:
+        blockers.append({"type": "paquete_no_verificado", "products": unverified})
+    scaffold_count = scaffold_manifest["products_created"] if scaffold_manifest else 0
+    if scaffold_count:
+        blockers.append({"type": "nuevos_borradores_sin_revision",
+                         "count": scaffold_count,
+                         "action": "Completar contenido y revisar antes de considerar cualquier distribución."})
+    return {
+        "status": "requiere_revision_humana" if blockers else "comprobaciones_tecnicas_superadas_revision_humana_pendiente",
+        "products_checked": len(catalog_rows),
+        "packages_checked": len(packages),
+        "packages_verified": len(packages) - len(unverified),
+        "blockers": blockers,
+        "human_review_required": True,
+        "publication_authorized": False,
+        "spending_authorized": False,
+        "external_actions_performed": False,
+    }
+
 def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
     catalog, ideas, plan_input, output = map(Path, (catalog, ideas, plan_input, output))
     if not catalog.is_dir() or not ideas.is_file() or not plan_input.is_file():
@@ -113,6 +144,10 @@ def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
                              "file_count": package["file_count"], "zip_bytes": package["zip_bytes"],
                              "sha256": package["sha256"], "verified": package["verified"]})
 
+        quality_gate = build_quality_gate(catalog_rows, repetition_matches, packages, scaffold_manifest)
+        (stage / "CONTROL_CALIDAD.json").write_text(
+            json.dumps(quality_gate, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        )
         summary = {
             "status": "preparacion_local_completada_revision_humana_pendiente",
             "products_audited": len(catalog_rows),
@@ -129,6 +164,8 @@ def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
             "product_scaffold_status": scaffold_manifest["status"] if scaffold_manifest else "no_solicitado",
             "portfolio_blockers": len(portfolio["blockers"]),
             "portfolio_products_ready_for_review": portfolio["catalog"]["ready_for_human_review"],
+            "quality_gate_status": quality_gate["status"],
+            "quality_gate_blockers": len(quality_gate["blockers"]),
             "inventories_created": manifests,
             "packages_created": packages,
             "content_repetition_candidates": len(repetition_matches),

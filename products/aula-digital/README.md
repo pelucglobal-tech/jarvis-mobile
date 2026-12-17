@@ -115,3 +115,16 @@ La carpeta de salida debe ser nueva: el proceso rechaza sobrescribirla. El resum
 ### Verificación de integridad documental
 
 La auditoría del catálogo comprueba también que cada guía, muestra y ficha requerida pueda leerse como UTF-8 y no esté vacía. El CSV separa documentos ausentes, vacíos o ilegibles y rechaza sobrescribir un informe existente. Esta comprobación técnica no evalúa la calidad editorial ni autoriza distribución.
+
+
+## Comparador de versiones de productos
+
+`scripts/regi_manifest_diff.py` compara dos inventarios `MANIFEST.json` y detecta archivos añadidos, eliminados, modificados o sin cambios mediante sus huellas SHA-256. Comprueba que ambos manifiestos correspondan al mismo producto, rechaza rutas inseguras, entradas duplicadas y hashes inválidos. No modifica los manifiestos ni los materiales originales y nunca autoriza publicación.
+
+Ejemplo:
+
+```bash
+python scripts/regi_manifest_diff.py ./version-anterior/MANIFEST.json ./version-actual/MANIFEST.json --salida ./informe-cambios.json
+```
+
+El archivo de informe debe ser nuevo; no se sobrescribe. El resultado es una comparación técnica para revisión humana, no una aprobación de distribución.

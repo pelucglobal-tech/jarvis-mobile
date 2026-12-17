@@ -161,3 +161,12 @@ python scripts/regi_content_repetition_audit.py products/aula-digital/kit-practi
 ## Cola automática de mejoras
 
 `scripts/regi_product_improvement_queue.py` convierte las auditorías documentales y de repetición en una cola determinista de propuestas priorizadas. Genera `COLA_MEJORAS.json` y `COLA_MEJORAS.md` dentro del pipeline integral. Los documentos incompletos se priorizan como alta; las revisiones editoriales y posibles repeticiones quedan como media. Los IDs son estables para facilitar seguimiento. La cola no modifica productos, no aprueba tareas y no ejecuta acciones: cada propuesta requiere revisión del propietario. El resumen registra propuestas y aprobaciones (siempre cero en esta fase).
+
+
+## Propuesta de nuevas versiones
+
+`scripts/regi_version_review.py` compara dos manifiestos SHA-256 y prepara una propuesta de versión semántica y un borrador de cambios. Archivos eliminados sugieren revisar un cambio mayor; archivos añadidos o modificados, uno menor; sin cambios, uno de parche. Es una heurística conservadora, no una regla universal: el propietario debe revisar el impacto real. No modifica versiones, productos ni manifiestos y no autoriza publicación. Ejemplo:
+
+```bash
+python scripts/regi_version_review.py anterior/MANIFEST.json actual/MANIFEST.json --version-actual 1.0.0 --salida revision-version.md
+```

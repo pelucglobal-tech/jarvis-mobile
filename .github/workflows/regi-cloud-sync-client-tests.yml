@@ -12,6 +12,7 @@ on:
       - "preview/v0835/regi-cloud-sync-preview.js"
       - "preview/v0835/regi-cloud-sync-ui.js"
       - "preview/v0835/index.html"
+      - "preview/v0835/sw.js"
       - "preview/v0835/test-regi-cloud-sync-integration.js"
       - "preview/v0835/test-regi-cloud-sync-preview.js"
       - ".github/workflows/regi-cloud-sync-client-tests.yml"
@@ -45,4 +46,5 @@ jobs:
           node --check preview/v0835/regi-cloud-sync-workflow.js
           node --check preview/v0835/regi-cloud-sync-preview.js
           node --check preview/v0835/regi-cloud-sync-ui.js
+          node --check preview/v0835/sw.js
           node --test preview/v0835/test-regi-cloud-sync-client.js preview/v0835/test-regi-cloud-sync-snapshot.js preview/v0835/test-regi-cloud-sync-workflow.js preview/v0835/test-regi-cloud-sync-preview.js preview/v0835/test-regi-cloud-sync-integration.js

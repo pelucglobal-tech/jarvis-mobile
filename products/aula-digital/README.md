@@ -85,3 +85,15 @@ python scripts/regi_catalog_readiness.py products/aula-digital ./informe-catalog
 ```
 
 La auditoría es local y de solo lectura sobre los materiales fuente. No verifica demanda, licencias, exactitud de fuentes ni condiciones comerciales, y no publica ni distribuye archivos.
+
+## Planificador de producción por lotes
+
+`scripts/regi_production_planner.py` ordena ideas usando cuatro valoraciones explícitas (impacto, reutilización, esfuerzo y riesgo, cada una de 1 a 5). Produce un CSV priorizado, señala duplicados y marca todas las filas como `pendiente_revision`. La puntuación es una ayuda transparente para ordenar trabajo, no una predicción de ventas ni una decisión autónoma.
+
+Ejemplo:
+
+```bash
+python scripts/regi_production_planner.py products/aula-digital/PLAN_PRODUCCION_EJEMPLO.csv ./plan-produccion.csv
+```
+
+El planificador no crea contenido por sí mismo, no asigna tareas a personas, no publica y no autoriza gastos ni acciones externas. Las puntuaciones de ejemplo son ilustrativas y deben sustituirse por valoraciones revisadas.

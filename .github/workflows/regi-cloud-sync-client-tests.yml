@@ -1,6 +1,12 @@
 name: REGI - Cloud Sync Client Safety Tests
 
 on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "preview/v0835/**"
+      - ".github/workflows/regi-cloud-sync-client-tests.yml"
   push:
     branches:
       - main

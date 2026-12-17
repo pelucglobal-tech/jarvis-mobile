@@ -70,6 +70,28 @@ class AulaBatchPipelineTests(unittest.TestCase):
                 run_pipeline(catalog, ideas, missing, output)
             self.assertFalse(output.exists())
 
+    def test_invalid_editorial_csv_leaves_no_partial_output(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            catalog, ideas, plan = self.fixture(root)
+            ideas.write_text("dia,pilar,idea\\n1,Enseñar,Incompleto\\n", encoding="utf-8")
+            output = root / "out"
+            with self.assertRaises(ValueError):
+                run_pipeline(catalog, ideas, plan, output)
+            self.assertFalse(output.exists())
+            self.assertEqual(list(root.glob(".out.staging-*")), [])
+
+    def test_invalid_plan_csv_leaves_no_partial_output(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            catalog, ideas, plan = self.fixture(root)
+            plan.write_text("id,idea,impacto\\np1,Incompleto,5\\n", encoding="utf-8")
+            output = root / "out"
+            with self.assertRaises(ValueError):
+                run_pipeline(catalog, ideas, plan, output)
+            self.assertFalse(output.exists())
+            self.assertEqual(list(root.glob(".out.staging-*")), [])
+
     def test_empty_catalog_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

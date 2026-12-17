@@ -60,13 +60,19 @@ def audit_catalog(root):
 def write_report(root, output):
     rows = audit_catalog(root)
     output = Path(output)
-    if output.exists():
-        raise ValueError("El informe ya existe; no se sobrescribirá")
     output.parent.mkdir(parents=True, exist_ok=True)
-    with output.open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=FIELDS)
-        writer.writeheader()
-        writer.writerows(rows)
+    try:
+        handle = output.open("x", newline="", encoding="utf-8")
+    except FileExistsError as exc:
+        raise ValueError("El informe ya existe; no se sobrescribirá") from exc
+    try:
+        with handle:
+            writer = csv.DictWriter(handle, fieldnames=FIELDS)
+            writer.writeheader()
+            writer.writerows(rows)
+    except Exception:
+        output.unlink(missing_ok=True)
+        raise
     return rows
 
 

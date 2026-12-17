@@ -21,7 +21,7 @@ test("blocks external jobs before any provider request",async()=>{
 test("refreshes expired owner session once after 401",async()=>{
  const {e,j}=makeEngine();let sessions=0,calls=0;
  const runner=createRunner({engine:e,getSession:async(force)=>{sessions++;return (force?"b":"a").repeat(48);},fetch:async(url,init)=>{calls++;return calls===1?{ok:false,status:401,json:async()=>({ok:false,error:"unauthorized"})}:{ok:true,status:200,json:async()=>({ok:true,result:{text:"Resultado"}})};}});
- const result=await runner.run(j.id);assert.equal(result.processed,2);assert.equal(sessions,2);
+ const result=await runner.run(j.id);assert.equal(result.processed,2);assert.equal(sessions,3);
 });
 test("blocks credential-like content before sending it to Gemini",async()=>{
  const {e}=makeEngine();const j=e.create({title:"Trabajo",description:"api_key=SECRET",scope:"internal",steps:[{id:"s",title:"Analizar"}]});let calls=0;

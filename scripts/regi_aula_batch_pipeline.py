@@ -11,6 +11,7 @@ from pathlib import Path
 from scripts.regi_catalog_readiness import audit_catalog
 from scripts.regi_editorial_brief_generator import generate
 from scripts.regi_product_manifest import write_manifest
+from scripts.regi_product_package import package_product
 from scripts.regi_production_planner import build_plan
 
 DEFAULT_CATALOG = Path("products/aula-digital")
@@ -85,10 +86,15 @@ def run_pipeline(catalog, ideas, plan_input, output):
         plan_rows = build_plan(plan_input, stage / "plan-produccion.csv")
         brief_files = generate(ideas, stage / "briefs-editoriales")
         manifests = []
+        packages = []
         for product in products:
             manifest = write_manifest(product, stage / "inventarios" / product.name)
             manifests.append({"product": product.name, "file_count": manifest["file_count"],
                               "total_bytes": manifest["total_bytes"]})
+            package = package_product(product, stage / "paquetes" / f"{product.name}.zip")
+            packages.append({"product": product.name, "package": package["package"],
+                             "file_count": package["file_count"], "zip_bytes": package["zip_bytes"],
+                             "sha256": package["sha256"], "verified": package["verified"]})
 
         summary = {
             "status": "preparacion_local_completada_revision_humana_pendiente",
@@ -103,6 +109,7 @@ def run_pipeline(catalog, ideas, plan_input, output):
             "production_ideas_planned": len(plan_rows),
             "editorial_briefs_created": len(brief_files),
             "inventories_created": manifests,
+            "packages_created": packages,
             "publication_authorized": False,
             "external_actions_performed": False,
             "spending_authorized": False,

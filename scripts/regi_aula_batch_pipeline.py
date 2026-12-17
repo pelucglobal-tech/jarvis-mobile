@@ -15,6 +15,7 @@ from scripts.regi_product_package import package_product
 from scripts.regi_content_repetition_audit import find_repetitions, render_report
 from scripts.regi_production_planner import build_plan
 from scripts.regi_product_improvement_queue import write_queue
+from scripts.regi_product_scaffold_generator import generate_scaffolds
 
 DEFAULT_CATALOG = Path("products/aula-digital")
 DEFAULT_IDEAS = DEFAULT_CATALOG / "IDEAS_EJEMPLO.csv"
@@ -62,7 +63,7 @@ def build_owner_review_checklist(catalog_rows):
     ])
     return chr(10).join(lines)
 
-def run_pipeline(catalog, ideas, plan_input, output):
+def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
     catalog, ideas, plan_input, output = map(Path, (catalog, ideas, plan_input, output))
     if not catalog.is_dir() or not ideas.is_file() or not plan_input.is_file():
         raise ValueError("Falta el catálogo o alguno de los CSV de entrada")
@@ -87,6 +88,9 @@ def run_pipeline(catalog, ideas, plan_input, output):
         )
         plan_rows = build_plan(plan_input, stage / "plan-produccion.csv")
         brief_files = generate(ideas, stage / "briefs-editoriales")
+        scaffold_manifest = None
+        if scaffold_ideas is not None:
+            scaffold_manifest = generate_scaffolds(Path(scaffold_ideas), stage / "borradores-productos")
         repetition_matches = find_repetitions(products)
         (stage / "INFORME_REPETICION_CONTENIDO.md").write_text(
             render_report(repetition_matches, len(products)), encoding="utf-8"
@@ -118,6 +122,8 @@ def run_pipeline(catalog, ideas, plan_input, output):
             "documents_requiring_attention": sum(bool(row["document_issues"]) for row in catalog_rows),
             "production_ideas_planned": len(plan_rows),
             "editorial_briefs_created": len(brief_files),
+            "product_scaffolds_created": scaffold_manifest["products_created"] if scaffold_manifest else 0,
+            "product_scaffold_status": scaffold_manifest["status"] if scaffold_manifest else "no_solicitado",
             "inventories_created": manifests,
             "packages_created": packages,
             "content_repetition_candidates": len(repetition_matches),
@@ -144,13 +150,16 @@ def main():
     parser.add_argument("--catalogo", default=str(DEFAULT_CATALOG))
     parser.add_argument("--ideas", default=str(DEFAULT_IDEAS))
     parser.add_argument("--plan", default=str(DEFAULT_PLAN))
+    parser.add_argument("--ideas-productos", default=str(DEFAULT_CATALOG / "IDEAS_PRODUCTOS_BORRADOR.csv"),
+                        help="CSV opcional de ideas para generar estructuras de productos")
     parser.add_argument("--salida", required=True, help="Carpeta nueva para todos los informes")
     args = parser.parse_args()
-    summary = run_pipeline(args.catalogo, args.ideas, args.plan, args.salida)
+    summary = run_pipeline(args.catalogo, args.ideas, args.plan, args.salida, args.ideas_productos)
     print("Preparación completada: "
           f"{summary['products_audited']} productos auditados, "
           f"{summary['production_ideas_planned']} ideas ordenadas y "
-          f"{summary['editorial_briefs_created']} briefs creados. "
+          f"{summary['editorial_briefs_created']} briefs y "
+          f"{summary['product_scaffolds_created']} estructuras de producto creadas. "
           "Nada se ha publicado ni enviado.")
 
 

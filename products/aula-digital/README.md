@@ -256,3 +256,8 @@ Cada ejecución del pipeline genera también `PANEL_CARTERA.json`, un resumen co
 ### Control de calidad del lote
 
 El pipeline genera `CONTROL_CALIDAD.json` para separar las comprobaciones técnicas de la aprobación humana. Resume documentación incompleta, posibles repeticiones editoriales, paquetes ZIP no verificados y nuevos esqueletos aún sin revisión. Un resultado sin bloqueos técnicos no significa que el producto esté aprobado ni listo para vender: la revisión humana sigue siendo obligatoria y las autorizaciones de publicación, gasto y acciones externas permanecen en `false`.
+
+
+### Auditoría automática de borradores
+
+`scripts/regi_draft_content_audit.py` revisa los esqueletos generados para detectar documentos ausentes, archivos vacíos o ilegibles, marcadores de contenido pendiente y textos demasiado cortos. Produce un informe JSON por producto y se ejecuta dentro del pipeline como `AUDITORIA_BORRADORES.json`. Esta comprobación mide completitud estructural, no exactitud, originalidad, utilidad ni demanda; incluso un borrador sin incidencias requiere revisión humana y no queda autorizado para publicación.

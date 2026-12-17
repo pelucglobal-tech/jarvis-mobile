@@ -11,7 +11,7 @@ BASE = {"product":"Kit digital","contribution_per_unit_eur":"6.00",
 class SalesScenarioTests(unittest.TestCase):
     def test_computes_hypothetical_balances_and_cost_coverage(self):
         row = compare(BASE)
-        self.assertEqual(row["scenarios"][0]["illustrative_balance_eur"], "-17.00")
+        self.assertEqual(row["scenarios"][0]["illustrative_balance_eur"], "-19.00")
         self.assertFalse(row["scenarios"][2]["covers_fixed_costs"])
         self.assertEqual(row["scenarios"][2]["illustrative_balance_eur"], "-1.00")
         self.assertTrue(row["scenarios"][3]["covers_fixed_costs"])

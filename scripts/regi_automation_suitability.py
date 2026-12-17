@@ -55,17 +55,27 @@ def assess_file(source, destination):
         if missing:
             raise ValueError("Faltan columnas: " + ", ".join(sorted(missing)))
         results = [assess(row) for row in reader]
-    with Path(destination).open("w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=OUTPUT_FIELDS)
-        writer.writeheader()
-        writer.writerows(results)
+
+    output = Path(destination)
+    try:
+        handle = output.open("x", newline="", encoding="utf-8")
+    except FileExistsError as exc:
+        raise ValueError("El informe ya existe; no se sobrescribirá") from exc
+    try:
+        with handle:
+            writer = csv.DictWriter(handle, fieldnames=OUTPUT_FIELDS)
+            writer.writeheader()
+            writer.writerows(results)
+    except Exception:
+        output.unlink(missing_ok=True)
+        raise
     return results
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("entrada", help="CSV con la matriz de tareas")
-    parser.add_argument("salida", help="Ruta del informe CSV a generar")
+    parser.add_argument("salida", help="Ruta nueva para el informe CSV")
     args = parser.parse_args()
     results = assess_file(args.entrada, args.salida)
     print(f"Informe generado: {len(results)} tareas evaluadas. No se ha autorizado ni ejecutado ninguna tarea.")

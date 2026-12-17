@@ -37,6 +37,11 @@ class AulaBatchPipelineTests(unittest.TestCase):
             output = root / "out"
             summary = run_pipeline(catalog, ideas, plan, output)
             self.assertTrue((output / "catalogo.csv").is_file())
+            review = (output / "REVISION_PROPIETARIO.md").read_text(encoding="utf-8")
+            self.assertIn("PENDIENTE", review)
+            self.assertIn("- [ ]", review)
+            self.assertIn("Publicación autorizada: NO", review)
+            self.assertNotIn("- [x]", review)
             self.assertTrue((output / "plan-produccion.csv").is_file())
             self.assertTrue((output / "briefs-editoriales/dia-001.md").is_file())
             self.assertTrue((output / "inventarios/kit-demo/MANIFEST.json").is_file())

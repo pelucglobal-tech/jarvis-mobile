@@ -19,6 +19,12 @@ class ProductScaffoldGeneratorTests(unittest.TestCase):
             result=generate_scaffolds(csvp,out)
             for name in ["README.md","FICHA_PRODUCTO.md","GUIA_BORRADOR.md","MUESTRA_BORRADOR.md","REVISION_CALIDAD.md"]:
                 self.assertTrue((out/"guia-inicial"/name).is_file())
+            guide=(out/"guia-inicial"/"GUIA_BORRADOR.md").read_text(encoding="utf-8")
+            sample=(out/"guia-inicial"/"MUESTRA_BORRADOR.md").read_text(encoding="utf-8")
+            self.assertIn("Módulo 1. Diagnóstico inicial", guide)
+            self.assertIn("Módulo 5. Mantener el resultado", guide)
+            self.assertIn("Hoja rápida", sample)
+            self.assertIn("fuentes fiables", guide)
             self.assertFalse(result["publication_authorized"])
             self.assertFalse(result["spending_authorized"])
             self.assertTrue(result["owner_approval_required"])

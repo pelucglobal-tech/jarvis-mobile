@@ -41,6 +41,19 @@
   });
   return Object.freeze({categories:Object.freeze(categories),identical:categories.every(item=>item.status==="identical"),writesPerformed:0});
  }
+ function freezeJsonClone(value){
+  let cloned;
+  try { cloned=JSON.parse(JSON.stringify(value)); }
+  catch { throw new Error("restore_snapshot_not_serializable"); }
+  function freezeDeep(item){
+   if(item&&typeof item==="object"){
+    Object.values(item).forEach(freezeDeep);
+    Object.freeze(item);
+   }
+   return item;
+  }
+  return freezeDeep(cloned);
+ }
  function prepareRestorePlan(localSnapshot,cloudSnapshot,selectedCategories,snapshotBuilder){
   requireBuilder(snapshotBuilder);
   if(!Array.isArray(selectedCategories)||selectedCategories.length===0) throw new Error("explicit_category_selection_required");
@@ -61,7 +74,19 @@
   const restoreSnapshot={schemaVersion:1,categories:restoreCategories};
   snapshotBuilder.validateSnapshot(backupSnapshot);
   snapshotBuilder.validateSnapshot(restoreSnapshot);
-  return Object.freeze({backupSnapshot,restoreSnapshot,categories:Object.freeze([...selectedCategories]),writesPerformed:0,applied:false});
+  // Detach the plan from both input snapshots and deeply freeze every nested
+  // object so validated recovery data cannot be altered before owner review.
+  const safeBackup=freezeJsonClone(backupSnapshot);
+  const safeRestore=freezeJsonClone(restoreSnapshot);
+  snapshotBuilder.validateSnapshot(safeBackup);
+  snapshotBuilder.validateSnapshot(safeRestore);
+  return Object.freeze({
+   backupSnapshot:safeBackup,
+   restoreSnapshot:safeRestore,
+   categories:Object.freeze([...selectedCategories]),
+   writesPerformed:0,
+   applied:false
+  });
  }
  return Object.freeze({preparePreview,compareSnapshots,prepareRestorePlan});
 });

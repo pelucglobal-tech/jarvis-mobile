@@ -50,6 +50,21 @@ class AutomationSuitabilityTests(unittest.TestCase):
             self.assertTrue(target.exists())
             self.assertIn("candidata_pendiente_aprobacion_propietario", target.read_text(encoding="utf-8"))
 
+    def test_existing_report_is_preserved_and_never_overwritten(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "input.csv"
+            target = Path(directory) / "report.csv"
+            source.write_text(
+                "proceso,repeticion_1a5,reglas_claras_1a5,entrada_digital_1a5,"
+                "juicio_humano_1a5,dato_sensible_1a5,impacto_externo_1a5\n"
+                "Resumen,5,5,5,1,1,1\n",
+                encoding="utf-8",
+            )
+            target.write_text("datos anteriores", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "no se sobrescribirá"):
+                assess_file(source, target)
+            self.assertEqual(target.read_text(encoding="utf-8"), "datos anteriores")
+
 
 if __name__ == "__main__":
     unittest.main()

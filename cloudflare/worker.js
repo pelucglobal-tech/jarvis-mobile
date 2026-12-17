@@ -148,6 +148,36 @@ function containsSensitiveField(value, depth = 0) {
   );
 }
 
+async function readJsonBodyLimited(request, maxBytes) {
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (declaredLength > maxBytes) return { error: "too_large" };
+  if (!request.body) return { error: "invalid_json" };
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let total = 0;
+  let raw = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try { await reader.cancel("body_too_large"); } catch {}
+        return { error: "too_large" };
+      }
+      raw += decoder.decode(value, { stream: true });
+    }
+    raw += decoder.decode();
+    try { return { value: JSON.parse(raw) }; }
+    catch { return { error: "invalid_json" }; }
+  } catch {
+    try { await reader.cancel("body_read_failed"); } catch {}
+    return { error: "invalid_json" };
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
+}
+
 async function handleSync(request, env, origin) {
   if (request.method !== "GET" && request.method !== "PUT") {
     return json({ ok: false, error: "method_not_allowed" }, 405, origin);
@@ -390,6 +420,75 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
   }, 201, origin);
 }
 
+async function handleJobControl(request, env, origin, jobId) {
+  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+  if (!await authorized(request, env)) {
+    return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
+  }
+  if (!env.REGI_DB || typeof env.REGI_DB.prepare !== "function") {
+    return json({ ok: false, error: "job_storage_not_configured" }, 503, origin);
+  }
+  const parsed = await readJsonBodyLimited(request, 4096);
+  if (parsed.error === "too_large") {
+    return json({ ok: false, error: "job_payload_too_large" }, 413, origin);
+  }
+  if (parsed.error) return json({ ok: false, error: "invalid_json" }, 400, origin);
+  const body = parsed.value;
+  if (!body || Array.isArray(body) || typeof body !== "object"
+      || Object.keys(body).some(key => !["action", "expectedRevision"].includes(key))
+      || !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 1
+      || !["pause", "resume", "cancel", "retry"].includes(body.action)) {
+    return json({ ok: false, error: "invalid_job_control" }, 400, origin);
+  }
+  const current = await env.REGI_DB.prepare(
+    "SELECT job_id, scope, status, approval, revision FROM regi_jobs WHERE job_id = ?"
+  ).bind(jobId).first();
+  if (!current) return json({ ok: false, error: "job_not_found" }, 404, origin);
+  if (current.revision !== body.expectedRevision) {
+    return json({ ok: false, error: "job_revision_conflict" }, 409, origin);
+  }
+  const transitions = {
+    pause: { from: ["queued"], to: "paused" },
+    resume: { from: ["paused"], to: "queued" },
+    cancel: { from: ["queued", "paused", "blocked", "failed"], to: "cancelled" },
+    retry: { from: ["failed"], to: "queued" },
+  };
+  const transition = transitions[body.action];
+  if (!transition.from.includes(current.status)) {
+    return json({ ok: false, error: "job_transition_not_allowed" }, 409, origin);
+  }
+  if ((body.action === "resume" || body.action === "retry")
+      && current.scope === "external" && current.approval !== "approved") {
+    return json({ ok: false, error: "owner_approval_required" }, 403, origin);
+  }
+  const nextRevision = current.revision + 1;
+  if (!Number.isSafeInteger(nextRevision)) {
+    return json({ ok: false, error: "job_revision_exhausted" }, 409, origin);
+  }
+  const timestamp = new Date().toISOString();
+  const eventId = crypto.randomUUID();
+  const details = JSON.stringify({
+    action: body.action, previousStatus: current.status, newStatus: transition.to,
+    revision: nextRevision, executionStarted: false,
+  });
+  const results = await env.REGI_DB.batch([
+    env.REGI_DB.prepare(
+      "UPDATE regi_jobs SET status = ?, revision = revision + 1, updated_at = ? WHERE job_id = ? AND revision = ? AND status = ?"
+    ).bind(transition.to, timestamp, jobId, body.expectedRevision, current.status),
+    env.REGI_DB.prepare(
+      "INSERT INTO regi_job_events(event_id, job_id, event_type, details_json, created_at) SELECT ?, job_id, ?, ?, ? FROM regi_jobs WHERE job_id = ? AND revision = ?"
+    ).bind(eventId, "owner_" + body.action, details, timestamp, jobId, nextRevision)
+  ]);
+  if (!results?.[0]?.success || results[0].meta?.changes !== 1
+      || !results?.[1]?.success || results[1].meta?.changes !== 1) {
+    return json({ ok: false, error: "job_revision_conflict" }, 409, origin);
+  }
+  return json({
+    ok: true, jobId, status: transition.to, revision: nextRevision,
+    note: "Control registrado. Esta operación no inicia la ejecución de la tarea."
+  }, 200, origin);
+}
+
 async function readProviderError(response) {
   try {
     const data = await response.json();
@@ -503,6 +602,12 @@ export default {
 
     if (url.pathname === "/api/jobs") {
       try { return await handleJobs(request, env, origin); }
+      catch { return json({ ok: false, error: "job_storage_unavailable" }, 503, origin); }
+    }
+
+    const jobControlMatch = url.pathname.match(/^\/api\/jobs\/([a-f0-9-]{36})\/control$/i);
+    if (jobControlMatch) {
+      try { return await handleJobControl(request, env, origin, jobControlMatch[1]); }
       catch { return json({ ok: false, error: "job_storage_unavailable" }, 503, origin); }
     }
 

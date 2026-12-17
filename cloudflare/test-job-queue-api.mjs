@@ -46,6 +46,15 @@ function jobsDb() {
             jobs.set(job_id, { job_id, title, scope, status: "queued", approval, payload_json, revision: 1, created_at, updated_at });
             return { success: true, meta: { changes: 1 } };
           }
+          if (sql.startsWith("UPDATE regi_jobs SET status")) {
+            const [status, updated_at, job_id, expected_revision, previous_status] = values;
+            const row = jobs.get(job_id);
+            if (!row || row.revision !== expected_revision || row.status !== previous_status) {
+              return { success: true, meta: { changes: 0 } };
+            }
+            jobs.set(job_id, { ...row, status, updated_at, revision: row.revision + 1 });
+            return { success: true, meta: { changes: 1 } };
+          }
           if (sql.startsWith("UPDATE regi_jobs SET approval")) {
             const [approval, status, updated_at, job_id, expected_revision] = values;
             const row = jobs.get(job_id);
@@ -57,10 +66,16 @@ function jobsDb() {
             return { success: true, meta: { changes: 1 } };
           }
           if (sql.includes(" SELECT ?, job_id, ?,") && sql.includes("FROM regi_jobs")) {
-            const [event_id, event_type, created_at, job_id, revision] = values;
+            let event_id, event_type, details_json, created_at, job_id, revision;
+            if (values.length === 6) {
+              [event_id, event_type, details_json, created_at, job_id, revision] = values;
+            } else {
+              [event_id, event_type, created_at, job_id, revision] = values;
+              details_json = "{}";
+            }
             const row = jobs.get(job_id);
             if (row && row.revision === revision) {
-              events.push({ event_id, job_id, event_type, details_json: "{}", created_at });
+              events.push({ event_id, job_id, event_type, details_json, created_at });
               return { success: true, meta: { changes: 1 } };
             }
             return { success: true, meta: { changes: 0 } };
@@ -192,6 +207,88 @@ test("job detail returns payload and append-only event history", async () => {
   assert.equal(body.job.events[0].event_type, "created");
 });
 
+test("job control requires owner authentication and POST", async () => {
+  const store = jobsDb();
+  const created = await worker.fetch(req("/api/jobs", "POST", task()), env(store));
+  const id = (await created.json()).job.id;
+  const unauthenticated = await worker.fetch(req("/api/jobs/" + id + "/control", "POST", {
+    action: "pause", expectedRevision: 1
+  }, false), env(store));
+  assert.equal(unauthenticated.status, 401);
+  const wrongMethod = await worker.fetch(req("/api/jobs/" + id + "/control", "GET"), env(store));
+  assert.equal(wrongMethod.status, 405);
+  assert.equal(store.jobs.get(id).status, "queued");
+});
+
+test("owner can pause and resume an internal job with revisioned audit events", async () => {
+  const store = jobsDb();
+  const created = await worker.fetch(req("/api/jobs", "POST", task()), env(store));
+  const id = (await created.json()).job.id;
+  const paused = await worker.fetch(req("/api/jobs/" + id + "/control", "POST", {
+    action: "pause", expectedRevision: 1
+  }), env(store));
+  const pausedBody = await paused.json();
+  assert.equal(paused.status, 200);
+  assert.equal(pausedBody.status, "paused");
+  assert.equal(pausedBody.revision, 2);
+  assert.equal(store.events.at(-1).event_type, "owner_pause");
+  assert.equal(JSON.parse(store.events.at(-1).details_json).executionStarted, false);
+
+  const resumed = await worker.fetch(req("/api/jobs/" + id + "/control", "POST", {
+    action: "resume", expectedRevision: 2
+  }), env(store));
+  assert.equal(resumed.status, 200);
+  assert.equal((await resumed.json()).status, "queued");
+  assert.equal(store.jobs.get(id).revision, 3);
+});
+
+test("owner can cancel a queued job but cannot mark it running or completed", async () => {
+  const store = jobsDb();
+  const created = await worker.fetch(req("/api/jobs", "POST", task()), env(store));
+  const id = (await created.json()).job.id;
+  const forbidden = await worker.fetch(req("/api/jobs/" + id + "/control", "POST", {
+    action: "complete", expectedRevision: 1
+  }), env(store));
+  assert.equal(forbidden.status, 400);
+  const cancelled = await worker.fetch(req("/api/jobs/" + id + "/control", "POST", {
+    action: "cancel", expectedRevision: 1
+  }), env(store));
+  assert.equal(cancelled.status, 200);
+  assert.equal((await cancelled.json()).status, "cancelled");
+  assert.equal(store.jobs.get(id).status, "cancelled");
+});
+
+test("external job cannot be resumed until owner approval is recorded", async () => {
+  const store = jobsDb();
+  const created = await worker.fetch(req("/api/jobs", "POST", task("external")), env(store));
+  const id = (await created.json()).job.id;
+  await worker.fetch(req("/api/jobs/" + id + "/control", "POST", {
+    action: "pause", expectedRevision: 1
+  }), env(store));
+  const resume = await worker.fetch(req("/api/jobs/" + id + "/control", "POST", {
+    action: "resume", expectedRevision: 2
+  }), env(store));
+  assert.equal(resume.status, 403);
+  assert.equal((await resume.json()).error, "owner_approval_required");
+  assert.equal(store.jobs.get(id).status, "paused");
+});
+
+test("job control rejects stale revisions and malformed actions", async () => {
+  const store = jobsDb();
+  const created = await worker.fetch(req("/api/jobs", "POST", task()), env(store));
+  const id = (await created.json()).job.id;
+  const stale = await worker.fetch(req("/api/jobs/" + id + "/control", "POST", {
+    action: "pause", expectedRevision: 99
+  }), env(store));
+  assert.equal(stale.status, 409);
+  assert.equal((await stale.json()).error, "job_revision_conflict");
+  const invalid = await worker.fetch(req("/api/jobs/" + id + "/control", "POST", {
+    action: "execute", expectedRevision: 1
+  }), env(store));
+  assert.equal(invalid.status, 400);
+  assert.equal(store.jobs.get(id).status, "queued");
+});
+
 test("unknown job returns 404", async () => {
   const store = jobsDb();
   const res = await worker.fetch(req("/api/jobs/00000000-0000-4000-8000-000000000000"), env(store));
@@ -209,4 +306,47 @@ test("oversized job body is rejected without Content-Length", async () => {
   assert.equal(res.status, 413);
   assert.equal((await res.json()).error, "job_payload_too_large");
   assert.equal(store.jobs.size, 0);
+});
+
+
+test("chunked oversized job-control body is cancelled before D1 state changes and releases its stream lock", async () => {
+  const store = jobsDb();
+  const created = await worker.fetch(req("/api/jobs", "POST", task()), env(store));
+  const id = (await created.json()).job.id;
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new TextEncoder().encode("x".repeat(5 * 1024))); },
+    cancel() { cancelled = true; }
+  });
+  const request = new Request(base + "/api/jobs/" + id + "/control", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const response = await worker.fetch(request, env(store));
+  assert.equal(response.status, 413);
+  assert.equal((await response.json()).error, "job_payload_too_large");
+  assert.equal(store.jobs.get(id).status, "queued");
+  assert.equal(cancelled, true);
+  assert.doesNotThrow(() => request.body.getReader().releaseLock());
+});
+
+test("job-control body rejects invalid UTF-8 before any state change", async () => {
+  const store = jobsDb();
+  const created = await worker.fetch(req("/api/jobs", "POST", task()), env(store));
+  const id = (await created.json()).job.id;
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array([0xc3, 0x28])); controller.close(); }
+  });
+  const request = new Request(base + "/api/jobs/" + id + "/control", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const response = await worker.fetch(request, env(store));
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, "invalid_json");
+  assert.equal(store.jobs.get(id).status, "queued");
 });

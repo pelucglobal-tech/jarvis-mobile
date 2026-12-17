@@ -128,3 +128,8 @@ python scripts/regi_manifest_diff.py ./version-anterior/MANIFEST.json ./version-
 ```
 
 El archivo de informe debe ser nuevo; no se sobrescribe. El resultado es una comparación técnica para revisión humana, no una aprobación de distribución.
+
+
+## Expediente automático de revisión del propietario
+
+Cada ejecución integral genera REVISION_PROPIETARIO.md. Reúne comprobaciones editoriales, derechos, privacidad, accesibilidad, validación, condiciones comerciales y revisión del paquete, además del estado documental por producto. Todas las casillas quedan sin marcar y la decisión final aparece como pendiente. El documento organiza la revisión; no concede permisos ni sustituye la autorización expresa del propietario.

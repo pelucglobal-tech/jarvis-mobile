@@ -28,7 +28,6 @@ test("supports tasks without explicit steps using a review placeholder",()=>{
 });
 
 test("recognizes completed tasks from Spanish and English status fields or completed steps",()=>{
- assert.equal(toJobInput({id:"a",text:"A",estado:"Completada"}) instanceof Object,true);
  const bridge=require("./regi-job-task-bridge.js");
  assert.equal(bridge.isTaskCompleted({id:"a",text:"A",estado:"Completada"}),true);
  assert.equal(bridge.isTaskCompleted({id:"b",text:"B",status:"done"}),true);

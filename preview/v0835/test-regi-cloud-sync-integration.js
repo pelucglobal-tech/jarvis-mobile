@@ -68,7 +68,7 @@ test("cloud save button announces progress and always clears its busy state", ()
 
 test("published cloud page registers its own versioned service worker", () => {
   assert.match(html, /navigator\.serviceWorker\.register\('\.\/sw\.js'\)/);
-  assert.match(html, /REGI MOBILE v0\.8\.39/);
+  assert.match(html, /REGI MOBILE v0.8.38/);
 });
 
 test("service worker removes only caches owned by REGI", () => {

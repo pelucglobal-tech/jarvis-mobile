@@ -14,6 +14,7 @@ class DraftContentAuditTests(unittest.TestCase):
             "# Muestra\\n\\n" + " ".join(["ejemplo útil"] * 40), encoding="utf-8")
         (folder / "FICHA_PRODUCTO.md").write_text("# Ficha\\n\\nPúblico y objetivo.", encoding="utf-8")
         (folder / "REVISION_CALIDAD.md").write_text("# Revisión\\n\\n- [ ] Verificar.", encoding="utf-8")
+        (folder / "PLAN_VALIDACION.md").write_text("# Validación\\n\\nRevisar el borrador.", encoding="utf-8")
         return folder
 
     def test_complete_draft_is_not_mistaken_for_editorially_approved(self):

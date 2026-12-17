@@ -142,7 +142,7 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
         normalized.append((task_id, operation))
 
     OUT.mkdir(parents=True, exist_ok=True)
-    identity = run_id or os.environ.get("GITHUB_RUN_ID", "local")
+    identity = run_id or os.environ.get("GITHUB_RUN_ID") or ("local-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ"))
     if not isinstance(identity, str) or not identity or len(identity) > 100:
         raise ValueError("execution_run_id_invalid")
     journal_path.parent.mkdir(parents=True, exist_ok=True)

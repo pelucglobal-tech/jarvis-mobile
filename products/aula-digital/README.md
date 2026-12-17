@@ -205,3 +205,16 @@ python scripts/regi_sales_scenario.py products/aula-digital/ESCENARIOS_VOLUMEN_E
 ```
 
 El informe marca siempre `sales_forecast=false`, `demand_validated=false`, `publication_authorized=false` y `spending_authorized=false`.
+
+
+## Panel consolidado de cartera
+
+`scripts/regi_portfolio_dashboard.py` combina el CSV de auditoría documental y el plan de producción, con informes económicos y de sensibilidad de volumen opcionales. Resume productos pendientes de revisión, prioridades de ideas y alertas de escenarios sin contribución positiva o que no cubren costes fijos en ninguno de los volúmenes hipotéticos. No vincula por aproximación nombres de productos: muestra los identificadores que aparecen en los informes de entrada. No calcula demanda, no pronostica ventas, no decide prioridades nuevas y no autoriza acciones.
+
+Ejemplo (usando informes ya generados):
+
+```bash
+python scripts/regi_portfolio_dashboard.py ./salida/catalogo.csv ./salida/plan-produccion.csv ./salida/panel-cartera.json --economics ./informe-economico.json --volume ./escenarios-volumen.json
+```
+
+La salida se crea una sola vez y rechaza sobrescribir. Sus indicadores de autorización siempre quedan en falso; es un expediente de revisión para el propietario.

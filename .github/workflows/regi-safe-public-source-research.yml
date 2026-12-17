@@ -71,6 +71,19 @@ jobs:
           python -m unittest discover -s scripts -p 'test_regi_department_dispatcher.py'
           python -m unittest discover -s scripts -p 'test_regi_registry_evidence_audit.py'
           python -m unittest discover -s scripts -p 'test_regi_project_status_digest.py'
+      - name: Restore previous execution journal on workflow rerun
+        id: restore_journal
+        if: github.event_name != 'pull_request' && github.run_attempt > 1
+        continue-on-error: true
+        uses: actions/download-artifact@v4
+        with:
+          name: regi-background-work-${{ github.run_id }}
+          path: output
+      - name: Stop if a rerun has no prior journal
+        if: github.event_name != 'pull_request' && github.run_attempt > 1 && steps.restore_journal.outcome != 'success'
+        run: |
+          echo "Prior execution journal is unavailable; refusing to repeat internal tasks."
+          exit 1
       - name: Collect allowlisted public sources
         if: github.event_name != 'pull_request'
         run: python scripts/regi_safe_source_research.py
@@ -84,6 +97,7 @@ jobs:
         if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
+          overwrite: true
           name: regi-background-work-${{ github.run_id }}
           path: |
             output/safe-source-research.md

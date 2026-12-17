@@ -192,3 +192,16 @@ python scripts/regi_product_economics.py products/aula-digital/ESCENARIOS_ECONOM
 ```
 
 El informe marca siempre `sales_forecast=false`, `publication_authorized=false` y `spending_authorized=false`. Si la contribución estimada por unidad es cero o negativa, no calcula un punto de equilibrio.
+
+
+## Comparador de escenarios de volumen
+
+`scripts/regi_sales_scenario.py` compara volúmenes hipotéticos introducidos manualmente (por ejemplo 0, 1, 5, 10 o 25 unidades) con una contribución estimada por unidad y costes fijos mensuales. Muestra el saldo ilustrativo y si ese escenario cubriría los costes fijos. No registra ventas, no valida demanda, no pronostica ingresos y no recomienda volúmenes. La contribución por unidad debe proceder de un escenario revisado con comisiones y costes reales; los valores del CSV de ejemplo son ficticios.
+
+Ejemplo:
+
+```bash
+python scripts/regi_sales_scenario.py products/aula-digital/ESCENARIOS_VOLUMEN_EJEMPLO.csv ./escenarios-volumen.json
+```
+
+El informe marca siempre `sales_forecast=false`, `demand_validated=false`, `publication_authorized=false` y `spending_authorized=false`.

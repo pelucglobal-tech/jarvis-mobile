@@ -24,7 +24,17 @@
    return data;
   }
   return Object.freeze({
-   list(){return request("","GET");},
+   list(options){
+    options=options||{};
+    const params=new URLSearchParams();
+    if(options.limit!==undefined)params.set("limit",String(options.limit));
+    if(options.beforeUpdatedAt!==undefined&&options.beforeJobId!==undefined){
+     params.set("beforeUpdatedAt",String(options.beforeUpdatedAt));
+     params.set("beforeJobId",String(options.beforeJobId));
+    }
+    const query=params.toString();
+    return request(query?"?"+query:"","GET");
+   },
    detail(id){if(!/^[a-f0-9-]{36}$/i.test(String(id)))throw new Error("invalid_job_id");return request("/"+encodeURIComponent(id),"GET");},
    create(job){
     if(!job||typeof job!=="object"||job.scope!=="internal"||!Array.isArray(job.steps)||!job.steps.length)throw new Error("invalid_internal_job");

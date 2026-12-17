@@ -327,10 +327,32 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
   }
 
   if (request.method === "GET") {
-    const rows = await env.REGI_DB.prepare(
-      "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at FROM regi_jobs ORDER BY updated_at DESC LIMIT 100"
-    ).all();
-    return json({ ok: true, jobs: rows.results || [] }, 200, origin);
+    const url = new URL(request.url);
+    const rawLimit = url.searchParams.get("limit");
+    const limit = rawLimit === null ? 50 : Number(rawLimit);
+    const beforeUpdatedAt = url.searchParams.get("beforeUpdatedAt");
+    const beforeJobId = url.searchParams.get("beforeJobId");
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100 ||
+        ((beforeUpdatedAt === null) !== (beforeJobId === null)) ||
+        (beforeUpdatedAt !== null && (beforeUpdatedAt.length > 40 ||
+          !Number.isFinite(Date.parse(beforeUpdatedAt)) ||
+          !/^[a-f0-9-]{36}$/i.test(beforeJobId)))) {
+      return json({ ok: false, error: "invalid_job_list_cursor" }, 400, origin);
+    }
+    const query = beforeUpdatedAt === null
+      ? "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at FROM regi_jobs ORDER BY updated_at DESC, job_id DESC LIMIT ?"
+      : "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at FROM regi_jobs WHERE updated_at < ? OR (updated_at = ? AND job_id < ?) ORDER BY updated_at DESC, job_id DESC LIMIT ?";
+    const statement = env.REGI_DB.prepare(query);
+    const rows = (beforeUpdatedAt === null
+      ? await statement.bind(limit + 1).all()
+      : await statement.bind(beforeUpdatedAt, beforeUpdatedAt, beforeJobId, limit + 1).all()).results || [];
+    const hasMore = rows.length > limit;
+    const jobs = rows.slice(0, limit);
+    const last = jobs[jobs.length - 1];
+    const nextCursor = hasMore && last
+      ? { beforeUpdatedAt: last.updated_at, beforeJobId: last.job_id }
+      : null;
+    return json({ ok: true, jobs, hasMore, nextCursor }, 200, origin);
   }
   if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
 

@@ -15,6 +15,14 @@ test("lists cloud jobs with a temporary owner session and no persistent token ha
  assert.equal(seen.init.credentials,"omit");
  assert.equal(seen.init.method,"GET");
 });
+test("supports bounded cloud queue pagination cursors",async()=>{
+ let seenUrl;
+ const client=createClient({getToken:async()=>token,fetch:async(url)=>{seenUrl=url;return response({ok:true,jobs:[],hasMore:true,nextCursor:{beforeUpdatedAt:"2026-12-17T10:00:00.000Z",beforeJobId:"00000000-0000-4000-8000-000000000001"}});}});
+ const result=await client.list({limit:25,beforeUpdatedAt:"2026-12-17T10:00:00.000Z",beforeJobId:"00000000-0000-4000-8000-000000000001"});
+ assert.match(seenUrl,/limit=25/);assert.match(seenUrl,/beforeUpdatedAt=/);assert.match(seenUrl,/beforeJobId=/);
+ assert.equal(result.hasMore,true);
+});
+
 test("creates only internal jobs with normalized step fields",async()=>{
  let payload;
  const client=createClient({getToken:async()=>token,fetch:async(url,init)=>{payload=JSON.parse(init.body);return response({ok:true,job:{id:"00000000-0000-4000-8000-000000000001"}} ,201);}});

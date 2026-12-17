@@ -29,8 +29,18 @@ function jobsDb() {
           return null;
         },
         async all() {
-          if (sql.includes("FROM regi_jobs ORDER BY")) {
-            return { results: [...jobs.values()].map(({ payload_json, ...row }) => row) };
+          if (sql.includes("FROM regi_jobs")) {
+            let rows=[...jobs.values()];
+            if(sql.includes("WHERE updated_at < ? OR")){
+              const [before1,before2,beforeId,limit]=values;
+              rows=rows.filter(row=>row.updated_at<before1||(row.updated_at===before2&&row.job_id<beforeId));
+              rows.sort((a,b)=>b.updated_at.localeCompare(a.updated_at)||b.job_id.localeCompare(a.job_id));
+              rows=rows.slice(0,limit);
+            }else if(sql.includes("ORDER BY updated_at DESC")){
+              rows.sort((a,b)=>b.updated_at.localeCompare(a.updated_at)||b.job_id.localeCompare(a.job_id));
+              rows=rows.slice(0,values[0]);
+            }
+            return { results: rows.map(({ payload_json, ...row }) => row) };
           }
           if (sql.includes("FROM regi_job_events")) {
             return { results: events.filter(e => e.job_id === values[0]).map(e => ({
@@ -141,6 +151,32 @@ test("owner can create and list an internal queued job", async () => {
   const listed = await worker.fetch(req("/api/jobs"), env(store));
   assert.equal(listed.status, 200);
   assert.equal((await listed.json()).jobs.length, 1);
+});
+
+test("cloud queue list returns stable bounded pages without skipping equal timestamps",async()=>{
+ const store=jobsDb();
+ for(const sourceTaskId of ["page-a","page-b","page-c"]){
+  const response=await worker.fetch(req("/api/jobs","POST",{...task(),metadata:{sourceTaskId}}),env(store));
+  assert.equal(response.status,201);
+ }
+ const first=await worker.fetch(req("/api/jobs?limit=2"),env(store));
+ const firstBody=await first.json();
+ assert.equal(first.status,200);assert.equal(firstBody.jobs.length,2);assert.equal(firstBody.hasMore,true);
+ assert.ok(firstBody.nextCursor.beforeUpdatedAt);assert.ok(firstBody.nextCursor.beforeJobId);
+ const cursor=new URLSearchParams(firstBody.nextCursor);
+ const second=await worker.fetch(req("/api/jobs?limit=2&beforeUpdatedAt="+encodeURIComponent(firstBody.nextCursor.beforeUpdatedAt)+"&beforeJobId="+encodeURIComponent(firstBody.nextCursor.beforeJobId)),env(store));
+ const secondBody=await second.json();
+ assert.equal(second.status,200);assert.equal(secondBody.jobs.length,1);assert.equal(secondBody.hasMore,false);
+ assert.equal(new Set([...firstBody.jobs,...secondBody.jobs].map(job=>job.job_id)).size,3);
+});
+
+test("cloud queue list rejects malformed and excessive pagination parameters",async()=>{
+ const store=jobsDb();
+ for(const query of ["/api/jobs?limit=0","/api/jobs?limit=101","/api/jobs?beforeJobId=00000000-0000-4000-8000-000000000001","/api/jobs?limit=nope"]){
+  const response=await worker.fetch(req(query),env(store));
+  assert.equal(response.status,400);
+  assert.equal((await response.json()).error,"invalid_job_list_cursor");
+ }
 });
 
 test("external job remains queued pending owner approval", async () => {

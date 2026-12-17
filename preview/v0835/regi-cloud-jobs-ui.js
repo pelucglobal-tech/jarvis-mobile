@@ -4,6 +4,7 @@
  const SOURCE_KEY="peluc_jarvis_tasks_v03",API="https://regi-api.pelucglobal.workers.dev/api/jobs";
  const byId=id=>root.document.getElementById(id);
  const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+ let cloudJobs=[],nextCursor=null;
  const labels={queued:"En cola · no ejecutándose",paused:"Pausado",running:"En ejecución",blocked:"Bloqueado",failed:"Fallido",completed:"Completado",cancelled:"Cancelado"};
  function client(){
   if(!root.REGI_CLOUD_JOBS||typeof root.getRegiAiSession!=="function")throw new Error("La sesión segura de REGI no está disponible. Inicia sesión en Conexiones.");
@@ -27,7 +28,7 @@
   select.innerHTML='<option value="">Selecciona una tarea pendiente</option>'+available.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.text)+'</option>').join("");
   if(available.some(t=>String(t.id)===previous))select.value=previous;
  }
- function render(jobs){
+ function render(jobs,hasMore){
   const host=byId("regiCloudJobsList");if(!host)return;
   if(!jobs.length){host.innerHTML='<p class="small">La cola remota está vacía.</p>';return;}
   host.innerHTML=jobs.map(job=>{
@@ -38,17 +39,32 @@
    if(job.status==="failed")actions+='<button type="button" class="secondary" data-cloud-jobs="retry" data-id="'+id+'" data-revision="'+revision+'">Reintentar</button>';
    if(["queued","paused","blocked","failed"].includes(job.status))actions+='<button type="button" class="secondary" data-cloud-jobs="cancel" data-id="'+id+'" data-revision="'+revision+'">Cancelar</button>';
    return '<article class="item" style="margin-top:8px"><strong>'+esc(job.title)+'</strong><p class="small">'+esc(labels[job.status]||job.status)+' · '+esc(job.scope)+' · revisión '+revision+'</p><button type="button" class="secondary" data-cloud-jobs="detail" data-id="'+id+'">Ver historial y pasos</button><div class="actions">'+actions+'</div><div class="small" id="regiCloudJobDetail_'+id+'"></div></article>';
-  }).join("");
+  }).join("")+(hasMore?'<div class="actions"><button type="button" class="secondary" data-cloud-jobs="more">Cargar más trabajos</button></div>':"");
  }
  async function refresh(){
-  try{const data=await client().list();render(data.jobs||[]);status("Cola actualizada desde la nube · "+(data.jobs||[]).length+" trabajos.");}
-  catch(e){status("No se pudo consultar la cola: "+String(e.message||e).slice(0,180));}
+  try{
+   const data=await client().list({limit:50});
+   cloudJobs=data.jobs||[];nextCursor=data.nextCursor||null;
+   render(cloudJobs,Boolean(data.hasMore));
+   status("Cola actualizada desde la nube · "+cloudJobs.length+" trabajos cargados.");
+  }catch(e){status("No se pudo consultar la cola: "+String(e.message||e).slice(0,180));}
+ }
+ async function loadMore(){
+  if(!nextCursor)return;
+  const cursor=nextCursor;
+  const data=await client().list({limit:50,beforeUpdatedAt:cursor.beforeUpdatedAt,beforeJobId:cursor.beforeJobId});
+  const seen=new Set(cloudJobs.map(job=>job.job_id));
+  cloudJobs=cloudJobs.concat((data.jobs||[]).filter(job=>!seen.has(job.job_id)));
+  nextCursor=data.nextCursor||null;
+  render(cloudJobs,Boolean(data.hasMore));
+  status("Cola ampliada · "+cloudJobs.length+" trabajos cargados.");
  }
  async function handle(event){
   const button=event.target.closest("button[data-cloud-jobs]");if(!button)return;
   const action=button.dataset.cloudJobs;button.disabled=true;
   try{
    if(action==="refresh"){await refresh();return;}
+   if(action==="more"){await loadMore();return;}
    if(action==="create"){
     const id=byId("regiCloudJobsTask")?.value;if(!id)throw new Error("Selecciona una tarea pendiente.");
     const task=tasks().find(t=>String(t.id)===String(id));if(!task)throw new Error("La tarea local ya no existe.");

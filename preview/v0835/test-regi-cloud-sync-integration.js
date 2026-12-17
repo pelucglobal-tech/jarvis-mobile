@@ -72,7 +72,8 @@ test("published cloud page registers its own versioned service worker", () => {
 });
 
 test("service worker removes only caches owned by REGI", () => {
-  assert.match(serviceWorker, /const CACHE_PREFIX = "regi-mobile-"/);
-  assert.match(serviceWorker, /keys\.filter\(key => key\.startsWith\(CACHE_PREFIX\) && key !== CACHE_NAME\)/);
-  assert.doesNotMatch(serviceWorker, /keys\.filter\(key => key !== CACHE_NAME\)/);
+  assert.ok(serviceWorker.includes('const CACHE_PREFIX = "regi-mobile-"'));
+  assert.ok(serviceWorker.includes("key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME"));
+  assert.equal(serviceWorker.includes("key !== CACHE_NAME).map"), false,
+    "cache cleanup must not delete every cache outside REGI's namespace");
 });

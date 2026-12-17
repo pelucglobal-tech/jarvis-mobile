@@ -6,7 +6,7 @@ from pathlib import Path
 
 REQUIRED = ("id", "idea", "impacto", "reutilizacion", "esfuerzo", "riesgo")
 FIELDS = ("id", "idea", "puntuacion", "prioridad", "estado", "motivo")
-LABELS = ((15, "alta"), (9, "media"), (0, "baja"))
+LABELS = ((15, "alta"), (9, "media"), (-11, "baja"))
 
 
 def rate(row):

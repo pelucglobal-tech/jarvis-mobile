@@ -37,6 +37,11 @@ class AulaBatchPipelineTests(unittest.TestCase):
             output = root / "out"
             summary = run_pipeline(catalog, ideas, plan, output)
             self.assertTrue((output / "catalogo.csv").is_file())
+            self.assertTrue((output / "PANEL_CARTERA.json").is_file())
+            portfolio = json.loads((output / "PANEL_CARTERA.json").read_text(encoding="utf-8"))
+            self.assertEqual(portfolio["catalog"]["products_total"], 1)
+            self.assertFalse(portfolio["publication_authorized"])
+            self.assertEqual(summary["portfolio_products_ready_for_review"], 1)
             review = (output / "REVISION_PROPIETARIO.md").read_text(encoding="utf-8")
             self.assertIn("PENDIENTE", review)
             self.assertIn("- [ ]", review)

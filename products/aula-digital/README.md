@@ -156,3 +156,8 @@ Ejemplo:
 ```bash
 python scripts/regi_content_repetition_audit.py products/aula-digital/kit-practico-ia-v1 products/aula-digital/kit-procesos-pequenos-negocios --salida ./informe-repeticion.md
 ```
+
+
+## Cola automática de mejoras
+
+`scripts/regi_product_improvement_queue.py` convierte las auditorías documentales y de repetición en una cola determinista de propuestas priorizadas. Genera `COLA_MEJORAS.json` y `COLA_MEJORAS.md` dentro del pipeline integral. Los documentos incompletos se priorizan como alta; las revisiones editoriales y posibles repeticiones quedan como media. Los IDs son estables para facilitar seguimiento. La cola no modifica productos, no aprueba tareas y no ejecuta acciones: cada propuesta requiere revisión del propietario. El resumen registra propuestas y aprobaciones (siempre cero en esta fase).

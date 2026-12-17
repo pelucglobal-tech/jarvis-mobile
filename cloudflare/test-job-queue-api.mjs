@@ -207,6 +207,19 @@ test("job detail returns payload and append-only event history", async () => {
   assert.equal(body.job.events[0].event_type, "created");
 });
 
+test("job control requires owner authentication and POST", async () => {
+  const store = jobsDb();
+  const created = await worker.fetch(req("/api/jobs", "POST", task()), env(store));
+  const id = (await created.json()).job.id;
+  const unauthenticated = await worker.fetch(req("/api/jobs/" + id + "/control", "POST", {
+    action: "pause", expectedRevision: 1
+  }, false), env(store));
+  assert.equal(unauthenticated.status, 401);
+  const wrongMethod = await worker.fetch(req("/api/jobs/" + id + "/control", "GET"), env(store));
+  assert.equal(wrongMethod.status, 405);
+  assert.equal(store.jobs.get(id).status, "queued");
+});
+
 test("owner can pause and resume an internal job with revisioned audit events", async () => {
   const store = jobsDb();
   const created = await worker.fetch(req("/api/jobs", "POST", task()), env(store));

@@ -110,15 +110,25 @@
       });
     }
     function claimNextStep(id) {
-      let claimed = null;
+      let claimed = null, blockedByAttemptLimit = false;
       mutate(id, job => {
         if (job.status !== "running") throw new Error("job_not_running");
         if (job.steps.some(s => s.status === "running")) throw new Error("step_already_in_progress");
         const step = job.steps.find(s => s.status === "pending");
         if (!step) throw new Error("no_pending_steps");
+        if (step.attempts >= step.maxAttempts) {
+          step.status = "failed";
+          step.lastError = "Límite de intentos alcanzado; requiere revisión y autorización del propietario.";
+          job.status = "blocked";
+          record(job, "step_attempt_limit_reached", step.id);
+          record(job, "job_blocked", "No se permiten más intentos automáticos.");
+          blockedByAttemptLimit = true;
+          return;
+        }
         step.status = "running"; step.attempts += 1; step.lastError = "";
         record(job, "step_claimed", step.id); claimed = clone(step);
       });
+      if (blockedByAttemptLimit) throw new Error("step_attempt_limit_reached");
       return claimed;
     }
     function completeStep(id, stepId, result) {

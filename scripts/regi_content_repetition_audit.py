@@ -9,7 +9,7 @@ from itertools import combinations
 from pathlib import Path
 
 WORD_RE = re.compile(r"[a-z0-9áéíóúüñ]+", re.IGNORECASE)
-MIN_WORDS = 30
+MIN_WORDS = 20
 MIN_JACCARD = 0.82
 
 

@@ -3,6 +3,9 @@
 import argparse
 import csv
 import json
+import os
+import shutil
+import tempfile
 from pathlib import Path
 
 from scripts.regi_catalog_readiness import audit_catalog
@@ -25,21 +28,21 @@ def run_pipeline(catalog, ideas, plan_input, output):
     if not products:
         raise ValueError("El catálogo no contiene carpetas de producto")
 
-    # Validate inputs before creating output files.
     catalog_rows = audit_catalog(catalog)
-    output.mkdir(parents=True)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(prefix=f".{output.name}.staging-", dir=output.parent))
     try:
-        with (output / "catalogo.csv").open("w", newline="", encoding="utf-8") as handle:
+        with (stage / "catalogo.csv").open("w", newline="", encoding="utf-8") as handle:
             from scripts.regi_catalog_readiness import FIELDS
             writer = csv.DictWriter(handle, fieldnames=FIELDS)
             writer.writeheader()
             writer.writerows(catalog_rows)
 
-        plan_rows = build_plan(plan_input, output / "plan-produccion.csv")
-        brief_files = generate(ideas, output / "briefs-editoriales")
+        plan_rows = build_plan(plan_input, stage / "plan-produccion.csv")
+        brief_files = generate(ideas, stage / "briefs-editoriales")
         manifests = []
         for product in products:
-            manifest = write_manifest(product, output / "inventarios" / product.name)
+            manifest = write_manifest(product, stage / "inventarios" / product.name)
             manifests.append({"product": product.name, "file_count": manifest["file_count"],
                               "total_bytes": manifest["total_bytes"]})
 
@@ -49,6 +52,10 @@ def run_pipeline(catalog, ideas, plan_input, output):
             "products_ready_for_human_review": sum(
                 row["readiness"] == "listo_para_revision_humana" for row in catalog_rows
             ),
+            "products_with_incomplete_documents": sum(
+                row["readiness"] == "documentacion_incompleta" for row in catalog_rows
+            ),
+            "documents_requiring_attention": sum(bool(row["document_issues"]) for row in catalog_rows),
             "production_ideas_planned": len(plan_rows),
             "editorial_briefs_created": len(brief_files),
             "inventories_created": manifests,
@@ -56,13 +63,16 @@ def run_pipeline(catalog, ideas, plan_input, output):
             "external_actions_performed": False,
             "spending_authorized": False,
         }
-        (output / "RESUMEN.json").write_text(
+        (stage / "RESUMEN.json").write_text(
             json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
+        if output.exists():
+            raise ValueError("La carpeta de salida apareció durante el proceso; no se sobrescribirá")
+        os.replace(stage, output)
         return summary
-    except Exception:
-        # Keep partial evidence for diagnosis; never delete user data automatically.
-        raise
+    finally:
+        if stage.exists():
+            shutil.rmtree(stage)
 
 
 def main():

@@ -1,6 +1,13 @@
 name: REGI - Supervised Cloud Worker
 
 on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "scripts/regi_internal_executor.py"
+      - "scripts/test_regi_internal_executor.py"
+      - ".github/workflows/regi-safe-public-source-research.yml"
   schedule:
     - cron: '23 */6 * * *'
   workflow_dispatch:

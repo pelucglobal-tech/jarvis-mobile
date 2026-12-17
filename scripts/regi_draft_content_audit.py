@@ -67,7 +67,7 @@ def write_report(root: Path, output: Path) -> dict:
         raise ValueError("output_exists_no_overwrite")
     result = audit(root)
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    output.write_text(json.dumps(result, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
     return result
 
 def main():

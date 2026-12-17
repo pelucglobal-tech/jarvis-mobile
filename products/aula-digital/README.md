@@ -274,3 +274,8 @@ Cada borrador incorpora además `PLAN_VALIDACION.md`: un plan interno para revis
 ### Auditoría reforzada y puerta de calidad integrada
 
 La auditoría de borradores exige ahora también `PLAN_VALIDACION.md`. El control de calidad del lote recibe sus resultados y añade un bloqueo explícito cuando detecta documentos ausentes, vacíos, ilegibles, demasiado cortos o con marcadores pendientes. El resumen registra cuántos borradores se han auditado. Resolver incidencias técnicas no valida exactitud, demanda ni derechos: la revisión editorial y la autorización del propietario siguen siendo obligatorias.
+
+
+## Mapa editorial automático
+
+`scripts/regi_product_editorial_map.py` crea un índice navegable de los documentos Markdown de cada producto: lista los archivos, cuenta palabras y recoge sus encabezados. Señala encabezados repetidos y errores UTF-8. El pipeline genera `MAPA_EDITORIAL.md` para el catálogo y `MAPA_BORRADORES.md` para los esqueletos recién generados, además de incluir sus contadores en `RESUMEN.json`. Es una ayuda de navegación y cobertura estructural: no certifica exactitud, utilidad, derechos ni calidad editorial, y nunca autoriza publicación.

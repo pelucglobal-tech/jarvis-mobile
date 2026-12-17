@@ -36,7 +36,7 @@ class ProductionPlannerTests(unittest.TestCase):
                 writer = csv.DictWriter(handle, fieldnames=fields)
                 writer.writeheader()
                 writer.writerow(self.row(id="baja", impacto="1", reutilizacion="1", esfuerzo="5", riesgo="5"))
-                writer.writerow(self.row(id="alta"))
+                writer.writerow(self.row(id="alta", idea="Desarrollar un recurso distinto"))
             rows = build_plan(source, output)
             self.assertEqual(rows[0]["id"], "alta")
             self.assertTrue(all(row["estado"] == "pendiente_revision" for row in rows))

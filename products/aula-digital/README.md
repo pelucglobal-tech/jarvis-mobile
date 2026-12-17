@@ -261,3 +261,8 @@ El pipeline genera `CONTROL_CALIDAD.json` para separar las comprobaciones técni
 ### Auditoría automática de borradores
 
 `scripts/regi_draft_content_audit.py` revisa los esqueletos generados para detectar documentos ausentes, archivos vacíos o ilegibles, marcadores de contenido pendiente y textos demasiado cortos. Produce un informe JSON por producto y se ejecuta dentro del pipeline como `AUDITORIA_BORRADORES.json`. Esta comprobación mide completitud estructural, no exactitud, originalidad, utilidad ni demanda; incluso un borrador sin incidencias requiere revisión humana y no queda autorizado para publicación.
+
+
+### Borradores prácticos con contenido inicial
+
+El generador de estructuras ahora produce una primera versión más desarrollada de la guía y su muestra: diagnóstico, módulos de trabajo, tablas de proceso, ejercicios, hojas de prueba, revisión y mantenimiento. El contenido se construye únicamente a partir de los campos de la ficha y de estructuras generales; no incorpora investigación externa ni inventa fuentes o resultados. Sigue siendo un borrador: las afirmaciones específicas, los ejemplos, la exactitud, los derechos y la utilidad deben revisarse antes de cualquier distribución.

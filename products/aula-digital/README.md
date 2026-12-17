@@ -218,3 +218,18 @@ python scripts/regi_portfolio_dashboard.py ./salida/catalogo.csv ./salida/plan-p
 ```
 
 La salida se crea una sola vez y rechaza sobrescribir. Sus indicadores de autorización siempre quedan en falso; es un expediente de revisión para el propietario.
+
+
+## Generador de estructuras de productos por lotes
+
+`scripts/regi_product_scaffold_generator.py` convierte un CSV de ideas preparado por el propietario en carpetas de borrador independientes. Cada carpeta incluye README, ficha de producto, estructura de guía, muestra preliminar y lista de control de calidad. La herramienta crea estructura y campos de trabajo; no inventa investigación, no completa contenido final, no valida demanda y no crea precios. Valida el esquema, campos obligatorios, slugs seguros y duplicados. Construye en una carpeta temporal y solo renombra la salida completa al terminar; rechaza sobrescribir destinos existentes.
+
+Entrada de ejemplo: `IDEAS_PRODUCTOS_BORRADOR.csv`.
+
+Ejemplo desde la raíz del repositorio:
+
+```bash
+python scripts/regi_product_scaffold_generator.py products/aula-digital/IDEAS_PRODUCTOS_BORRADOR.csv ./salidas/borradores-productos
+```
+
+La salida incluye `GENERACION.json` y marca siempre aprobación del propietario requerida, publicación no autorizada, gasto no autorizado y acciones externas no realizadas. Los borradores deben ser completados, verificados y revisados antes de cualquier decisión.

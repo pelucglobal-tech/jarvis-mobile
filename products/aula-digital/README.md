@@ -133,5 +133,26 @@ El archivo de informe debe ser nuevo; no se sobrescribe. El resultado es una com
 ## Expediente automático de revisión del propietario
 
 Cada ejecución integral genera REVISION_PROPIETARIO.md. Reúne comprobaciones editoriales, derechos, privacidad, accesibilidad, validación, condiciones comerciales y revisión del paquete, además del estado documental por producto. Todas las casillas quedan sin marcar y la decisión final aparece como pendiente. El documento organiza la revisión; no concede permisos ni sustituye la autorización expresa del propietario.
-\n\n## Empaquetador ZIP verificable\n\n`scripts/regi_product_package.py` crea un ZIP reproducible a partir de una carpeta de producto, con orden estable y marcas de tiempo fijas. Excluye cachés y temporales, rechaza enlaces simbólicos y rutas de salida dentro del producto, comprueba el CRC y compara cada archivo del ZIP con su SHA-256 original. No sobrescribe paquetes existentes. Devuelve tamaño, número de archivos y huella SHA-256; la verificación técnica no autoriza publicación ni distribución.\n\nEjemplo desde la raíz del repositorio:\n\n```bash\npython scripts/regi_product_package.py products/aula-digital/kit-practico-ia-v1 ./salidas/kit-practico-ia-v1.zip\n```\n
+
+
+## Empaquetador ZIP verificable
+
+`scripts/regi_product_package.py` crea un ZIP reproducible a partir de una carpeta de producto, con orden estable y marcas de tiempo fijas. Excluye cachés y temporales, rechaza enlaces simbólicos y rutas de salida dentro del producto, comprueba el CRC y compara cada archivo del ZIP con su SHA-256 original. No sobrescribe paquetes existentes. Devuelve tamaño, número de archivos y huella SHA-256; la verificación técnica no autoriza publicación ni distribución.
+
+Ejemplo desde la raíz del repositorio:
+
+```bash
+python scripts/regi_product_package.py products/aula-digital/kit-practico-ia-v1 ./salidas/kit-practico-ia-v1.zip
+```
+
 La ejecución integral también genera un ZIP verificado por producto en `paquetes/`. Comprueba CRC y SHA-256 antes de incluir su resumen en `RESUMEN.json`; los paquetes son artefactos locales preparados para revisión, no publicaciones ni distribuciones automáticas.
+
+## Auditor de repetición entre productos
+
+`scripts/regi_content_repetition_audit.py` compara párrafos extensos de Markdown entre carpetas de productos mediante similitud de trigramas. Señala posibles repeticiones para revisión editorial humana; no detecta plagio, no determina infracciones y no elimina ni modifica contenido. Las coincidencias pueden ser plantillas o reutilización legítima. El pipeline integral genera `INFORME_REPETICION_CONTENIDO.md` y añade el número de candidatos a `RESUMEN.json`.
+
+Ejemplo:
+
+```bash
+python scripts/regi_content_repetition_audit.py products/aula-digital/kit-practico-ia-v1 products/aula-digital/kit-procesos-pequenos-negocios --salida ./informe-repeticion.md
+```

@@ -146,7 +146,7 @@ def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
 
         quality_gate = build_quality_gate(catalog_rows, repetition_matches, packages, scaffold_manifest)
         (stage / "CONTROL_CALIDAD.json").write_text(
-            json.dumps(quality_gate, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+            json.dumps(quality_gate, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
         )
         summary = {
             "status": "preparacion_local_completada_revision_humana_pendiente",

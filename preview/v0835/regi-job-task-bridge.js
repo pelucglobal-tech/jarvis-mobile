@@ -36,11 +36,17 @@
       steps
     };
   }
+  function isTaskCompleted(task){
+    if(!task||typeof task!=="object"||Array.isArray(task))return false;
+    if(completed(task.status||task.estado))return true;
+    const steps=Array.isArray(task.steps)?task.steps:[];
+    return steps.length>0&&steps.every(stepCompleted);
+  }
   function statusLabel(status){
     return ({queued:"Preparado",running:"En seguimiento",paused:"Pausado",blocked:"Bloqueado",completed:"Seguimiento completado",failed:"Fallido",cancelled:"Cancelado"})[status]||"Estado desconocido";
   }
   function stepLabel(status){
     return ({pending:"Pendiente",running:"En revisión",completed:"Completado",failed:"Fallido"})[status]||"Desconocido";
   }
-  return {toJobInput,statusLabel,stepLabel};
+  return {toJobInput,isTaskCompleted,statusLabel,stepLabel};
 });

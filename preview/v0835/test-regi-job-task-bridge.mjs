@@ -27,6 +27,15 @@ test("supports tasks without explicit steps using a review placeholder",()=>{
  assert.match(job.steps[0].title,/Revisar la tarea/);
 });
 
+test("recognizes completed tasks from Spanish and English status fields or completed steps",()=>{
+ assert.equal(toJobInput({id:"a",text:"A",estado:"Completada"}) instanceof Object,true);
+ const bridge=require("./regi-job-task-bridge.js");
+ assert.equal(bridge.isTaskCompleted({id:"a",text:"A",estado:"Completada"}),true);
+ assert.equal(bridge.isTaskCompleted({id:"b",text:"B",status:"done"}),true);
+ assert.equal(bridge.isTaskCompleted({id:"c",text:"C",steps:[{text:"One",status:"Completado"},{text:"Two",done:true}]}),true);
+ assert.equal(bridge.isTaskCompleted({id:"d",text:"D",steps:[{text:"One",status:"Pendiente"}]}),false);
+});
+
 test("rejects completed source tasks and malformed source records",()=>{
  assert.throws(()=>toJobInput({id:"task-4",text:"Ya hecha",status:"Completada"}),/source_task_already_completed/);
  assert.throws(()=>toJobInput(null),/source_task_invalid/);

@@ -23,7 +23,7 @@
  function fillTasks(){
   const select=byId("regiCloudJobsTask");if(!select)return;
   const previous=select.value;
-  const available=tasks().filter(t=>t&&t.id&&t.text&&!["completada","completado","completed","done"].includes(String(t.status||"").toLowerCase()));
+  const available=tasks().filter(t=>t&&t.id&&(t.text||t.title)&&!root.REGI_JOB_TASK_BRIDGE.isTaskCompleted(t));
   select.innerHTML='<option value="">Selecciona una tarea pendiente</option>'+available.map(t=>'<option value="'+esc(t.id)+'">'+esc(t.text)+'</option>').join("");
   if(available.some(t=>String(t.id)===previous))select.value=previous;
  }

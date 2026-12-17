@@ -37,7 +37,7 @@ class CatalogReadinessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             folder = self.make_product(root, "kit-c", [(self.COMPLETE[0], "  "), (self.COMPLETE[1], "Muestra.")])
-            (folder / self.COMPLETE[2]).write_bytes(b"\xff")
+            (folder / self.COMPLETE[2]).write_bytes(b"\\xff")
             row = audit_catalog(root)[0]
             self.assertEqual(row["guide_present"], "no")
             self.assertEqual(row["product_sheet_present"], "no")
@@ -62,8 +62,10 @@ class CatalogReadinessTests(unittest.TestCase):
                 rows = list(csv.DictReader(handle))
             self.assertEqual(len(rows), 1)
             self.assertEqual(rows[0]["publication_authorized"], "no")
-            with self.assertRaises(ValueError):
+            original = output.read_text(encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "no se sobrescribirá"):
                 write_report(root, output)
+            self.assertEqual(output.read_text(encoding="utf-8"), original)
 
     def test_nonexistent_catalog_is_rejected(self):
         with tempfile.TemporaryDirectory() as temp:

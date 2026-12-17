@@ -1,5 +1,8 @@
 name: REGI cloud jobs console tests
 on:
+  push:
+    branches:
+      - feat/regi-cloud-job-console
   pull_request:
     paths:
       - "preview/v0835/regi-cloud-jobs-client.js"

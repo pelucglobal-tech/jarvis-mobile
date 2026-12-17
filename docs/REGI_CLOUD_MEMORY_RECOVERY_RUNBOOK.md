@@ -1,6 +1,6 @@
 # REGI — Procedimiento seguro de recuperación de memoria en la nube
 
-Estado: sincronización autenticada y API desplegada; recuperación real entre dos dispositivos todavía no validada.
+Estado (17-12-2026): API desplegada y autenticación, Gemini y escritura/lectura reversible de D1 verificados por GitHub Actions. La sesión desde la interfaz del propietario y la recuperación entre dos dispositivos reales siguen pendientes.
 
 ## Objetivo
 
@@ -27,20 +27,21 @@ Permitir que el propietario revise una copia de memoria de REGI antes de incorpo
 6. Si se necesita una copia hacia la nube, seleccionar únicamente las categorías necesarias, revisar la confirmación y subir. Una respuesta de conflicto requiere volver a descargar y revisar antes de decidir.
 7. Cerrar la sesión al terminar; la sesión temporal caduca como máximo a los 15 minutos y se elimina al salir de la página.
 
-## Estado de validación y despliegue (15-12-2026)
+## Estado de validación y despliegue (17-12-2026)
 
-- GitHub Actions ejecución `49636800675`: despliegue del Worker `regi-api` completado con Wrangler 4.173.1.
+- GitHub Actions ejecución `50105887494` (run #98), commit `375ca92ff3b56250763b48cfb32da0d3663b0977`: despliegue del Worker `regi-api` completado con Wrangler 4.173.1; todos los pasos finalizaron con éxito.
 - Comprobación pública de salud: HTTP 200.
 - Ruta de sincronización sin credenciales: HTTP 401, como corresponde.
-- Autenticación de propietario y lectura autenticada de D1: correctas.
-- Comprobación de configuración Gemini: correcta; una conversación real de prueba respondió correctamente. El texto de respuesta se suprimió de los registros.
-- Prueba temporal de escritura y lectura en la categoría no sensible `tasks`: correcta. La marca temporal se retiró y se restauró la instantánea original al confirmar que la revisión no había cambiado concurrentemente.
-- Suite combinada: 90 pruebas correctas y 0 fallidas.
-- La ejecución no demuestra todavía que la interfaz haya sido probada por el propietario en su móvil ni que la recuperación entre dos dispositivos esté completa.
+- El secreto de autenticación del propietario se configuró y la lectura autenticada de producción D1 devolvió HTTP 200 con revisión y esquema válidos.
+- La comprobación de configuración Gemini autenticada fue correcta.
+- La prueba real de Gemini respondió con texto; el contenido de la respuesta se suprimió de los registros.
+- La prueba temporal de escritura/lectura en la categoría no sensible `tasks` fue correcta. El workflow restauró la instantánea original y retiró la marca temporal tras comprobar que la revisión no había cambiado concurrentemente.
+- La interfaz `preview/v0835/index.html` contiene el panel «Memoria privada en la nube» y carga los módulos de sesión, sincronización y comparación.
+- Esta ejecución demuestra que el backend y las credenciales de servidor funcionan; no demuestra todavía que el propietario haya iniciado sesión desde la interfaz en su móvil ni que la recuperación entre dos dispositivos esté completa.
 
 ## Comprobaciones pendientes antes de declarar recuperación multi-dispositivo operativa
 
-- Confirmar desde el móvil del propietario que la página publicada abre correctamente, que la sesión de propietario se emite y que la comprobación Gemini funciona. No compartir la clave en el chat.
+- Confirmar desde el móvil del propietario que la página publicada abre correctamente e iniciar sesión en «Memoria privada en la nube» con la clave permanente, introducida únicamente en REGI. No compartir la clave en el chat.
 - Validar la lectura y la sesión temporal desde dos dispositivos reales del propietario.
 - Probar el conflicto de revisión con dos sesiones/dispositivos.
 - Conectar el plan de restauración a una interfaz de revisión del propietario y probar la escritura local con copia de seguridad recuperable, confirmación explícita y rollback; nunca fusionar o sobrescribir datos locales automáticamente.

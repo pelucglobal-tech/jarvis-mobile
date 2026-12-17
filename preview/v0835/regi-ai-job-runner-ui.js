@@ -4,7 +4,7 @@
  const byId=id=>root.document.getElementById(id);
  const esc=v=>String(v==null?"":v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  function getEngine(){if(!root.REGI_JOB_ENGINE)throw new Error("Motor local de trabajos no cargado.");return root.REGI_JOB_ENGINE.createJobEngine(root.localStorage);}
- function getRunner(){return root.REGI_AI_JOB_RUNNER.createRunner({engine:getEngine(),getSession:force=>root.getRegiAiSession(!!force)});}
+ function getRunner(){return root.REGI_AI_JOB_RUNNER.createRunner({engine:getEngine(),getSession:force=>root.getRegiAiSession(!!force),zeroCostConfirmed:root.REGI_AI_ZERO_COST_CONFIRMED===true});}
  function localTasks(){let value=[];try{value=JSON.parse(root.localStorage.getItem("peluc_jarvis_tasks_v03")||"[]");}catch(_){throw new Error("No se pudieron leer las tareas locales.");}return Array.isArray(value)?value:[];}
  function status(message){const el=byId("regiAiJobRunnerStatus");if(el)el.textContent=message;}
  function init(){
@@ -25,10 +25,11 @@
    const jobs=getEngine().list();
    host.innerHTML=jobs.length?jobs.map(job=>{
     const outputs=job.steps.map(s=>'<div class="item"><strong>'+esc(s.title)+'</strong><span class="tag">'+esc(s.status)+'</span>'+(s.output?'<p class="small">'+esc(s.output)+'</p>':'')+(s.evidence?'<p class="small">'+esc(s.evidence)+'</p>':'')+(s.lastError?'<p class="small">Error: '+esc(s.lastError)+'</p>':'')+'</div>').join("");
-    const runnable=job.scope==="internal"&&["queued","paused"].includes(job.status)&&!job.steps.some(s=>s.status==="failed");
+    const runnable=job.scope==="internal"&&["queued","paused"].includes(job.status)&&!job.steps.some(s=>s.status==="failed")&&root.REGI_AI_ZERO_COST_CONFIRMED===true;
+    const costBlocked=job.scope==="internal"&&["queued","paused"].includes(job.status)&&!job.steps.some(s=>s.status==="failed")&&root.REGI_AI_ZERO_COST_CONFIRMED!==true;
     const recoverable=job.scope==="internal"&&job.status==="running"&&job.steps.some(s=>s.status==="running");
     const retryable=job.scope==="internal"&&job.status==="blocked"&&job.steps.some(s=>s.status==="failed"&&s.maxAttempts<5);
-    return '<article class="item"><strong>'+esc(job.title)+'</strong><p class="small">Estado: '+esc(job.status)+' · '+esc(job.scope)+' · '+job.steps.filter(s=>s.status==="completed").length+'/'+job.steps.length+' pasos</p>'+outputs+(runnable?'<button type="button" class="primary" data-ai-job="run" data-id="'+esc(job.id)+'">Ejecutar con Gemini</button>':'')+(recoverable?'<button type="button" class="secondary" data-ai-job="recover" data-id="'+esc(job.id)+'">Revisar interrupción y recuperar</button>':'')+(retryable?'<button type="button" class="secondary" data-ai-job="retry" data-id="'+esc(job.id)+'">Autorizar reintento</button>':'')+(job.status==="blocked"&&!retryable?'<p class="small">Bloqueado: requiere revisión manual; límite de reintentos alcanzado o no disponible.</p>':'')+(job.status==="completed"?'<p class="small"><strong>Finalizado: revisión del propietario pendiente.</strong></p>':'')+'</article>';
+    return '<article class="item"><strong>'+esc(job.title)+'</strong><p class="small">Estado: '+esc(job.status)+' · '+esc(job.scope)+' · '+job.steps.filter(s=>s.status==="completed").length+'/'+job.steps.length+' pasos</p>'+outputs+(runnable?'<button type="button" class="primary" data-ai-job="run" data-id="'+esc(job.id)+'">Ejecutar con Gemini</button>':'')+(costBlocked?'<p class="small">Ejecución de IA bloqueada: no se ha verificado que el proveedor funcione sin coste. Se mantiene la regla de 0 €.</p>':'')+(recoverable?'<button type="button" class="secondary" data-ai-job="recover" data-id="'+esc(job.id)+'">Revisar interrupción y recuperar</button>':'')+(retryable?'<button type="button" class="secondary" data-ai-job="retry" data-id="'+esc(job.id)+'">Autorizar reintento</button>':'')+(job.status==="blocked"&&!retryable?'<p class="small">Bloqueado: requiere revisión manual; límite de reintentos alcanzado o no disponible.</p>':'')+(job.status==="completed"?'<p class="small"><strong>Finalizado: revisión del propietario pendiente.</strong></p>':'')+'</article>';
    }).join(""):'<p class="small">Todavía no hay trabajos de IA preparados.</p>';
   }catch(e){host.textContent="Motor local no disponible: "+String(e.message||e);}
  }

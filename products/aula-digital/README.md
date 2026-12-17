@@ -266,3 +266,6 @@ El pipeline genera `CONTROL_CALIDAD.json` para separar las comprobaciones técni
 ### Borradores prácticos con contenido inicial
 
 El generador de estructuras ahora produce una primera versión más desarrollada de la guía y su muestra: diagnóstico, módulos de trabajo, tablas de proceso, ejercicios, hojas de prueba, revisión y mantenimiento. El contenido se construye únicamente a partir de los campos de la ficha y de estructuras generales; no incorpora investigación externa ni inventa fuentes o resultados. Sigue siendo un borrador: las afirmaciones específicas, los ejemplos, la exactitud, los derechos y la utilidad deben revisarse antes de cualquier distribución.
+
+
+Cada borrador incorpora además `PLAN_VALIDACION.md`: un plan interno para revisar comprensión, seguimiento de ejercicios, consistencia entre documentos, fuentes/derechos y accesibilidad móvil. Sus resultados empiezan como pendientes; no realiza encuestas, contactos ni publicación y no constituye una validación de demanda.

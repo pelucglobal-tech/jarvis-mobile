@@ -10,6 +10,7 @@ on:
       - "preview/v0835/regi-ai-job-runner.js"
       - "preview/v0835/regi-ai-job-runner-ui.js"
       - "preview/v0835/regi-job-engine.js"
+      - "preview/v0835/test-regi-job-engine.mjs"
       - "preview/v0835/test-regi-ai-job-runner.mjs"
       - "preview/v0835/index.html"
       - ".github/workflows/regi-cloud-jobs-ui-tests.yml"
@@ -37,6 +38,11 @@ jobs:
       - name: Check supervised AI runner syntax
         run: |
           node --check preview/v0835/regi-job-engine.js
+          node --check preview/v0835/test-regi-job-engine.mjs
+      - name: Test durable local job engine transitions
+        run: node --test preview/v0835/test-regi-job-engine.mjs
+      - name: Check AI runner syntax
+        run: |
           node --check preview/v0835/regi-ai-job-runner.js
           node --check preview/v0835/regi-ai-job-runner-ui.js
       - name: Test supervised AI runner safeguards

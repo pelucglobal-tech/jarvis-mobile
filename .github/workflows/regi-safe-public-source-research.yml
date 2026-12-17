@@ -20,7 +20,7 @@ on:
       - "scripts/regi_safe_source_research.py"
       - "scripts/test_regi_background_worker.py"
       - "scripts/test_regi_nightly_research_workflow.py"
-      - "scripts/test_qa_regi_shorts.py"
+      - "scripts/qa_regi_shorts.py"
       - "scripts/regi_internal_executor.py"
       - "scripts/regi_skill_primitives.py"
       - "scripts/test_regi_skill_primitives.py"
@@ -75,28 +75,28 @@ jobs:
           python -m unittest discover -s scripts -p 'test_regi_project_status_digest.py'
       - name: Restore previous execution journal on workflow rerun
         id: restore_journal
-        if: github.event_name != 'pull_request' && github.run_attempt > 1
+        if: github.event_name != 'pull_request' && vars.REGI_INTERNAL_AUTOMATION_ENABLED == 'true' && github.run_attempt > 1
         continue-on-error: true
         uses: actions/download-artifact@v4
         with:
           name: regi-background-work-${{ github.run_id }}
           path: output
       - name: Stop if a rerun has no prior journal
-        if: github.event_name != 'pull_request' && github.run_attempt > 1 && steps.restore_journal.outcome != 'success'
+        if: github.event_name != 'pull_request' && vars.REGI_INTERNAL_AUTOMATION_ENABLED == 'true' && github.run_attempt > 1 && steps.restore_journal.outcome != 'success'
         run: |
           echo "Prior execution journal is unavailable; refusing to repeat internal tasks."
           exit 1
       - name: Collect allowlisted public sources
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && vars.REGI_INTERNAL_AUTOMATION_ENABLED == 'true'
         run: python scripts/regi_safe_source_research.py
       - name: Process internal production queue
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && vars.REGI_INTERNAL_AUTOMATION_ENABLED == 'true'
         run: python scripts/regi_background_worker.py
       - name: Execute bounded internal task plan
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && vars.REGI_INTERNAL_AUTOMATION_ENABLED == 'true'
         run: python scripts/regi_internal_executor.py
       - name: Save REGI background work report
-        if: github.event_name != 'pull_request'
+        if: github.event_name != 'pull_request' && vars.REGI_INTERNAL_AUTOMATION_ENABLED == 'true'
         uses: actions/upload-artifact@v4
         with:
           overwrite: true

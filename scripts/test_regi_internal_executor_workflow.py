@@ -25,6 +25,19 @@ class InternalExecutorWorkflowTests(unittest.TestCase):
             block = self.source[block_start:block_end if block_end >= 0 else None]
             self.assertIn("if: github.event_name != 'pull_request'", block)
 
+    def test_scheduled_and_manual_execution_requires_owner_enabled_flag(self):
+        self.assertIn("vars.REGI_INTERNAL_AUTOMATION_ENABLED == 'true'", self.source)
+        for step in (
+            "Collect allowlisted public sources",
+            "Process internal production queue",
+            "Execute bounded internal task plan",
+            "Save REGI background work report",
+        ):
+            block_start = self.source.index("- name: " + step)
+            block_end = self.source.find("\n      - name:", block_start + 1)
+            block = self.source[block_start:block_end if block_end >= 0 else None]
+            self.assertIn("vars.REGI_INTERNAL_AUTOMATION_ENABLED == 'true'", block)
+
     def test_workflow_rerun_restores_previous_execution_journal(self):
         self.assertIn("github.run_attempt > 1", self.source)
         self.assertIn("actions/download-artifact@v4", self.source)

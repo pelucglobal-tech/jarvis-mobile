@@ -13,6 +13,9 @@ on:
       - "preview/v0835/test-regi-task-planner.js"
       - "preview/v0835/test-regi-task-queue.js"
       - "preview/v0835/index.html"
+      - "preview/v0835/regi-ai-job-runner.js"
+      - "preview/v0835/regi-ai-job-runner-ui.js"
+      - "preview/v0835/test-regi-ai-job-runner.mjs"
       - "preview/v0835/regi-cloud-jobs-client.js"
       - "preview/v0835/regi-cloud-jobs-ui.js"
       - "preview/v0835/test-regi-cloud-jobs-client.mjs"
@@ -35,6 +38,12 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check supervised AI runner syntax
+        run: |
+          node --check preview/v0835/regi-ai-job-runner.js
+          node --check preview/v0835/regi-ai-job-runner-ui.js
+      - name: Test supervised AI runner safeguards
+        run: node --test preview/v0835/test-regi-ai-job-runner.mjs
       - name: Check cloud jobs client and UI syntax
         run: |
           node --check preview/v0835/regi-cloud-jobs-client.js

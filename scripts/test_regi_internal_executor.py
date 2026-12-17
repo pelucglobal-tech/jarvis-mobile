@@ -158,5 +158,66 @@ class InternalExecutorTests(unittest.TestCase):
             self.assertEqual(events[-1]["error_type"], "ValueError")
             self.assertNotIn("do not expose details", journal.read_text(encoding="utf-8"))
 
+    def test_rerunning_completed_task_is_idempotent(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Path(tmp) / "journal.jsonl"
+            calls = []
+            plan = [{"task_id": "audit", "operation": "department_audit"}]
+            with patch("regi_internal_executor.HANDLERS", {
+                "department_audit": lambda: calls.append("ran") or {"ok": True}
+            }), patch("regi_internal_executor.OUT", Path(tmp) / "out"):
+                first = execute(plan, journal, "same-run")
+                second = execute(plan, journal, "same-run")
+            self.assertEqual(first["tasks_completed"], 1)
+            self.assertEqual(second["tasks_completed"], 0)
+            self.assertEqual(second["tasks_skipped"], 1)
+            self.assertEqual(second["events"][0]["status"], "skipped_completed")
+            self.assertEqual(calls, ["ran"])
+            events = [json.loads(line) for line in journal.read_text(encoding="utf-8").splitlines()]
+            self.assertEqual([event["status"] for event in events], ["started", "completed"])
+
+    def test_interrupted_task_is_blocked_for_manual_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Path(tmp) / "journal.jsonl"
+            journal.write_text(json.dumps({
+                "run_id": "interrupted-run", "task_id": "audit",
+                "operation": "department_audit", "status": "started"
+            }) + "\\n", encoding="utf-8")
+            calls = []
+            with patch("regi_internal_executor.HANDLERS", {
+                "department_audit": lambda: calls.append("ran") or {"ok": True}
+            }), patch("regi_internal_executor.OUT", Path(tmp) / "out"):
+                with self.assertRaisesRegex(RuntimeError, "execution_task_requires_manual_review"):
+                    execute([{"task_id": "audit", "operation": "department_audit"}],
+                            journal, "interrupted-run")
+            self.assertEqual(calls, [])
+
+    def test_corrupt_journal_fails_closed_before_execution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Path(tmp) / "journal.jsonl"
+            journal.write_text("{broken\\n", encoding="utf-8")
+            calls = []
+            with patch("regi_internal_executor.HANDLERS", {
+                "department_audit": lambda: calls.append("ran") or {"ok": True}
+            }), patch("regi_internal_executor.OUT", Path(tmp) / "out"):
+                with self.assertRaisesRegex(RuntimeError, "execution_journal_corrupt"):
+                    execute([{"task_id": "audit", "operation": "department_audit"}],
+                            journal, "corrupt-run")
+            self.assertEqual(calls, [])
+
+    def test_operation_cannot_change_for_completed_task_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            journal = Path(tmp) / "journal.jsonl"
+            with patch("regi_internal_executor.HANDLERS", {
+                "department_audit": lambda: {"ok": True},
+                "content_queue_review": lambda: {"ok": True}
+            }), patch("regi_internal_executor.OUT", Path(tmp) / "out"):
+                execute([{"task_id": "stable-id", "operation": "department_audit"}],
+                        journal, "same-run")
+                with self.assertRaisesRegex(RuntimeError, "execution_journal_operation_mismatch"):
+                    execute([{"task_id": "stable-id", "operation": "content_queue_review"}],
+                            journal, "same-run")
+
+
 if __name__ == "__main__":
     unittest.main()

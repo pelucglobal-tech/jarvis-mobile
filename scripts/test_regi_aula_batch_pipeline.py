@@ -1,0 +1,85 @@
+import csv
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from scripts.regi_aula_batch_pipeline import run_pipeline
+
+
+class AulaBatchPipelineTests(unittest.TestCase):
+    def fixture(self, root):
+        catalog = root / "catalog"
+        product = catalog / "kit-demo"
+        product.mkdir(parents=True)
+        (product / "GUIA_20_PROCESOS.md").write_text("guia", encoding="utf-8")
+        (product / "MUESTRA_5_PROCESOS.md").write_text("muestra", encoding="utf-8")
+        (product / "FICHA_PRODUCTO.md").write_text("ficha", encoding="utf-8")
+        ideas = root / "ideas.csv"
+        with ideas.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=["dia", "pilar", "idea", "audiencia", "objetivo", "fuentes"])
+            writer.writeheader()
+            writer.writerow({"dia": "1", "pilar": "Enseñar", "idea": "Explicar un proceso",
+                             "audiencia": "Principiantes", "objetivo": "Orientar",
+                             "fuentes": "Documentación oficial"})
+        plan = root / "plan.csv"
+        with plan.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=["id", "idea", "impacto", "reutilizacion", "esfuerzo", "riesgo"])
+            writer.writeheader()
+            writer.writerow({"id": "p1", "idea": "Crear una guía", "impacto": "5",
+                             "reutilizacion": "4", "esfuerzo": "2", "riesgo": "1"})
+        return catalog, ideas, plan
+
+    def test_pipeline_creates_all_local_outputs_and_keeps_external_gates_closed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            catalog, ideas, plan = self.fixture(root)
+            output = root / "out"
+            summary = run_pipeline(catalog, ideas, plan, output)
+            self.assertTrue((output / "catalogo.csv").is_file())
+            self.assertTrue((output / "plan-produccion.csv").is_file())
+            self.assertTrue((output / "briefs-editoriales/dia-001.md").is_file())
+            self.assertTrue((output / "inventarios/kit-demo/MANIFEST.json").is_file())
+            saved = json.loads((output / "RESUMEN.json").read_text(encoding="utf-8"))
+            self.assertEqual(saved, summary)
+            self.assertFalse(saved["publication_authorized"])
+            self.assertFalse(saved["external_actions_performed"])
+            self.assertFalse(saved["spending_authorized"])
+
+    def test_existing_output_directory_is_never_overwritten(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            catalog, ideas, plan = self.fixture(root)
+            output = root / "out"
+            output.mkdir()
+            marker = output / "keep.txt"
+            marker.write_text("keep", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                run_pipeline(catalog, ideas, plan, output)
+            self.assertEqual(marker.read_text(encoding="utf-8"), "keep")
+
+    def test_missing_input_is_rejected_before_output_creation(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            catalog, ideas, plan = self.fixture(root)
+            missing = root / "missing.csv"
+            output = root / "out"
+            with self.assertRaises(ValueError):
+                run_pipeline(catalog, ideas, missing, output)
+            self.assertFalse(output.exists())
+
+    def test_empty_catalog_is_rejected(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            catalog = root / "catalog"
+            catalog.mkdir()
+            ideas = root / "ideas.csv"
+            ideas.write_text("dia,pilar,idea,audiencia,objetivo,fuentes\n", encoding="utf-8")
+            plan = root / "plan.csv"
+            plan.write_text("id,idea,impacto,reutilizacion,esfuerzo,riesgo\n", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                run_pipeline(catalog, ideas, plan, root / "out")
+
+
+if __name__ == "__main__":
+    unittest.main()

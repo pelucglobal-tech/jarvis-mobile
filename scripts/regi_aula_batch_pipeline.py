@@ -17,6 +17,7 @@ from scripts.regi_production_planner import build_plan
 from scripts.regi_product_improvement_queue import write_queue
 from scripts.regi_product_scaffold_generator import generate_scaffolds
 from scripts.regi_portfolio_dashboard import build_dashboard
+from scripts.regi_draft_content_audit import write_report as audit_draft_content
 
 DEFAULT_CATALOG = Path("products/aula-digital")
 DEFAULT_IDEAS = DEFAULT_CATALOG / "IDEAS_EJEMPLO.csv"
@@ -123,8 +124,10 @@ def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
                                     stage / "PANEL_CARTERA.json")
         brief_files = generate(ideas, stage / "briefs-editoriales")
         scaffold_manifest = None
+        draft_audit = None
         if scaffold_ideas is not None:
             scaffold_manifest = generate_scaffolds(Path(scaffold_ideas), stage / "borradores-productos")
+            draft_audit = audit_draft_content(stage / "borradores-productos", stage / "AUDITORIA_BORRADORES.json")
         repetition_matches = find_repetitions(products)
         (stage / "INFORME_REPETICION_CONTENIDO.md").write_text(
             render_report(repetition_matches, len(products)), encoding="utf-8"
@@ -162,6 +165,8 @@ def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
             "editorial_briefs_created": len(brief_files),
             "product_scaffolds_created": scaffold_manifest["products_created"] if scaffold_manifest else 0,
             "product_scaffold_status": scaffold_manifest["status"] if scaffold_manifest else "no_solicitado",
+            "drafts_with_content_issues": draft_audit["products_with_issues"] if draft_audit else 0,
+            "draft_content_issue_count": draft_audit["issue_count"] if draft_audit else 0,
             "portfolio_blockers": len(portfolio["blockers"]),
             "portfolio_products_ready_for_review": portfolio["catalog"]["ready_for_human_review"],
             "quality_gate_status": quality_gate["status"],

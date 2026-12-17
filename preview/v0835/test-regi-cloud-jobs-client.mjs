@@ -18,10 +18,16 @@ test("lists cloud jobs with a temporary owner session and no persistent token ha
 test("creates only internal jobs with normalized step fields",async()=>{
  let payload;
  const client=createClient({getToken:async()=>token,fetch:async(url,init)=>{payload=JSON.parse(init.body);return response({ok:true,job:{id:"00000000-0000-4000-8000-000000000001"}} ,201);}});
- await client.create({title:"Investigar",description:"Interno",scope:"internal",steps:[{id:"s1",title:"Consultar fuentes"}]});
+ await client.create({title:"Investigar",description:"Interno",scope:"internal",metadata:{sourceTaskId:"local-task-42"},steps:[{id:"s1",title:"Consultar fuentes"}]});
  assert.equal(payload.scope,"internal");
  assert.deepEqual(payload.steps,[{id:"s1",title:"Consultar fuentes"}]);
+ assert.deepEqual(payload.metadata,{sourceTaskId:"local-task-42"});
 });
+test("rejects malformed source task identifiers before network access",()=>{
+ const client=createClient({getToken:async()=>token,fetch:async()=>{throw new Error("must_not_fetch");}});
+ assert.throws(()=>client.create({title:"Task",scope:"internal",metadata:{sourceTaskId:"bad id"},steps:[{title:"Step"}]}),/invalid_source_task_id/);
+});
+
 test("sends revision-checked owner controls only from the allowlist",async()=>{
  let payload,url;
  const client=createClient({getToken:async()=>token,fetch:async(u,init)=>{url=u;payload=JSON.parse(init.body);return response({ok:true,status:"paused",revision:2});}});

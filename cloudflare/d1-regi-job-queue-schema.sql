@@ -20,6 +20,13 @@ CREATE TABLE IF NOT EXISTS regi_jobs (
 CREATE INDEX IF NOT EXISTS idx_regi_jobs_status_updated
   ON regi_jobs(status, updated_at);
 
+-- A local task may be copied to the shared queue only once, even if two devices
+-- submit it concurrently. Jobs without a sourceTaskId remain unaffected.
+CREATE UNIQUE INDEX IF NOT EXISTS idx_regi_jobs_source_task_id
+  ON regi_jobs(json_extract(payload_json, '$.metadata.sourceTaskId'))
+  WHERE json_extract(payload_json, '$.metadata.sourceTaskId') IS NOT NULL
+    AND json_extract(payload_json, '$.metadata.sourceTaskId') != '';
+
 CREATE TABLE IF NOT EXISTS regi_job_events (
   event_id TEXT PRIMARY KEY,
   job_id TEXT NOT NULL,

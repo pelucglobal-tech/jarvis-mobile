@@ -53,8 +53,12 @@
     const id=byId("regiCloudJobsTask")?.value;if(!id)throw new Error("Selecciona una tarea pendiente.");
     const task=tasks().find(t=>String(t.id)===String(id));if(!task)throw new Error("La tarea local ya no existe.");
     const input=root.REGI_JOB_TASK_BRIDGE.toJobInput(task);
+    input.metadata={sourceTaskId:String(task.id)};
     const result=await client().create(input);
-    status("Trabajo guardado en la cola persistente. Estado: en cola; no se ha ejecutado. ID: "+result.job.id);await refresh();return;
+    status(result.duplicate
+      ?"Esta tarea ya estaba guardada en la nube. No se creó un duplicado. ID: "+result.job.id
+      :"Trabajo guardado en la cola persistente. Estado: en cola; no se ha ejecutado. ID: "+result.job.id);
+    await refresh();return;
    }
    const id=button.dataset.id;
    if(action==="detail"){

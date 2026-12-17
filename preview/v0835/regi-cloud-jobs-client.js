@@ -28,7 +28,11 @@
    detail(id){if(!/^[a-f0-9-]{36}$/i.test(String(id)))throw new Error("invalid_job_id");return request("/"+encodeURIComponent(id),"GET");},
    create(job){
     if(!job||typeof job!=="object"||job.scope!=="internal"||!Array.isArray(job.steps)||!job.steps.length)throw new Error("invalid_internal_job");
-    return request("","POST",{title:String(job.title||"").slice(0,140),description:String(job.description||"").slice(0,1000),scope:"internal",steps:job.steps.map((s,i)=>({id:String(s.id||("step_"+(i+1))).slice(0,60),title:String(s.title||"").slice(0,180)}))});
+    const sourceTaskId=job.metadata?.sourceTaskId;
+    if(sourceTaskId!==undefined&&(typeof sourceTaskId!=="string"||!/^[A-Za-z0-9._:-]{1,120}$/.test(sourceTaskId)))throw new Error("invalid_source_task_id");
+    const payload={title:String(job.title||"").slice(0,140),description:String(job.description||"").slice(0,1000),scope:"internal",steps:job.steps.map((s,i)=>({id:String(s.id||("step_"+(i+1))).slice(0,60),title:String(s.title||"").slice(0,180)}))};
+    if(sourceTaskId)payload.metadata={sourceTaskId};
+    return request("","POST",payload);
    },
    control(id,action,expectedRevision){
     if(!/^[a-f0-9-]{36}$/i.test(String(id))||!["pause","resume","cancel","retry"].includes(action)||!Number.isSafeInteger(expectedRevision)||expectedRevision<1)throw new Error("invalid_job_control");

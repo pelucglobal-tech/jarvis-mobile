@@ -16,11 +16,6 @@ on:
       - "preview/v0835/test-regi-job-engine.mjs"
       - "preview/v0835/test-regi-ai-job-runner.mjs"
       - "preview/v0835/index.html"
-      - "cloudflare/worker.js"
-      - "cloudflare/d1-regi-job-queue-schema.sql"
-      - "cloudflare/test-job-queue-api.mjs"
-      - "cloudflare/test-source-task-idempotency.mjs"
-      - "cloudflare/test_d1_job_queue_schema.py"
       - ".github/workflows/regi-cloud-jobs-ui-tests.yml"
   workflow_dispatch:
 permissions:

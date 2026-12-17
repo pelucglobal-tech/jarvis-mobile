@@ -8,6 +8,7 @@ const snapshot = require("./regi-cloud-sync-snapshot.js");
 
 const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const ui = fs.readFileSync(path.join(__dirname, "regi-cloud-sync-ui.js"), "utf8");
+const serviceWorker = fs.readFileSync(path.join(__dirname, "sw.js"), "utf8");
 
 test("published REGI page loads cloud-sync dependencies in safe order", () => {
   const files = [
@@ -51,7 +52,6 @@ test("UI requires explicit confirmation and never applies cloud downloads to loc
   assert.doesNotMatch(ui, /localStorage\.setItem\s*\(/);
 });
 
-
 test("cloud save button reports missing modules instead of failing silently", () => {
   assert.match(ui, /No se ha activado el guardado: falta cargar/);
   assert.match(ui, /uploadButton\.disabled = true/);
@@ -69,4 +69,10 @@ test("cloud save button announces progress and always clears its busy state", ()
 test("published cloud page registers its own versioned service worker", () => {
   assert.match(html, /navigator\.serviceWorker\.register\('\.\/sw\.js'\)/);
   assert.match(html, /REGI MOBILE v0\.8\.39/);
+});
+
+test("service worker removes only caches owned by REGI", () => {
+  assert.match(serviceWorker, /const CACHE_PREFIX = "regi-mobile-"/);
+  assert.match(serviceWorker, /keys\.filter\(key => key\.startsWith\(CACHE_PREFIX\) && key !== CACHE_NAME\)/);
+  assert.doesNotMatch(serviceWorker, /keys\.filter\(key => key !== CACHE_NAME\)/);
 });

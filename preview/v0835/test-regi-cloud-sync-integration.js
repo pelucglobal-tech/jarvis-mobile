@@ -46,7 +46,7 @@ test("visible sync categories exactly match the client and snapshot allowlists",
 
 test("UI requires explicit confirmation and never applies cloud downloads to local storage", () => {
   assert.match(ui, /root\.confirm\(confirmationMessage\)/);
-  assert.match(ui, /La descarga se muestra para revisión y no se aplica automáticamente/);
+  assert.match(html, /La descarga se muestra aquí para revisión y no se aplica automáticamente/);
   assert.match(ui, /no se ha aplicado, subido ni modificado ningún dato/i);
   assert.doesNotMatch(ui, /localStorage\.setItem\s*\(/);
 });

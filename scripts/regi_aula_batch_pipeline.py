@@ -18,6 +18,47 @@ DEFAULT_IDEAS = DEFAULT_CATALOG / "IDEAS_EJEMPLO.csv"
 DEFAULT_PLAN = DEFAULT_CATALOG / "PLAN_PRODUCCION_EJEMPLO.csv"
 
 
+
+
+def build_owner_review_checklist(catalog_rows):
+    """Create a human-review checklist; never infer or grant approval."""
+    lines = [
+        "# Expediente de revisión del propietario", "",
+        "Estado: BORRADOR · REVISIÓN HUMANA PENDIENTE", "",
+        "Este documento organiza comprobaciones. Ninguna casilla está marcada y su generación no autoriza publicación, gasto, contacto externo ni distribución.", "",
+        "## Revisión común obligatoria", "",
+        "- [ ] Confirmar exactitud, utilidad y claridad del contenido.",
+        "- [ ] Verificar fuentes, enlaces, licencias, derechos de autor e imágenes.",
+        "- [ ] Comprobar privacidad y ausencia de datos personales o credenciales.",
+        "- [ ] Revisar accesibilidad, formato y funcionamiento en móvil.",
+        "- [ ] Validar público objetivo y utilidad con pruebas apropiadas.",
+        "- [ ] Comprobar plataforma, comisiones, condiciones, impuestos y reembolsos con información vigente.",
+        "- [ ] Definir soporte, actualizaciones y tratamiento de incidencias.",
+        "- [ ] Revisar el paquete final y sus huellas SHA-256.",
+        "- [ ] El propietario concede o deniega expresamente la autorización de publicación.",
+        "", "## Estado documental por producto", ""
+    ]
+    for row in catalog_rows:
+        name = str(row.get("product", "producto")).replace(chr(96), "'").replace(chr(10), " ").replace(chr(13), " ")
+        lines.extend([
+            "### " + name, "",
+            "- Estado documental automático: " + str(row.get("readiness", "desconocido")) + ".",
+            "- Guía: " + str(row.get("guide_present", "no")) + "; muestra: " + str(row.get("sample_present", "no")) + "; ficha: " + str(row.get("product_sheet_present", "no")) + ".",
+            "- Incidencias: " + str(row.get("document_issues") or "Ninguna detectada por la comprobación técnica."),
+            "- [ ] Revisar el contenido completo de este producto.",
+            "- [ ] Resolver todas las incidencias documentales y editoriales.",
+            "- [ ] Aceptación expresa del propietario para este producto (no preseleccionada).", ""
+        ])
+    lines.extend([
+        "## Decisión final", "",
+        "- Decisión: PENDIENTE.",
+        "- Publicación autorizada: NO.",
+        "- Gastos autorizados: NO.",
+        "- Contactos externos autorizados: NO.",
+        "- Fecha y responsable de revisión: pendiente de completar por el propietario.", ""
+    ])
+    return chr(10).join(lines)
+
 def run_pipeline(catalog, ideas, plan_input, output):
     catalog, ideas, plan_input, output = map(Path, (catalog, ideas, plan_input, output))
     if not catalog.is_dir() or not ideas.is_file() or not plan_input.is_file():
@@ -38,6 +79,9 @@ def run_pipeline(catalog, ideas, plan_input, output):
             writer.writeheader()
             writer.writerows(catalog_rows)
 
+        (stage / "REVISION_PROPIETARIO.md").write_text(
+            build_owner_review_checklist(catalog_rows), encoding="utf-8"
+        )
         plan_rows = build_plan(plan_input, stage / "plan-produccion.csv")
         brief_files = generate(ideas, stage / "briefs-editoriales")
         manifests = []

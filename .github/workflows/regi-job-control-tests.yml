@@ -1,0 +1,37 @@
+name: REGI - Owner Job Control Safety Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "cloudflare/worker.js"
+      - "cloudflare/test-job-queue-api.mjs"
+      - "cloudflare/d1-regi-job-queue-schema.sql"
+      - "cloudflare/test_d1_job_queue_schema.py"
+      - ".github/workflows/regi-job-control-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  job-control-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check Worker syntax
+        run: node --check cloudflare/worker.js
+      - name: Run owner job-control API tests
+        run: node --test cloudflare/test-job-queue-api.mjs
+      - name: Run durable queue schema constraints
+        run: python -m unittest cloudflare/test_d1_job_queue_schema.py -v

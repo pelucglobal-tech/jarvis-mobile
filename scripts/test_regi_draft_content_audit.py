@@ -47,7 +47,7 @@ class DraftContentAuditTests(unittest.TestCase):
             root = Path(d)
             with self.assertRaises(ValueError): audit(root)
             folder = self.make_product(root)
-            (folder / "FICHA_PRODUCTO.md").write_bytes(b"\\xff")
+            (folder / "FICHA_PRODUCTO.md").write_bytes(bytes((255,)))
             self.assertIn("invalid_utf8:FICHA_PRODUCTO.md", audit(root)["products"][0]["issues"])
 
     def test_report_is_json_and_never_overwrites(self):

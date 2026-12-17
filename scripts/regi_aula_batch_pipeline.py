@@ -16,6 +16,7 @@ from scripts.regi_content_repetition_audit import find_repetitions, render_repor
 from scripts.regi_production_planner import build_plan
 from scripts.regi_product_improvement_queue import write_queue
 from scripts.regi_product_scaffold_generator import generate_scaffolds
+from scripts.regi_portfolio_dashboard import build_dashboard
 
 DEFAULT_CATALOG = Path("products/aula-digital")
 DEFAULT_IDEAS = DEFAULT_CATALOG / "IDEAS_EJEMPLO.csv"
@@ -87,6 +88,8 @@ def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
             build_owner_review_checklist(catalog_rows), encoding="utf-8"
         )
         plan_rows = build_plan(plan_input, stage / "plan-produccion.csv")
+        portfolio = build_dashboard(stage / "catalogo.csv", stage / "plan-produccion.csv",
+                                    stage / "PANEL_CARTERA.json")
         brief_files = generate(ideas, stage / "briefs-editoriales")
         scaffold_manifest = None
         if scaffold_ideas is not None:
@@ -124,6 +127,8 @@ def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
             "editorial_briefs_created": len(brief_files),
             "product_scaffolds_created": scaffold_manifest["products_created"] if scaffold_manifest else 0,
             "product_scaffold_status": scaffold_manifest["status"] if scaffold_manifest else "no_solicitado",
+            "portfolio_blockers": len(portfolio["blockers"]),
+            "portfolio_products_ready_for_review": portfolio["catalog"]["ready_for_human_review"],
             "inventories_created": manifests,
             "packages_created": packages,
             "content_repetition_candidates": len(repetition_matches),

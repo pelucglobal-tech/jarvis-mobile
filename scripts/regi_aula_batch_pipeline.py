@@ -18,6 +18,7 @@ from scripts.regi_product_improvement_queue import write_queue
 from scripts.regi_product_scaffold_generator import generate_scaffolds
 from scripts.regi_portfolio_dashboard import build_dashboard
 from scripts.regi_draft_content_audit import write_report as audit_draft_content
+from scripts.regi_product_editorial_map import build_map as build_editorial_map
 
 DEFAULT_CATALOG = Path("products/aula-digital")
 DEFAULT_IDEAS = DEFAULT_CATALOG / "IDEAS_EJEMPLO.csv"
@@ -133,6 +134,9 @@ def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
         if scaffold_ideas is not None:
             scaffold_manifest = generate_scaffolds(Path(scaffold_ideas), stage / "borradores-productos")
             draft_audit = audit_draft_content(stage / "borradores-productos", stage / "AUDITORIA_BORRADORES.json")
+        editorial_map = build_editorial_map(catalog, stage / "MAPA_EDITORIAL.md")
+        draft_editorial_map = (build_editorial_map(stage / "borradores-productos", stage / "MAPA_BORRADORES.md")
+                               if scaffold_manifest else None)
         repetition_matches = find_repetitions(products)
         (stage / "INFORME_REPETICION_CONTENIDO.md").write_text(
             render_report(repetition_matches, len(products)), encoding="utf-8"
@@ -173,6 +177,8 @@ def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
             "drafts_with_content_issues": draft_audit["products_with_issues"] if draft_audit else 0,
             "draft_content_issue_count": draft_audit["issue_count"] if draft_audit else 0,
             "drafts_audited": draft_audit["products_audited"] if draft_audit else 0,
+            "editorial_map_documents": editorial_map["document_count"],
+            "draft_editorial_map_documents": draft_editorial_map["document_count"] if draft_editorial_map else 0,
             "portfolio_blockers": len(portfolio["blockers"]),
             "portfolio_products_ready_for_review": portfolio["catalog"]["ready_for_human_review"],
             "quality_gate_status": quality_gate["status"],

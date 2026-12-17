@@ -179,3 +179,16 @@ python scripts/regi_version_review.py anterior/MANIFEST.json actual/MANIFEST.jso
 ```bash
 python scripts/regi_work_queue.py tareas.csv cola-planificada.csv
 ```
+
+
+## Simulador económico de productos digitales
+
+`scripts/regi_product_economics.py` calcula escenarios ilustrativos por unidad: precio introducido, coste variable, comisión porcentual y fija, reserva fiscal orientativa y unidades necesarias para cubrir costes fijos mensuales. Usa aritmética decimal, valida porcentajes y costes, y deja claro que no es una previsión de ventas ni asesoramiento fiscal. No consulta tarifas de plataformas, no inventa ventas, no recomienda un precio y no publica ni compra nada. Los valores de `ESCENARIOS_ECONOMICOS_EJEMPLO.csv` son ejemplos hipotéticos; sustituir comisiones y reservas por datos verificados antes de tomar decisiones.
+
+Ejemplo:
+
+```bash
+python scripts/regi_product_economics.py products/aula-digital/ESCENARIOS_ECONOMICOS_EJEMPLO.csv ./informe-economico.json
+```
+
+El informe marca siempre `sales_forecast=false`, `publication_authorized=false` y `spending_authorized=false`. Si la contribución estimada por unidad es cero o negativa, no calcula un punto de equilibrio.

@@ -20,6 +20,7 @@ from scripts.regi_portfolio_dashboard import build_dashboard
 from scripts.regi_draft_content_audit import write_report as audit_draft_content
 from scripts.regi_product_editorial_map import build_map as build_editorial_map
 from scripts.regi_product_coverage_audit import write_report as audit_product_coverage
+from scripts.regi_improvement_proposals import write_proposals as build_improvement_proposals
 
 DEFAULT_CATALOG = Path("products/aula-digital")
 DEFAULT_IDEAS = DEFAULT_CATALOG / "IDEAS_EJEMPLO.csv"
@@ -144,6 +145,12 @@ def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
                                                        stage / "COBERTURA_BORRADORES.json",
                                                        stage / "COBERTURA_BORRADORES.md")
                                 if scaffold_manifest else None)
+        improvement_proposals = build_improvement_proposals(
+            stage / "COBERTURA_TEMATICA.json",
+            stage / "PROPUESTAS_MEJORA.json",
+            stage / "PROPUESTAS_MEJORA.md",
+            stage / "AUDITORIA_BORRADORES.json" if draft_audit else None,
+        )
         repetition_matches = find_repetitions(products)
         (stage / "INFORME_REPETICION_CONTENIDO.md").write_text(
             render_report(repetition_matches, len(products)), encoding="utf-8"
@@ -196,6 +203,8 @@ def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
             "packages_created": packages,
             "content_repetition_candidates": len(repetition_matches),
             "improvement_actions_proposed": len(improvement_queue),
+            "owner_review_proposals_created": improvement_proposals["proposal_count"],
+            "owner_review_proposals_approved": 0,
             "improvement_actions_approved": 0,
             "publication_authorized": False,
             "external_actions_performed": False,

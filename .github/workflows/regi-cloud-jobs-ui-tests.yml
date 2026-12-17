@@ -5,6 +5,8 @@ on:
       - "preview/v0835/regi-cloud-jobs-client.js"
       - "preview/v0835/regi-cloud-jobs-ui.js"
       - "preview/v0835/test-regi-cloud-jobs-client.mjs"
+      - "preview/v0835/regi-job-task-bridge.js"
+      - "preview/v0835/test-regi-job-task-bridge.mjs"
       - "preview/v0835/regi-ai-job-runner.js"
       - "preview/v0835/regi-ai-job-runner-ui.js"
       - "preview/v0835/regi-job-engine.js"
@@ -28,6 +30,10 @@ jobs:
           node --check preview/v0835/regi-cloud-jobs-ui.js
       - name: Test cloud jobs client
         run: node --test preview/v0835/test-regi-cloud-jobs-client.mjs
+      - name: Check task bridge syntax
+        run: node --check preview/v0835/regi-job-task-bridge.js
+      - name: Test task bridge normalization and safety
+        run: node --test preview/v0835/test-regi-job-task-bridge.mjs
       - name: Check supervised AI runner syntax
         run: |
           node --check preview/v0835/regi-job-engine.js

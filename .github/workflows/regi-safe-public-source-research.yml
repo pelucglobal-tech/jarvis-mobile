@@ -7,6 +7,7 @@ on:
     paths:
       - "scripts/regi_internal_executor.py"
       - "scripts/test_regi_internal_executor.py"
+      - "scripts/test_regi_internal_executor_workflow.py"
       - ".github/workflows/regi-safe-public-source-research.yml"
   schedule:
     - cron: '23 */6 * * *'
@@ -67,6 +68,7 @@ jobs:
           python -m unittest discover -s scripts -p 'test_regi_background_worker.py'
           python -m unittest discover -s scripts -p 'test_qa_regi_shorts.py'
           python -m unittest discover -s scripts -p 'test_regi_internal_executor.py'
+          python -m unittest discover -s scripts -p 'test_regi_internal_executor_workflow.py'
           python -m unittest discover -s scripts -p 'test_regi_skill_primitives.py'
           python -m unittest discover -s scripts -p 'test_regi_department_dispatcher.py'
           python -m unittest discover -s scripts -p 'test_regi_registry_evidence_audit.py'

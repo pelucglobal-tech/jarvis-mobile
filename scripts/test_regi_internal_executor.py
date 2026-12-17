@@ -182,7 +182,7 @@ class InternalExecutorTests(unittest.TestCase):
             journal.write_text(json.dumps({
                 "run_id": "interrupted-run", "task_id": "audit",
                 "operation": "department_audit", "status": "started"
-            }) + "\\n", encoding="utf-8")
+            }) + "\n", encoding="utf-8")
             calls = []
             with patch("regi_internal_executor.HANDLERS", {
                 "department_audit": lambda: calls.append("ran") or {"ok": True}
@@ -195,7 +195,7 @@ class InternalExecutorTests(unittest.TestCase):
     def test_corrupt_journal_fails_closed_before_execution(self):
         with tempfile.TemporaryDirectory() as tmp:
             journal = Path(tmp) / "journal.jsonl"
-            journal.write_text("{broken\\n", encoding="utf-8")
+            journal.write_text("{broken\n", encoding="utf-8")
             calls = []
             with patch("regi_internal_executor.HANDLERS", {
                 "department_audit": lambda: calls.append("ran") or {"ok": True}

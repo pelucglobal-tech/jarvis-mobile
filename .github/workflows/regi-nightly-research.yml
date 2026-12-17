@@ -12,6 +12,8 @@ concurrency:
 
 jobs:
   research:
+    # The job uses REGI_OWNER_TOKEN; only trusted main-branch code may receive it.
+    if: github.ref == 'refs/heads/main'
     name: Research official opportunities and prepare next actions
     runs-on: ubuntu-latest
     timeout-minutes: 12
@@ -23,76 +25,7 @@ jobs:
           test -n "$REGI_OWNER_TOKEN" || { echo "REGI_OWNER_TOKEN is missing"; exit 1; }
 
       - name: Fetch current information from official sources
-        run: |
-          mkdir -p output
-          python3 - <<'PY'
-          import json, re, time
-          from html.parser import HTMLParser
-          from urllib.request import Request, urlopen
-
-          SOURCES = [
-            ("TELUS Digital AI Community — vacantes en España", "https://jobs.telusdigital.com/search/cfm5/ai-community-artificial-intelligence/jobs/in/country/spain?ns_category=artificial-intelligence"),
-            ("Prolific — países admitidos para participantes", "https://participant-help.prolific.com/en/articles/445007-who-can-participate-in-studies-on-prolific"),
-            ("OneForma — proyectos abiertos", "https://www.oneforma.com/projects/"),
-            ("OneForma — proyectos de español", "https://www.oneforma.com/projects/language/spanish/?category=ai-training"),
-            ("Clickworker — información oficial para trabajadores", "https://www.clickworker.com/clickworker/"),
-            ("Outlier — países donde se permite trabajar", "https://outlier.ai/legal/flexible-working-guidelines"),
-            ("Outlier — oportunidades disponibles", "https://app.outlier.ai/opportunities"),
-            ("CrowdGen by Appen — criterios de asignación de proyectos", "https://crowdgen.com/docs/project-faq/general-project-faq/project-allocation-criteria/"),
-            ("CrowdGen by Appen — información para colaboradores", "https://crowdgen.com/experts/"),
-            ("RWS TrainAI — vacantes remotas", "https://jobs.lever.co/rws/?workplaceType=remote"),
-            ("RWS — Generative Audio Evaluation Spanish Spain", "https://jobs.lever.co/rws/131622c9-967d-40ca-b307-7995126f67c7"),
-            ("RWS — Search Engine Evaluator Spanish Spain", "https://jobs.lever.co/rws/05913cea-a24e-4994-a571-0b242216d767"),
-          ]
-
-          class TextExtractor(HTMLParser):
-              def __init__(self):
-                  super().__init__(); self.parts=[]; self.skip=0
-              def handle_starttag(self, tag, attrs):
-                  if tag in ("script","style","noscript","svg"): self.skip += 1
-              def handle_endtag(self, tag):
-                  if tag in ("script","style","noscript","svg") and self.skip: self.skip -= 1
-              def handle_data(self, data):
-                  if not self.skip:
-                      s=" ".join(data.split())
-                      if s: self.parts.append(s)
-
-          results=[]
-          for title,url in SOURCES:
-              item={"title":title,"url":url,"checked_at_utc":time.strftime("%Y-%m-%d %H:%M UTC",time.gmtime())}
-              try:
-                  req=Request(url,headers={"User-Agent":"Mozilla/5.0 (compatible; REGIResearch/1.0)"})
-                  with urlopen(req,timeout=22) as r:
-                      raw=r.read(900000).decode("utf-8","replace")
-                      item["http_status"]=r.status
-                  p=TextExtractor(); p.feed(raw)
-                  full=re.sub(r"\s+"," "," ".join(p.parts))
-                  terms=re.compile(r"Spain|Spanish|A Coruña|country|countries|location|eligible|eligibility|remote|project|payment|payout|fee|cost|age|residency",re.I)
-                  hits=[]
-                  for m in terms.finditer(full):
-                      start=max(0,m.start()-105); end=min(len(full),m.end()+115)
-                      snippet=full[start:end].strip()
-                      if snippet and all(abs(start-old_start)>100 for _,old_start,_ in hits):
-                          priority=0 if re.search(r"Spain|Spanish|A Coruña",snippet,re.I) else 1
-                          hits.append((priority,start,snippet))
-                  hits.sort(key=lambda x:(x[0],x[1]))
-                  selected=[]
-                  for _,_,snippet in hits:
-                      if len(selected)>=2: break
-                      selected.append(snippet)
-                  item["excerpt"]=" ... ".join(selected)[:350] if selected else full[:350]
-                  item["fetch_ok"]=True
-              except Exception as e:
-                  item["fetch_ok"]=False
-                  item["error"]=str(e)[:180]
-                  item["excerpt"]=""
-              results.append(item)
-          with open("output/sources.json","w",encoding="utf-8") as f:
-              json.dump(results,f,ensure_ascii=False,indent=2)
-          with open("output/sources.txt","w",encoding="utf-8") as f:
-              for x in results:
-                  f.write(f"SOURCE: {x['title']}\nURL: {x['url']}\nFETCH_OK: {x['fetch_ok']} HTTP: {x.get('http_status','n/a')}\nEXCERPT: {x['excerpt'] or x.get('error','No se pudo obtener contenido')}\n\n")
-          PY
+        run: python3 scripts/regi_safe_source_research.py
 
       - name: Ask REGI to analyze all source extracts
         env:

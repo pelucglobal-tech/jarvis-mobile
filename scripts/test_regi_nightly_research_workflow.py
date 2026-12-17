@@ -21,6 +21,11 @@ class NightlyResearchWorkflowSafetyTests(unittest.TestCase):
         self.assertNotIn("  push:", self.source)
         self.assertNotIn("  pull_request:", self.source)
 
+    def test_research_uses_bounded_same_host_source_reader(self):
+        self.assertIn("run: python3 scripts/regi_safe_source_research.py", self.source)
+        self.assertNotIn("urlopen(", self.source)
+        self.assertNotIn("from urllib.request import Request, urlopen", self.source)
+
     def test_owner_token_is_only_used_to_create_short_lived_session(self):
         self.assertIn("https://regi-api.pelucglobal.workers.dev/api/auth/session", self.source)
         self.assertIn('Authorization: Bearer $REGI_OWNER_TOKEN', self.source)
@@ -54,6 +59,30 @@ class NightlyResearchWorkflowSafetyTests(unittest.TestCase):
         ):
             with self.subTest(phrase=phrase):
                 self.assertIn(phrase, self.source)
+
+
+    def test_secret_bearing_jobs_are_restricted_to_main(self):
+        deploy = (ROOT / ".github/workflows/deploy-regi-worker.yml").read_text(encoding="utf-8")
+        deploy_job = deploy.split("jobs:", 1)[1].split("\n", 1)[1]
+        research_job = self.source.split("jobs:", 1)[1].split("\n", 1)[1]
+        guard = "if: github.ref == 'refs/heads/main'"
+        self.assertIn(guard, deploy_job.split("steps:", 1)[0])
+        self.assertIn(guard, research_job.split("steps:", 1)[0])
+
+    def test_deploy_is_push_to_main_only_and_has_defense_in_depth_guard(self):
+        deploy = (ROOT / ".github/workflows/deploy-regi-worker.yml").read_text(encoding="utf-8")
+        self.assertIn("branches:\n      - main", deploy)
+        self.assertNotIn("workflow_dispatch:", deploy)
+        deploy_job = deploy.split("jobs:", 1)[1].split("\n", 1)[1]
+        self.assertIn("if: github.ref == 'refs/heads/main'", deploy_job.split("steps:", 1)[0])
+
+    def test_deploy_never_writes_production_sync_state_or_calls_gemini(self):
+        deploy = (ROOT / ".github/workflows/deploy-regi-worker.yml").read_text(encoding="utf-8")
+        self.assertNotIn('"-X PUT"', deploy)
+        self.assertNotIn(" -X PUT ", deploy)
+        self.assertNotIn('method: "PUT"', deploy)
+        self.assertNotIn("/api/ai/chat", deploy)
+        self.assertNotIn("Run one real Gemini smoke test", deploy)
 
     def test_report_artifact_has_limited_retention(self):
         self.assertIn("retention-days: 14", self.source)

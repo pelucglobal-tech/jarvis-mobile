@@ -72,12 +72,16 @@ jobs:
           python -m unittest discover -s scripts -p 'test_regi_registry_evidence_audit.py'
           python -m unittest discover -s scripts -p 'test_regi_project_status_digest.py'
       - name: Collect allowlisted public sources
+        if: github.event_name != 'pull_request'
         run: python scripts/regi_safe_source_research.py
       - name: Process internal production queue
+        if: github.event_name != 'pull_request'
         run: python scripts/regi_background_worker.py
       - name: Execute bounded internal task plan
+        if: github.event_name != 'pull_request'
         run: python scripts/regi_internal_executor.py
       - name: Save REGI background work report
+        if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: regi-background-work-${{ github.run_id }}

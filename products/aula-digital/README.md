@@ -269,3 +269,8 @@ El generador de estructuras ahora produce una primera versión más desarrollada
 
 
 Cada borrador incorpora además `PLAN_VALIDACION.md`: un plan interno para revisar comprensión, seguimiento de ejercicios, consistencia entre documentos, fuentes/derechos y accesibilidad móvil. Sus resultados empiezan como pendientes; no realiza encuestas, contactos ni publicación y no constituye una validación de demanda.
+
+
+### Auditoría reforzada y puerta de calidad integrada
+
+La auditoría de borradores exige ahora también `PLAN_VALIDACION.md`. El control de calidad del lote recibe sus resultados y añade un bloqueo explícito cuando detecta documentos ausentes, vacíos, ilegibles, demasiado cortos o con marcadores pendientes. El resumen registra cuántos borradores se han auditado. Resolver incidencias técnicas no valida exactitud, demanda ni derechos: la revisión editorial y la autorización del propietario siguen siendo obligatorias.

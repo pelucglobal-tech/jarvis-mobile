@@ -61,3 +61,15 @@ Dentro de `kit-procesos-pequenos-negocios/` se ha añadido una matriz CSV y una 
 - **Ficha de producto:** `FICHA_PRODUCTO.md` — público hipotético, valor propuesto y validación pendiente.
 
 Estado: borrador interno. No programa ni publica contenido. Las publicaciones requieren revisión y autorización específicas.
+
+## Herramienta interna: manifiesto e integridad de paquetes
+
+`scripts/regi_product_manifest.py` genera `MANIFEST.json` y `MANIFEST.md` para una carpeta de producto. Incluye rutas relativas, tamaño en bytes y huella SHA-256 por archivo. No modifica los materiales fuente, no comprime ni distribuye el producto y no concede aprobación comercial.
+
+Ejemplo desde la raíz del repositorio:
+
+```bash
+python scripts/regi_product_manifest.py products/aula-digital/kit-calendario-editorial-30-dias ./salida-manifiesto
+```
+
+La herramienta excluye los propios manifiestos para evitar que el inventario se incluya a sí mismo. Los archivos ya existentes con esos nombres se reemplazan en la carpeta de salida indicada; usa una carpeta de salida dedicada.

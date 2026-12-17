@@ -72,7 +72,7 @@ Ejemplo desde la raíz del repositorio:
 python scripts/regi_product_manifest.py products/aula-digital/kit-calendario-editorial-30-dias ./salida-manifiesto
 ```
 
-La herramienta excluye los propios manifiestos para evitar que el inventario se incluya a sí mismo. Los archivos ya existentes con esos nombres se reemplazan en la carpeta de salida indicada; usa una carpeta de salida dedicada.
+La herramienta excluye los propios manifiestos para evitar que el inventario se incluya a sí mismo. La carpeta de salida debe dedicarse a ese inventario; los manifiestos se generan allí y pueden reemplazar archivos homónimos.
 
 ## Auditor automático del catálogo
 
@@ -109,7 +109,7 @@ Ejemplo desde la raíz del repositorio:
 python scripts/regi_aula_batch_pipeline.py --salida ./salidas/regi-aula-2026-12-17
 ```
 
-La carpeta de salida debe ser nueva: el proceso rechaza sobrescribirla. El resumen `RESUMEN.json` deja explícitamente `publication_authorized=false`, `external_actions_performed=false` y `spending_authorized=false`. Los documentos generados siguen siendo borradores pendientes de revisión. Si una ejecución falla después de crear la carpeta de salida, conserva los archivos parciales para diagnóstico; no los borra automáticamente.
+La carpeta de salida debe ser nueva: el proceso rechaza sobrescribirla. El resumen `RESUMEN.json` deja explícitamente `publication_authorized=false`, `external_actions_performed=false` y `spending_authorized=false`. Los documentos generados siguen siendo borradores pendientes de revisión. El pipeline prepara todos los resultados en una carpeta temporal y solo publica la carpeta local definitiva si todos los pasos terminan correctamente. Si falla, elimina su carpeta temporal y no deja una salida parcial.
 
 
 ### Verificación de integridad documental

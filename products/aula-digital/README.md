@@ -97,3 +97,16 @@ python scripts/regi_production_planner.py products/aula-digital/PLAN_PRODUCCION_
 ```
 
 El planificador no crea contenido por sí mismo, no asigna tareas a personas, no publica y no autoriza gastos ni acciones externas. Las puntuaciones de ejemplo son ilustrativas y deben sustituirse por valoraciones revisadas.
+
+
+## Ejecución integral local (preparación por lotes)
+
+`scripts/regi_aula_batch_pipeline.py` reúne en una sola ejecución la auditoría del catálogo, el plan de producción, la generación de briefs editoriales y los inventarios SHA-256 de cada producto. Es una operación local y determinista basada en los CSV de entrada; no investiga en internet ni genera ventas o demanda.
+
+Ejemplo desde la raíz del repositorio:
+
+```bash
+python scripts/regi_aula_batch_pipeline.py --salida ./salidas/regi-aula-2026-12-17
+```
+
+La carpeta de salida debe ser nueva: el proceso rechaza sobrescribirla. El resumen `RESUMEN.json` deja explícitamente `publication_authorized=false`, `external_actions_performed=false` y `spending_authorized=false`. Los documentos generados siguen siendo borradores pendientes de revisión. Si una ejecución falla después de crear la carpeta de salida, conserva los archivos parciales para diagnóstico; no los borra automáticamente.

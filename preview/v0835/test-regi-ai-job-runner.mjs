@@ -60,7 +60,8 @@ test("does not call Gemini unless zero-cost operation has been explicitly verifi
  const {e,j}=makeEngine();let calls=0;
  const runner=createRunner({engine:e,getSession:async()=>"x".repeat(48),fetch:async()=>{calls++;throw Error("must_not_fetch");}});
  await assert.rejects(runner.run(j.id),/zero_cost_provider_not_verified/);
- assert.equal(calls,0);assert.equal(e.get(j.id).status,"queued");
+ assert.equal(calls,0);assert.equal(e.get(j.id).status,"blocked");
+ assert.equal(e.get(j.id).steps[0].status,"failed");
 });
 
 

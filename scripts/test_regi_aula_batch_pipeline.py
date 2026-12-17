@@ -66,6 +66,52 @@ class AulaBatchPipelineTests(unittest.TestCase):
             self.assertEqual(saved["products_with_incomplete_documents"], 0)
             self.assertEqual(saved["documents_requiring_attention"], 0)
 
+
+    def test_pipeline_can_generate_product_scaffolds_atomically(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            catalog, ideas, plan = self.fixture(root)
+            scaffold_ideas = root / "product-ideas.csv"
+            with scaffold_ideas.open("w", newline="", encoding="utf-8") as handle:
+                writer = csv.DictWriter(handle, fieldnames=[
+                    "slug", "title", "audience", "problem", "outcome", "format", "source_notes"
+                ])
+                writer.writeheader()
+                writer.writerow({
+                    "slug": "organizacion-digital",
+                    "title": "Organización digital básica",
+                    "audience": "Personas que empiezan",
+                    "problem": "Información dispersa",
+                    "outcome": "Ordenar archivos y tareas",
+                    "format": "Guía descargable",
+                    "source_notes": "Fuentes pendientes de verificar",
+                })
+            output = root / "out"
+            summary = run_pipeline(catalog, ideas, plan, output, scaffold_ideas)
+            scaffold = output / "borradores-productos" / "organizacion-digital"
+            self.assertTrue((scaffold / "GUIA_BORRADOR.md").is_file())
+            self.assertTrue((scaffold / "REVISION_CALIDAD.md").is_file())
+            self.assertEqual(summary["product_scaffolds_created"], 1)
+            self.assertEqual(summary["product_scaffold_status"],
+                             "borradores_generados_revision_humana_pendiente")
+            generated = json.loads((output / "borradores-productos" / "GENERACION.json").read_text())
+            self.assertTrue(generated["owner_approval_required"])
+            self.assertFalse(generated["publication_authorized"])
+            self.assertFalse(summary["publication_authorized"])
+            self.assertFalse(summary["spending_authorized"])
+
+    def test_invalid_product_ideas_roll_back_entire_pipeline(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            catalog, ideas, plan = self.fixture(root)
+            scaffold_ideas = root / "product-ideas.csv"
+            scaffold_ideas.write_text("slug,title\\ninvalid,Incomplete\\n", encoding="utf-8")
+            output = root / "out"
+            with self.assertRaises(ValueError):
+                run_pipeline(catalog, ideas, plan, output, scaffold_ideas)
+            self.assertFalse(output.exists())
+            self.assertEqual(list(root.glob(".out.staging-*")), [])
+
     def test_existing_output_directory_is_never_overwritten(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)

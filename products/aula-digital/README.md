@@ -110,3 +110,8 @@ python scripts/regi_aula_batch_pipeline.py --salida ./salidas/regi-aula-2026-12-
 ```
 
 La carpeta de salida debe ser nueva: el proceso rechaza sobrescribirla. El resumen `RESUMEN.json` deja explícitamente `publication_authorized=false`, `external_actions_performed=false` y `spending_authorized=false`. Los documentos generados siguen siendo borradores pendientes de revisión. Si una ejecución falla después de crear la carpeta de salida, conserva los archivos parciales para diagnóstico; no los borra automáticamente.
+
+
+### Verificación de integridad documental
+
+La auditoría del catálogo comprueba también que cada guía, muestra y ficha requerida pueda leerse como UTF-8 y no esté vacía. El CSV separa documentos ausentes, vacíos o ilegibles y rechaza sobrescribir un informe existente. Esta comprobación técnica no evalúa la calidad editorial ni autoriza distribución.

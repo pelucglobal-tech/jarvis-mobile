@@ -23,4 +23,4 @@ Reducir el tiempo de planificación y ayudar a evitar contenido improvisado, rep
 5. No considerar la descarga gratuita como prueba de demanda pagadora.
 
 ## Estado comercial
-Borrador interno. Sin precio, plataforma, checkout, publicación, ventas ni ingresos confirmados. Antes de comercializar, comprobar licencias, costes, comisiones, condiciones de devolución, impuestos y privacidad. No abrir cuentas ni aceptar condiciones sin aprobación expresa.
+Borrador interno. Sin precio, plataforma, checkout ni publicación. Sin ventas ni ingresos confirmados. Antes de comercializar, comprobar licencias, costes, comisiones, condiciones de devolución, impuestos y privacidad. No abrir cuentas ni aceptar condiciones sin aprobación expresa.

@@ -139,9 +139,11 @@
         if (!step) throw new Error("step_not_found");
         if (step.status !== "running") throw new Error("step_not_running");
         step.lastError = clean(reason || "Error sin detalle", 500);
-        step.status = step.attempts < step.maxAttempts ? "pending" : "failed";
+        // Never retry automatically: every provider or runtime failure requires owner review.
+        step.status = "failed";
         record(job, "step_failed", step.id + ": " + step.lastError);
-        if (step.status === "failed") { job.status = "blocked"; record(job, "job_blocked", "Requiere revisión del propietario"); }
+        job.status = "blocked";
+        record(job, "job_blocked", "Requiere revisión y autorización expresa del propietario");
       });
     }
     function retryStep(id, stepId, ownerConfirmed) {

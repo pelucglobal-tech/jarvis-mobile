@@ -146,6 +146,54 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
     if not isinstance(identity, str) or not identity or len(identity) > 100:
         raise ValueError("execution_run_id_invalid")
     journal_path.parent.mkdir(parents=True, exist_ok=True)
+
+    # Re-running the same workflow/run ID must not repeat completed work.
+    # An interrupted or failed task is deliberately blocked for owner review.
+    prior: dict[str, tuple[str, str]] = {}
+    if journal_path.exists():
+        with journal_path.open("r", encoding="utf-8") as handle:
+            for line_number, line in enumerate(handle, start=1):
+                try:
+                    record = json.loads(line)
+                except json.JSONDecodeError as exc:
+                    raise RuntimeError("execution_journal_corrupt") from exc
+                if not isinstance(record, dict):
+                    raise RuntimeError("execution_journal_corrupt")
+                if record.get("run_id") != identity:
+                    continue
+                task_id = record.get("task_id")
+                operation = record.get("operation")
+                status = record.get("status")
+                if not isinstance(task_id, str) or not isinstance(operation, str):
+                    raise RuntimeError("execution_journal_corrupt")
+                if status not in {"started", "completed", "failed"}:
+                    raise RuntimeError("execution_journal_corrupt")
+                previous = prior.get(task_id)
+                if previous is None:
+                    if status != "started":
+                        raise RuntimeError("execution_journal_transition_invalid")
+                else:
+                    previous_operation, previous_status = previous
+                    if previous_operation != operation or previous_status != "started" or status not in {"completed", "failed"}:
+                        raise RuntimeError("execution_journal_transition_invalid")
+                prior[task_id] = (operation, status)
+
+    pending: list[tuple[str, str]] = []
+    skipped: list[dict] = []
+    for task_id, operation in normalized:
+        previous = prior.get(task_id)
+        if previous is None:
+            pending.append((task_id, operation))
+            continue
+        previous_operation, previous_status = previous
+        if previous_operation != operation:
+            raise RuntimeError("execution_journal_operation_mismatch")
+        if previous_status == "completed":
+            skipped.append({"task_id": task_id, "operation": operation,
+                            "status": "skipped_completed"})
+            continue
+        raise RuntimeError("execution_task_requires_manual_review")
+
     journal_lock = Lock()
 
     def append_event(event: dict) -> None:
@@ -175,17 +223,21 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
             return event
 
     # At most three fixed read/check/report jobs run concurrently; output paths are separate.
-    with ThreadPoolExecutor(max_workers=min(3, len(normalized)), thread_name_prefix="regi-internal") as pool:
-        futures = [pool.submit(run_one, task_id, operation) for task_id, operation in normalized]
-        events = [future.result() for future in futures]
+    events = []
+    if pending:
+        with ThreadPoolExecutor(max_workers=min(3, len(pending)), thread_name_prefix="regi-internal") as pool:
+            futures = [pool.submit(run_one, task_id, operation) for task_id, operation in pending]
+            events = [future.result() for future in futures]
 
     # Start/completion checkpoints were appended and fsynced by each worker.
+    all_events = events + skipped
     summary = {"worker": "REGI_BOUNDED_INTERNAL_EXECUTOR", "run_id": identity,
-               "tasks_total": len(events),
+               "tasks_total": len(normalized),
                "tasks_completed": sum(e["status"] == "completed" for e in events),
+               "tasks_skipped": len(skipped),
                "tasks_failed": sum(e["status"] == "failed" for e in events),
                "external_actions": 0, "ai_calls": 0, "spending_eur": 0,
-               "events": events}
+               "events": all_events}
     (OUT / "regi-internal-execution-summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if summary["tasks_failed"]:

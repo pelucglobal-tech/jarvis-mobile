@@ -22,6 +22,8 @@ on:
       - "scripts/test_regi_manifest_diff.py"
       - "scripts/regi_catalog_readiness.py"
       - "scripts/test_regi_catalog_readiness.py"
+      - "scripts/regi_work_queue.py"
+      - "scripts/test_regi_work_queue.py"
       - "scripts/regi_version_review.py"
       - "scripts/test_regi_version_review.py"
       - "scripts/regi_product_improvement_queue.py"
@@ -51,4 +53,4 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate product package
-        run: python -m unittest scripts.test_aula_digital_product scripts.test_aula_digital_process_kit scripts.test_aula_digital_editorial_calendar scripts.test_regi_editorial_brief_generator scripts.test_regi_product_manifest scripts.test_regi_content_repetition_audit scripts.test_regi_product_package scripts.test_regi_manifest_diff scripts.test_regi_catalog_readiness scripts.test_regi_production_planner scripts.test_regi_product_improvement_queue scripts.test_regi_version_review scripts.test_regi_automation_suitability scripts.test_regi_aula_batch_pipeline -v
+        run: python -m unittest scripts.test_aula_digital_product scripts.test_aula_digital_process_kit scripts.test_aula_digital_editorial_calendar scripts.test_regi_editorial_brief_generator scripts.test_regi_product_manifest scripts.test_regi_content_repetition_audit scripts.test_regi_product_package scripts.test_regi_manifest_diff scripts.test_regi_catalog_readiness scripts.test_regi_production_planner scripts.test_regi_product_improvement_queue scripts.test_regi_version_review scripts.test_regi_work_queue scripts.test_regi_automation_suitability scripts.test_regi_aula_batch_pipeline -v

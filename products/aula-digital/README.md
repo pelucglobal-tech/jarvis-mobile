@@ -246,3 +246,8 @@ python scripts/regi_aula_batch_pipeline.py --salida ./salidas/regi-aula-lote-01
 ```
 
 La generación de estructuras está integrada en la ejecución de consola y no modifica el catálogo fuente. Sigue siendo obligatorio completar y verificar el contenido, y obtener autorización expresa antes de cualquier publicación, gasto o contacto externo.
+
+
+### Panel de cartera integrado
+
+Cada ejecución del pipeline genera también `PANEL_CARTERA.json`, un resumen consolidado de productos listos para revisión humana, ideas pendientes y bloqueos documentales. El panel se construye a partir de los CSV generados en esa misma ejecución, por lo que no necesita informes externos ni datos comerciales inventados. Sus indicadores de publicación, gasto y acciones externas permanecen desactivados; no es una previsión de ventas ni una autorización.

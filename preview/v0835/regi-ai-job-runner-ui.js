@@ -26,7 +26,9 @@
    host.innerHTML=jobs.length?jobs.map(job=>{
     const outputs=job.steps.map(s=>'<div class="item"><strong>'+esc(s.title)+'</strong><span class="tag">'+esc(s.status)+'</span>'+(s.output?'<p class="small">'+esc(s.output)+'</p>':'')+(s.evidence?'<p class="small">'+esc(s.evidence)+'</p>':'')+(s.lastError?'<p class="small">Error: '+esc(s.lastError)+'</p>':'')+'</div>').join("");
     const runnable=job.scope==="internal"&&["queued","paused"].includes(job.status)&&!job.steps.some(s=>s.status==="failed");
-    return '<article class="item"><strong>'+esc(job.title)+'</strong><p class="small">Estado: '+esc(job.status)+' · '+esc(job.scope)+' · '+job.steps.filter(s=>s.status==="completed").length+'/'+job.steps.length+' pasos</p>'+outputs+(runnable?'<button type="button" class="primary" data-ai-job="run" data-id="'+esc(job.id)+'">Ejecutar con Gemini</button>':'')+(job.status==="completed"?'<p class="small"><strong>Finalizado: revisión del propietario pendiente.</strong></p>':'')+'</article>';
+    const recoverable=job.scope==="internal"&&job.status==="running"&&job.steps.some(s=>s.status==="running");
+    const retryable=job.scope==="internal"&&job.status==="blocked"&&job.steps.some(s=>s.status==="failed"&&s.maxAttempts<5);
+    return '<article class="item"><strong>'+esc(job.title)+'</strong><p class="small">Estado: '+esc(job.status)+' · '+esc(job.scope)+' · '+job.steps.filter(s=>s.status==="completed").length+'/'+job.steps.length+' pasos</p>'+outputs+(runnable?'<button type="button" class="primary" data-ai-job="run" data-id="'+esc(job.id)+'">Ejecutar con Gemini</button>':'')+(recoverable?'<button type="button" class="secondary" data-ai-job="recover" data-id="'+esc(job.id)+'">Revisar interrupción y recuperar</button>':'')+(retryable?'<button type="button" class="secondary" data-ai-job="retry" data-id="'+esc(job.id)+'">Autorizar reintento</button>':'')+(job.status==="blocked"&&!retryable?'<p class="small">Bloqueado: requiere revisión manual; límite de reintentos alcanzado o no disponible.</p>':'')+(job.status==="completed"?'<p class="small"><strong>Finalizado: revisión del propietario pendiente.</strong></p>':'')+'</article>';
    }).join(""):'<p class="small">Todavía no hay trabajos de IA preparados.</p>';
   }catch(e){host.textContent="Motor local no disponible: "+String(e.message||e);}
  }
@@ -40,6 +42,16 @@
     const task=localTasks().find(t=>String(t.id)===String(id));if(!task)throw new Error("La tarea ya no existe.");
     const input=root.REGI_JOB_TASK_BRIDGE.toJobInput(task);
     const job=getEngine().create(input);status("Trabajo preparado en este dispositivo. Aún no se ha ejecutado. ID: "+job.id);render();return;
+   }
+   if(action==="recover"){
+    const id=button.dataset.id;if(!root.confirm("Se detectó una ejecución interrumpida. ¿Confirmas revisar el paso en curso y devolverlo a pausa? No se repetirá hasta que pulses Ejecutar."))return;
+    getEngine().recoverInterrupted(id,true);status("Interrupción revisada. El trabajo queda pausado y no se ejecutará hasta tu orden.");render();return;
+   }
+   if(action==="retry"){
+    const id=button.dataset.id,job=getEngine().get(id),step=job&&job.steps.find(s=>s.status==="failed");
+    if(!step)throw new Error("No hay ningún paso fallido disponible para revisión.");
+    if(!root.confirm("¿Autorizas un único reintento manual del paso «"+step.title+"»? El reintento puede consumir cuota gratuita de Gemini."))return;
+    getEngine().retryStep(id,step.id,true);status("Reintento autorizado. El trabajo queda pausado; pulsa Ejecutar para iniciarlo.");render();return;
    }
    if(action==="run"){
     const id=button.dataset.id;if(!root.confirm("¿Iniciar ahora el análisis interno con Gemini? Puede consumir cuota gratuita. No realizará acciones externas y el resultado necesitará tu revisión."))return;

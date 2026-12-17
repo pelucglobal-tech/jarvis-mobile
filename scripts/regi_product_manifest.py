@@ -7,7 +7,6 @@ from pathlib import Path
 
 EXCLUDED_PARTS = {".git", "__pycache__", ".pytest_cache"}
 EXCLUDED_SUFFIXES = {".pyc", ".zip", ".tmp"}
-REQUIRED_TEXT_SUFFIXES = {".md", ".csv", ".txt"}
 
 
 def inventory(product_dir):
@@ -46,7 +45,7 @@ def write_manifest(product_dir, output_dir):
     target = Path(output_dir)
     target.mkdir(parents=True, exist_ok=True)
     (target / "MANIFEST.json").write_text(
-        json.dumps(manifest, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
     lines = [
         f"# Inventario · {manifest['product']}", "",
@@ -56,7 +55,7 @@ def write_manifest(product_dir, output_dir):
         "| Archivo | Bytes | SHA-256 |", "|---|---:|---|",
     ]
     lines.extend(f"| `{item['path']}` | {item['bytes']} | `{item['sha256']}` |" for item in manifest["files"])
-    (target / "MANIFEST.md").write_text("\\n".join(lines) + "\\n", encoding="utf-8")
+    (target / "MANIFEST.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     return manifest
 
 

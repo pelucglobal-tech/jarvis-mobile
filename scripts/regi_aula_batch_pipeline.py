@@ -14,6 +14,7 @@ from scripts.regi_product_manifest import write_manifest
 from scripts.regi_product_package import package_product
 from scripts.regi_content_repetition_audit import find_repetitions, render_report
 from scripts.regi_production_planner import build_plan
+from scripts.regi_product_improvement_queue import write_queue
 
 DEFAULT_CATALOG = Path("products/aula-digital")
 DEFAULT_IDEAS = DEFAULT_CATALOG / "IDEAS_EJEMPLO.csv"
@@ -90,6 +91,10 @@ def run_pipeline(catalog, ideas, plan_input, output):
         (stage / "INFORME_REPETICION_CONTENIDO.md").write_text(
             render_report(repetition_matches, len(products)), encoding="utf-8"
         )
+        improvement_queue = write_queue(
+            catalog_rows, repetition_matches,
+            stage / "COLA_MEJORAS.json", stage / "COLA_MEJORAS.md"
+        )
         manifests = []
         packages = []
         for product in products:
@@ -116,6 +121,8 @@ def run_pipeline(catalog, ideas, plan_input, output):
             "inventories_created": manifests,
             "packages_created": packages,
             "content_repetition_candidates": len(repetition_matches),
+            "improvement_actions_proposed": len(improvement_queue),
+            "improvement_actions_approved": 0,
             "publication_authorized": False,
             "external_actions_performed": False,
             "spending_authorized": False,

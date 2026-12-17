@@ -1,6 +1,9 @@
 name: REGI - Aula Digital Product QA
 
 on:
+  push:
+    branches:
+      - feat/aula-digital-first-reusable-product
   pull_request:
     paths:
       - "products/aula-digital/kit-practico-ia-v1/**"

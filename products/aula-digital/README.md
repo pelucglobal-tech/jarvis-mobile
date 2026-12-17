@@ -73,3 +73,15 @@ python scripts/regi_product_manifest.py products/aula-digital/kit-calendario-edi
 ```
 
 La herramienta excluye los propios manifiestos para evitar que el inventario se incluya a sí mismo. Los archivos ya existentes con esos nombres se reemplazan en la carpeta de salida indicada; usa una carpeta de salida dedicada.
+
+## Auditor automático del catálogo
+
+`scripts/regi_catalog_readiness.py` revisa cada carpeta de producto y genera un CSV que indica si existen guía, muestra y ficha de producto. Distingue entre documentación incompleta y documentación lista para revisión humana. En todos los casos fija `publication_authorized=no`: completar documentos nunca equivale a autorizar una publicación.
+
+Ejemplo desde la raíz del repositorio:
+
+```bash
+python scripts/regi_catalog_readiness.py products/aula-digital ./informe-catalogo.csv
+```
+
+La auditoría es local y de solo lectura sobre los materiales fuente. No verifica demanda, licencias, exactitud de fuentes ni condiciones comerciales, y no publica ni distribuye archivos.

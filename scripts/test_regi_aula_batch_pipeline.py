@@ -44,7 +44,9 @@ class AulaBatchPipelineTests(unittest.TestCase):
             self.assertEqual(saved, summary)
             self.assertFalse(saved["publication_authorized"])
             self.assertFalse(saved["external_actions_performed"])
-            self.assertFalse(saved["spending_authorized"])\n            self.assertEqual(saved["products_with_incomplete_documents"], 0)\n            self.assertEqual(saved["documents_requiring_attention"], 0)
+            self.assertFalse(saved["spending_authorized"])
+            self.assertEqual(saved["products_with_incomplete_documents"], 0)
+            self.assertEqual(saved["documents_requiring_attention"], 0)
 
     def test_existing_output_directory_is_never_overwritten(self):
         with tempfile.TemporaryDirectory() as temp:

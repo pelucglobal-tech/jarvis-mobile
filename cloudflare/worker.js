@@ -350,6 +350,29 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
     return json({ ok: false, error: "invalid_job_definition" }, 400, origin);
   }
   if (hasSensitiveJobField(body)) return json({ ok: false, error: "sensitive_fields_blocked" }, 400, origin);
+  const sourceTaskId = body.metadata?.sourceTaskId;
+  if (sourceTaskId !== undefined &&
+      (typeof sourceTaskId !== "string" || !/^[A-Za-z0-9._:-]{1,120}$/.test(sourceTaskId))) {
+    return json({ ok: false, error: "invalid_source_task_id" }, 400, origin);
+  }
+  async function findExistingSourceTask() {
+    if (!sourceTaskId) return null;
+    return env.REGI_DB.prepare(
+      "SELECT job_id, title, scope, status, approval, payload_json, revision, created_at, updated_at FROM regi_jobs WHERE json_extract(payload_json, '$.metadata.sourceTaskId') = ? LIMIT 1"
+    ).bind(sourceTaskId).first();
+  }
+  const existingSourceTask = await findExistingSourceTask();
+  if (existingSourceTask) {
+    let existingPayload = {};
+    try { existingPayload = JSON.parse(existingSourceTask.payload_json); } catch { return json({ ok: false, error: "job_record_corrupt" }, 500, origin); }
+    return json({
+      ok: true, duplicate: true,
+      job: { id: existingSourceTask.job_id, title: existingSourceTask.title, scope: existingSourceTask.scope,
+        status: existingSourceTask.status, approval: existingSourceTask.approval,
+        createdAt: existingSourceTask.created_at, steps: existingPayload.steps || [] },
+      note: "Esta tarea de origen ya está guardada en la cola persistente; no se ha creado un duplicado."
+    }, 200, origin);
+  }
   const steps = [];
   const stepIds = new Set();
   for (let index = 0; index < body.steps.length; index++) {
@@ -374,17 +397,34 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
   const timestamp = new Date().toISOString();
   const approval = scope === "external" ? "pending" : "not_required";
   const eventId = crypto.randomUUID();
-  const results = await env.REGI_DB.batch([
-    env.REGI_DB.prepare(
-      "INSERT INTO regi_jobs(job_id,title,scope,status,approval,payload_json,revision,created_at,updated_at) VALUES(?,?,?,'queued',?,?,1,?,?)"
-    ).bind(jobIdNew, title, scope, approval, serialized, timestamp, timestamp),
-    env.REGI_DB.prepare(
-      "INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?, 'created', '{}', ?)"
-    ).bind(eventId, jobIdNew, timestamp)
-  ]);
+  let results;
+  try {
+    results = await env.REGI_DB.batch([
+      env.REGI_DB.prepare(
+        "INSERT INTO regi_jobs(job_id,title,scope,status,approval,payload_json,revision,created_at,updated_at) VALUES(?,?,?,'queued',?,?,1,?,?)"
+      ).bind(jobIdNew, title, scope, approval, serialized, timestamp, timestamp),
+      env.REGI_DB.prepare(
+        "INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?, 'created', '{}', ?)"
+      ).bind(eventId, jobIdNew, timestamp)
+    ]);
+  } catch (error) {
+    // The unique JSON index closes the race when two devices submit the same source task concurrently.
+    const duplicate = await findExistingSourceTask();
+    if (duplicate) {
+      let duplicatePayload = {};
+      try { duplicatePayload = JSON.parse(duplicate.payload_json); } catch { return json({ ok: false, error: "job_record_corrupt" }, 500, origin); }
+      return json({
+        ok: true, duplicate: true,
+        job: { id: duplicate.job_id, title: duplicate.title, scope: duplicate.scope, status: duplicate.status,
+          approval: duplicate.approval, createdAt: duplicate.created_at, steps: duplicatePayload.steps || [] },
+        note: "Esta tarea de origen ya está guardada en la cola persistente; no se ha creado un duplicado."
+      }, 200, origin);
+    }
+    return json({ ok: false, error: "job_create_failed" }, 503, origin);
+  }
   if (!results?.every(result => result?.success)) return json({ ok: false, error: "job_create_failed" }, 503, origin);
   return json({
-    ok: true,
+    ok: true, duplicate: false,
     job: { id: jobIdNew, title, scope, status: "queued", approval, createdAt: timestamp, steps },
     note: "Tarea guardada en la cola persistente. El almacenamiento no inicia su ejecución."
   }, 201, origin);

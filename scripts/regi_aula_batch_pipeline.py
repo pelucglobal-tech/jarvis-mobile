@@ -19,6 +19,7 @@ from scripts.regi_product_scaffold_generator import generate_scaffolds
 from scripts.regi_portfolio_dashboard import build_dashboard
 from scripts.regi_draft_content_audit import write_report as audit_draft_content
 from scripts.regi_product_editorial_map import build_map as build_editorial_map
+from scripts.regi_product_coverage_audit import write_report as audit_product_coverage
 
 DEFAULT_CATALOG = Path("products/aula-digital")
 DEFAULT_IDEAS = DEFAULT_CATALOG / "IDEAS_EJEMPLO.csv"
@@ -137,6 +138,12 @@ def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
         editorial_map = build_editorial_map(catalog, stage / "MAPA_EDITORIAL.md")
         draft_editorial_map = (build_editorial_map(stage / "borradores-productos", stage / "MAPA_BORRADORES.md")
                                if scaffold_manifest else None)
+        coverage_audit = audit_product_coverage(catalog, stage / "COBERTURA_TEMATICA.json",
+                                                 stage / "COBERTURA_TEMATICA.md")
+        draft_coverage_audit = (audit_product_coverage(stage / "borradores-productos",
+                                                       stage / "COBERTURA_BORRADORES.json",
+                                                       stage / "COBERTURA_BORRADORES.md")
+                                if scaffold_manifest else None)
         repetition_matches = find_repetitions(products)
         (stage / "INFORME_REPETICION_CONTENIDO.md").write_text(
             render_report(repetition_matches, len(products)), encoding="utf-8"
@@ -179,6 +186,8 @@ def run_pipeline(catalog, ideas, plan_input, output, scaffold_ideas=None):
             "drafts_audited": draft_audit["products_audited"] if draft_audit else 0,
             "editorial_map_documents": editorial_map["document_count"],
             "draft_editorial_map_documents": draft_editorial_map["document_count"] if draft_editorial_map else 0,
+            "possible_topic_gaps": coverage_audit["possible_gap_count"],
+            "draft_possible_topic_gaps": draft_coverage_audit["possible_gap_count"] if draft_coverage_audit else 0,
             "portfolio_blockers": len(portfolio["blockers"]),
             "portfolio_products_ready_for_review": portfolio["catalog"]["ready_for_human_review"],
             "quality_gate_status": quality_gate["status"],

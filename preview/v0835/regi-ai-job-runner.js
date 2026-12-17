@@ -21,12 +21,14 @@
   async function ask(prompt){
    let token=await getSession(false);
    for(let attempt=0;attempt<2;attempt++){
+    if(typeof token!=="string"||token.length<32||token.length>4096)throw new Error("owner_session_invalid");
     const response=await fetchImpl(endpoint,{method:"POST",headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json","Accept":"application/json"},cache:"no-store",credentials:"omit",redirect:"error",body:JSON.stringify({provider:"gemini",message:prompt})});
     let data;try{data=await response.json();}catch(_){throw new Error("invalid_ai_response");}
     if(response.status===401&&attempt===0){token=await getSession(true);continue;}
     if(!response.ok||data?.ok!==true)throw new Error(data?.message||data?.error||"ai_request_failed");
     const output=String(data.result?.text||"").trim().slice(0,MAX_OUTPUT_CHARS);
     if(!output)throw new Error("ai_empty_output");
+    if(SENSITIVE.test(output))throw new Error("sensitive_ai_output_blocked");
     return output;
    }
    throw new Error("owner_session_expired");

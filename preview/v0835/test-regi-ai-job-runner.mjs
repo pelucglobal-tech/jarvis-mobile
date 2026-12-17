@@ -62,3 +62,32 @@ test("does not call Gemini unless zero-cost operation has been explicitly verifi
  await assert.rejects(runner.run(j.id),/zero_cost_provider_not_verified/);
  assert.equal(calls,0);assert.equal(e.get(j.id).status,"queued");
 });
+
+
+test("rejects malformed or missing temporary owner sessions before network access",async()=>{
+ const {e,j}=makeEngine();let calls=0;
+ const runner=createRunner({engine:e,zeroCostConfirmed:true,getSession:async()=>"short",fetch:async()=>{calls++;throw Error("must_not_fetch");}});
+ await assert.rejects(runner.run(j.id),/owner_session_invalid/);
+ assert.equal(calls,0);assert.equal(e.get(j.id).status,"queued");
+});
+
+test("rejects credential-like AI output before storing it in local job history",async()=>{
+ const {e,j}=makeEngine();let calls=0;
+ const runner=createRunner({engine:e,zeroCostConfirmed:true,getSession:async()=>"x".repeat(48),fetch:async()=>{calls++;return{ok:true,status:200,json:async()=>({ok:true,result:{text:"password: leaked-example"}})};}});
+ await assert.rejects(runner.run(j.id),/sensitive_ai_output_blocked/);
+ assert.equal(calls,1);
+ const saved=e.get(j.id);
+ assert.equal(saved.steps[0].status,"failed");
+ assert.equal(saved.steps[0].output,"");
+ assert.equal(saved.status,"blocked");
+});
+
+test("rejects overlapping runs for the same job in one runner instance",async()=>{
+ const {e,j}=makeEngine();let release;let entered;
+ const waiting=new Promise(resolve=>{entered=resolve;});
+ const pending=new Promise(resolve=>{release=resolve;});
+ const runner=createRunner({engine:e,zeroCostConfirmed:true,getSession:async()=>"x".repeat(48),fetch:async()=>{entered();await pending;return{ok:true,status:200,json:async()=>({ok:true,result:{text:"Resultado controlado"}})};},maxSteps:1});
+ const first=runner.run(j.id);await waiting;
+ await assert.rejects(runner.run(j.id),/job_already_running/);
+ release();const result=await first;assert.equal(result.processed,1);
+});

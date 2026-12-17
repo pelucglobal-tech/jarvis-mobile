@@ -40,7 +40,7 @@ function jobsDb() {
               rows.sort((a,b)=>b.updated_at.localeCompare(a.updated_at)||b.job_id.localeCompare(a.job_id));
               rows=rows.slice(0,values[0]);
             }
-            return { results: rows.map(({ payload_json, ...row }) => row) };
+            return { results: rows.map(({ payload_json, ...row }) => ({ ...row, source_task_id: (() => { try { return JSON.parse(payload_json||"{}").metadata?.sourceTaskId || null; } catch { return null; } })() })) };
           }
           if (sql.includes("FROM regi_job_events")) {
             return { results: events.filter(e => e.job_id === values[0]).map(e => ({
@@ -150,7 +150,9 @@ test("owner can create and list an internal queued job", async () => {
   assert.equal(store.events.length, 1);
   const listed = await worker.fetch(req("/api/jobs"), env(store));
   assert.equal(listed.status, 200);
-  assert.equal((await listed.json()).jobs.length, 1);
+  const listedBody = await listed.json();
+  assert.equal(listedBody.jobs.length, 1);
+  assert.equal(listedBody.jobs[0].source_task_id, null);
 });
 
 test("cloud queue list returns stable bounded pages without skipping equal timestamps",async()=>{
@@ -168,6 +170,7 @@ test("cloud queue list returns stable bounded pages without skipping equal times
  const secondBody=await second.json();
  assert.equal(second.status,200);assert.equal(secondBody.jobs.length,1);assert.equal(secondBody.hasMore,false);
  assert.equal(new Set([...firstBody.jobs,...secondBody.jobs].map(job=>job.job_id)).size,3);
+ assert.ok([...firstBody.jobs,...secondBody.jobs].every(job=>/^page-[abc]$/.test(job.source_task_id)));
 });
 
 test("cloud queue list rejects malformed and excessive pagination parameters",async()=>{

@@ -340,8 +340,8 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
       return json({ ok: false, error: "invalid_job_list_cursor" }, 400, origin);
     }
     const query = beforeUpdatedAt === null
-      ? "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at FROM regi_jobs ORDER BY updated_at DESC, job_id DESC LIMIT ?"
-      : "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at FROM regi_jobs WHERE updated_at < ? OR (updated_at = ? AND job_id < ?) ORDER BY updated_at DESC, job_id DESC LIMIT ?";
+      ? "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at, json_extract(payload_json, '$.metadata.sourceTaskId') AS source_task_id FROM regi_jobs ORDER BY updated_at DESC, job_id DESC LIMIT ?"
+      : "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at, json_extract(payload_json, '$.metadata.sourceTaskId') AS source_task_id FROM regi_jobs WHERE updated_at < ? OR (updated_at = ? AND job_id < ?) ORDER BY updated_at DESC, job_id DESC LIMIT ?";
     const statement = env.REGI_DB.prepare(query);
     const rows = (beforeUpdatedAt === null
       ? await statement.bind(limit + 1).all()

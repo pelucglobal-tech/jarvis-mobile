@@ -50,3 +50,23 @@ test("UI requires explicit confirmation and never applies cloud downloads to loc
   assert.match(ui, /no se ha aplicado, subido ni modificado ningún dato/i);
   assert.doesNotMatch(ui, /localStorage\.setItem\s*\(/);
 });
+
+
+test("cloud save button reports missing modules instead of failing silently", () => {
+  assert.match(ui, /No se ha activado el guardado: falta cargar/);
+  assert.match(ui, /uploadButton\.disabled = true/);
+  assert.match(ui, /setAttribute\("aria-disabled", "true"\)/);
+});
+
+test("cloud save button announces progress and always clears its busy state", () => {
+  assert.match(ui, /Preparando el guardado de la selección/);
+  assert.match(ui, /Consultando la última revisión de la nube/);
+  assert.match(ui, /Subiendo la selección a la nube/);
+  assert.match(ui, /removeAttribute\("aria-busy"\)/);
+  assert.match(ui, /finally\s*\{[\s\S]*uploadButton\.disabled = false/);
+});
+
+test("published cloud page registers its own versioned service worker", () => {
+  assert.match(html, /navigator\.serviceWorker\.register\('\.\/sw\.js'\)/);
+  assert.match(html, /REGI MOBILE v0\.8\.39/);
+});

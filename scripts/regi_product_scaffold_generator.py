@@ -38,12 +38,120 @@ def load_ideas(path: Path) -> list[dict[str, str]]:
 
 def render_files(row: dict[str, str]) -> dict[str, str]:
     title=row["title"]
+    audience=row["audience"]
+    problem=row["problem"]
+    outcome=row["outcome"]
+    fmt=row["format"]
+    notes=row["source_notes"]
+    guide = f"""# {title}
+
+> Borrador de trabajo generado automáticamente. Requiere revisión, ejemplos comprobados y validación humana antes de distribuirse.
+
+## Objetivo y alcance
+
+Esta guía está pensada para {audience}. Parte de esta necesidad descrita en la ficha: {problem}. El resultado que se desea facilitar es: {outcome}.
+
+**Formato previsto:** {fmt}.
+
+## Cómo utilizar esta guía
+
+1. Lee un módulo cada vez y anota tu situación actual.
+2. Adapta las actividades a tu contexto; no compartas datos privados en herramientas públicas.
+3. Prueba los pasos con un caso pequeño y reversible.
+4. Registra qué funcionó, qué no y qué necesita revisión.
+5. No des por conseguido el resultado hasta comprobarlo con criterios observables.
+
+## Módulo 1. Diagnóstico inicial
+
+Describe cómo se manifiesta el problema en tu caso. Anota tres ejemplos recientes, qué consecuencias tienen y qué has probado hasta ahora. Separa hechos observables de suposiciones.
+
+**Hoja de trabajo**
+- Situación actual:
+- Qué información o recursos ya tengo:
+- Qué me falta:
+- Qué no debo automatizar ni delegar:
+
+## Módulo 2. Preparar un proceso sencillo
+
+Divide el resultado deseado en acciones pequeñas. Para cada acción, identifica entrada, paso, resultado y comprobación.
+
+| Acción | Entrada necesaria | Resultado esperado | Cómo comprobarlo |
+|---|---|---|---|
+| Definir el punto de partida | Situación actual | Objetivo concreto | ¿Se puede observar? |
+| Ordenar los elementos | Lista de elementos | Estructura comprensible | ¿Falta algo importante? |
+| Ejecutar una prueba pequeña | Un caso de bajo riesgo | Evidencia inicial | ¿Se puede repetir? |
+
+Adapta esta tabla al tema real; no presupongas que todos los pasos son adecuados para todos los lectores.
+
+## Módulo 3. Aplicación práctica
+
+Elige un único caso pequeño relacionado con «{problem}». Escribe el resultado que buscas en una frase y realiza una prueba que puedas deshacer. Registra el tiempo empleado, las dificultades y el resultado observado.
+
+**Plantilla de prueba**
+- Caso elegido:
+- Resultado que esperaba:
+- Pasos realizados:
+- Resultado observado:
+- Diferencias respecto a lo esperado:
+- Próximo ajuste:
+
+## Módulo 4. Revisar y mejorar
+
+Comprueba si el proceso es claro, repetible y proporcionado. Elimina pasos innecesarios, pero conserva las comprobaciones importantes. Si intervienen datos personales, dinero, compromisos o comunicación externa, detén la automatización y solicita autorización humana.
+
+## Módulo 5. Mantener el resultado
+
+Define quién revisa el proceso, cuándo se actualiza y cómo se recupera la versión anterior. Guarda solo la información necesaria y evita incluir credenciales o datos sensibles.
+
+## Lista de comprobación final
+
+- [ ] El objetivo es concreto y observable.
+- [ ] Los pasos se entienden sin explicación adicional.
+- [ ] La prueba se ha realizado en un caso de bajo riesgo.
+- [ ] Los resultados se han comprobado, no supuesto.
+- [ ] Se han revisado privacidad, accesibilidad y derechos.
+- [ ] Las limitaciones y los casos que requieren ayuda humana están explicados.
+
+## Notas y fuentes pendientes de verificación
+
+Material aportado en la ficha: {notes}
+
+Antes de cerrar esta guía, incorporar fuentes fiables cuando el contenido incluya afirmaciones factuales, comprobar su vigencia y registrar fecha de consulta. No inventar citas, estadísticas ni garantías.
+"""
+    sample = f"""# Muestra de {title}
+
+> Extracto de demostración en borrador. Debe revisarse junto con la guía completa.
+
+## ¿Qué problema intenta resolver?
+
+La ficha identifica esta necesidad: {problem}. Esta muestra propone empezar por un caso pequeño, describir el punto de partida y decidir qué resultado sería útil.
+
+## Ejercicio: define un primer paso
+
+1. Escribe una situación concreta relacionada con tu objetivo.
+2. Anota qué resultado esperas conseguir: {outcome}.
+3. Divide el trabajo en tres acciones pequeñas.
+4. Decide cómo comprobarás el resultado antes de repetir el proceso.
+
+### Hoja rápida
+
+| Pregunta | Tu respuesta |
+|---|---|
+| ¿Qué quiero mejorar? | |
+| ¿Qué puedo probar primero? | |
+| ¿Qué podría salir mal? | |
+| ¿Cómo comprobaré el resultado? | |
+
+## Qué incluye el borrador completo
+
+La estructura de trabajo contiene diagnóstico, preparación del proceso, aplicación práctica, revisión y mantenimiento. El contenido específico, los ejemplos y las fuentes aún deben verificarse antes de presentar el producto como terminado.
+"""
     return {
-      "README.md": f"# {title}\n\nEstado: BORRADOR · REVISIÓN HUMANA PENDIENTE.\n\nEste paquete se ha generado desde una ficha de idea; no contiene validación de demanda ni autorización comercial.\n",
-      "FICHA_PRODUCTO.md": f"# Ficha de producto: {title}\n\n- Público previsto: {row['audience']}\n- Problema que se pretende abordar: {row['problem']}\n- Resultado esperado (hipótesis): {row['outcome']}\n- Formato previsto: {row['format']}\n- Fuentes/notas aportadas: {row['source_notes']}\n\n## Validación pendiente\n\n- [ ] Comprobar que el problema existe y que el público lo reconoce.\n- [ ] Revisar exactitud, utilidad, fuentes y derechos.\n- [ ] Probar comprensión y accesibilidad.\n- [ ] Confirmar costes, comisiones y obligaciones aplicables.\n- [ ] Decisión expresa del propietario.\n",
-      "GUIA_BORRADOR.md": f"# {title}\n\n> Estructura inicial automática. Completar con contenido original, verificado y revisado.\n\n## 1. Introducción\n\n- A quién va dirigido: {row['audience']}\n- Necesidad que aborda: {row['problem']}\n\n## 2. Resultado de aprendizaje o uso\n\n{row['outcome']}\n\n## 3. Pasos o módulos\n\nDesarrollar aquí pasos concretos, ejemplos propios y límites. No inventar fuentes ni resultados.\n\n## 4. Ejercicio práctico\n\nAñadir una actividad verificable y una solución explicada.\n\n## 5. Revisión y siguientes pasos\n\nIncluir criterios para comprobar el resultado y cuándo pedir ayuda humana.\n",
-      "MUESTRA_BORRADOR.md": f"# Muestra de {title}\n\nEsta muestra es un esquema preliminar, no un recurso comercial terminado.\n\n## Qué encontrarás\n\n{row['outcome']}\n\n## Ejemplo breve\n\n[Crear un ejemplo original y comprobarlo antes de completar.]\n\n## Próximo paso\n\n[Indicar qué incluye la guía completa solo cuando esté terminado y verificado.]\n",
-      "REVISION_CALIDAD.md": "# Lista de revisión de calidad\n\n- [ ] El contenido es original y útil.\n- [ ] Las afirmaciones están verificadas y las fuentes registradas.\n- [ ] No hay datos personales, secretos ni credenciales.\n- [ ] Los derechos de texto, imagen y marca están comprobados.\n- [ ] El lenguaje es claro y accesible en móvil.\n- [ ] La muestra coincide con el producto completo.\n- [ ] Se han probado enlaces, archivos y ejemplos.\n- [ ] El propietario ha revisado el paquete.\n- [ ] Autorización expresa de publicación (no preseleccionada).\n",
+      "README.md": f"# {title}\\n\\nEstado: BORRADOR · REVISIÓN HUMANA PENDIENTE.\\n\\nPaquete de trabajo generado desde una ficha de idea. No acredita demanda, exactitud editorial ni autorización comercial.\\n",
+      "FICHA_PRODUCTO.md": f"# Ficha de producto: {title}\\n\\n- Público previsto: {audience}\\n- Problema que se pretende abordar: {problem}\\n- Resultado esperado (hipótesis): {outcome}\\n- Formato previsto: {fmt}\\n- Fuentes/notas aportadas: {notes}\\n\\n## Validación pendiente\\n\\n- [ ] Comprobar que el problema existe y que el público lo reconoce.\\n- [ ] Revisar exactitud, utilidad, fuentes y derechos.\\n- [ ] Probar comprensión y accesibilidad.\\n- [ ] Confirmar costes, comisiones y obligaciones aplicables.\\n- [ ] Decisión expresa del propietario.\\n",
+      "GUIA_BORRADOR.md": guide,
+      "MUESTRA_BORRADOR.md": sample,
+      "REVISION_CALIDAD.md": "# Lista de revisión de calidad\\n\\n- [ ] El contenido es original y útil.\\n- [ ] Las afirmaciones están verificadas y las fuentes registradas.\\n- [ ] No hay datos personales, secretos ni credenciales.\\n- [ ] Los derechos de texto, imagen y marca están comprobados.\\n- [ ] El lenguaje es claro y accesible en móvil.\\n- [ ] La muestra coincide con el producto completo.\\n- [ ] Se han probado enlaces, archivos y ejemplos.\\n- [ ] El propietario ha revisado el paquete.\\n- [ ] Autorización expresa de publicación (no preseleccionada).\\n",
     }
 
 def generate_scaffolds(ideas_csv: Path, output_dir: Path) -> dict:

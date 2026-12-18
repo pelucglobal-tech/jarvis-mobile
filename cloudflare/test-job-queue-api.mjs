@@ -481,13 +481,21 @@ test("AI chat rejects malformed UTF-8 before provider access", async () => {
 
 
 
-test("AI gateway stays server-side disabled by default even when Gemini key exists",async()=>{
+test("AI gateway stays server-side disabled by default and never contacts Gemini",async()=>{
  const store=jobsDb();
- const response=await worker.fetch(req("/api/ai/chat","POST",{provider:"gemini",message:"Prepara un resumen."}),{...env(store),GEMINI_API_KEY:"configured-test-key"});
- const body=await response.json();
- assert.equal(response.status,403);
- assert.equal(body.error,"zero_cost_provider_not_verified");
- assert.match(body.message,/coste cero/);
+ const originalFetch=globalThis.fetch;
+ let providerCalls=0;
+ globalThis.fetch=async()=>{providerCalls++;throw new Error("Provider must not be contacted");};
+ try {
+  const response=await worker.fetch(req("/api/ai/chat","POST",{provider:"gemini",message:"Prepara un resumen."}),{...env(store),GEMINI_API_KEY:"configured-test-key"});
+  const body=await response.json();
+  assert.equal(response.status,403);
+  assert.equal(body.error,"zero_cost_provider_not_verified");
+  assert.match(body.message,/coste cero/);
+  assert.equal(providerCalls,0);
+ } finally {
+  globalThis.fetch=originalFetch;
+ }
 });
 
 test("AI status reports the server-side default-off execution gate",async()=>{

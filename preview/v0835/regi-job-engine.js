@@ -50,7 +50,7 @@
             (job.status === "failed" && failedSteps === 0) ||
             (job.status === "completed" && !allStepsCompleted) ||
             (job.status === "cancelled" && activeSteps > 0) ||
-            (job.scope === "external" && job.status === "running")) throw new Error("job_data_invalid");
+            (job.scope === "external" && !["queued", "cancelled"].includes(job.status))) throw new Error("job_data_invalid");
       }
       return data;
     }
@@ -224,10 +224,13 @@
       return mutate(id, job => {
         if (job.status !== "running") throw new Error("job_not_running");
         const active = job.steps.find(s => s.status === "running");
-        if (!active) throw new Error("no_interrupted_step");
-        active.status = "pending";
+        if (active) {
+          active.status = "pending";
+          record(job, "recovered_after_interruption", active.id);
+        } else {
+          record(job, "recovered_without_active_step", "Trabajo detenido antes de reclamar el siguiente paso.");
+        }
         job.status = "paused";
-        record(job, "recovered_after_interruption", active.id);
       });
     }
     function cancel(id) {

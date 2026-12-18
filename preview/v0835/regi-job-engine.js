@@ -49,7 +49,8 @@
             (job.status === "blocked" && failedSteps === 0) ||
             (job.status === "failed" && failedSteps === 0) ||
             (job.status === "completed" && !allStepsCompleted) ||
-            (job.status === "cancelled" && activeSteps > 0)) throw new Error("job_data_invalid");
+            (job.status === "cancelled" && activeSteps > 0) ||
+            (job.scope === "external" && job.status === "running")) throw new Error("job_data_invalid");
       }
       return data;
     }

@@ -198,6 +198,19 @@ assert.ok(ambiguousDepartmentCoordination.rows[0].issues.some(x=>x.includes("var
 assert.equal(ambiguousDepartmentCoordination.requiresOwnerReview,true);
 assert.equal(ambiguousDepartmentCoordination.executionAllowed,false);
 
+const ambiguousTaskIds=p.coordinationReport([
+ {id:"same-task-id",text:"Primera tarea",status:"Pendiente",department:"Aula Digital",agent:"Agente Aula"},
+ {id:"same-task-id",text:"Segunda tarea",status:"Pendiente",department:"Aula Digital",agent:"Agente Aula"},
+ {text:"Tarea sin ID",status:"Pendiente",department:"Aula Digital",agent:"Agente Aula"}
+],[{name:"Aula Digital"}],[{name:"Agente Aula",department:"Aula Digital",status:"active",permissions:{readTasks:true}}]);
+assert.equal(ambiguousTaskIds.duplicateTaskIdCount,2);
+assert.equal(ambiguousTaskIds.missingTaskIdCount,1);
+assert.ok(ambiguousTaskIds.rows.filter(x=>x.id==="same-task-id").every(x=>x.issues.some(issue=>issue.includes("identificador de la tarea está duplicado"))));
+assert.ok(ambiguousTaskIds.rows.some(x=>x.task==="Tarea sin ID"&&x.issues.includes("La tarea no tiene identificador propio.")));
+assert.equal(ambiguousTaskIds.requiresOwnerReview,true);
+assert.equal(ambiguousTaskIds.executionAllowed,false);
+
+
 
 
 const decomposition=p.draftSubtasks([

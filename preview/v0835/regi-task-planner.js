@@ -131,7 +131,7 @@ function coordinationReport(tasks,departments,agents){
 }
 function duplicateTaskReport(tasks){
  const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"&&!done(t)):[],groups=new Map();
- const normalizeTitle=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+ const normalizeTitle=value=>String(value||"").normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
  for(const task of list){
   const title=String(task.text||task.title||"").trim(),key=normalizeTitle(title);
   if(!key)continue;

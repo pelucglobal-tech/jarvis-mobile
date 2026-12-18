@@ -250,6 +250,32 @@ assert.ok(ambiguousWorkload.agents.every(a=>a.unavailableReason.includes("nombre
 assert.equal(ambiguousWorkload.suggestions[0].agent,null);
 assert.equal(ambiguousWorkload.suggestions[0].reason.includes("No hay agentes activos"),true);
 
+
+const ambiguousDepartmentWorkload=p.workloadReport(
+ [{name:"Aula Digital"},{name:"Aula Digital"}],
+ [{name:"Agente Aula",department:"Aula Digital",status:"active",permissions:{readTasks:true}}],
+ [{id:"ambiguous-department-workload",text:"Tarea sin agente",status:"Pendiente",department:"Aula Digital"}],
+ today
+);
+assert.equal(ambiguousDepartmentWorkload.duplicateDepartmentNameCount,1);
+assert.equal(ambiguousDepartmentWorkload.agents[0].available,false);
+assert.ok(ambiguousDepartmentWorkload.agents[0].unavailableReason.includes("departamento está duplicado"));
+assert.equal(ambiguousDepartmentWorkload.suggestions[0].agent,null);
+assert.ok(ambiguousDepartmentWorkload.suggestions[0].reason.includes("nombre duplicado"));
+
+const ambiguousDepartmentAssignment=p.assignmentReadinessReport(
+ [{id:"ambiguous-department-assignment",text:"Tarea en departamento ambiguo",status:"Pendiente",department:"Aula Digital",steps:[{text:"Preparar",done:false}],successCriteria:"OK"}],
+ [{name:"Aula Digital"},{name:"Aula Digital"}],
+ [{name:"Agente Aula",department:"Aula Digital",status:"active",permissions:{readTasks:true}}],
+ today
+);
+assert.equal(ambiguousDepartmentAssignment.ambiguousDepartments,1);
+assert.equal(ambiguousDepartmentAssignment.reviewRequired,1);
+assert.equal(ambiguousDepartmentAssignment.rows[0].status,"ambiguous_department");
+assert.equal(ambiguousDepartmentAssignment.rows[0].suggestedAgent,null);
+assert.ok(ambiguousDepartmentAssignment.rows[0].issues.some(x=>x.includes("departamento está duplicado")));
+assert.equal(ambiguousDepartmentAssignment.rows[0].executionAllowed,false);
+
 const eligibleAgents=[
  {name:"Agente activo Aula",department:"Aula Digital",status:"active",permissions:{readTasks:true}},
  {name:"Agente inactivo Aula",department:"Aula Digital",status:"registered_not_active",permissions:{readTasks:true}},

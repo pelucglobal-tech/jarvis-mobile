@@ -120,3 +120,24 @@ const assignedCandidates=p.draftSubtasks([{id:"candidate-parent",text:"Lección"
 assert.deepEqual(assignedCandidates.groups[0].proposals[0].candidateAgents,["Agente activo Aula"]);
 assert.equal(assignedCandidates.groups[0].proposals[0].agent,null);
 assert.equal(assignedCandidates.groups[0].proposals[0].executionAllowed,false);
+
+// Parallel waves are a planning aid only: dependencies and same-agent collisions are respected.
+assert.deepEqual(depPlan.parallelWaves.map(w=>w.items.map(item=>item.id)),[
+ ["first"],["second","waiting"]
+]);
+assert.equal(depPlan.parallelWaves.every(w=>w.executionAllowed===false),true);
+assert.equal(depPlan.maxParallel,3);
+const boundedParallel=p.dependencyPlan([
+ {id:"parallel-a",text:"A",status:"Pendiente",department:"Aula",agent:"Agente Uno",steps:[{text:"A",done:false}],successCriteria:"OK"},
+ {id:"parallel-b",text:"B",status:"Pendiente",department:"Aula",agent:"Agente Uno",steps:[{text:"B",done:false}],successCriteria:"OK"},
+ {id:"parallel-c",text:"C",status:"Pendiente",department:"Aula",agent:"Agente Dos",steps:[{text:"C",done:false}],successCriteria:"OK"}
+],today,{maxParallel:2});
+assert.deepEqual(boundedParallel.parallelWaves.map(w=>w.items.map(item=>item.id)),[
+ ["parallel-a","parallel-c"],["parallel-b"]
+]);
+assert.equal(boundedParallel.maxParallel,2);
+const clampedParallel=p.dependencyPlan([
+ {id:"parallel-only",text:"Única",status:"Pendiente",steps:[{text:"Paso",done:false}],successCriteria:"OK"}
+],today,{maxParallel:99});
+assert.equal(clampedParallel.maxParallel,10);
+assert.equal(clampedParallel.parallelWaves[0].executionAllowed,false);

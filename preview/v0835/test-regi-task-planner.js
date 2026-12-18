@@ -190,6 +190,15 @@ assert.ok(ambiguousAgentCoordination.rows[0].issues.some(x=>x.includes("varios a
 assert.equal(ambiguousAgentCoordination.requiresOwnerReview,true);
 assert.equal(ambiguousAgentCoordination.executionAllowed,false);
 
+const ambiguousDepartmentCoordination=p.coordinationReport([
+ {id:"ambiguous-department-task",text:"Tarea con departamento ambiguo",status:"Pendiente",department:"Aula Digital",agent:"Agente Aula"}
+],[{name:"Aula Digital"},{name:"Aula Digital"}],[{name:"Agente Aula",department:"Aula Digital",status:"active",permissions:{readTasks:true}}]);
+assert.equal(ambiguousDepartmentCoordination.duplicateDepartmentNameCount,1);
+assert.ok(ambiguousDepartmentCoordination.rows[0].issues.some(x=>x.includes("varios departamentos registrados con el mismo nombre")));
+assert.equal(ambiguousDepartmentCoordination.requiresOwnerReview,true);
+assert.equal(ambiguousDepartmentCoordination.executionAllowed,false);
+
+
 
 const decomposition=p.draftSubtasks([
  {id:"parent-1",text:"Crear lección",status:"Pendiente",department:"Aula Digital",priority:"Alta",dependsOn:["research"],steps:[{text:"Investigar",done:true},{text:"Escribir guion",done:false},{text:"Preparar storyboard",done:false},{text:"",done:false}]},

@@ -635,7 +635,8 @@ export default {
         service: "REGI API",
         version: VERSION,
         status: "gemini_only_gateway_ready",
-        message: "Pasarela limitada a Gemini. Los proveedores con coste potencial están bloqueados.",
+        aiExecutionEnabled: env.REGI_AI_ZERO_COST_CONFIRMED === "true",
+        message: "Pasarela limitada a Gemini. Las llamadas permanecen bloqueadas por defecto hasta verificar y autorizar coste cero.",
       }, 200, origin);
     }
 
@@ -688,7 +689,8 @@ export default {
         providers: {
           gemini: configured(env, "GEMINI_API_KEY"),
         },
-        note: "Solo se informa del proveedor permitido; la configuración no garantiza cuota ni disponibilidad.",
+        aiExecutionEnabled: env.REGI_AI_ZERO_COST_CONFIRMED === "true",
+        note: "Gemini solo se ejecuta si el propietario ha habilitado expresamente la compuerta de coste cero; tener una clave configurada no activa llamadas.",
       }, 200, origin);
     }
 
@@ -718,6 +720,16 @@ export default {
       }
       if (!message || message.length > 8000) {
         return json({ ok: false, error: "message_must_be_between_1_and_8000_characters" }, 400, origin);
+      }
+      // Server-side default-off gate: a browser flag is not a security boundary.
+      // No Gemini request is sent unless the owner explicitly sets this Worker variable
+      // after independently verifying a genuinely zero-cost provider configuration.
+      if (env.REGI_AI_ZERO_COST_CONFIRMED !== "true") {
+        return json({
+          ok: false,
+          error: "zero_cost_provider_not_verified",
+          message: "Las llamadas a IA están bloqueadas en el servidor hasta verificar y autorizar expresamente una configuración de coste cero."
+        }, 403, origin);
       }
       const keyName = "GEMINI_API_KEY";
       if (!configured(env, keyName)) {

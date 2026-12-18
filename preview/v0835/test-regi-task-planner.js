@@ -83,11 +83,17 @@ assert.equal(duplicateQueueIds.requiresOwnerReview,true);
 assert.equal(duplicateQueueIds.safeToResume,false);
 const normalizedQueue=p.resumeTaskReport(resumeTasks,[
  {id:"queued-spaces",sourceTaskId:"active",status:" QUEUED "},
- {id:"blocked-spaces",sourceTaskId:"active",status:" BLOCKED "}
+ {id:"blocked-spaces",sourceTaskId:"active",status:" BLOCKED "},
+ {id:"queued-orphan",sourceTaskId:"not-present",status:"queued"},
+ {id:"blocked-completed",sourceTaskId:"done",status:"blocked"}
 ],today,3,context);
 assert.equal(normalizedQueue.rows.find(x=>x.item.id==="queued-spaces").kind,"not_started");
 assert.equal(normalizedQueue.rows.find(x=>x.item.id==="blocked-spaces").kind,"blocked");
 assert.equal(normalizedQueue.rows.every(x=>x.safeToResume===false),true);
+assert.equal(normalizedQueue.missingSourceLinks,1);
+assert.equal(normalizedQueue.completedSourceLinks,1);
+assert.ok(normalizedQueue.rows.find(x=>x.item.id==="queued-orphan").queueIntegrityIssues.some(x=>x.includes("origen no existe")));
+assert.ok(normalizedQueue.rows.find(x=>x.item.id==="blocked-completed").queueIntegrityIssues.some(x=>x.includes("origen ya figura completada")));
 
 const dependencyTasks=[
  {id:"done-prereq",text:"Base completada",status:"Completada"},

@@ -69,6 +69,13 @@ assert.ok(integrity.rows.find(x=>x.item.id==="dup-a").queueIntegrityIssues.some(
 assert.ok(integrity.rows.find(x=>x.item.id==="unknown").queueIntegrityIssues.some(x=>x.includes("no reconocido")));
 assert.ok(integrity.rows.find(x=>x.item.id==="unlinked").queueIntegrityIssues.some(x=>x.includes("Falta el identificador")));
 assert.equal(integrity.rows.every(x=>x.safeToResume===false),true);
+const normalizedQueue=p.resumeTaskReport(resumeTasks,[
+ {id:"queued-spaces",sourceTaskId:"active",status:" QUEUED "},
+ {id:"blocked-spaces",sourceTaskId:"active",status:" BLOCKED "}
+],today,3,context);
+assert.equal(normalizedQueue.rows.find(x=>x.item.id==="queued-spaces").kind,"not_started");
+assert.equal(normalizedQueue.rows.find(x=>x.item.id==="blocked-spaces").kind,"blocked");
+assert.equal(normalizedQueue.rows.every(x=>x.safeToResume===false),true);
 
 const dependencyTasks=[
  {id:"done-prereq",text:"Base completada",status:"Completada"},

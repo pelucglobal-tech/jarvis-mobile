@@ -57,8 +57,9 @@ function departmentObjectiveReport(departments,objectives,tasks,today,context){c
  for(const item of queue){if(!item||["completed","cancelled"].includes(norm(item.status)))continue;const sourceId=String(item.sourceTaskId||"").trim();if(sourceId)activeBySource.set(sourceId,(activeBySource.get(sourceId)||0)+1);}
  const supportedStatuses=new Set(["queued","blocked","in_progress","running","paused","failed"]);
  for(const row of rows){
-  const status=norm(row.item&&row.item.status),sourceId=String(row.item&&row.item.sourceTaskId||""),issues=[];
+  const status=norm(row.item&&row.item.status),sourceId=String(row.item&&row.item.sourceTaskId||"").trim(),issues=[];
   if(!supportedStatuses.has(status))issues.push("Estado de cola no reconocido: "+(status||"vacío")+".");
+  if(!sourceId)issues.push("Falta el identificador de la tarea de origen; no se puede verificar el enlace.");
   if(sourceId&&(activeBySource.get(sourceId)||0)>1)issues.push("Hay varias entradas activas de cola para la misma tarea de origen.");
   row.queueIntegrityIssues=issues;
   row.requiresOwnerReview=issues.length>0||row.kind!=="resume_review";

@@ -366,3 +366,18 @@ assert.deepEqual(identityGuardPlan.ordered.map(row=>row.id),["identity-safe"]);
 assert.deepEqual(identityGuardPlan.parallelWaves.map(w=>w.items.map(item=>item.id)),[["identity-safe"]]);
 assert.equal(identityGuardPlan.rows.find(row=>row.id==="identity-dependent").kind,"invalid");
 assert.ok(identityGuardPlan.rows.find(row=>row.id==="identity-dependent").identityIssues[0].includes("identificadores duplicados"));
+
+
+const ambiguousDependencyCoordination=p.coordinationReport([
+ {id:"coord-child",text:"Tarea dependiente",status:"Pendiente",department:"Dept B",agent:"Agent B",dependsOn:["coord-duplicate"],steps:[{text:"Paso",done:false}],successCriteria:"OK"},
+ {id:"coord-duplicate",text:"Origen uno",status:"Pendiente",department:"Dept A",agent:"Agent A"},
+ {id:"coord-duplicate",text:"Origen dos",status:"Pendiente",department:"Dept A",agent:"Agent A"}
+],[{name:"Dept A"},{name:"Dept B"}],[
+ {name:"Agent A",department:"Dept A",status:"active",permissions:{readTasks:true}},
+ {name:"Agent B",department:"Dept B",status:"active",permissions:{readTasks:true}}
+]);
+const ambiguousChild=ambiguousDependencyCoordination.rows.find(row=>row.id==="coord-child");
+assert.equal(ambiguousDependencyCoordination.ambiguousDependencyCount,1);
+assert.ok(ambiguousChild.issues.some(issue=>issue.includes("Dependencia ambigua")));
+assert.equal(ambiguousChild.handoffs.length,0);
+assert.equal(ambiguousChild.executionAllowed,undefined);

@@ -8,6 +8,19 @@ function memory() { const data = new Map(); return { getItem: k => data.has(k) ?
 function make(engine, extra={}) { return engine.create({ title:"Prueba de trabajo", steps:[{id:"a",title:"Investigar",maxAttempts:2},{id:"b",title:"Preparar borrador"}], ...extra }); }
 
 test("crea un trabajo interno sin exigir autorización", () => { const e=createJobEngine(memory()); const j=make(e); assert.equal(j.status,"queued"); assert.equal(j.approval,"not_required"); });
+test("exportSnapshot creates a read-only portable backup with jobs and summary", () => {
+  const storage=memory(),e=createJobEngine(storage),job=make(e);
+  const before=e.list();
+  const backup=e.exportSnapshot();
+  assert.equal(backup.application,"REGI");
+  assert.equal(backup.format,"regi-job-backup");
+  assert.equal(backup.version,1);
+  assert.ok(Number.isFinite(Date.parse(backup.exportedAt)));
+  assert.equal(backup.summary.totalJobs,1);
+  assert.deepEqual(backup.jobs,before);
+  assert.deepEqual(e.list(),before);
+  assert.equal(storage.getItem("regi_durable_jobs_v1")!==null,true);
+});
 test("summary ofrece un recuento de solo lectura y marca revisiones pendientes", () => {
   const e=createJobEngine(memory());
   const normal=make(e);

@@ -14,7 +14,7 @@
   panel.innerHTML='<strong>Motor de trabajos recuperables</strong>'+
    '<p class="small">Convierte una tarea existente en un seguimiento por pasos con puntos de control. Solo registra el avance que tú confirmes; no ejecuta tareas, no activa agentes y no realiza acciones externas. Completar este seguimiento tampoco completa automáticamente la tarea original.</p>'+
    '<label for="regiDurableTaskSelect">Tarea pendiente</label><select id="regiDurableTaskSelect"><option value="">Cargando tareas…</option></select>'+
-   '<div class="actions"><button type="button" class="primary" data-job-action="prepare">Preparar seguimiento</button><button type="button" class="secondary" data-job-action="refresh">Actualizar</button></div>'+
+   '<div class="actions"><button type="button" class="primary" data-job-action="prepare">Preparar seguimiento</button><button type="button" class="secondary" data-job-action="refresh">Actualizar</button><button type="button" class="secondary" data-job-action="backup">Descargar copia de seguridad</button></div>'+
    '<p id="regiDurableJobStatus" class="small" aria-live="polite">Seguimientos guardados en este dispositivo.</p>'+
    '<div id="regiDurableJobList"></div>';
   anchor.insertAdjacentElement("afterend",panel);
@@ -68,6 +68,17 @@
   try{
    const e=engine();
    if(action==="refresh"){render();setStatus("Seguimientos actualizados.");return;}
+   if(action==="backup"){
+    if(typeof root.Blob!=="function"||!root.URL||typeof root.URL.createObjectURL!=="function")throw new Error("La descarga de copias no está disponible en este navegador.");
+    const snapshot=e.exportSnapshot();
+    const blob=new root.Blob([JSON.stringify(snapshot,null,2)],{type:"application/json;charset=utf-8"});
+    const url=root.URL.createObjectURL(blob),link=root.document.createElement("a");
+    link.href=url;link.download="regi-copia-trabajos-"+new Date().toISOString().slice(0,10)+".json";
+    link.style.display="none";root.document.body.appendChild(link);link.click();link.remove();
+    root.URL.revokeObjectURL(url);
+    setStatus("Copia descargada. Guárdala en un lugar privado: puede contener títulos, resultados y evidencias de tus trabajos.");
+    return;
+   }
    if(action==="prepare"){
     const id=byId("regiDurableTaskSelect")?.value;if(!id){setStatus("Selecciona primero una tarea.");return;}
     const task=sourceTasks().find(t=>String(t.id)===String(id));if(!task)throw new Error("La tarea ya no existe.");

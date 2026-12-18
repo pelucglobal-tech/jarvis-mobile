@@ -39,3 +39,17 @@ test("rejects completed source tasks and malformed source records",()=>{
  assert.throws(()=>toJobInput({id:"task-4",text:"Ya hecha",status:"Completada"}),/source_task_already_completed/);
  assert.throws(()=>toJobInput(null),/source_task_invalid/);
 });
+
+test("does not let a pending English status hide a completed Spanish status",()=>{
+ const bridge=require("./regi-job-task-bridge.js");
+ const task={id:"task-5",text:"Ya completada",status:"pending",estado:"Completada"};
+ assert.equal(bridge.isTaskCompleted(task),true);
+ assert.throws(()=>toJobInput(task),/source_task_already_completed/);
+});
+
+test("does not let a pending Spanish status hide a completed English status",()=>{
+ const bridge=require("./regi-job-task-bridge.js");
+ const task={id:"task-6",text:"Already completed",status:"completed",estado:"Pendiente"};
+ assert.equal(bridge.isTaskCompleted(task),true);
+ assert.throws(()=>toJobInput(task),/source_task_already_completed/);
+});

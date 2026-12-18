@@ -7,13 +7,14 @@
   "use strict";
   const clean=(v,max)=>String(v==null?"":v).trim().slice(0,max);
   const completed=v=>["completada","completado","completed","done"].includes(clean(v,30).toLowerCase());
+  const taskCompleted=task=>completed(task.status)||completed(task.estado);
   const stepCompleted=step=>!!step&&typeof step==="object"&&(step.done===true||completed(step.status)||completed(step.estado));
   function toJobInput(task){
     if(!task||typeof task!=="object"||Array.isArray(task))throw new Error("source_task_invalid");
     const sourceId=clean(task.id,100),title=clean(task.text||task.title,140);
     if(!sourceId)throw new Error("source_task_id_required");
     if(!title)throw new Error("source_task_title_required");
-    if(completed(task.status||task.estado))throw new Error("source_task_already_completed");
+    if(taskCompleted(task))throw new Error("source_task_already_completed");
     const sourceSteps=Array.isArray(task.steps)?task.steps:[];
     const pending=sourceSteps.filter(s=>s&& !stepCompleted(s));
     if(sourceSteps.length&&!pending.length)throw new Error("source_task_has_no_pending_steps");
@@ -38,7 +39,7 @@
   }
   function isTaskCompleted(task){
     if(!task||typeof task!=="object"||Array.isArray(task))return false;
-    if(completed(task.status||task.estado))return true;
+    if(taskCompleted(task))return true;
     const steps=Array.isArray(task.steps)?task.steps:[];
     return steps.length>0&&steps.every(stepCompleted);
   }

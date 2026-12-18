@@ -58,14 +58,14 @@ assert.equal(resume.rows.every(x=>x.safeToResume===false),true);
 assert.equal(resume.duplicateSourceLinks,0);
 const integrityQueue=[
  {id:"dup-a",sourceTaskId:"active",status:"in_progress"},
- {id:"dup-b",sourceTaskId:"active",status:"running"},
- {id:"unknown",sourceTaskId:"active2",status:"mystery"}
+ {id:"dup-b",sourceTaskId:" active ",status:"running"},
+ {id:"unknown",sourceTaskId:"active2",status:"mystery"},\n {id:"unlinked",status:"running"}
 ];
 const integrity=p.resumeTaskReport(resumeTasks,integrityQueue,today,3,context);
 assert.equal(integrity.duplicateSourceLinks,1);
-assert.equal(integrity.integrityIssueCount,3);
+assert.equal(integrity.integrityIssueCount,4);
 assert.ok(integrity.rows.find(x=>x.item.id==="dup-a").queueIntegrityIssues.some(x=>x.includes("varias entradas")));
-assert.ok(integrity.rows.find(x=>x.item.id==="unknown").queueIntegrityIssues.some(x=>x.includes("no reconocido")));
+assert.ok(integrity.rows.find(x=>x.item.id==="unknown").queueIntegrityIssues.some(x=>x.includes("no reconocido")));\nassert.ok(integrity.rows.find(x=>x.item.id==="unlinked").queueIntegrityIssues.some(x=>x.includes("Falta el identificador")));
 assert.equal(integrity.rows.every(x=>x.safeToResume===false),true);
 
 const dependencyTasks=[

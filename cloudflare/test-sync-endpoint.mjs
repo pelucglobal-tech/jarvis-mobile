@@ -286,7 +286,8 @@ test("AI chat rejects missing Gemini key without a provider request", async () =
   globalThis.fetch = async () => { called = true; throw new Error("provider must not be contacted"); };
   try {
     const res = await worker.fetch(aiRequest({ provider: "gemini", message: "hola" }), {
-      REGI_OWNER_TOKEN: token
+      REGI_OWNER_TOKEN: token,
+      REGI_AI_ZERO_COST_CONFIRMED: "true"
     });
     assert.equal(res.status, 409);
     assert.equal((await res.json()).error, "provider_not_configured");
@@ -308,7 +309,7 @@ test("AI chat sends an authenticated Gemini request and returns mocked output", 
   };
   try {
     const res = await worker.fetch(aiRequest({ provider: "gemini", message: "  prepara un resumen  " }), {
-      REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key"
+      REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key", REGI_AI_ZERO_COST_CONFIRMED: "true"
     });
     const body = await res.json();
     assert.equal(res.status, 200);
@@ -329,7 +330,7 @@ test("AI chat sends an authenticated Gemini request and returns mocked output", 
 });
 
 test("AI chat rejects malformed, empty, and oversized messages", async () => {
-  const envWithKey = { REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key" };
+  const envWithKey = { REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key", REGI_AI_ZERO_COST_CONFIRMED: "true" };
   const malformed = await worker.fetch(aiRequest("{not-json"), envWithKey);
   assert.equal(malformed.status, 400);
   const empty = await worker.fetch(aiRequest({ provider: "gemini", message: "  " }), envWithKey);
@@ -361,7 +362,8 @@ test("temporary owner session can read AI status without the permanent owner tok
   });
   const statusResponse = await worker.fetch(statusRequest, {
     REGI_OWNER_TOKEN: token,
-    GEMINI_API_KEY: "mock-only-key"
+    GEMINI_API_KEY: "mock-only-key",
+    REGI_AI_ZERO_COST_CONFIRMED: "true"
   });
   const statusBody = await statusResponse.json();
   assert.equal(statusResponse.status, 200);
@@ -398,7 +400,8 @@ test("temporary owner session can use the mocked Gemini chat gateway", async () 
     });
     const response = await worker.fetch(chat, {
       REGI_OWNER_TOKEN: token,
-      GEMINI_API_KEY: "mock-only-key"
+      GEMINI_API_KEY: "mock-only-key",
+      REGI_AI_ZERO_COST_CONFIRMED: "true"
     });
     const body = await response.json();
     assert.equal(response.status, 200);

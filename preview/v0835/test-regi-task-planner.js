@@ -164,3 +164,21 @@ assert.equal(assignmentReport.rows.find(x=>x.taskId==="no-department").status,"n
 assert.equal(assignmentReport.rows.find(x=>x.taskId==="no-team").status,"no_eligible_agent");
 assert.equal(assignmentReport.rows.every(x=>x.requiresOwnerApproval&&x.assignmentApplied===false&&x.executionAllowed===false),true);
 assert.equal(assignmentTasks[1].agent,undefined);
+
+const balancedAgents=[
+ {name:"Agente A",department:"Aula Digital",status:"active",permissions:{readTasks:true}},
+ {name:"Agente B",department:"Aula Digital",status:"active",permissions:{editTasks:true}}
+];
+const balancedTasks=[
+ {id:"balance-1",text:"Primera propuesta",status:"Pendiente",department:"Aula Digital",steps:[{text:"Preparar",done:false}],successCriteria:"Revisar"},
+ {id:"balance-2",text:"Segunda propuesta",status:"Pendiente",department:"Aula Digital",steps:[{text:"Preparar",done:false}],successCriteria:"Revisar"}
+];
+const balanced=p.assignmentReadinessReport(balancedTasks,[{name:"Aula Digital"}],balancedAgents,today);
+assert.equal(balanced.rows[0].suggestedAgent,"Agente A");
+assert.equal(balanced.rows[0].weightedLoad,0);
+assert.equal(balanced.rows[0].proposedLoadAfter,2);
+assert.equal(balanced.rows[1].suggestedAgent,"Agente B");
+assert.equal(balanced.rows[1].weightedLoad,0);
+assert.equal(balanced.rows[1].proposedLoadAfter,2);
+assert.equal(balanced.rows.every(row=>row.assignmentApplied===false&&row.executionAllowed===false),true);
+assert.equal(balancedTasks.every(task=>task.agent===undefined),true);

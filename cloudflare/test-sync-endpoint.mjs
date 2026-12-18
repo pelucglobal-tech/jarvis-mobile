@@ -515,3 +515,44 @@ test("read rejects stored primitive category values", async () => {
   assert.equal(res.status, 500);
   assert.equal((await res.json()).error, "sync_state_invalid");
 });
+
+test("sync upload cancels oversized chunked bodies before allocating the full snapshot", async () => {
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode(JSON.stringify({
+        expectedRevision: 0,
+        data: { schemaVersion: 1, categories: { tasks: [{ id: "x", payload: "x".repeat(210 * 1024) }] } }
+      })));
+    },
+    cancel() { cancelled = true; }
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).error, "sync_payload_too_large");
+  assert.equal(cancelled, true);
+  assert.equal(req.body.locked, false);
+});
+
+test("sync upload rejects malformed UTF-8 before JSON parsing", async () => {
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array([0xc3, 0x28])); controller.close(); }
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "invalid_json");
+  assert.equal(req.body.locked, false);
+});
+

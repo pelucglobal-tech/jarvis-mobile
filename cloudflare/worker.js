@@ -219,21 +219,14 @@ async function handleSync(request, env, origin) {
     return json({ ok: true, revision: row.revision, updatedAt: row.updated_at, data }, 200, origin);
   }
 
-  const declaredLength = Number(request.headers.get("Content-Length") || 0);
-  if (declaredLength > MAX_SYNC_BYTES) {
+  // Read incrementally: checking the byte count after request.text() would
+  // already have allocated the entire untrusted upload in memory.
+  const parsed = await readJsonBodyLimited(request, MAX_SYNC_BYTES);
+  if (parsed.error === "too_large") {
     return json({ ok: false, error: "sync_payload_too_large" }, 413, origin);
   }
-  let rawBody;
-  try { rawBody = await request.text(); } catch {
-    return json({ ok: false, error: "invalid_json" }, 400, origin);
-  }
-  if (new TextEncoder().encode(rawBody).length > MAX_SYNC_BYTES) {
-    return json({ ok: false, error: "sync_payload_too_large" }, 413, origin);
-  }
-  let body;
-  try { body = JSON.parse(rawBody); } catch {
-    return json({ ok: false, error: "invalid_json" }, 400, origin);
-  }
+  if (parsed.error) return json({ ok: false, error: "invalid_json" }, 400, origin);
+  const body = parsed.value;
   if (!body || Object.keys(body).some(key => key !== "expectedRevision" && key !== "data")
       || !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 0
       || body.expectedRevision === Number.MAX_SAFE_INTEGER

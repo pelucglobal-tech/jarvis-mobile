@@ -143,7 +143,7 @@ function containsSensitiveField(value, depth = 0) {
   if (Array.isArray(value)) return value.some(item => containsSensitiveField(item, depth + 1));
   if (!value || typeof value !== "object") return false;
   return Object.entries(value).some(([key, child]) =>
-    /token|secret|password|credential|api.?key|authorization/i.test(key)
+    /token|secret|password|credential|api.?key|private.?key|signing.?key|authorization/i.test(key)
       || containsSensitiveField(child, depth + 1)
   );
 }
@@ -276,7 +276,7 @@ function hasSensitiveJobField(value, depth = 0) {
   if (Array.isArray(value)) return value.some(item => hasSensitiveJobField(item, depth + 1));
   if (!value || typeof value !== "object") return false;
   return Object.entries(value).some(([key, child]) =>
-    /token|secret|password|credential|api.?key|authorization/i.test(key)
+    /token|secret|password|credential|api.?key|private.?key|signing.?key|authorization/i.test(key)
       || hasSensitiveJobField(child, depth + 1)
   );
 }

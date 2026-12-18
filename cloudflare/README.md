@@ -29,8 +29,8 @@ Trabajo programado supervisado (verificado):
 ## Endpoints
 
 - `GET /api/health`: comprueba que el Worker responde.
-- `GET /api/ai/status`: requiere token del propietario e informa de si Gemini está configurado; no garantiza cuota ni disponibilidad.
-- `POST /api/ai/chat`: requiere token del propietario y acepta únicamente `provider: "gemini"`.
+- `GET /api/ai/status`: requiere token del propietario e informa de si Gemini está configurado y si la compuerta del servidor está habilitada; no garantiza cuota ni disponibilidad.
+- `POST /api/ai/chat`: requiere token del propietario, acepta únicamente `provider: "gemini"` y exige además `REGI_AI_ZERO_COST_CONFIRMED=true` en el Worker.
 - `POST /api/auth/session`: intercambia `REGI_OWNER_TOKEN` por una sesión HMAC temporal de 15 minutos. El token temporal se entrega una sola vez y debe mantenerse solo en memoria del navegador; no guardarlo en `localStorage`, archivos ni URL. La clave de firma se deriva del secreto del propietario y deja de validar si este se rota.\n- `GET /api/sync/state` y `PUT /api/sync/state`: aceptan el token de propietario para operaciones de mantenimiento o una sesión temporal y requieren binding D1 `REGI_DB`.
 - `GET /api/google/status`: informa que Drive y Sheets no están conectados.
 
@@ -74,3 +74,13 @@ No afirmar que la memoria está sincronizada entre dispositivos hasta completar 
 - El token de sesión temporal sigue limitado a memoria y caduca a los 15 minutos. La clave permanente no debe copiarse al chat, al repositorio ni a informes.
 - El 15-12-2026 se verificaron en el backend la disponibilidad de Gemini, una conversación de prueba real y una escritura/lectura D1 temporal no sensible con limpieza posterior. Estas pruebas de backend no sustituyen la validación desde el navegador Android del propietario.
 - La página móvil v0.8.38 está publicada; la validación visual y funcional desde el teléfono del propietario sigue pendiente.
+
+
+### Actualización de protección de costes (18 de diciembre de 2026)
+
+- Se ha añadido una compuerta de coste cero en el propio Worker, no solo en la interfaz del navegador.
+- Por defecto, `POST /api/ai/chat` responde HTTP 403 con `zero_cost_provider_not_verified` y no llama a Gemini, incluso si `GEMINI_API_KEY` está configurada.
+- `GET /api/ai/status` y `GET /api/health` informan `aiExecutionEnabled: false` cuando la variable no está habilitada.
+- La variable opcional `REGI_AI_ZERO_COST_CONFIRMED` debe permanecer sin configurar. No establecerla en `true` hasta que el propietario haya verificado directamente en la cuenta del proveedor que el modelo, plan y facturación no pueden generar cargos y haya autorizado expresamente su activación.
+- Las pruebas automatizadas comprueban que una llamada directa al endpoint queda bloqueada aunque exista una clave Gemini, evitando que se pueda eludir la protección del navegador.
+- Este cambio está en la rama de desarrollo y todavía no está desplegado en producción.

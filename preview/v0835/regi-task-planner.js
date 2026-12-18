@@ -59,7 +59,7 @@ function assignmentReadinessReport(tasks,departments,agents,today){
  const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"&&!done(t)):[],depts=Array.isArray(departments)?departments:[],team=Array.isArray(agents)?agents:[],key=String(today||new Date().toISOString().slice(0,10));
  const clean=v=>String(v||"").trim(),same=(a,b)=>norm(a)===norm(b),deptName=d=>clean(d.name||d.nombre),agentName=a=>clean(a.name||a.nombre),agentDept=a=>clean(a.department||a.departamento);
  const enabled=a=>{const state=norm(a.status||a.estado),perms=a.permissions&&typeof a.permissions==="object"?a.permissions:{};return ["active","activo","enabled","habilitado"].includes(state)&&(perms.readTasks===true||perms.editTasks===true);};
- const weight=t=>{const p=norm(t.priority||t.prioridad||"media");let n=p==="alta"||p==="high"?3:p==="baja"||p==="low"?1:2;const due=clean(t.dueDate);if(/^\\d{4}-\\d{2}-\\d{2}$/.test(due)&&due<key)n++;return n;};
+ const weight=t=>{const p=norm(t.priority||t.prioridad||"media");let n=p==="alta"||p==="high"?3:p==="baja"||p==="low"?1:2;const due=clean(t.dueDate);if(/^\d{4}-\d{2}-\d{2}$/.test(due)&&due<key)n++;return n;};
  const load=a=>list.filter(t=>same(t.agent||t.agente,agentName(a))).reduce((sum,t)=>sum+weight(t),0);
  const rows=list.map(task=>{
   const department=clean(task.department||task.departamento),assigned=clean(task.agent||task.agente),knownDept=depts.find(d=>same(deptName(d),department)),current=assigned?team.find(a=>same(agentName(a),assigned)):null,analysis=analyzeTask(task,key,{tasks:list,departments:depts,agents:team});

@@ -129,4 +129,7 @@ test("preview UI exposes explicit owner-confirmed recovery for interrupted work"
   assert.match(ui, /e\.recoverInterrupted\(jobId,true\)/);
   assert.match(ui, /root\.confirm\(/);
   assert.match(ui, /no se ejecutará nada automáticamente/i);
+  assert.match(ui, /data-job-action="backup"/);
+  assert.match(ui, /e\.exportSnapshot\(\)/);
+  assert.match(ui, /puede contener títulos, resultados y evidencias/i);
 });

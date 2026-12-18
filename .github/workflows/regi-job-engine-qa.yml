@@ -23,8 +23,6 @@ on:
       - "preview/v0835/index.html"
       - ".github/workflows/regi-job-engine-qa.yml"
   pull_request:
-    branches:
-      - main
     paths:
       - "preview/v0835/regi-job-engine.js"
       - "preview/v0835/test-regi-job-engine.js"

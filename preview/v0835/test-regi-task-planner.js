@@ -59,7 +59,8 @@ assert.equal(resume.duplicateSourceLinks,0);
 const integrityQueue=[
  {id:"dup-a",sourceTaskId:"active",status:"in_progress"},
  {id:"dup-b",sourceTaskId:" active ",status:"running"},
- {id:"unknown",sourceTaskId:"active2",status:"mystery"},\n {id:"unlinked",status:"running"}
+ {id:"unknown",sourceTaskId:"active2",status:"mystery"},
+ {id:"unlinked",status:"running"}
 ];
 const integrity=p.resumeTaskReport(resumeTasks,integrityQueue,today,3,context);
 assert.equal(integrity.duplicateSourceLinks,1);

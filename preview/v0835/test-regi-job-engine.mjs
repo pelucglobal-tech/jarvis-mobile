@@ -46,6 +46,20 @@ test("owner-authorized retry raises the cap by one and remains paused until star
 });
 
 
+
+test("persisted external job marked running is rejected as invalid state",()=>{
+ const key="regi_durable_jobs_v1",values=new Map();
+ values.set(key,JSON.stringify({version:1,jobs:[{
+  id:"tampered-external-running",title:"Acción externa",description:"",scope:"external",
+  requiresApproval:true,approval:"approved",status:"running",
+  steps:[{id:"s1",title:"Paso",status:"running",attempts:1,maxAttempts:2,output:"",evidence:"",lastError:""}],
+  createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),history:[]
+ }]}));
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v)};
+ const engine=createJobEngine(storage);
+ assert.throws(()=>engine.list(),/job_data_invalid/);
+});
+
 test("owner approval of an external job never enables local execution",()=>{
  const engine=setup();
  const job=engine.create({id:"external-never-runs",title:"Acción externa",scope:"external",steps:[{id:"s1",title:"Contactar a terceros"}]});

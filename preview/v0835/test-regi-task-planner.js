@@ -356,7 +356,7 @@ const identityGuardPlan=p.dependencyPlan([
  {id:"identity-dup",text:"Duplicada dos",status:"Pendiente",steps:[{text:"Paso",done:false}],successCriteria:"OK"},
  {text:"Sin identificador",status:"Pendiente",steps:[{text:"Paso",done:false}],successCriteria:"OK"},
  {id:"identity-dependent",text:"Depende de ID ambiguo",status:"Pendiente",dependsOn:["identity-dup"],steps:[{text:"Paso",done:false}],successCriteria:"OK"},
- {id:"identity-safe",text:"Identidad correcta",status:"Pendiente",steps:[{text:"Paso",done:false}],successCriteria:"OK"}
+ {id:"identity-safe",text:"Identidad correcta",status:"Pendiente",department:"Aula Digital",steps:[{text:"Paso",done:false}],successCriteria:"OK"}
 ],today);
 assert.equal(identityGuardPlan.duplicateTaskIdCount,2);
 assert.equal(identityGuardPlan.missingTaskIdCount,1);

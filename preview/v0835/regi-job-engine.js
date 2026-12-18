@@ -66,6 +66,17 @@
       job.history.push({ at: job.updatedAt, event, details: clean(details, 240) });
       job.history = job.history.slice(-200);
     }
+    function exportSnapshot() {
+      const jobs = clone(read().jobs);
+      return {
+        application: "REGI",
+        format: "regi-job-backup",
+        version: VERSION,
+        exportedAt: now(),
+        summary: summary(),
+        jobs
+      };
+    }
     function summary() {
       const jobs = read().jobs;
       const byStatus = Object.fromEntries(JOB_STATES.map(status => [status, jobs.filter(job => job.status === status).length]));
@@ -225,7 +236,7 @@
         job.status = "cancelled"; record(job, "cancelled");
       });
     }
-    return { create, list, get, summary, approve, start, claimNextStep, completeStep, failStep, retryStep, pause, recoverInterrupted, cancel,
+    return { create, list, get, summary, exportSnapshot, approve, start, claimNextStep, completeStep, failStep, retryStep, pause, recoverInterrupted, cancel,
       constants: { storageKey: KEY, maxJobs: MAX_JOBS, maxSteps: MAX_STEPS } };
   }
   return { createJobEngine };

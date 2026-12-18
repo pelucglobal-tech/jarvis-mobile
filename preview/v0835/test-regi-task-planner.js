@@ -179,6 +179,18 @@ assert.ok(agentReadinessCoordination.rows.find(x=>x.id==="inactive-task").issues
 assert.ok(agentReadinessCoordination.rows.find(x=>x.id==="permission-task").issues.some(x=>x.includes("no tiene permiso")));
 assert.equal(agentReadinessCoordination.executionAllowed,false);
 
+const ambiguousAgentCoordination=p.coordinationReport([
+ {id:"ambiguous-agent-task",text:"Tarea con agente ambiguo",status:"Pendiente",department:"Aula Digital",agent:"Agente Duplicado"}
+],[{name:"Aula Digital"}],[
+ {name:"Agente Duplicado",department:"Aula Digital",status:"active",permissions:{readTasks:true}},
+ {name:"Agente Duplicado",department:"Aula Digital",status:"active",permissions:{editTasks:true}}
+]);
+assert.equal(ambiguousAgentCoordination.duplicateAgentNameCount,1);
+assert.ok(ambiguousAgentCoordination.rows[0].issues.some(x=>x.includes("varios agentes registrados con el mismo nombre")));
+assert.equal(ambiguousAgentCoordination.requiresOwnerReview,true);
+assert.equal(ambiguousAgentCoordination.executionAllowed,false);
+
+
 const decomposition=p.draftSubtasks([
  {id:"parent-1",text:"Crear lección",status:"Pendiente",department:"Aula Digital",priority:"Alta",dependsOn:["research"],steps:[{text:"Investigar",done:true},{text:"Escribir guion",done:false},{text:"Preparar storyboard",done:false},{text:"",done:false}]},
  {id:"parent-2",text:"Tarea sin pasos",status:"Pendiente",steps:[]},

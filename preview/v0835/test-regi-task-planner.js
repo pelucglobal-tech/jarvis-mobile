@@ -66,7 +66,8 @@ const integrity=p.resumeTaskReport(resumeTasks,integrityQueue,today,3,context);
 assert.equal(integrity.duplicateSourceLinks,1);
 assert.equal(integrity.integrityIssueCount,4);
 assert.ok(integrity.rows.find(x=>x.item.id==="dup-a").queueIntegrityIssues.some(x=>x.includes("varias entradas")));
-assert.ok(integrity.rows.find(x=>x.item.id==="unknown").queueIntegrityIssues.some(x=>x.includes("no reconocido")));\nassert.ok(integrity.rows.find(x=>x.item.id==="unlinked").queueIntegrityIssues.some(x=>x.includes("Falta el identificador")));
+assert.ok(integrity.rows.find(x=>x.item.id==="unknown").queueIntegrityIssues.some(x=>x.includes("no reconocido")));
+assert.ok(integrity.rows.find(x=>x.item.id==="unlinked").queueIntegrityIssues.some(x=>x.includes("Falta el identificador")));
 assert.equal(integrity.rows.every(x=>x.safeToResume===false),true);
 
 const dependencyTasks=[

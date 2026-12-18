@@ -16,6 +16,8 @@ on:
       - "preview/v0835/regi-job-engine.js"
       - "preview/v0835/test-regi-job-engine.mjs"
       - "preview/v0835/test-regi-ai-job-runner.mjs"
+      - "preview/v0835/regi-task-planner.js"
+      - "preview/v0835/test-regi-task-planner.js"
       - "preview/v0835/index.html"
       - ".github/workflows/regi-cloud-jobs-ui-tests.yml"
   workflow_dispatch:
@@ -48,6 +50,10 @@ jobs:
         run: node --check preview/v0835/regi-job-task-bridge.js
       - name: Test task bridge normalization and safety
         run: node --test preview/v0835/test-regi-job-task-bridge.mjs
+      - name: Check task planner syntax
+        run: node --check preview/v0835/regi-task-planner.js
+      - name: Test task planner and supervised coordination
+        run: node preview/v0835/test-regi-task-planner.js
       - name: Check supervised AI runner syntax
         run: |
           node --check preview/v0835/regi-job-engine.js

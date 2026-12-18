@@ -42,6 +42,14 @@
               step.maxAttempts < 1 || step.maxAttempts > 5 || step.attempts > step.maxAttempts) throw new Error("job_data_invalid");
           stepIds.add(step.id);
         }
+        const activeSteps = job.steps.filter(step => step.status === "running").length;
+        const failedSteps = job.steps.filter(step => step.status === "failed").length;
+        const allStepsCompleted = job.steps.every(step => step.status === "completed");
+        if (activeSteps > 1 || (activeSteps > 0 && job.status !== "running") ||
+            (job.status === "blocked" && failedSteps === 0) ||
+            (job.status === "failed" && failedSteps === 0) ||
+            (job.status === "completed" && !allStepsCompleted) ||
+            (job.status === "cancelled" && activeSteps > 0)) throw new Error("job_data_invalid");
       }
       return data;
     }

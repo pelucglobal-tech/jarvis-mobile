@@ -69,6 +69,18 @@ assert.ok(integrity.rows.find(x=>x.item.id==="dup-a").queueIntegrityIssues.some(
 assert.ok(integrity.rows.find(x=>x.item.id==="unknown").queueIntegrityIssues.some(x=>x.includes("no reconocido")));
 assert.ok(integrity.rows.find(x=>x.item.id==="unlinked").queueIntegrityIssues.some(x=>x.includes("Falta el identificador")));
 assert.equal(integrity.rows.every(x=>x.safeToResume===false),true);
+assert.equal(integrity.duplicateQueueIds,0);
+assert.equal(integrity.safeToResume,false);
+const duplicateQueueIds=p.resumeTaskReport(resumeTasks,[
+ {id:"same-entry",sourceTaskId:"active",status:"paused"},
+ {id:"same-entry",sourceTaskId:"active2",status:"failed"},
+ {sourceTaskId:"no-date",status:"running"}
+],today,3,context);
+assert.equal(duplicateQueueIds.duplicateQueueIds,1);
+assert.ok(duplicateQueueIds.rows.find(x=>x.item.id==="same-entry").queueIntegrityIssues.some(x=>x.includes("identificador de esta entrada")));
+assert.ok(duplicateQueueIds.rows.find(x=>!x.item.id).queueIntegrityIssues.some(x=>x.includes("no tiene identificador propio")));
+assert.equal(duplicateQueueIds.requiresOwnerReview,true);
+assert.equal(duplicateQueueIds.safeToResume,false);
 const normalizedQueue=p.resumeTaskReport(resumeTasks,[
  {id:"queued-spaces",sourceTaskId:"active",status:" QUEUED "},
  {id:"blocked-spaces",sourceTaskId:"active",status:" BLOCKED "}

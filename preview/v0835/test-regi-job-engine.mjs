@@ -45,6 +45,18 @@ test("owner-authorized retry raises the cap by one and remains paused until star
  assert.equal(engine.claimNextStep(job.id).attempts,2);
 });
 
+
+test("owner approval of an external job never enables local execution",()=>{
+ const engine=setup();
+ const job=engine.create({id:"external-never-runs",title:"Acción externa",scope:"external",steps:[{id:"s1",title:"Contactar a terceros"}]});
+ const approved=engine.approve(job.id,"approved");
+ assert.equal(approved.approval,"approved");
+ assert.equal(approved.status,"queued");
+ assert.throws(()=>engine.start(job.id),/external_execution_disabled/);
+ assert.equal(engine.get(job.id).status,"queued");
+ assert.equal(engine.get(job.id).steps[0].status,"pending");
+});
+
 test("claiming a step with remaining attempts proceeds normally",()=>{
  const engine=setup();
  const job=engine.create({id:"normal-claim",title:"Trabajo interno",scope:"internal",steps:[{id:"s1",title:"Paso",maxAttempts:2}]});

@@ -79,7 +79,7 @@ function assignmentReadinessReport(tasks,departments,agents,today){
   else if(assigned&&current&&enabled(current)&&same(agentDept(current),department))status="assigned_valid";
   else if(candidates.length)status=assigned?"review_assignment":"candidate_available";
   else status="no_eligible_agent";
-  const suggested=candidates.length?agentName(candidates[0]):null,currentLoad=suggested?load(candidates[0]):null,proposedLoad=suggested?currentLoad+weight(task):null;
+  const suggested=candidates.length?agentName(candidates[0]):null,currentLoad=suggested?load(candidates[0]):null,proposedLoad=suggested?(status==="assigned_valid"?currentLoad:currentLoad+weight(task)):null;
   if(suggested&&status!=="assigned_valid")virtualLoad.set(suggested,proposedLoad);
   return {taskId:task.id??null,title:clean(task.text||task.title)||"Tarea sin título",department:department||null,assignedAgent:assigned||null,status,candidateCount:candidates.length,suggestedAgent:suggested,candidateAgents:candidates.map(agentName),weightedLoad:currentLoad,proposedLoadAfter:proposedLoad,issues,requiresOwnerApproval:true,assignmentApplied:false,executionAllowed:false};
  });

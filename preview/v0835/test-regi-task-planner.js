@@ -140,3 +140,27 @@ const clampedParallel=p.dependencyPlan(dependencyTasks,today,{...context,maxPara
 assert.equal(clampedParallel.maxParallel,10);
 assert.ok(clampedParallel.parallelWaves.length>0);
 assert.equal(clampedParallel.parallelWaves.every(w=>w.executionAllowed===false),true);
+
+const assignmentTasks=[
+ {id:"assigned-ok",text:"Asignada correctamente",status:"Pendiente",department:"Aula Digital",agent:"Agente activo Aula",priority:"Alta",steps:[{text:"Preparar",done:false}],successCriteria:"Material revisado"},
+ {id:"unassigned",text:"Sin agente",status:"Pendiente",department:"Aula Digital",priority:"Baja",steps:[{text:"Preparar",done:false}],successCriteria:"Material revisado"},
+ {id:"bad-agent",text:"Agente incorrecto",status:"Pendiente",department:"Aula Digital",agent:"Agente inactivo Aula",steps:[{text:"Preparar",done:false}],successCriteria:"Material revisado"},
+ {id:"no-department",text:"Sin departamento",status:"Pendiente",steps:[{text:"Preparar",done:false}],successCriteria:"Material revisado"},
+ {id:"no-team",text:"Sin equipo",status:"Pendiente",department:"Investigación",steps:[{text:"Investigar",done:false}],successCriteria:"Informe revisado"},
+ {id:"completed",text:"Terminada",status:"Completada",department:"Aula Digital"}
+];
+const assignmentReport=p.assignmentReadinessReport(assignmentTasks,[{name:"Aula Digital"},{name:"Investigación"}],eligibleAgents,today);
+assert.equal(assignmentReport.total,5);
+assert.equal(assignmentReport.assignedValid,1);
+assert.equal(assignmentReport.candidatesAvailable,1);
+assert.equal(assignmentReport.reviewRequired,1);
+assert.equal(assignmentReport.needsDepartment,1);
+assert.equal(assignmentReport.noEligibleAgent,1);
+assert.equal(assignmentReport.rows.find(x=>x.taskId==="assigned-ok").status,"assigned_valid");
+assert.equal(assignmentReport.rows.find(x=>x.taskId==="unassigned").suggestedAgent,"Agente activo Aula");
+assert.equal(assignmentReport.rows.find(x=>x.taskId==="bad-agent").status,"review_assignment");
+assert.ok(assignmentReport.rows.find(x=>x.taskId==="bad-agent").issues.some(x=>x.includes("no está activo")));
+assert.equal(assignmentReport.rows.find(x=>x.taskId==="no-department").status,"needs_department");
+assert.equal(assignmentReport.rows.find(x=>x.taskId==="no-team").status,"no_eligible_agent");
+assert.equal(assignmentReport.rows.every(x=>x.requiresOwnerApproval&&x.assignmentApplied===false&&x.executionAllowed===false),true);
+assert.equal(assignmentTasks[1].agent,undefined);

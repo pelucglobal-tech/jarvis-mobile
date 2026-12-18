@@ -704,10 +704,14 @@ export default {
       if (!await authorized(request, env)) {
         return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
       }
-      let body;
-      try { body = await request.json(); } catch {
-        return json({ ok: false, error: "invalid_json" }, 400, origin);
+      // Bound the request stream before parsing so an authenticated owner request
+      // cannot force unbounded memory use at the AI gateway.
+      const parsed = await readJsonBodyLimited(request, 16 * 1024);
+      if (parsed.error === "too_large") {
+        return json({ ok: false, error: "message_payload_too_large" }, 413, origin);
       }
+      if (parsed.error) return json({ ok: false, error: "invalid_json" }, 400, origin);
+      const body = parsed.value;
       const provider = body?.provider;
       const message = typeof body?.message === "string" ? body.message.trim() : "";
       // Free-only safeguard: block paid-provider routes even if secrets exist.

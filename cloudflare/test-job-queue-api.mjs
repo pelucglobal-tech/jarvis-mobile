@@ -359,6 +359,46 @@ test("oversized job body is rejected without Content-Length", async () => {
   assert.equal(store.jobs.size, 0);
 });
 
+test("chunked oversized job body is cancelled before D1 state changes", async () => {
+  const store = jobsDb();
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new TextEncoder().encode(JSON.stringify({
+      title: "Oversized", steps: [{ title: "x" }], metadata: { note: "x".repeat(20 * 1024) }
+    }))); },
+    cancel() { cancelled = true; }
+  });
+  const request = new Request(base + "/api/jobs", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const response = await worker.fetch(request, env(store));
+  assert.equal(response.status, 413);
+  assert.equal((await response.json()).error, "job_payload_too_large");
+  assert.equal(store.jobs.size, 0);
+  assert.equal(cancelled, true);
+  assert.equal(request.body.locked, false);
+});
+
+test("job payload rejects invalid UTF-8 before storing anything", async () => {
+  const store = jobsDb();
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array([0xc3, 0x28])); controller.close(); }
+  });
+  const request = new Request(base + "/api/jobs", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const response = await worker.fetch(request, env(store));
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, "invalid_json");
+  assert.equal(store.jobs.size, 0);
+});
+
 
 test("chunked oversized job-control body is cancelled before D1 state changes and releases its stream lock", async () => {
   const store = jobsDb();

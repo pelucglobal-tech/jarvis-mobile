@@ -427,3 +427,29 @@ test("AI chat rejects malformed UTF-8 before provider access", async () => {
   assert.equal(request.body.locked, false);
 });
 
+
+
+test("AI gateway stays server-side disabled by default even when Gemini key exists",async()=>{
+ const store=jobsDb();
+ const response=await worker.fetch(req("/api/ai/chat","POST",{provider:"gemini",message:"Prepara un resumen."}),{...env(store),GEMINI_API_KEY:"configured-test-key"});
+ const body=await response.json();
+ assert.equal(response.status,403);
+ assert.equal(body.error,"zero_cost_provider_not_verified");
+ assert.match(body.message,/coste cero/);
+});
+
+test("AI status reports the server-side default-off execution gate",async()=>{
+ const store=jobsDb();
+ const response=await worker.fetch(req("/api/ai/status"),{...env(store),GEMINI_API_KEY:"configured-test-key"});
+ const body=await response.json();
+ assert.equal(response.status,200);
+ assert.equal(body.providers.gemini,true);
+ assert.equal(body.aiExecutionEnabled,false);
+});
+
+test("AI gateway remains blocked unless the explicit zero-cost server flag is true",async()=>{
+ const store=jobsDb();
+ const response=await worker.fetch(req("/api/ai/chat","POST",{provider:"gemini",message:"No llamar al proveedor."}),{...env(store),GEMINI_API_KEY:"configured-test-key",REGI_AI_ZERO_COST_CONFIRMED:"false"});
+ assert.equal(response.status,403);
+ assert.equal((await response.json()).error,"zero_cost_provider_not_verified");
+});

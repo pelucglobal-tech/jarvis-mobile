@@ -145,6 +145,7 @@
     }
     function start(id) {
       return mutate(id, job => {
+        if (job.scope !== "internal") throw new Error("external_execution_disabled");
         if (job.status !== "queued" && job.status !== "paused") throw new Error("job_cannot_start");
         if (job.requiresApproval && job.approval !== "approved") throw new Error("owner_approval_required");
         if (job.steps.some(s => s.status === "failed")) throw new Error("failed_step_requires_retry");

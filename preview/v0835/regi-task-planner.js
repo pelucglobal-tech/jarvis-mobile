@@ -60,7 +60,8 @@ function assignmentReadinessReport(tasks,departments,agents,today){
  const clean=v=>String(v||"").trim(),same=(a,b)=>norm(a)===norm(b),deptName=d=>clean(d.name||d.nombre),agentName=a=>clean(a.name||a.nombre),agentDept=a=>clean(a.department||a.departamento);
  const enabled=a=>{const state=norm(a.status||a.estado),perms=a.permissions&&typeof a.permissions==="object"?a.permissions:{};return ["active","activo","enabled","habilitado"].includes(state)&&(perms.readTasks===true||perms.editTasks===true);};
  const weight=t=>{const p=norm(t.priority||t.prioridad||"media");let n=p==="alta"||p==="high"?3:p==="baja"||p==="low"?1:2;const due=clean(t.dueDate);if(/^\d{4}-\d{2}-\d{2}$/.test(due)&&due<key)n++;return n;};
- const load=a=>list.filter(t=>same(t.agent||t.agente,agentName(a))).reduce((sum,t)=>sum+weight(t),0);
+ const virtualLoad=new Map(team.map(agent=>[agentName(agent),list.filter(t=>same(t.agent||t.agente,agentName(agent))).reduce((sum,t)=>sum+weight(t),0)]));
+ const load=a=>virtualLoad.get(agentName(a))||0;
  const rows=list.map(task=>{
   const department=clean(task.department||task.departamento),assigned=clean(task.agent||task.agente),knownDept=depts.find(d=>same(deptName(d),department)),current=assigned?team.find(a=>same(agentName(a),assigned)):null,analysis=analyzeTask(task,key,{tasks:list,departments:depts,agents:team});
   const candidates=knownDept?team.filter(a=>enabled(a)&&same(agentDept(a),department)&&depts.some(d=>same(deptName(d),agentDept(a)))).sort((a,b)=>load(a)-load(b)||agentName(a).localeCompare(agentName(b))):[];
@@ -78,8 +79,9 @@ function assignmentReadinessReport(tasks,departments,agents,today){
   else if(assigned&&current&&enabled(current)&&same(agentDept(current),department))status="assigned_valid";
   else if(candidates.length)status=assigned?"review_assignment":"candidate_available";
   else status="no_eligible_agent";
-  const suggested=candidates.length?agentName(candidates[0]):null;
-  return {taskId:task.id??null,title:clean(task.text||task.title)||"Tarea sin título",department:department||null,assignedAgent:assigned||null,status,candidateCount:candidates.length,suggestedAgent:suggested,candidateAgents:candidates.map(agentName),weightedLoad:suggested?load(candidates[0]):null,issues,requiresOwnerApproval:true,assignmentApplied:false,executionAllowed:false};
+  const suggested=candidates.length?agentName(candidates[0]):null,proposedLoad=suggested?load(candidates[0])+weight(task):null;
+  if(suggested&&status!=="assigned_valid")virtualLoad.set(suggested,proposedLoad);
+  return {taskId:task.id??null,title:clean(task.text||task.title)||"Tarea sin título",department:department||null,assignedAgent:assigned||null,status,candidateCount:candidates.length,suggestedAgent:suggested,candidateAgents:candidates.map(agentName),weightedLoad:suggested?load(candidates[0]):null,proposedLoadAfter:proposedLoad,issues,requiresOwnerApproval:true,assignmentApplied:false,executionAllowed:false};
  });
  return {total:rows.length,assignedValid:rows.filter(r=>r.status==="assigned_valid").length,candidatesAvailable:rows.filter(r=>r.status==="candidate_available").length,reviewRequired:rows.filter(r=>r.status==="review_assignment"||r.status==="unknown_department").length,needsDepartment:rows.filter(r=>r.status==="needs_department").length,noEligibleAgent:rows.filter(r=>r.status==="no_eligible_agent").length,rows};
 }

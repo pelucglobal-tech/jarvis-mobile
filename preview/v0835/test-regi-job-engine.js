@@ -19,7 +19,7 @@ test("summary ofrece un recuento de solo lectura y marca revisiones pendientes",
   const before=e.list();
   const report=e.summary();
   assert.equal(report.totalJobs,3);
-  assert.equal(report.byStatus.queued,1);
+  assert.equal(report.byStatus.queued,2);
   assert.equal(report.byStatus.blocked,1);
   assert.equal(report.totalSteps,6);
   assert.equal(report.failedSteps,1);

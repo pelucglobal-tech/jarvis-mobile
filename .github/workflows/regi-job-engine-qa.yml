@@ -48,7 +48,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: regi-job-engine-qa
+  group: regi-job-engine-qa-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:

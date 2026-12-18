@@ -132,6 +132,16 @@ assert.equal(duplicateReport.reviewOnly,true);
 assert.ok(coordination.rows.find(x=>x.id==="lesson").issues.includes("Agente no registrado: Agente inexistente"));
 assert.ok(coordination.rows.find(x=>x.id==="orphan").issues.includes("Sin departamento asignado"));
 assert.equal(coordination.rows.some(x=>x.id==="done-team"),false);
+assert.equal(coordination.executionAllowed,false);
+assert.equal(coordination.requiresOwnerReview,true);
+assert.equal(coordination.tasksWithIssues,2);
+assert.equal(coordination.tasksWithHandoffs,1);
+const missingDependencyCoordination=p.coordinationReport([
+ {id:"needs-prior",text:"Continuar",status:"Pendiente",department:"Aula Digital",agent:"Agente Aula",dependsOn:["missing-prior"]}
+],[{name:"Aula Digital"}],[{name:"Agente Aula",department:"Aula Digital"}]);
+assert.equal(missingDependencyCoordination.missingDependencyCount,1);
+assert.ok(missingDependencyCoordination.rows[0].issues.includes("Dependencia no encontrada: missing-prior"));
+assert.equal(missingDependencyCoordination.executionAllowed,false);
 
 const decomposition=p.draftSubtasks([
  {id:"parent-1",text:"Crear lección",status:"Pendiente",department:"Aula Digital",priority:"Alta",dependsOn:["research"],steps:[{text:"Investigar",done:true},{text:"Escribir guion",done:false},{text:"Preparar storyboard",done:false},{text:"",done:false}]},

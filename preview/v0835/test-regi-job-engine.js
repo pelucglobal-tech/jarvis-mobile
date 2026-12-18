@@ -43,8 +43,8 @@ test("summary ofrece un recuento de solo lectura y marca revisiones pendientes",
   assert.equal(e.get(normal.id).status,"queued");
   assert.equal(e.get(external.id).approval,"pending");
 });
-test("bloquea el inicio de trabajos externos sin aprobación", () => { const e=createJobEngine(memory()); const j=make(e,{scope:"external"}); assert.throws(()=>e.start(j.id),/owner_approval_required/); });
-test("permite iniciar trabajo externo tras aprobación explícita", () => { const e=createJobEngine(memory()); const j=make(e,{scope:"external"}); e.approve(j.id,"approved"); assert.equal(e.start(j.id).status,"running"); });
+test("bloquea siempre la ejecución local de trabajos externos", () => { const e=createJobEngine(memory()); const j=make(e,{scope:"external"}); assert.throws(()=>e.start(j.id),/external_execution_disabled/); assert.equal(e.get(j.id).status,"queued"); });
+test("la aprobación externa registra la decisión pero nunca inicia la ejecución", () => { const e=createJobEngine(memory()); const j=make(e,{scope:"external"}); const approved=e.approve(j.id,"approved"); assert.equal(approved.approval,"approved"); assert.equal(approved.status,"queued"); assert.throws(()=>e.start(j.id),/external_execution_disabled/); });
 test("rechazo del propietario cancela el trabajo externo", () => { const e=createJobEngine(memory()); const j=make(e,{scope:"external"}); assert.equal(e.approve(j.id,"rejected").status,"cancelled"); });
 test("checkpoint conserva pasos terminados al recuperar el motor", () => { const s=memory(),e=createJobEngine(s),j=make(e); e.start(j.id); e.claimNextStep(j.id); e.completeStep(j.id,"a",{output:"Informe listo",evidence:"fuente local"}); const restarted=createJobEngine(s).get(j.id); assert.equal(restarted.steps[0].status,"completed"); assert.equal(restarted.steps[1].status,"pending"); });
 test("trabajo termina solo cuando todos los pasos se completan", () => { const e=createJobEngine(memory()),j=make(e); e.start(j.id); e.claimNextStep(j.id); e.completeStep(j.id,"a"); assert.equal(e.get(j.id).status,"running"); e.claimNextStep(j.id); assert.equal(e.completeStep(j.id,"b").status,"completed"); });

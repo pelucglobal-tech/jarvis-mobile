@@ -136,11 +136,11 @@ function coordinationReport(tasks,departments,agents){
  for(const task of list){if(done(task))continue;const taskDept=dept(task),taskAgent=agent(task),issues=[],handoffs=[];
   if(!taskDept)issues.push("Sin departamento asignado");else if(!knownDept(taskDept))issues.push("Departamento no registrado: "+taskDept);
   if(!taskAgent)issues.push("Sin agente asignado");else if(!knownAgent(taskAgent))issues.push("Agente no registrado: "+taskAgent);else if(taskDept&&norm(knownAgent(taskAgent).department||knownAgent(taskAgent).departamento)!==norm(taskDept))issues.push("El agente pertenece a otro departamento");
-  for(const depId of Array.isArray(task.dependsOn)?task.dependsOn.map(String):[]){const prior=byId.get(depId);if(!prior)continue;const priorDept=dept(prior);if(taskDept&&priorDept&&norm(taskDept)!==norm(priorDept))handoffs.push({from:priorDept,to:taskDept,sourceAgent:agent(prior)||"Sin agente",targetAgent:taskAgent||"Sin agente",dependency:name(prior),task:name(task),dependencyStatus:done(prior)?"completed":"pending",requiresOwnerApproval:true,handoffApplied:false,executionAllowed:false,deliverable:String(prior.evidence||prior.successCriteria||"Entregable por confirmar")});}
+  for(const depId of Array.isArray(task.dependsOn)?task.dependsOn.map(String):[]){const prior=byId.get(depId);if(!prior){issues.push("Dependencia no encontrada: "+depId);continue;}const priorDept=dept(prior);if(taskDept&&priorDept&&norm(taskDept)!==norm(priorDept))handoffs.push({from:priorDept,to:taskDept,sourceAgent:agent(prior)||"Sin agente",targetAgent:taskAgent||"Sin agente",dependency:name(prior),task:name(task),dependencyStatus:done(prior)?"completed":"pending",requiresOwnerApproval:true,handoffApplied:false,executionAllowed:false,deliverable:String(prior.evidence||prior.successCriteria||"Entregable por confirmar")});}
   if(issues.length||handoffs.length)rows.push({id:String(task.id||""),task:name(task),department:taskDept||"Sin departamento",agent:taskAgent||"Sin agente",issues,handoffs});
  }
- const handoffCount=rows.reduce((n,r)=>n+r.handoffs.length,0),issueCount=rows.reduce((n,r)=>n+r.issues.length,0);
- return {total:rows.length,handoffCount,issueCount,rows};
+ const handoffCount=rows.reduce((n,r)=>n+r.handoffs.length,0),issueCount=rows.reduce((n,r)=>n+r.issues.length,0),missingDependencyCount=rows.reduce((n,r)=>n+r.issues.filter(x=>x.startsWith("Dependencia no encontrada:")).length,0),tasksWithIssues=rows.filter(r=>r.issues.length>0).length,tasksWithHandoffs=rows.filter(r=>r.handoffs.length>0).length;
+ return {total:rows.length,handoffCount,issueCount,missingDependencyCount,tasksWithIssues,tasksWithHandoffs,requiresOwnerReview:issueCount>0||handoffCount>0,executionAllowed:false,rows};
 }
 function duplicateTaskReport(tasks){
  const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"&&!done(t)):[],groups=new Map();

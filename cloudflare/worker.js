@@ -294,12 +294,9 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
   }
 
   async function readBoundedJson(maxBytes) {
-    const declaredLength = Number(request.headers.get("Content-Length") || 0);
-    if (declaredLength > maxBytes) return { error: "too_large" };
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).length > maxBytes) return { error: "too_large" };
-    try { return { value: JSON.parse(raw) }; }
-    catch { return { error: "invalid_json" }; }
+    // Reuse the streaming reader so untrusted job and approval bodies are
+    // capped before the Worker buffers the complete request in memory.
+    return await readJsonBodyLimited(request, maxBytes);
   }
 
   if (approvalAction) {

@@ -116,11 +116,14 @@ test("recovers an interrupted running step only after owner confirmation", () =>
   assert.equal(restarted.start(j.id).status,"running");
   assert.equal(restarted.claimNextStep(j.id).id,"a");
 });
-test("does not recover a job without an active interrupted step", () => {
+test("recovers a job interrupted between steps and keeps it paused", () => {
   const e=createJobEngine(memory()),j=make(e);
   assert.throws(()=>e.recoverInterrupted(j.id,true),/job_not_running/);
   e.start(j.id);
-  assert.throws(()=>e.recoverInterrupted(j.id,true),/no_interrupted_step/);
+  const recovered=e.recoverInterrupted(j.id,true);
+  assert.equal(recovered.status,"paused");
+  assert.ok(recovered.history.some(event=>event.event==="recovered_without_active_step"));
+  assert.equal(e.start(j.id).status,"running");
 });
 
 test("preview UI exposes explicit owner-confirmed recovery for interrupted work", () => {

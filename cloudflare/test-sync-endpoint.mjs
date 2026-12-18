@@ -74,6 +74,16 @@ test("credential-like fields are blocked", async () => {
   assert.equal((await res.json()).error, "sensitive_fields_blocked");
 });
 
+test("private and signing key fields are blocked", async () => {
+  for (const field of ["privateKey", "signing_key"]) {
+    const res = await worker.fetch(request("PUT", {
+      expectedRevision: 0, data: { profile: { [field]: "do-not-store" } }
+    }), env(stateDb()));
+    assert.equal(res.status, 400);
+    assert.equal((await res.json()).error, "sensitive_fields_blocked");
+  }
+});
+
 test("maximum safe revision is rejected before D1 update", async () => {
   let updateCalls = 0;
   const db = {

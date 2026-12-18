@@ -35,8 +35,8 @@ function departmentObjectiveReport(departments,objectives,tasks,today,context){c
  const fields=["status","priority","steps","successCriteria","evidence","dueDate","objectiveId","agent","updatedAt"];
  for(const item of queue){
   if(!item||["completed","cancelled"].includes(norm(item.status)))continue;
-  if(item.status==="queued"){rows.push({item,kind:"not_started",label:"Preparada, no iniciada",reasons:["La cola sigue en espera; no hay constancia de que el trabajo haya comenzado."],nextStep:"Revisar la tarea y decidir manualmente si procede iniciarla.",ageDays:null,changedFields:[]});continue;}
-  if(item.status==="blocked"){rows.push({item,kind:"blocked",label:"Bloqueada",reasons:["La cola está marcada como bloqueada."],nextStep:"Revisar el motivo del bloqueo y sus dependencias antes de continuar.",ageDays:null,changedFields:[]});continue;}
+  if(norm(item.status)==="queued"){rows.push({item,kind:"not_started",label:"Preparada, no iniciada",reasons:["La cola sigue en espera; no hay constancia de que el trabajo haya comenzado."],nextStep:"Revisar la tarea y decidir manualmente si procede iniciarla.",ageDays:null,changedFields:[]});continue;}
+  if(norm(item.status)==="blocked"){rows.push({item,kind:"blocked",label:"Bloqueada",reasons:["La cola está marcada como bloqueada."],nextStep:"Revisar el motivo del bloqueo y sus dependencias antes de continuar.",ageDays:null,changedFields:[]});continue;}
   const sourceId=String(item.sourceTaskId||"").trim(),source=list.find(x=>x&&sourceId&&String(x.id||"").trim()===sourceId);
   if(!source){rows.push({item,kind:"missing_source",label:"Tarea original no encontrada",reasons:["No se localiza la tarea de origen en el registro actual."],nextStep:"Localizar o restaurar la tarea original; no reconstruirla automáticamente.",ageDays:null,changedFields:[]});continue;}
   if(done(source)){rows.push({item,kind:"source_completed",label:"Origen completado",reasons:["La tarea original ya figura completada."],nextStep:"Revisar el resultado y cerrar manualmente el registro de cola si corresponde.",ageDays:null,changedFields:[]});continue;}

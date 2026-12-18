@@ -37,7 +37,7 @@ function departmentObjectiveReport(departments,objectives,tasks,today,context){c
   if(!item||["completed","cancelled"].includes(norm(item.status)))continue;
   if(item.status==="queued"){rows.push({item,kind:"not_started",label:"Preparada, no iniciada",reasons:["La cola sigue en espera; no hay constancia de que el trabajo haya comenzado."],nextStep:"Revisar la tarea y decidir manualmente si procede iniciarla.",ageDays:null,changedFields:[]});continue;}
   if(item.status==="blocked"){rows.push({item,kind:"blocked",label:"Bloqueada",reasons:["La cola está marcada como bloqueada."],nextStep:"Revisar el motivo del bloqueo y sus dependencias antes de continuar.",ageDays:null,changedFields:[]});continue;}
-  const source=list.find(x=>x&&item.sourceTaskId&&String(x.id)===String(item.sourceTaskId));
+  const sourceId=String(item.sourceTaskId||"").trim(),source=list.find(x=>x&&sourceId&&String(x.id||"").trim()===sourceId);
   if(!source){rows.push({item,kind:"missing_source",label:"Tarea original no encontrada",reasons:["No se localiza la tarea de origen en el registro actual."],nextStep:"Localizar o restaurar la tarea original; no reconstruirla automáticamente.",ageDays:null,changedFields:[]});continue;}
   if(done(source)){rows.push({item,kind:"source_completed",label:"Origen completado",reasons:["La tarea original ya figura completada."],nextStep:"Revisar el resultado y cerrar manualmente el registro de cola si corresponde.",ageDays:null,changedFields:[]});continue;}
   const last=stamp(source),age=last===null?null:Math.floor((Date.parse(key+"T00:00:00Z")-last)/86400000),a=analyzeTask(source,key,ctx),changedFields=[];
@@ -54,7 +54,7 @@ function departmentObjectiveReport(departments,objectives,tasks,today,context){c
   rows.push({item,source,kind:"resume_review",label:age!==null&&age>=days?"Revisión por inactividad":"Revisión de continuidad",reasons:reasons.length?reasons:["La tarea está en curso; conviene comprobar su estado antes de reanudar."],nextStep:next,ageDays:age,changedFields,pendingSteps:pending,blockedDependencies:a.blockedDependencies});
  }
  const activeBySource=new Map();
- for(const item of queue){if(!item||["completed","cancelled"].includes(norm(item.status)))continue;const sourceId=String(item.sourceTaskId||"");if(sourceId)activeBySource.set(sourceId,(activeBySource.get(sourceId)||0)+1);}
+ for(const item of queue){if(!item||["completed","cancelled"].includes(norm(item.status)))continue;const sourceId=String(item.sourceTaskId||"").trim();if(sourceId)activeBySource.set(sourceId,(activeBySource.get(sourceId)||0)+1);}
  const supportedStatuses=new Set(["queued","blocked","in_progress","running","paused","failed"]);
  for(const row of rows){
   const status=norm(row.item&&row.item.status),sourceId=String(row.item&&row.item.sourceTaskId||""),issues=[];

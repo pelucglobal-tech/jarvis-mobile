@@ -74,8 +74,14 @@
     const blob=new root.Blob([JSON.stringify(snapshot,null,2)],{type:"application/json;charset=utf-8"});
     const url=root.URL.createObjectURL(blob),link=root.document.createElement("a");
     link.href=url;link.download="regi-copia-trabajos-"+new Date().toISOString().slice(0,10)+".json";
-    link.style.display="none";root.document.body.appendChild(link);link.click();link.remove();
-    root.URL.revokeObjectURL(url);
+    link.style.display="none";root.document.body.appendChild(link);
+    let downloaded=false;
+    try{link.click();downloaded=true;}
+    finally{
+     link.remove();
+     if(downloaded&&typeof root.setTimeout==="function")root.setTimeout(()=>root.URL.revokeObjectURL(url),1500);
+     else root.URL.revokeObjectURL(url);
+    }
     setStatus("Copia descargada. Guárdala en un lugar privado: puede contener títulos, resultados y evidencias de tus trabajos.");
     return;
    }

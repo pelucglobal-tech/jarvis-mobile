@@ -55,6 +55,34 @@ function departmentObjectiveReport(departments,objectives,tasks,today,context){c
  }
  return {thresholdDays:days,total:rows.length,readyForReview:rows.filter(x=>x.kind==="resume_review").length,notStarted:rows.filter(x=>x.kind==="not_started").length,blocked:rows.filter(x=>x.kind==="blocked"||x.kind==="missing_source").length,rows};
 }
+function assignmentReadinessReport(tasks,departments,agents,today){
+ const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"&&!done(t)):[],depts=Array.isArray(departments)?departments:[],team=Array.isArray(agents)?agents:[],key=String(today||new Date().toISOString().slice(0,10));
+ const clean=v=>String(v||"").trim(),same=(a,b)=>norm(a)===norm(b),deptName=d=>clean(d.name||d.nombre),agentName=a=>clean(a.name||a.nombre),agentDept=a=>clean(a.department||a.departamento);
+ const enabled=a=>{const state=norm(a.status||a.estado),perms=a.permissions&&typeof a.permissions==="object"?a.permissions:{};return ["active","activo","enabled","habilitado"].includes(state)&&(perms.readTasks===true||perms.editTasks===true);};
+ const weight=t=>{const p=norm(t.priority||t.prioridad||"media");let n=p==="alta"||p==="high"?3:p==="baja"||p==="low"?1:2;const due=clean(t.dueDate);if(/^\\d{4}-\\d{2}-\\d{2}$/.test(due)&&due<key)n++;return n;};
+ const load=a=>list.filter(t=>same(t.agent||t.agente,agentName(a))).reduce((sum,t)=>sum+weight(t),0);
+ const rows=list.map(task=>{
+  const department=clean(task.department||task.departamento),assigned=clean(task.agent||task.agente),knownDept=depts.find(d=>same(deptName(d),department)),current=assigned?team.find(a=>same(agentName(a),assigned)):null,analysis=analyzeTask(task,key,{tasks:list,departments:depts,agents:team});
+  const candidates=knownDept?team.filter(a=>enabled(a)&&same(agentDept(a),department)&&depts.some(d=>same(deptName(d),agentDept(a)))).sort((a,b)=>load(a)-load(b)||agentName(a).localeCompare(agentName(b))):[];
+  const issues=[];
+  if(!department)issues.push("Falta departamento.");
+  else if(!knownDept)issues.push("El departamento no está registrado.");
+  if(assigned&&!current)issues.push("El agente asignado no está registrado.");
+  else if(current&&!enabled(current))issues.push("El agente asignado no está activo o no tiene permiso de tareas.");
+  else if(current&&department&&!same(agentDept(current),department))issues.push("El agente pertenece a otro departamento.");
+  if(analysis.state==="blocked_dependencies")issues.push("Hay dependencias pendientes.");
+  if(analysis.missing.length)issues.push("La tarea necesita definición: "+analysis.missing.join(", ")+".");
+  let status;
+  if(!department)status="needs_department";
+  else if(!knownDept)status="unknown_department";
+  else if(assigned&&current&&enabled(current)&&same(agentDept(current),department))status="assigned_valid";
+  else if(candidates.length)status=assigned?"review_assignment":"candidate_available";
+  else status="no_eligible_agent";
+  const suggested=candidates.length?agentName(candidates[0]):null;
+  return {taskId:task.id??null,title:clean(task.text||task.title)||"Tarea sin título",department:department||null,assignedAgent:assigned||null,status,candidateCount:candidates.length,suggestedAgent:suggested,candidateAgents:candidates.map(agentName),weightedLoad:suggested?load(candidates[0]):null,issues,requiresOwnerApproval:true,assignmentApplied:false,executionAllowed:false};
+ });
+ return {total:rows.length,assignedValid:rows.filter(r=>r.status==="assigned_valid").length,candidatesAvailable:rows.filter(r=>r.status==="candidate_available").length,reviewRequired:rows.filter(r=>r.status==="review_assignment"||r.status==="unknown_department").length,needsDepartment:rows.filter(r=>r.status==="needs_department").length,noEligibleAgent:rows.filter(r=>r.status==="no_eligible_agent").length,rows};
+}
 function dependencyPlan(tasks,today,context){
  const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"):[],all=list,byId=new Map(list.filter(t=>t.id!==undefined&&t.id!==null).map(t=>[String(t.id),t])),rows=[],completedIds=new Set(list.filter(done).filter(t=>t.id!==undefined&&t.id!==null).map(t=>String(t.id))),open=list.filter(t=>!done(t)),openIds=new Set(open.filter(t=>t.id!==undefined&&t.id!==null).map(t=>String(t.id)));
  for(const task of open){
@@ -120,5 +148,5 @@ function draftSubtasks(tasks,agents){
  }
  return {parentCount:proposals.length,subtaskCount:proposals.reduce((n,x)=>n+x.count,0),groups:proposals};
 }
-return {analyzeTask,summarize,validateDependencies,dependencyCycle,rankTasks,workloadReport,stalledTaskReport,departmentObjectiveReport,resumeTaskReport,dependencyPlan,coordinationReport,draftSubtasks};});
+return {analyzeTask,summarize,validateDependencies,dependencyCycle,rankTasks,workloadReport,assignmentReadinessReport,stalledTaskReport,departmentObjectiveReport,resumeTaskReport,dependencyPlan,coordinationReport,draftSubtasks};});
 // Stalled-task reporting is advisory only; it never mutates task records.

@@ -60,6 +60,7 @@ function departmentObjectiveReport(departments,objectives,tasks,today,context){c
   const status=norm(row.item&&row.item.status),sourceId=String(row.item&&row.item.sourceTaskId||"").trim(),issues=[];
   if(!supportedStatuses.has(status))issues.push("Estado de cola no reconocido: "+(status||"vacío")+".");
   if(!sourceId)issues.push("Falta el identificador de la tarea de origen; no se puede verificar el enlace.");
+  else {const linkedSource=list.find(task=>task&&String(task.id||"").trim()===sourceId);if(!linkedSource)issues.push("La tarea de origen no existe, también en entradas preparadas o bloqueadas.");else if(done(linkedSource))issues.push("La tarea de origen ya figura completada; revisar el cierre de la cola.");}
   if(sourceId&&(activeBySource.get(sourceId)||0)>1)issues.push("Hay varias entradas activas de cola para la misma tarea de origen.");
   const queueId=String(row.item&&row.item.id||"").trim();
   if(!queueId)issues.push("La entrada de cola no tiene identificador propio.");
@@ -69,7 +70,7 @@ function departmentObjectiveReport(departments,objectives,tasks,today,context){c
   row.safeToResume=false;
  }
  const duplicateSourceLinks=[...activeBySource.values()].filter(count=>count>1).length,duplicateQueueIds=[...activeByQueueId.values()].filter(count=>count>1).length;
- return {thresholdDays:days,total:rows.length,readyForReview:rows.filter(x=>x.kind==="resume_review").length,notStarted:rows.filter(x=>x.kind==="not_started").length,blocked:rows.filter(x=>x.kind==="blocked"||x.kind==="missing_source").length,duplicateSourceLinks,duplicateQueueIds,integrityIssueCount:rows.reduce((n,row)=>n+row.queueIntegrityIssues.length,0),requiresOwnerReview:rows.some(row=>row.requiresOwnerReview),safeToResume:false,rows};
+ return {thresholdDays:days,total:rows.length,readyForReview:rows.filter(x=>x.kind==="resume_review").length,notStarted:rows.filter(x=>x.kind==="not_started").length,blocked:rows.filter(x=>x.kind==="blocked"||x.kind==="missing_source").length,duplicateSourceLinks,duplicateQueueIds,missingSourceLinks:rows.filter(row=>row.queueIntegrityIssues.some(issue=>issue.startsWith("La tarea de origen no existe"))).length,completedSourceLinks:rows.filter(row=>row.queueIntegrityIssues.some(issue=>issue.startsWith("La tarea de origen ya figura completada"))).length,integrityIssueCount:rows.reduce((n,row)=>n+row.queueIntegrityIssues.length,0),requiresOwnerReview:rows.some(row=>row.requiresOwnerReview),safeToResume:false,rows};
 }
 function assignmentReadinessReport(tasks,departments,agents,today){
  const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"&&!done(t)):[],depts=Array.isArray(departments)?departments:[],team=Array.isArray(agents)?agents:[],key=String(today||new Date().toISOString().slice(0,10));

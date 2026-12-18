@@ -146,10 +146,10 @@ const assignmentTasks=[
  {id:"unassigned",text:"Sin agente",status:"Pendiente",department:"Aula Digital",priority:"Baja",steps:[{text:"Preparar",done:false}],successCriteria:"Material revisado"},
  {id:"bad-agent",text:"Agente incorrecto",status:"Pendiente",department:"Aula Digital",agent:"Agente inactivo Aula",steps:[{text:"Preparar",done:false}],successCriteria:"Material revisado"},
  {id:"no-department",text:"Sin departamento",status:"Pendiente",steps:[{text:"Preparar",done:false}],successCriteria:"Material revisado"},
- {id:"no-team",text:"Sin equipo",status:"Pendiente",department:"Investigación",steps:[{text:"Investigar",done:false}],successCriteria:"Informe revisado"},
+ {id:"no-team",text:"Sin equipo",status:"Pendiente",department:"Equipo sin agentes",steps:[{text:"Investigar",done:false}],successCriteria:"Informe revisado"},
  {id:"completed",text:"Terminada",status:"Completada",department:"Aula Digital"}
 ];
-const assignmentReport=p.assignmentReadinessReport(assignmentTasks,[{name:"Aula Digital"},{name:"Investigación"}],eligibleAgents,today);
+const assignmentReport=p.assignmentReadinessReport(assignmentTasks,[{name:"Aula Digital"},{name:"Investigación"},{name:"Equipo sin agentes"}],eligibleAgents,today);
 assert.equal(assignmentReport.total,5);
 assert.equal(assignmentReport.assignedValid,1);
 assert.equal(assignmentReport.candidatesAvailable,1);

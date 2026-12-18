@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - main
+      - "feat/**"
     paths:
       - "preview/v0835/regi-job-engine.js"
       - "preview/v0835/test-regi-job-engine.js"

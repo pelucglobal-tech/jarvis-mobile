@@ -50,3 +50,22 @@ test("rejects failed authentication and stale API responses",async()=>{
  const failing=createClient({getToken:async()=>token,fetch:async()=>response({ok:false,error:"job_revision_conflict"},409)});
  await assert.rejects(failing.list(),/job_revision_conflict/);
 });
+
+test("rejects invalid cloud queue pagination limits before network access",()=>{
+ let calls=0;
+ const client=createClient({getToken:async()=>token,fetch:async()=>{calls++;throw new Error("must_not_fetch");}});
+ for(const limit of [0,-1,101,1.5,"25",NaN]){
+  assert.throws(()=>client.list({limit}),/invalid_job_list_limit/);
+ }
+ assert.equal(calls,0);
+});
+
+test("rejects incomplete or malformed cloud queue cursors before network access",()=>{
+ let calls=0;
+ const client=createClient({getToken:async()=>token,fetch:async()=>{calls++;throw new Error("must_not_fetch");}});
+ assert.throws(()=>client.list({beforeUpdatedAt:"2026-12-17T10:00:00.000Z"}),/invalid_job_list_cursor/);
+ assert.throws(()=>client.list({beforeJobId:"00000000-0000-4000-8000-000000000001"}),/invalid_job_list_cursor/);
+ assert.throws(()=>client.list({beforeUpdatedAt:"not-a-date",beforeJobId:"00000000-0000-4000-8000-000000000001"}),/invalid_job_list_cursor/);
+ assert.throws(()=>client.list({beforeUpdatedAt:"2026-12-17T10:00:00.000Z",beforeJobId:"bad-id"}),/invalid_job_list_cursor/);
+ assert.equal(calls,0);
+});

@@ -53,20 +53,23 @@ function departmentObjectiveReport(departments,objectives,tasks,today,context){c
   const next=a.blockedDependencies.length?"Resolver primero las tareas previas.":a.missing.length?"Completar la definición pendiente antes de continuar.":pending?"Revisar el siguiente paso pendiente y confirmar el último avance.":"Revisar el resultado y registrar evidencia antes de cerrar.";
   rows.push({item,source,kind:"resume_review",label:age!==null&&age>=days?"Revisión por inactividad":"Revisión de continuidad",reasons:reasons.length?reasons:["La tarea está en curso; conviene comprobar su estado antes de reanudar."],nextStep:next,ageDays:age,changedFields,pendingSteps:pending,blockedDependencies:a.blockedDependencies});
  }
- const activeBySource=new Map();
- for(const item of queue){if(!item||["completed","cancelled"].includes(norm(item.status)))continue;const sourceId=String(item.sourceTaskId||"").trim();if(sourceId)activeBySource.set(sourceId,(activeBySource.get(sourceId)||0)+1);}
+ const activeBySource=new Map(),activeByQueueId=new Map();
+ for(const item of queue){if(!item||["completed","cancelled"].includes(norm(item.status)))continue;const sourceId=String(item.sourceTaskId||"").trim(),queueId=String(item.id||"").trim();if(sourceId)activeBySource.set(sourceId,(activeBySource.get(sourceId)||0)+1);if(queueId)activeByQueueId.set(queueId,(activeByQueueId.get(queueId)||0)+1);}
  const supportedStatuses=new Set(["queued","blocked","in_progress","running","paused","failed"]);
  for(const row of rows){
   const status=norm(row.item&&row.item.status),sourceId=String(row.item&&row.item.sourceTaskId||"").trim(),issues=[];
   if(!supportedStatuses.has(status))issues.push("Estado de cola no reconocido: "+(status||"vacío")+".");
   if(!sourceId)issues.push("Falta el identificador de la tarea de origen; no se puede verificar el enlace.");
   if(sourceId&&(activeBySource.get(sourceId)||0)>1)issues.push("Hay varias entradas activas de cola para la misma tarea de origen.");
+  const queueId=String(row.item&&row.item.id||"").trim();
+  if(!queueId)issues.push("La entrada de cola no tiene identificador propio.");
+  else if((activeByQueueId.get(queueId)||0)>1)issues.push("El identificador de esta entrada de cola está duplicado.");
   row.queueIntegrityIssues=issues;
   row.requiresOwnerReview=issues.length>0||row.kind!=="resume_review";
   row.safeToResume=false;
  }
- const duplicateSourceLinks=[...activeBySource.values()].filter(count=>count>1).length;
- return {thresholdDays:days,total:rows.length,readyForReview:rows.filter(x=>x.kind==="resume_review").length,notStarted:rows.filter(x=>x.kind==="not_started").length,blocked:rows.filter(x=>x.kind==="blocked"||x.kind==="missing_source").length,duplicateSourceLinks,integrityIssueCount:rows.reduce((n,row)=>n+row.queueIntegrityIssues.length,0),rows};
+ const duplicateSourceLinks=[...activeBySource.values()].filter(count=>count>1).length,duplicateQueueIds=[...activeByQueueId.values()].filter(count=>count>1).length;
+ return {thresholdDays:days,total:rows.length,readyForReview:rows.filter(x=>x.kind==="resume_review").length,notStarted:rows.filter(x=>x.kind==="not_started").length,blocked:rows.filter(x=>x.kind==="blocked"||x.kind==="missing_source").length,duplicateSourceLinks,duplicateQueueIds,integrityIssueCount:rows.reduce((n,row)=>n+row.queueIntegrityIssues.length,0),requiresOwnerReview:rows.some(row=>row.requiresOwnerReview),safeToResume:false,rows};
 }
 function assignmentReadinessReport(tasks,departments,agents,today){
  const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"&&!done(t)):[],depts=Array.isArray(departments)?departments:[],team=Array.isArray(agents)?agents:[],key=String(today||new Date().toISOString().slice(0,10));

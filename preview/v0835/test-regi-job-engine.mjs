@@ -47,6 +47,33 @@ test("owner-authorized retry raises the cap by one and remains paused until star
 
 
 
+
+test("owner can recover a running job interrupted between steps",()=>{
+ const engine=setup();
+ const job=engine.create({id:"interrupted-between-steps",title:"Trabajo interrumpido",scope:"internal",steps:[{id:"s1",title:"Primer paso"},{id:"s2",title:"Segundo paso"}]});
+ engine.start(job.id);
+ const recovered=engine.recoverInterrupted(job.id,true);
+ assert.equal(recovered.status,"paused");
+ assert.equal(recovered.steps.every(step=>step.status==="pending"),true);
+ assert.ok(recovered.history.some(event=>event.event==="recovered_without_active_step"));
+ engine.start(job.id);
+ assert.equal(engine.claimNextStep(job.id).id,"s1");
+});
+
+test("external jobs cannot be restored in paused, blocked or completed states",()=>{
+ for(const status of ["paused","blocked","completed","failed","running"]){
+  const values=new Map();
+  values.set("regi_durable_jobs_v1",JSON.stringify({version:1,jobs:[{
+   id:"tampered-external-"+status,title:"Acción externa",description:"",scope:"external",
+   requiresApproval:true,approval:"approved",status,
+   steps:[{id:"s1",title:"Paso",status:status==="completed"?"completed":status==="running"?"running":"pending",attempts:status==="running"||status==="completed"?1:0,maxAttempts:2,output:"",evidence:"",lastError:""}],
+   createdAt:new Date().toISOString(),updatedAt:new Date().toISOString(),history:[]
+  }]}));
+  const engine=createJobEngine({getItem:key=>values.get(key),setItem:(key,value)=>values.set(key,value)});
+  assert.throws(()=>engine.list(),/job_data_invalid/,status);
+ }
+});
+
 test("persisted external job marked running is rejected as invalid state",()=>{
  const key="regi_durable_jobs_v1",values=new Map();
  values.set(key,JSON.stringify({version:1,jobs:[{

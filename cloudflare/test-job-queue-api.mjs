@@ -226,6 +226,18 @@ test("job payload rejects credential-like fields", async () => {
   assert.equal(store.jobs.size, 0);
 });
 
+test("job payload rejects private and signing key fields", async () => {
+  for (const field of ["privateKey", "signing_key"]) {
+    const store = jobsDb();
+    const res = await worker.fetch(req("/api/jobs", "POST", {
+      ...task(), metadata: { [field]: "must-not-store" }
+    }), env(store));
+    assert.equal(res.status, 400);
+    assert.equal((await res.json()).error, "sensitive_fields_blocked");
+    assert.equal(store.jobs.size, 0);
+  }
+});
+
 test("job payload rejects malformed steps and unknown fields", async () => {
   const store = jobsDb();
   const noSteps = await worker.fetch(req("/api/jobs", "POST", { title: "Empty", steps: [] }), env(store));

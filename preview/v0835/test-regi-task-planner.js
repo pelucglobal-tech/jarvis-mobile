@@ -349,3 +349,20 @@ assert.equal(balanced.rows[1].weightedLoad,0);
 assert.equal(balanced.rows[1].proposedLoadAfter,2);
 assert.equal(balanced.rows.every(row=>row.assignmentApplied===false&&row.executionAllowed===false),true);
 assert.equal(balancedTasks.every(task=>task.agent===undefined),true);
+
+
+const identityGuardPlan=p.dependencyPlan([
+ {id:"identity-dup",text:"Duplicada uno",status:"Pendiente",steps:[{text:"Paso",done:false}],successCriteria:"OK"},
+ {id:"identity-dup",text:"Duplicada dos",status:"Pendiente",steps:[{text:"Paso",done:false}],successCriteria:"OK"},
+ {text:"Sin identificador",status:"Pendiente",steps:[{text:"Paso",done:false}],successCriteria:"OK"},
+ {id:"identity-dependent",text:"Depende de ID ambiguo",status:"Pendiente",dependsOn:["identity-dup"],steps:[{text:"Paso",done:false}],successCriteria:"OK"},
+ {id:"identity-safe",text:"Identidad correcta",status:"Pendiente",steps:[{text:"Paso",done:false}],successCriteria:"OK"}
+],today);
+assert.equal(identityGuardPlan.duplicateTaskIdCount,2);
+assert.equal(identityGuardPlan.missingTaskIdCount,1);
+assert.equal(identityGuardPlan.ambiguousDependencyCount,1);
+assert.equal(identityGuardPlan.invalid,4);
+assert.deepEqual(identityGuardPlan.ordered.map(row=>row.id),["identity-safe"]);
+assert.deepEqual(identityGuardPlan.parallelWaves.map(w=>w.items.map(item=>item.id)),[["identity-safe"]]);
+assert.equal(identityGuardPlan.rows.find(row=>row.id==="identity-dependent").kind,"invalid");
+assert.ok(identityGuardPlan.rows.find(row=>row.id==="identity-dependent").identityIssues[0].includes("identificadores duplicados"));

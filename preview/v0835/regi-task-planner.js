@@ -65,7 +65,25 @@ function dependencyPlan(tasks,today,context){
  const byTaskId=new Map(rows.filter(r=>r.id).map(r=>[r.id,r]));
  const ordered=[],remaining=new Set(rows.filter(r=>r.id&&(r.kind==="ready"||r.kind==="waiting")).map(r=>r.id));
  while(remaining.size){let moved=false;for(const row of rows){if(!remaining.has(row.id))continue;const deps=Array.isArray(row.task.dependsOn)?row.task.dependsOn.map(String):[];if(deps.every(dep=>completedIds.has(dep)||ordered.some(x=>x.id===dep))){ordered.push(row);remaining.delete(row.id);moved=true;}}if(!moved)break;}
- return {total:rows.length,ready:rows.filter(r=>r.kind==="ready").length,waiting:rows.filter(r=>r.kind==="waiting").length,needsDefinition:rows.filter(r=>r.kind==="needs_definition").length,invalid:rows.filter(r=>r.kind==="invalid").length,ordered:ordered.map((r,index)=>({...r,sequence:index+1})),rows};
+ const requestedParallel=Number(context&&context.maxParallel),maxParallel=Number.isInteger(requestedParallel)?Math.max(1,Math.min(10,requestedParallel)):3;
+ const waveRemaining=new Map(ordered.map(row=>[row.id,row])),scheduled=new Set(completedIds),parallelWaves=[];
+ while(waveRemaining.size){
+  const wave=[],agentsInWave=new Set();
+  for(const row of ordered){
+   if(!waveRemaining.has(row.id)||wave.length>=maxParallel)continue;
+   const deps=Array.isArray(row.task.dependsOn)?row.task.dependsOn.map(String):[];
+   if(!deps.every(dep=>scheduled.has(dep)))continue;
+   const assignedAgent=String(row.task.agent||row.task.agente||"").trim().toLowerCase();
+   if(assignedAgent&&agentsInWave.has(assignedAgent))continue;
+   wave.push(row);
+   if(assignedAgent)agentsInWave.add(assignedAgent);
+  }
+  if(!wave.length)break;
+  const items=wave.map((row,index)=>({id:row.id,title:row.title,position:index+1,department:String(row.task.department||row.task.departamento||""),agent:String(row.task.agent||row.task.agente||"")}));
+  parallelWaves.push({wave:parallelWaves.length+1,count:items.length,items,executionAllowed:false,reason:"Agrupación de planificación; requiere activación y autorización antes de ejecutar."});
+  for(const row of wave){waveRemaining.delete(row.id);scheduled.add(row.id);}
+ }
+ return {total:rows.length,ready:rows.filter(r=>r.kind==="ready").length,waiting:rows.filter(r=>r.kind==="waiting").length,needsDefinition:rows.filter(r=>r.kind==="needs_definition").length,invalid:rows.filter(r=>r.kind==="invalid").length,maxParallel,parallelWaves,ordered:ordered.map((r,index)=>({...r,sequence:index+1})),rows};
 }
 function coordinationReport(tasks,departments,agents){
  const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"):[],depts=Array.isArray(departments)?departments:[],team=Array.isArray(agents)?agents:[],byId=new Map(list.filter(t=>t.id!==undefined&&t.id!==null).map(t=>[String(t.id),t])),rows=[];

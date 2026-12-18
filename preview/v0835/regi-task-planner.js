@@ -139,7 +139,7 @@ function coordinationReport(tasks,departments,agents){
  const knownAgent=value=>team.find(a=>norm(a.name||a.nombre)===norm(value));
  for(const task of list){if(done(task))continue;const taskDept=dept(task),taskAgent=agent(task),issues=[],handoffs=[];
   if(!taskDept)issues.push("Sin departamento asignado");else if(!knownDept(taskDept))issues.push("Departamento no registrado: "+taskDept);
-  if(!taskAgent)issues.push("Sin agente asignado");else if(!knownAgent(taskAgent))issues.push("Agente no registrado: "+taskAgent);else if(taskDept&&norm(knownAgent(taskAgent).department||knownAgent(taskAgent).departamento)!==norm(taskDept))issues.push("El agente pertenece a otro departamento");
+  if(!taskAgent)issues.push("Sin agente asignado");else if(!knownAgent(taskAgent))issues.push("Agente no registrado: "+taskAgent);else {const assigned=knownAgent(taskAgent),agentState=norm(assigned.status||assigned.estado),permissions=assigned.permissions&&typeof assigned.permissions==="object"?assigned.permissions:null;if(agentState&&!["active","activo","enabled","habilitado"].includes(agentState))issues.push("El agente asignado no está activo: "+taskAgent);if(permissions&&permissions.readTasks!==true&&permissions.editTasks!==true)issues.push("El agente asignado no tiene permiso para leer o editar tareas: "+taskAgent);if(taskDept&&norm(assigned.department||assigned.departamento)!==norm(taskDept))issues.push("El agente pertenece a otro departamento");}
   const dependencyIds=Array.isArray(task.dependsOn)?task.dependsOn.map(String):[];
   if(new Set(dependencyIds).size!==dependencyIds.length)issues.push("Hay dependencias repetidas.");
   if(task.id!==undefined&&dependencyCycle(task.id,list))issues.push("Se ha detectado una dependencia circular.");

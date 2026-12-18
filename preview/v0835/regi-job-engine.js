@@ -71,7 +71,9 @@
         if (!s || typeof s !== "object" || Array.isArray(s)) throw new Error("step_input_invalid");
         const stepTitle = clean(s.title, 180);
         if (!stepTitle) throw new Error("step_title_required");
-        const id = clean(s.id || ("step_" + (i + 1)), 60);
+        if (s.id !== undefined && (typeof s.id !== "string" || !s.id.trim() || s.id.trim().length > 60)) throw new Error("step_id_invalid");
+        const id = s.id === undefined ? ("step_" + (i + 1)) : clean(s.id, 60);
+        if (!id) throw new Error("step_id_invalid");
         return { id, title: stepTitle, status: "pending", attempts: 0,
           maxAttempts: Number.isInteger(s.maxAttempts) ? Math.max(1, Math.min(5, s.maxAttempts)) : 2,
           output: "", evidence: "", lastError: "" };
@@ -80,7 +82,9 @@
       const data = read();
       if (data.jobs.length >= MAX_JOBS) throw new Error("job_limit_reached");
       const stamp = now();
-      const job = { id: clean(input.id || ("job_" + stamp.replace(/\D/g, "") + "_" + Math.random().toString(36).slice(2, 7)), 100),
+      if (input.id !== undefined && (typeof input.id !== "string" || !input.id.trim() || input.id.trim().length > 100)) throw new Error("job_id_invalid");
+      const jobId = input.id === undefined ? ("job_" + stamp.replace(/\D/g, "") + "_" + Math.random().toString(36).slice(2, 7)) : clean(input.id, 100);
+      const job = { id: jobId,
         title, description: clean(input.description, 1000), scope, requiresApproval: scope === "external",
         approval: scope === "external" ? "pending" : "not_required", status: "queued", steps,
         createdAt: stamp, updatedAt: stamp, history: [{ at: stamp, event: "created", details: "" }] };

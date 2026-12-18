@@ -3,15 +3,17 @@
  const normName=v=>String(v||"").trim().toLowerCase(),deptName=d=>String(d.name||d.nombre||"").trim(),agentName=a=>String(a.name||a.nombre||"").trim(),agentDept=a=>String(a.department||a.departamento||"").trim(),taskDept=t=>String(t.department||t.departamento||"").trim(),taskAgent=t=>String(t.agent||t.agente||"").trim();
  const weight=t=>{const p=norm(t.priority||t.prioridad||"media");let n=p==="alta"||p==="high"?3:p==="baja"||p==="low"?1:2;const due=String(t.dueDate||"");if(/^\d{4}-\d{2}-\d{2}$/.test(due)&&due<key)n+=1;return n;};
  const open=ts.filter(t=>!done(t));
+ const registeredNameCounts=new Map();for(const a of as){const key=normName(agentName(a));if(key)registeredNameCounts.set(key,(registeredNameCounts.get(key)||0)+1);}
  const agentRows=as.map(a=>{
   const name=agentName(a),dept=agentDept(a),status=norm(a.status||a.estado||"");
   const permissions=a.permissions&&typeof a.permissions==="object"?a.permissions:{};
   const explicitlyDisabled=["registered_not_active","inactive","inactivo","disabled","deshabilitado","pending","pendiente"].includes(status);
   const explicitlyActive=["active","activo","enabled","habilitado"].includes(status);
   const hasTaskPermission=permissions.readTasks===true||permissions.editTasks===true;
-  const available=explicitlyActive&&!explicitlyDisabled&&hasTaskPermission;
+  const duplicateName=(registeredNameCounts.get(normName(name))||0)>1;
+  const available=explicitlyActive&&!explicitlyDisabled&&hasTaskPermission&&!duplicateName;
   const assigned=open.filter(t=>normName(taskAgent(t))===normName(name));
-  const unavailableReason=available?"":explicitlyDisabled?"El agente está registrado pero no activo.":!explicitlyActive?"No consta una activación expresa del agente.":"No tiene permiso de lectura o edición de tareas habilitado.";
+  const unavailableReason=available?"":duplicateName?"El nombre del agente está duplicado; no se puede identificar de forma inequívoca.":explicitlyDisabled?"El agente está registrado pero no activo.":!explicitlyActive?"No consta una activación expresa del agente.":"No tiene permiso de lectura o edición de tareas habilitado.";
   return {name,department:dept,openTasks:assigned.length,weightedLoad:assigned.reduce((sum,t)=>sum+weight(t),0),validDepartment:ds.some(d=>normName(deptName(d))===normName(dept)),available,unavailableReason};
  });
  const departmentRows=ds.map(d=>{

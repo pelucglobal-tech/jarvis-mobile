@@ -25,12 +25,22 @@
   }
   return Object.freeze({
    list(options){
-    options=options||{};
+    options=options===undefined?{}:options;
+    if(!options||typeof options!=="object"||Array.isArray(options))throw new Error("invalid_job_list_options");
     const params=new URLSearchParams();
-    if(options.limit!==undefined)params.set("limit",String(options.limit));
-    if(options.beforeUpdatedAt!==undefined&&options.beforeJobId!==undefined){
-     params.set("beforeUpdatedAt",String(options.beforeUpdatedAt));
-     params.set("beforeJobId",String(options.beforeJobId));
+    if(options.limit!==undefined){
+     if(!Number.isInteger(options.limit)||options.limit<1||options.limit>100)throw new Error("invalid_job_list_limit");
+     params.set("limit",String(options.limit));
+    }
+    const hasUpdated=options.beforeUpdatedAt!==undefined;
+    const hasId=options.beforeJobId!==undefined;
+    if(hasUpdated!==hasId)throw new Error("invalid_job_list_cursor");
+    if(hasUpdated){
+     const updatedAt=String(options.beforeUpdatedAt);
+     const jobId=String(options.beforeJobId);
+     if(updatedAt.length>40||!Number.isFinite(Date.parse(updatedAt))||!/^[a-f0-9-]{36}$/i.test(jobId))throw new Error("invalid_job_list_cursor");
+     params.set("beforeUpdatedAt",updatedAt);
+     params.set("beforeJobId",jobId);
     }
     const query=params.toString();
     return request(query?"?"+query:"","GET");

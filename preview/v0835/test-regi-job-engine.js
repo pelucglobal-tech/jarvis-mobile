@@ -41,6 +41,25 @@ test("no permite saltar pasos ni completar uno no reclamado", () => { const e=cr
 test("pausar devuelve paso activo a pendiente para reanudar", () => { const e=createJobEngine(memory()),j=make(e); e.start(j.id); e.claimNextStep(j.id); const paused=e.pause(j.id,"esperando revisión"); assert.equal(paused.status,"paused"); assert.equal(paused.steps[0].status,"pending"); assert.equal(e.start(j.id).status,"running"); });
 test("rechaza identificadores duplicados de pasos", () => { const e=createJobEngine(memory()); assert.throws(()=>e.create({title:"Duplicado",steps:[{id:"x",title:"uno"},{id:"x",title:"dos"}]}),/step_id_duplicate/); });
 test("rechaza datos persistidos corruptos", () => { const s=memory(); s.setItem("regi_durable_jobs_v1","{mal"); assert.throws(()=>createJobEngine(s).list(),/job_data_invalid/); });
+test("rechaza estados persistidos incoherentes y pasos activos simultáneos", () => {
+  const completedStore=memory(),completedEngine=createJobEngine(completedStore);
+  const completedJob=make(completedEngine);
+  const completedData=JSON.parse(completedStore.getItem("regi_durable_jobs_v1"));
+  completedData.jobs[0].status="completed";
+  completedStore.setItem("regi_durable_jobs_v1",JSON.stringify(completedData));
+  assert.throws(()=>createJobEngine(completedStore).list(),/job_data_invalid/);
+
+  const concurrentStore=memory(),concurrentEngine=createJobEngine(concurrentStore);
+  const concurrentJob=make(concurrentEngine);
+  const concurrentData=JSON.parse(concurrentStore.getItem("regi_durable_jobs_v1"));
+  concurrentData.jobs[0].status="running";
+  concurrentData.jobs[0].steps[0].status="running";
+  concurrentData.jobs[0].steps[0].attempts=1;
+  concurrentData.jobs[0].steps[1].status="running";
+  concurrentData.jobs[0].steps[1].attempts=1;
+  concurrentStore.setItem("regi_durable_jobs_v1",JSON.stringify(concurrentData));
+  assert.throws(()=>createJobEngine(concurrentStore).list(),/job_data_invalid/);
+});
 test("rechaza identificadores de paso vacíos o mal formados antes de guardar", () => {
   const e=createJobEngine(memory());
   assert.throws(()=>e.create({title:"ID vacío",steps:[{id:"   ",title:"Paso"}]}),/step_id_invalid/);

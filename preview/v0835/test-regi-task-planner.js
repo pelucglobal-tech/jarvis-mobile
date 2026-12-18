@@ -380,4 +380,4 @@ const ambiguousChild=ambiguousDependencyCoordination.rows.find(row=>row.id==="co
 assert.equal(ambiguousDependencyCoordination.ambiguousDependencyCount,1);
 assert.ok(ambiguousChild.issues.some(issue=>issue.includes("Dependencia ambigua")));
 assert.equal(ambiguousChild.handoffs.length,0);
-assert.equal(ambiguousChild.executionAllowed,undefined);
+assert.equal(ambiguousDependencyCoordination.executionAllowed,false);

@@ -136,8 +136,7 @@ assert.deepEqual(boundedParallel.parallelWaves.map(w=>w.items.map(item=>item.id)
  ["parallel-a","parallel-c"],["parallel-b"]
 ]);
 assert.equal(boundedParallel.maxParallel,2);
-const clampedParallel=p.dependencyPlan([
- {id:"parallel-only",text:"Única",status:"Pendiente",steps:[{text:"Paso",done:false}],successCriteria:"OK"}
-],today,{maxParallel:99});
+const clampedParallel=p.dependencyPlan(dependencyTasks,today,{...context,maxParallel:99});
 assert.equal(clampedParallel.maxParallel,10);
-assert.equal(clampedParallel.parallelWaves[0].executionAllowed,false);
+assert.ok(clampedParallel.parallelWaves.length>0);
+assert.equal(clampedParallel.parallelWaves.every(w=>w.executionAllowed===false),true);

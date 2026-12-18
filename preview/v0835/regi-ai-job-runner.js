@@ -80,6 +80,12 @@
      }
     }
     job=engine.get(jobId);
+    // If the per-run step budget is exhausted, persist a resumable paused state.
+    // Leaving the job as "running" with no active step would strand it after a bounded run.
+    if(job.status==="running"&&!job.steps.every(s=>s.status==="completed")){
+     engine.pause(jobId,"Límite de pasos por ejecución alcanzado; continúa pausado hasta que el propietario reanude.");
+     job=engine.get(jobId);
+    }
     return {job,processed,reviewRequired:true,note:"Contenido generado por IA; no verificado externamente. Requiere revisión del propietario."};
    }finally{active.delete(jobId);}
   }

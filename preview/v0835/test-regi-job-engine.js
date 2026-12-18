@@ -8,6 +8,28 @@ function memory() { const data = new Map(); return { getItem: k => data.has(k) ?
 function make(engine, extra={}) { return engine.create({ title:"Prueba de trabajo", steps:[{id:"a",title:"Investigar",maxAttempts:2},{id:"b",title:"Preparar borrador"}], ...extra }); }
 
 test("crea un trabajo interno sin exigir autorización", () => { const e=createJobEngine(memory()); const j=make(e); assert.equal(j.status,"queued"); assert.equal(j.approval,"not_required"); });
+test("summary ofrece un recuento de solo lectura y marca revisiones pendientes", () => {
+  const e=createJobEngine(memory());
+  const normal=make(e);
+  const external=make(e,{scope:"external"});
+  const blocked=make(e);
+  e.start(blocked.id);
+  e.claimNextStep(blocked.id);
+  e.failStep(blocked.id,"a","requiere revisión");
+  const before=e.list();
+  const report=e.summary();
+  assert.equal(report.totalJobs,3);
+  assert.equal(report.byStatus.queued,1);
+  assert.equal(report.byStatus.blocked,1);
+  assert.equal(report.totalSteps,6);
+  assert.equal(report.failedSteps,1);
+  assert.equal(report.pendingExternalApprovals,1);
+  assert.equal(report.requiresOwnerReview,2);
+  assert.equal(report.executionAllowed,false);
+  assert.deepEqual(e.list(),before);
+  assert.equal(e.get(normal.id).status,"queued");
+  assert.equal(e.get(external.id).approval,"pending");
+});
 test("bloquea el inicio de trabajos externos sin aprobación", () => { const e=createJobEngine(memory()); const j=make(e,{scope:"external"}); assert.throws(()=>e.start(j.id),/owner_approval_required/); });
 test("permite iniciar trabajo externo tras aprobación explícita", () => { const e=createJobEngine(memory()); const j=make(e,{scope:"external"}); e.approve(j.id,"approved"); assert.equal(e.start(j.id).status,"running"); });
 test("rechazo del propietario cancela el trabajo externo", () => { const e=createJobEngine(memory()); const j=make(e,{scope:"external"}); assert.equal(e.approve(j.id,"rejected").status,"cancelled"); });

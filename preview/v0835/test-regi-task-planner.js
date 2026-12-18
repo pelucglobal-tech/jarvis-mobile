@@ -157,6 +157,7 @@ assert.equal(assignmentReport.reviewRequired,1);
 assert.equal(assignmentReport.needsDepartment,1);
 assert.equal(assignmentReport.noEligibleAgent,1);
 assert.equal(assignmentReport.rows.find(x=>x.taskId==="assigned-ok").status,"assigned_valid");
+assert.equal(assignmentReport.rows.find(x=>x.taskId==="assigned-ok").proposedLoadAfter,assignmentReport.rows.find(x=>x.taskId==="assigned-ok").weightedLoad);
 assert.equal(assignmentReport.rows.find(x=>x.taskId==="unassigned").suggestedAgent,"Agente activo Aula");
 assert.equal(assignmentReport.rows.find(x=>x.taskId==="bad-agent").status,"review_assignment");
 assert.ok(assignmentReport.rows.find(x=>x.taskId==="bad-agent").issues.some(x=>x.includes("no está activo")));

@@ -168,6 +168,16 @@ assert.ok(cyclicCoordination.rows.find(x=>x.id==="cycle-a").issues.includes("Hay
 assert.ok(cyclicCoordination.rows.every(x=>x.issues.includes("Se ha detectado una dependencia circular.")));
 assert.equal(cyclicCoordination.requiresOwnerReview,true);
 assert.equal(cyclicCoordination.executionAllowed,false);
+const agentReadinessCoordination=p.coordinationReport([
+ {id:"inactive-task",text:"Tarea con agente inactivo",status:"Pendiente",department:"Aula Digital",agent:"Agente Inactivo"},
+ {id:"permission-task",text:"Tarea sin permiso",status:"Pendiente",department:"Aula Digital",agent:"Agente Limitado"}
+],[{name:"Aula Digital"}],[
+ {name:"Agente Inactivo",department:"Aula Digital",status:"paused",permissions:{readTasks:true}},
+ {name:"Agente Limitado",department:"Aula Digital",status:"active",permissions:{readTasks:false,editTasks:false}}
+]);
+assert.ok(agentReadinessCoordination.rows.find(x=>x.id==="inactive-task").issues.some(x=>x.includes("no está activo")));
+assert.ok(agentReadinessCoordination.rows.find(x=>x.id==="permission-task").issues.some(x=>x.includes("no tiene permiso")));
+assert.equal(agentReadinessCoordination.executionAllowed,false);
 
 const decomposition=p.draftSubtasks([
  {id:"parent-1",text:"Crear lección",status:"Pendiente",department:"Aula Digital",priority:"Alta",dependsOn:["research"],steps:[{text:"Investigar",done:true},{text:"Escribir guion",done:false},{text:"Preparar storyboard",done:false},{text:"",done:false}]},

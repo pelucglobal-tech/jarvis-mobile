@@ -84,6 +84,29 @@ const coordination=p.coordinationReport(coordinationTasks,[{name:"Investigación
 assert.equal(coordination.total,2);assert.equal(coordination.handoffCount,1);assert.equal(coordination.issueCount,3);
 assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].from,"Investigación");
 assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].to,"Aula Digital");
+assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].sourceAgent,"Agente I+D");
+assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].targetAgent,"Agente inexistente");
+assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].dependencyStatus,"pending");
+assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].requiresOwnerApproval,true);
+assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].handoffApplied,false);
+assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].executionAllowed,false);
+assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].deliverable,"Entregable por confirmar");
+const duplicateReport=p.duplicateTaskReport([
+ {id:"dup-1",text:"Preparar Guion",status:"Pendiente",department:"Aula Digital",agent:"Agente A"},
+ {id:"dup-2",text:"preparar   guion",status:"En proceso",department:"Aula Digital",agent:"Agente B"},
+ {id:"different-dept",text:"Preparar Guion",status:"Pendiente",department:"Investigación"},
+ {id:"completed-dup",text:"Preparar Guion",status:"Completada",department:"Aula Digital"},
+ {id:"accent-1",text:"Revisión de vídeo",status:"Pendiente",department:"Media"},
+ {id:"accent-2",text:"Revision de video",status:"Pendiente",department:"Media"}
+]);
+assert.equal(duplicateReport.openTasks,5);
+assert.equal(duplicateReport.duplicateGroups,2);
+assert.equal(duplicateReport.duplicateTasks,4);
+assert.equal(duplicateReport.groups.find(x=>x.department==="Aula Digital").count,2);
+assert.equal(duplicateReport.groups.find(x=>x.department==="Media").count,2);
+assert.equal(duplicateReport.groups.every(x=>x.requiresOwnerReview&&x.automaticMerge===false&&x.automaticDeletion===false),true);
+assert.equal(duplicateReport.reviewOnly,true);
+
 assert.ok(coordination.rows.find(x=>x.id==="lesson").issues.includes("Agente no registrado: Agente inexistente"));
 assert.ok(coordination.rows.find(x=>x.id==="orphan").issues.includes("Sin departamento asignado"));
 assert.equal(coordination.rows.some(x=>x.id==="done-team"),false);

@@ -92,3 +92,19 @@ test("rejects overlapping runs for the same job in one runner instance",async()=
  await assert.rejects(runner.run(j.id),/job_already_running/);
  release();const result=await first;assert.equal(result.processed,1);
 });
+
+test("pauses cleanly at the per-run step limit so the owner can resume later",async()=>{
+ const e=createJobEngine(storage());
+ const j=e.create({title:"Trabajo de seis pasos",description:"Lote largo",scope:"internal",steps:Array.from({length:6},(_,i)=>({id:"s"+(i+1),title:"Paso "+(i+1)}))});
+ let calls=0;
+ const makeRunner=()=>createRunner({engine:e,zeroCostConfirmed:true,getSession:async()=>"x".repeat(48),fetch:async()=>{calls++;return{ok:true,status:200,json:async()=>({ok:true,result:{text:"Borrador "+calls}})};},maxSteps:5});
+ const first=await makeRunner().run(j.id);
+ assert.equal(first.processed,5);
+ assert.equal(first.job.status,"paused");
+ assert.equal(first.job.steps.filter(s=>s.status==="completed").length,5);
+ assert.equal(first.job.steps[5].status,"pending");
+ const second=await makeRunner().run(j.id);
+ assert.equal(second.processed,1);
+ assert.equal(second.job.status,"completed");
+ assert.equal(calls,6);
+});

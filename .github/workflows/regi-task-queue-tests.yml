@@ -13,6 +13,11 @@ on:
       - "preview/v0835/test-regi-task-planner.js"
       - "preview/v0835/test-regi-task-queue.js"
       - "preview/v0835/index.html"
+      - "preview/v0835/regi-job-engine.js"
+      - "preview/v0835/test-regi-job-engine.js"
+      - "preview/v0835/regi-job-task-bridge.js"
+      - "preview/v0835/test-regi-job-task-bridge.js"
+      - "preview/v0835/regi-job-task-ui.js"
       - "preview/v0835/regi-ai-job-runner.js"
       - "preview/v0835/regi-ai-job-runner-ui.js"
       - "preview/v0835/test-regi-ai-job-runner.mjs"
@@ -38,6 +43,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check resumable supervised job engine syntax
+        run: |
+          node --check preview/v0835/regi-job-engine.js
+          node --check preview/v0835/regi-job-task-bridge.js
+          node --check preview/v0835/regi-job-task-ui.js
+      - name: Run supervised job engine recovery and authorization tests
+        run: node --test preview/v0835/test-regi-job-engine.js
+      - name: Run local task bridge tests
+        run: node --test preview/v0835/test-regi-job-task-bridge.js
       - name: Check supervised AI runner syntax
         run: |
           node --check preview/v0835/regi-ai-job-runner.js

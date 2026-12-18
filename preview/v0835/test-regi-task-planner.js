@@ -222,6 +222,21 @@ assert.equal(proposed[0].persisted,false);
 assert.equal(proposed[0].executionAllowed,false);
 assert.equal(tasks.length,2);
 assert.equal(proposed[0].stepIndex,1);
+
+const ambiguousWorkload=p.workloadReport(
+ [{name:"Aula Digital"}],
+ [
+  {name:"Agente repetido",department:"Aula Digital",status:"active",permissions:{readTasks:true}},
+  {name:"Agente repetido",department:"Aula Digital",status:"active",permissions:{editTasks:true}}
+ ],
+ [{id:"ambiguous-workload-task",text:"Tarea sin agente",status:"Pendiente",department:"Aula Digital"}],
+ today
+);
+assert.equal(ambiguousWorkload.agents.every(a=>a.available===false),true);
+assert.ok(ambiguousWorkload.agents.every(a=>a.unavailableReason.includes("nombre del agente está duplicado")));
+assert.equal(ambiguousWorkload.suggestions[0].agent,null);
+assert.equal(ambiguousWorkload.suggestions[0].reason.includes("No hay agentes activos"),true);
+
 const eligibleAgents=[
  {name:"Agente activo Aula",department:"Aula Digital",status:"active",permissions:{readTasks:true}},
  {name:"Agente inactivo Aula",department:"Aula Digital",status:"registered_not_active",permissions:{readTasks:true}},

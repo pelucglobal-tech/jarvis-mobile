@@ -123,11 +123,24 @@ function coordinationReport(tasks,departments,agents){
  for(const task of list){if(done(task))continue;const taskDept=dept(task),taskAgent=agent(task),issues=[],handoffs=[];
   if(!taskDept)issues.push("Sin departamento asignado");else if(!knownDept(taskDept))issues.push("Departamento no registrado: "+taskDept);
   if(!taskAgent)issues.push("Sin agente asignado");else if(!knownAgent(taskAgent))issues.push("Agente no registrado: "+taskAgent);else if(taskDept&&norm(knownAgent(taskAgent).department||knownAgent(taskAgent).departamento)!==norm(taskDept))issues.push("El agente pertenece a otro departamento");
-  for(const depId of Array.isArray(task.dependsOn)?task.dependsOn.map(String):[]){const prior=byId.get(depId);if(!prior)continue;const priorDept=dept(prior);if(taskDept&&priorDept&&norm(taskDept)!==norm(priorDept))handoffs.push({from:priorDept,to:taskDept,dependency:name(prior),task:name(task)});}
+  for(const depId of Array.isArray(task.dependsOn)?task.dependsOn.map(String):[]){const prior=byId.get(depId);if(!prior)continue;const priorDept=dept(prior);if(taskDept&&priorDept&&norm(taskDept)!==norm(priorDept))handoffs.push({from:priorDept,to:taskDept,sourceAgent:agent(prior)||"Sin agente",targetAgent:taskAgent||"Sin agente",dependency:name(prior),task:name(task),dependencyStatus:done(prior)?"completed":"pending",requiresOwnerApproval:true,handoffApplied:false,executionAllowed:false,deliverable:String(prior.evidence||prior.successCriteria||"Entregable por confirmar")});}
   if(issues.length||handoffs.length)rows.push({id:String(task.id||""),task:name(task),department:taskDept||"Sin departamento",agent:taskAgent||"Sin agente",issues,handoffs});
  }
  const handoffCount=rows.reduce((n,r)=>n+r.handoffs.length,0),issueCount=rows.reduce((n,r)=>n+r.issues.length,0);
  return {total:rows.length,handoffCount,issueCount,rows};
+}
+function duplicateTaskReport(tasks){
+ const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"&&!done(t)):[],groups=new Map();
+ const normalizeTitle=value=>String(value||"").normalize("NFD").replace(/[\\u0300-\\u036f]/g,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+ for(const task of list){
+  const title=String(task.text||task.title||"").trim(),key=normalizeTitle(title);
+  if(!key)continue;
+  const department=String(task.department||task.departamento||"").trim(),groupKey=key+"::"+norm(department);
+  if(!groups.has(groupKey))groups.set(groupKey,{normalizedTitle:key,department:department||"Sin departamento",title,items:[]});
+  groups.get(groupKey).items.push({id:task.id??null,title,department:department||"Sin departamento",agent:String(task.agent||task.agente||"Sin agente"),status:String(task.status||task.estado||"Pendiente"),createdAt:String(task.createdAt||task.created||"")});
+ }
+ const duplicates=[...groups.values()].filter(group=>group.items.length>1).map(group=>({...group,count:group.items.length,requiresOwnerReview:true,automaticMerge:false,automaticDeletion:false}));
+ return {openTasks:list.length,duplicateGroups:duplicates.length,duplicateTasks:duplicates.reduce((sum,group)=>sum+group.count,0),groups:duplicates,reviewOnly:true};
 }
 function draftSubtasks(tasks,agents){
  const list=Array.isArray(tasks)?tasks:[],team=Array.isArray(agents)?agents:[],proposals=[];
@@ -150,5 +163,5 @@ function draftSubtasks(tasks,agents){
  }
  return {parentCount:proposals.length,subtaskCount:proposals.reduce((n,x)=>n+x.count,0),groups:proposals};
 }
-return {analyzeTask,summarize,validateDependencies,dependencyCycle,rankTasks,workloadReport,assignmentReadinessReport,stalledTaskReport,departmentObjectiveReport,resumeTaskReport,dependencyPlan,coordinationReport,draftSubtasks};});
+return {analyzeTask,summarize,validateDependencies,dependencyCycle,rankTasks,workloadReport,assignmentReadinessReport,stalledTaskReport,departmentObjectiveReport,resumeTaskReport,dependencyPlan,coordinationReport,duplicateTaskReport,draftSubtasks};});
 // Stalled-task reporting is advisory only; it never mutates task records.

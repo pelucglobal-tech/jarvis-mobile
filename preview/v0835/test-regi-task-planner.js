@@ -160,6 +160,14 @@ const missingDependencyCoordination=p.coordinationReport([
 assert.equal(missingDependencyCoordination.missingDependencyCount,1);
 assert.ok(missingDependencyCoordination.rows[0].issues.includes("Dependencia no encontrada: missing-prior"));
 assert.equal(missingDependencyCoordination.executionAllowed,false);
+const cyclicCoordination=p.coordinationReport([
+ {id:"cycle-a",text:"A",status:"Pendiente",department:"Aula Digital",agent:"Agente Aula",dependsOn:["cycle-b","cycle-b"]},
+ {id:"cycle-b",text:"B",status:"Pendiente",department:"Aula Digital",agent:"Agente Aula",dependsOn:["cycle-a"]}
+],[{name:"Aula Digital"}],[{name:"Agente Aula",department:"Aula Digital"}]);
+assert.ok(cyclicCoordination.rows.find(x=>x.id==="cycle-a").issues.includes("Hay dependencias repetidas."));
+assert.ok(cyclicCoordination.rows.every(x=>x.issues.includes("Se ha detectado una dependencia circular.")));
+assert.equal(cyclicCoordination.requiresOwnerReview,true);
+assert.equal(cyclicCoordination.executionAllowed,false);
 
 const decomposition=p.draftSubtasks([
  {id:"parent-1",text:"Crear lección",status:"Pendiente",department:"Aula Digital",priority:"Alta",dependsOn:["research"],steps:[{text:"Investigar",done:true},{text:"Escribir guion",done:false},{text:"Preparar storyboard",done:false},{text:"",done:false}]},

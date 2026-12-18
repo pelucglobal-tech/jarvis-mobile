@@ -58,6 +58,25 @@
       job.history.push({ at: job.updatedAt, event, details: clean(details, 240) });
       job.history = job.history.slice(-200);
     }
+    function summary() {
+      const jobs = read().jobs;
+      const byStatus = Object.fromEntries(JOB_STATES.map(status => [status, jobs.filter(job => job.status === status).length]));
+      const steps = jobs.flatMap(job => job.steps);
+      const pendingExternalApprovals = jobs.filter(job => job.scope === "external" && job.approval === "pending").length;
+      const blockedJobs = byStatus.blocked;
+      return {
+        totalJobs: jobs.length,
+        byStatus,
+        totalSteps: steps.length,
+        pendingSteps: steps.filter(step => step.status === "pending").length,
+        runningSteps: steps.filter(step => step.status === "running").length,
+        failedSteps: steps.filter(step => step.status === "failed").length,
+        completedSteps: steps.filter(step => step.status === "completed").length,
+        pendingExternalApprovals,
+        requiresOwnerReview: blockedJobs + pendingExternalApprovals,
+        executionAllowed: false
+      };
+    }
     function list() { return clone(read().jobs).sort((a, b) => a.createdAt.localeCompare(b.createdAt)); }
     function get(id) { const job = read().jobs.find(x => x.id === id); return job ? clone(job) : null; }
     function create(input) {
@@ -198,7 +217,7 @@
         job.status = "cancelled"; record(job, "cancelled");
       });
     }
-    return { create, list, get, approve, start, claimNextStep, completeStep, failStep, retryStep, pause, recoverInterrupted, cancel,
+    return { create, list, get, summary, approve, start, claimNextStep, completeStep, failStep, retryStep, pause, recoverInterrupted, cancel,
       constants: { storageKey: KEY, maxJobs: MAX_JOBS, maxSteps: MAX_STEPS } };
   }
   return { createJobEngine };

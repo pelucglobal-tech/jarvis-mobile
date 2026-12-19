@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:05,000
+Antes de pegar un documento en una IA,
+revisa estas tres categorías.
+
+2
+00:00:05,000 --> 00:00:18,000
+Primera: contraseñas,
+códigos de acceso y claves API.
+
+3
+00:00:18,000 --> 00:00:31,000
+Segunda: datos bancarios
+y documentos de identidad.
+
+4
+00:00:31,000 --> 00:00:45,000
+Tercera: datos personales de otras personas
+si no tienes permiso para compartirlos.
+
+5
+00:00:45,000 --> 00:01:00,000
+Comparte solo lo imprescindible.
+Si tienes dudas, no lo pegues.

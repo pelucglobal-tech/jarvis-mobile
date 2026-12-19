@@ -36,7 +36,7 @@ class SubtitleValidatorTests(unittest.TestCase):
 
     def test_all_six_language_timelines_match(self):
         report = validate()
-        self.assertEqual(report["source_cues"], 10)
+        self.assertEqual(report["source_cue_count"], 10)
         self.assertEqual(set(report["languages_checked"]), {"en", "pt-PT", "fr", "de", "it"})
 
 

@@ -5,7 +5,6 @@ on:
       - feat/regi-cloud-job-console
   pull_request:
     paths:
-      - "cloudflare/**"
       - "preview/v0835/regi-cloud-jobs-client.js"
       - "preview/v0835/regi-cloud-jobs-ui.js"
       - "preview/v0835/test-regi-cloud-jobs-client.mjs"

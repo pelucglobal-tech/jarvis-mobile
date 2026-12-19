@@ -16,7 +16,7 @@ TRANSLATIONS = {
     "de": Path("products/aula-digital/canal-educacion-ia/subtitulos/PILOTO_01_DE.srt"),
     "it": Path("products/aula-digital/canal-educacion-ia/subtitulos/PILOTO_01_IT.srt"),
 }
-TIME = re.compile(r"^(\\d{2}):(\\d{2}):(\\d{2}),(\\d{3}) --> (\\d{2}):(\\d{2}):(\\d{2}),(\\d{3})$")
+TIME = re.compile(r"^(\d{2}):(\d{2}):(\d{2}),(\d{3}) --> (\d{2}):(\d{2}):(\d{2}),(\d{3})$")
 
 
 def _milliseconds(parts: tuple[str, ...]) -> tuple[int, int]:
@@ -26,7 +26,7 @@ def _milliseconds(parts: tuple[str, ...]) -> tuple[int, int]:
 
 
 def parse_srt(content: str) -> list[tuple[int, int, str]]:
-    blocks = [block for block in re.split(r"\\r?\\n\\s*\\r?\\n", content.strip()) if block.strip()]
+    blocks = [block for block in re.split(r"\r?\n\\s*\r?\n", content.strip()) if block.strip()]
     if not blocks:
         raise ValueError("srt_empty")
     cues = []
@@ -88,7 +88,7 @@ if __name__ == "__main__":
     parser.add_argument("--report", type=Path, help="Optional path for a machine-readable JSON QA report")
     args = parser.parse_args()
     report = validate()
-    rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\\n"
+    rendered = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(rendered, encoding="utf-8")

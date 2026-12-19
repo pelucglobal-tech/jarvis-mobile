@@ -54,6 +54,46 @@ assert.ok(resume.rows.find(x=>x.item.id==="q8").reasons.some(x=>x.includes("No h
 assert.equal(resume.rows.find(x=>x.item.id==="q9").ageDays,-1);
 assert.ok(resume.rows.find(x=>x.item.id==="q9").reasons.some(x=>x.includes("fecha futura")));
 assert.equal(resume.rows.some(x=>x.item.id==="q7"),false);
+assert.equal(resume.rows.every(x=>x.safeToResume===false),true);
+assert.equal(resume.duplicateSourceLinks,0);
+const integrityQueue=[
+ {id:"dup-a",sourceTaskId:"active",status:"in_progress"},
+ {id:"dup-b",sourceTaskId:" active ",status:"running"},
+ {id:"unknown",sourceTaskId:"active2",status:"mystery"},
+ {id:"unlinked",status:"running"}
+];
+const integrity=p.resumeTaskReport(resumeTasks,integrityQueue,today,3,context);
+assert.equal(integrity.duplicateSourceLinks,1);
+assert.equal(integrity.integrityIssueCount,4);
+assert.ok(integrity.rows.find(x=>x.item.id==="dup-a").queueIntegrityIssues.some(x=>x.includes("varias entradas")));
+assert.ok(integrity.rows.find(x=>x.item.id==="unknown").queueIntegrityIssues.some(x=>x.includes("no reconocido")));
+assert.ok(integrity.rows.find(x=>x.item.id==="unlinked").queueIntegrityIssues.some(x=>x.includes("Falta el identificador")));
+assert.equal(integrity.rows.every(x=>x.safeToResume===false),true);
+assert.equal(integrity.duplicateQueueIds,0);
+assert.equal(integrity.safeToResume,false);
+const duplicateQueueIds=p.resumeTaskReport(resumeTasks,[
+ {id:"same-entry",sourceTaskId:"active",status:"paused"},
+ {id:"same-entry",sourceTaskId:"active2",status:"failed"},
+ {sourceTaskId:"no-date",status:"running"}
+],today,3,context);
+assert.equal(duplicateQueueIds.duplicateQueueIds,1);
+assert.ok(duplicateQueueIds.rows.find(x=>x.item.id==="same-entry").queueIntegrityIssues.some(x=>x.includes("identificador de esta entrada")));
+assert.ok(duplicateQueueIds.rows.find(x=>!x.item.id).queueIntegrityIssues.some(x=>x.includes("no tiene identificador propio")));
+assert.equal(duplicateQueueIds.requiresOwnerReview,true);
+assert.equal(duplicateQueueIds.safeToResume,false);
+const normalizedQueue=p.resumeTaskReport(resumeTasks,[
+ {id:"queued-spaces",sourceTaskId:"active",status:" QUEUED "},
+ {id:"blocked-spaces",sourceTaskId:"active",status:" BLOCKED "},
+ {id:"queued-orphan",sourceTaskId:"not-present",status:"queued"},
+ {id:"blocked-completed",sourceTaskId:"done",status:"blocked"}
+],today,3,context);
+assert.equal(normalizedQueue.rows.find(x=>x.item.id==="queued-spaces").kind,"not_started");
+assert.equal(normalizedQueue.rows.find(x=>x.item.id==="blocked-spaces").kind,"blocked");
+assert.equal(normalizedQueue.rows.every(x=>x.safeToResume===false),true);
+assert.equal(normalizedQueue.missingSourceLinks,1);
+assert.equal(normalizedQueue.completedSourceLinks,1);
+assert.ok(normalizedQueue.rows.find(x=>x.item.id==="queued-orphan").queueIntegrityIssues.some(x=>x.includes("origen no existe")));
+assert.ok(normalizedQueue.rows.find(x=>x.item.id==="blocked-completed").queueIntegrityIssues.some(x=>x.includes("origen ya figura completada")));
 
 const dependencyTasks=[
  {id:"done-prereq",text:"Base completada",status:"Completada"},
@@ -84,9 +124,94 @@ const coordination=p.coordinationReport(coordinationTasks,[{name:"Investigación
 assert.equal(coordination.total,2);assert.equal(coordination.handoffCount,1);assert.equal(coordination.issueCount,3);
 assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].from,"Investigación");
 assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].to,"Aula Digital");
+assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].sourceAgent,"Agente I+D");
+assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].targetAgent,"Agente inexistente");
+assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].dependencyStatus,"pending");
+assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].requiresOwnerApproval,true);
+assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].handoffApplied,false);
+assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].executionAllowed,false);
+assert.equal(coordination.rows.find(x=>x.id==="lesson").handoffs[0].deliverable,"Entregable por confirmar");
+const duplicateReport=p.duplicateTaskReport([
+ {id:"dup-1",text:"Preparar Guion",status:"Pendiente",department:"Aula Digital",agent:"Agente A"},
+ {id:"dup-2",text:"preparar   guion",status:"En proceso",department:"Aula Digital",agent:"Agente B"},
+ {id:"different-dept",text:"Preparar Guion",status:"Pendiente",department:"Investigación"},
+ {id:"completed-dup",text:"Preparar Guion",status:"Completada",department:"Aula Digital"},
+ {id:"accent-1",text:"Revisión de vídeo",status:"Pendiente",department:"Media"},
+ {id:"accent-2",text:"Revision de video",status:"Pendiente",department:"Media"}
+]);
+assert.equal(duplicateReport.openTasks,5);
+assert.equal(duplicateReport.duplicateGroups,2);
+assert.equal(duplicateReport.duplicateTasks,4);
+assert.equal(duplicateReport.groups.find(x=>x.department==="Aula Digital").count,2);
+assert.equal(duplicateReport.groups.find(x=>x.department==="Media").count,2);
+assert.equal(duplicateReport.groups.every(x=>x.requiresOwnerReview&&x.automaticMerge===false&&x.automaticDeletion===false),true);
+assert.equal(duplicateReport.reviewOnly,true);
+
 assert.ok(coordination.rows.find(x=>x.id==="lesson").issues.includes("Agente no registrado: Agente inexistente"));
 assert.ok(coordination.rows.find(x=>x.id==="orphan").issues.includes("Sin departamento asignado"));
 assert.equal(coordination.rows.some(x=>x.id==="done-team"),false);
+assert.equal(coordination.executionAllowed,false);
+assert.equal(coordination.requiresOwnerReview,true);
+assert.equal(coordination.tasksWithIssues,2);
+assert.equal(coordination.tasksWithHandoffs,1);
+const missingDependencyCoordination=p.coordinationReport([
+ {id:"needs-prior",text:"Continuar",status:"Pendiente",department:"Aula Digital",agent:"Agente Aula",dependsOn:["missing-prior"]}
+],[{name:"Aula Digital"}],[{name:"Agente Aula",department:"Aula Digital"}]);
+assert.equal(missingDependencyCoordination.missingDependencyCount,1);
+assert.ok(missingDependencyCoordination.rows[0].issues.includes("Dependencia no encontrada: missing-prior"));
+assert.equal(missingDependencyCoordination.executionAllowed,false);
+const cyclicCoordination=p.coordinationReport([
+ {id:"cycle-a",text:"A",status:"Pendiente",department:"Aula Digital",agent:"Agente Aula",dependsOn:["cycle-b","cycle-b"]},
+ {id:"cycle-b",text:"B",status:"Pendiente",department:"Aula Digital",agent:"Agente Aula",dependsOn:["cycle-a"]}
+],[{name:"Aula Digital"}],[{name:"Agente Aula",department:"Aula Digital"}]);
+assert.ok(cyclicCoordination.rows.find(x=>x.id==="cycle-a").issues.includes("Hay dependencias repetidas."));
+assert.ok(cyclicCoordination.rows.every(x=>x.issues.includes("Se ha detectado una dependencia circular.")));
+assert.equal(cyclicCoordination.requiresOwnerReview,true);
+assert.equal(cyclicCoordination.executionAllowed,false);
+const agentReadinessCoordination=p.coordinationReport([
+ {id:"inactive-task",text:"Tarea con agente inactivo",status:"Pendiente",department:"Aula Digital",agent:"Agente Inactivo"},
+ {id:"permission-task",text:"Tarea sin permiso",status:"Pendiente",department:"Aula Digital",agent:"Agente Limitado"}
+],[{name:"Aula Digital"}],[
+ {name:"Agente Inactivo",department:"Aula Digital",status:"paused",permissions:{readTasks:true}},
+ {name:"Agente Limitado",department:"Aula Digital",status:"active",permissions:{readTasks:false,editTasks:false}}
+]);
+assert.ok(agentReadinessCoordination.rows.find(x=>x.id==="inactive-task").issues.some(x=>x.includes("no está activo")));
+assert.ok(agentReadinessCoordination.rows.find(x=>x.id==="permission-task").issues.some(x=>x.includes("no tiene permiso")));
+assert.equal(agentReadinessCoordination.executionAllowed,false);
+
+const ambiguousAgentCoordination=p.coordinationReport([
+ {id:"ambiguous-agent-task",text:"Tarea con agente ambiguo",status:"Pendiente",department:"Aula Digital",agent:"Agente Duplicado"}
+],[{name:"Aula Digital"}],[
+ {name:"Agente Duplicado",department:"Aula Digital",status:"active",permissions:{readTasks:true}},
+ {name:"Agente Duplicado",department:"Aula Digital",status:"active",permissions:{editTasks:true}}
+]);
+assert.equal(ambiguousAgentCoordination.duplicateAgentNameCount,1);
+assert.ok(ambiguousAgentCoordination.rows[0].issues.some(x=>x.includes("varios agentes registrados con el mismo nombre")));
+assert.equal(ambiguousAgentCoordination.requiresOwnerReview,true);
+assert.equal(ambiguousAgentCoordination.executionAllowed,false);
+
+const ambiguousDepartmentCoordination=p.coordinationReport([
+ {id:"ambiguous-department-task",text:"Tarea con departamento ambiguo",status:"Pendiente",department:"Aula Digital",agent:"Agente Aula"}
+],[{name:"Aula Digital"},{name:"Aula Digital"}],[{name:"Agente Aula",department:"Aula Digital",status:"active",permissions:{readTasks:true}}]);
+assert.equal(ambiguousDepartmentCoordination.duplicateDepartmentNameCount,1);
+assert.ok(ambiguousDepartmentCoordination.rows[0].issues.some(x=>x.includes("varios departamentos registrados con el mismo nombre")));
+assert.equal(ambiguousDepartmentCoordination.requiresOwnerReview,true);
+assert.equal(ambiguousDepartmentCoordination.executionAllowed,false);
+
+const ambiguousTaskIds=p.coordinationReport([
+ {id:"same-task-id",text:"Primera tarea",status:"Pendiente",department:"Aula Digital",agent:"Agente Aula"},
+ {id:"same-task-id",text:"Segunda tarea",status:"Pendiente",department:"Aula Digital",agent:"Agente Aula"},
+ {text:"Tarea sin ID",status:"Pendiente",department:"Aula Digital",agent:"Agente Aula"}
+],[{name:"Aula Digital"}],[{name:"Agente Aula",department:"Aula Digital",status:"active",permissions:{readTasks:true}}]);
+assert.equal(ambiguousTaskIds.duplicateTaskIdCount,2);
+assert.equal(ambiguousTaskIds.missingTaskIdCount,1);
+assert.ok(ambiguousTaskIds.rows.filter(x=>x.id==="same-task-id").every(x=>x.issues.some(issue=>issue.includes("identificador de la tarea está duplicado"))));
+assert.ok(ambiguousTaskIds.rows.some(x=>x.task==="Tarea sin ID"&&x.issues.includes("La tarea no tiene identificador propio.")));
+assert.equal(ambiguousTaskIds.requiresOwnerReview,true);
+assert.equal(ambiguousTaskIds.executionAllowed,false);
+
+
+
 
 const decomposition=p.draftSubtasks([
  {id:"parent-1",text:"Crear lección",status:"Pendiente",department:"Aula Digital",priority:"Alta",dependsOn:["research"],steps:[{text:"Investigar",done:true},{text:"Escribir guion",done:false},{text:"Preparar storyboard",done:false},{text:"",done:false}]},
@@ -110,6 +235,47 @@ assert.equal(proposed[0].persisted,false);
 assert.equal(proposed[0].executionAllowed,false);
 assert.equal(tasks.length,2);
 assert.equal(proposed[0].stepIndex,1);
+
+const ambiguousWorkload=p.workloadReport(
+ [{name:"Aula Digital"}],
+ [
+  {name:"Agente repetido",department:"Aula Digital",status:"active",permissions:{readTasks:true}},
+  {name:"Agente repetido",department:"Aula Digital",status:"active",permissions:{editTasks:true}}
+ ],
+ [{id:"ambiguous-workload-task",text:"Tarea sin agente",status:"Pendiente",department:"Aula Digital"}],
+ today
+);
+assert.equal(ambiguousWorkload.agents.every(a=>a.available===false),true);
+assert.ok(ambiguousWorkload.agents.every(a=>a.unavailableReason.includes("nombre del agente está duplicado")));
+assert.equal(ambiguousWorkload.suggestions[0].agent,null);
+assert.equal(ambiguousWorkload.suggestions[0].reason.includes("No hay agentes activos"),true);
+
+
+const ambiguousDepartmentWorkload=p.workloadReport(
+ [{name:"Aula Digital"},{name:"Aula Digital"}],
+ [{name:"Agente Aula",department:"Aula Digital",status:"active",permissions:{readTasks:true}}],
+ [{id:"ambiguous-department-workload",text:"Tarea sin agente",status:"Pendiente",department:"Aula Digital"}],
+ today
+);
+assert.equal(ambiguousDepartmentWorkload.duplicateDepartmentNameCount,1);
+assert.equal(ambiguousDepartmentWorkload.agents[0].available,false);
+assert.ok(ambiguousDepartmentWorkload.agents[0].unavailableReason.includes("departamento está duplicado"));
+assert.equal(ambiguousDepartmentWorkload.suggestions[0].agent,null);
+assert.ok(ambiguousDepartmentWorkload.suggestions[0].reason.includes("nombre duplicado"));
+
+const ambiguousDepartmentAssignment=p.assignmentReadinessReport(
+ [{id:"ambiguous-department-assignment",text:"Tarea en departamento ambiguo",status:"Pendiente",department:"Aula Digital",steps:[{text:"Preparar",done:false}],successCriteria:"OK"}],
+ [{name:"Aula Digital"},{name:"Aula Digital"}],
+ [{name:"Agente Aula",department:"Aula Digital",status:"active",permissions:{readTasks:true}}],
+ today
+);
+assert.equal(ambiguousDepartmentAssignment.ambiguousDepartments,1);
+assert.equal(ambiguousDepartmentAssignment.reviewRequired,1);
+assert.equal(ambiguousDepartmentAssignment.rows[0].status,"ambiguous_department");
+assert.equal(ambiguousDepartmentAssignment.rows[0].suggestedAgent,null);
+assert.ok(ambiguousDepartmentAssignment.rows[0].issues.some(x=>x.includes("departamento está duplicado")));
+assert.equal(ambiguousDepartmentAssignment.rows[0].executionAllowed,false);
+
 const eligibleAgents=[
  {name:"Agente activo Aula",department:"Aula Digital",status:"active",permissions:{readTasks:true}},
  {name:"Agente inactivo Aula",department:"Aula Digital",status:"registered_not_active",permissions:{readTasks:true}},
@@ -120,3 +286,98 @@ const assignedCandidates=p.draftSubtasks([{id:"candidate-parent",text:"Lección"
 assert.deepEqual(assignedCandidates.groups[0].proposals[0].candidateAgents,["Agente activo Aula"]);
 assert.equal(assignedCandidates.groups[0].proposals[0].agent,null);
 assert.equal(assignedCandidates.groups[0].proposals[0].executionAllowed,false);
+
+// Parallel waves are a planning aid only: dependencies and same-agent collisions are respected.
+assert.deepEqual(depPlan.parallelWaves.map(w=>w.items.map(item=>item.id)),[
+ ["first"],["second","waiting"]
+]);
+assert.equal(depPlan.parallelWaves.every(w=>w.executionAllowed===false),true);
+assert.equal(depPlan.maxParallel,3);
+const boundedParallel=p.dependencyPlan([
+ {id:"parallel-a",text:"A",status:"Pendiente",department:"Aula",agent:"Agente Uno",steps:[{text:"A",done:false}],successCriteria:"OK"},
+ {id:"parallel-b",text:"B",status:"Pendiente",department:"Aula",agent:"Agente Uno",steps:[{text:"B",done:false}],successCriteria:"OK"},
+ {id:"parallel-c",text:"C",status:"Pendiente",department:"Aula",agent:"Agente Dos",steps:[{text:"C",done:false}],successCriteria:"OK"}
+],today,{maxParallel:2});
+assert.deepEqual(boundedParallel.parallelWaves.map(w=>w.items.map(item=>item.id)),[
+ ["parallel-a","parallel-c"],["parallel-b"]
+]);
+assert.equal(boundedParallel.maxParallel,2);
+const clampedParallel=p.dependencyPlan(dependencyTasks,today,{...context,maxParallel:99});
+assert.equal(clampedParallel.maxParallel,10);
+assert.ok(clampedParallel.parallelWaves.length>0);
+assert.equal(clampedParallel.parallelWaves.every(w=>w.executionAllowed===false),true);
+
+const assignmentTasks=[
+ {id:"assigned-ok",text:"Asignada correctamente",status:"Pendiente",department:"Aula Digital",agent:"Agente activo Aula",priority:"Alta",steps:[{text:"Preparar",done:false}],successCriteria:"Material revisado"},
+ {id:"unassigned",text:"Sin agente",status:"Pendiente",department:"Aula Digital",priority:"Baja",steps:[{text:"Preparar",done:false}],successCriteria:"Material revisado"},
+ {id:"bad-agent",text:"Agente incorrecto",status:"Pendiente",department:"Aula Digital",agent:"Agente inactivo Aula",steps:[{text:"Preparar",done:false}],successCriteria:"Material revisado"},
+ {id:"no-department",text:"Sin departamento",status:"Pendiente",steps:[{text:"Preparar",done:false}],successCriteria:"Material revisado"},
+ {id:"no-team",text:"Sin equipo",status:"Pendiente",department:"Equipo sin agentes",steps:[{text:"Investigar",done:false}],successCriteria:"Informe revisado"},
+ {id:"completed",text:"Terminada",status:"Completada",department:"Aula Digital"}
+];
+const assignmentReport=p.assignmentReadinessReport(assignmentTasks,[{name:"Aula Digital"},{name:"Investigación"},{name:"Equipo sin agentes"}],eligibleAgents,today);
+assert.equal(assignmentReport.total,5);
+assert.equal(assignmentReport.assignedValid,1);
+assert.equal(assignmentReport.candidatesAvailable,1);
+assert.equal(assignmentReport.reviewRequired,1);
+assert.equal(assignmentReport.needsDepartment,1);
+assert.equal(assignmentReport.noEligibleAgent,1);
+assert.equal(assignmentReport.rows.find(x=>x.taskId==="assigned-ok").status,"assigned_valid");
+assert.equal(assignmentReport.rows.find(x=>x.taskId==="assigned-ok").proposedLoadAfter,assignmentReport.rows.find(x=>x.taskId==="assigned-ok").weightedLoad);
+assert.equal(assignmentReport.rows.find(x=>x.taskId==="unassigned").suggestedAgent,"Agente activo Aula");
+assert.equal(assignmentReport.rows.find(x=>x.taskId==="bad-agent").status,"review_assignment");
+assert.ok(assignmentReport.rows.find(x=>x.taskId==="bad-agent").issues.some(x=>x.includes("no está activo")));
+assert.equal(assignmentReport.rows.find(x=>x.taskId==="no-department").status,"needs_department");
+assert.equal(assignmentReport.rows.find(x=>x.taskId==="no-team").status,"no_eligible_agent");
+assert.equal(assignmentReport.rows.every(x=>x.requiresOwnerApproval&&x.assignmentApplied===false&&x.executionAllowed===false),true);
+assert.equal(assignmentTasks[1].agent,undefined);
+
+const balancedAgents=[
+ {name:"Agente A",department:"Aula Digital",status:"active",permissions:{readTasks:true}},
+ {name:"Agente B",department:"Aula Digital",status:"active",permissions:{editTasks:true}}
+];
+const balancedTasks=[
+ {id:"balance-1",text:"Primera propuesta",status:"Pendiente",department:"Aula Digital",steps:[{text:"Preparar",done:false}],successCriteria:"Revisar"},
+ {id:"balance-2",text:"Segunda propuesta",status:"Pendiente",department:"Aula Digital",steps:[{text:"Preparar",done:false}],successCriteria:"Revisar"}
+];
+const balanced=p.assignmentReadinessReport(balancedTasks,[{name:"Aula Digital"}],balancedAgents,today);
+assert.equal(balanced.rows[0].suggestedAgent,"Agente A");
+assert.equal(balanced.rows[0].weightedLoad,0);
+assert.equal(balanced.rows[0].proposedLoadAfter,2);
+assert.equal(balanced.rows[1].suggestedAgent,"Agente B");
+assert.equal(balanced.rows[1].weightedLoad,0);
+assert.equal(balanced.rows[1].proposedLoadAfter,2);
+assert.equal(balanced.rows.every(row=>row.assignmentApplied===false&&row.executionAllowed===false),true);
+assert.equal(balancedTasks.every(task=>task.agent===undefined),true);
+
+
+const identityGuardPlan=p.dependencyPlan([
+ {id:"identity-dup",text:"Duplicada uno",status:"Pendiente",steps:[{text:"Paso",done:false}],successCriteria:"OK"},
+ {id:"identity-dup",text:"Duplicada dos",status:"Pendiente",steps:[{text:"Paso",done:false}],successCriteria:"OK"},
+ {text:"Sin identificador",status:"Pendiente",steps:[{text:"Paso",done:false}],successCriteria:"OK"},
+ {id:"identity-dependent",text:"Depende de ID ambiguo",status:"Pendiente",dependsOn:["identity-dup"],steps:[{text:"Paso",done:false}],successCriteria:"OK"},
+ {id:"identity-safe",text:"Identidad correcta",status:"Pendiente",department:"Aula Digital",steps:[{text:"Paso",done:false}],successCriteria:"OK"}
+],today);
+assert.equal(identityGuardPlan.duplicateTaskIdCount,2);
+assert.equal(identityGuardPlan.missingTaskIdCount,1);
+assert.equal(identityGuardPlan.ambiguousDependencyCount,1);
+assert.equal(identityGuardPlan.invalid,4);
+assert.deepEqual(identityGuardPlan.ordered.map(row=>row.id),["identity-safe"]);
+assert.deepEqual(identityGuardPlan.parallelWaves.map(w=>w.items.map(item=>item.id)),[["identity-safe"]]);
+assert.equal(identityGuardPlan.rows.find(row=>row.id==="identity-dependent").kind,"invalid");
+assert.ok(identityGuardPlan.rows.find(row=>row.id==="identity-dependent").identityIssues[0].includes("identificadores duplicados"));
+
+
+const ambiguousDependencyCoordination=p.coordinationReport([
+ {id:"coord-child",text:"Tarea dependiente",status:"Pendiente",department:"Dept B",agent:"Agent B",dependsOn:["coord-duplicate"],steps:[{text:"Paso",done:false}],successCriteria:"OK"},
+ {id:"coord-duplicate",text:"Origen uno",status:"Pendiente",department:"Dept A",agent:"Agent A"},
+ {id:"coord-duplicate",text:"Origen dos",status:"Pendiente",department:"Dept A",agent:"Agent A"}
+],[{name:"Dept A"},{name:"Dept B"}],[
+ {name:"Agent A",department:"Dept A",status:"active",permissions:{readTasks:true}},
+ {name:"Agent B",department:"Dept B",status:"active",permissions:{readTasks:true}}
+]);
+const ambiguousChild=ambiguousDependencyCoordination.rows.find(row=>row.id==="coord-child");
+assert.equal(ambiguousDependencyCoordination.ambiguousDependencyCount,1);
+assert.ok(ambiguousChild.issues.some(issue=>issue.includes("Dependencia ambigua")));
+assert.equal(ambiguousChild.handoffs.length,0);
+assert.equal(ambiguousDependencyCoordination.executionAllowed,false);

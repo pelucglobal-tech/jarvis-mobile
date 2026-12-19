@@ -143,7 +143,7 @@ function containsSensitiveField(value, depth = 0) {
   if (Array.isArray(value)) return value.some(item => containsSensitiveField(item, depth + 1));
   if (!value || typeof value !== "object") return false;
   return Object.entries(value).some(([key, child]) =>
-    /token|secret|password|credential|api.?key|authorization/i.test(key)
+    /token|secret|password|credential|api.?key|private.?key|signing.?key|authorization/i.test(key)
       || containsSensitiveField(child, depth + 1)
   );
 }
@@ -219,21 +219,14 @@ async function handleSync(request, env, origin) {
     return json({ ok: true, revision: row.revision, updatedAt: row.updated_at, data }, 200, origin);
   }
 
-  const declaredLength = Number(request.headers.get("Content-Length") || 0);
-  if (declaredLength > MAX_SYNC_BYTES) {
+  // Read incrementally: checking the byte count after request.text() would
+  // already have allocated the entire untrusted upload in memory.
+  const parsed = await readJsonBodyLimited(request, MAX_SYNC_BYTES);
+  if (parsed.error === "too_large") {
     return json({ ok: false, error: "sync_payload_too_large" }, 413, origin);
   }
-  let rawBody;
-  try { rawBody = await request.text(); } catch {
-    return json({ ok: false, error: "invalid_json" }, 400, origin);
-  }
-  if (new TextEncoder().encode(rawBody).length > MAX_SYNC_BYTES) {
-    return json({ ok: false, error: "sync_payload_too_large" }, 413, origin);
-  }
-  let body;
-  try { body = JSON.parse(rawBody); } catch {
-    return json({ ok: false, error: "invalid_json" }, 400, origin);
-  }
+  if (parsed.error) return json({ ok: false, error: "invalid_json" }, 400, origin);
+  const body = parsed.value;
   if (!body || Object.keys(body).some(key => key !== "expectedRevision" && key !== "data")
       || !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 0
       || body.expectedRevision === Number.MAX_SAFE_INTEGER
@@ -283,7 +276,7 @@ function hasSensitiveJobField(value, depth = 0) {
   if (Array.isArray(value)) return value.some(item => hasSensitiveJobField(item, depth + 1));
   if (!value || typeof value !== "object") return false;
   return Object.entries(value).some(([key, child]) =>
-    /token|secret|password|credential|api.?key|authorization/i.test(key)
+    /token|secret|password|credential|api.?key|private.?key|signing.?key|authorization/i.test(key)
       || hasSensitiveJobField(child, depth + 1)
   );
 }
@@ -301,12 +294,9 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
   }
 
   async function readBoundedJson(maxBytes) {
-    const declaredLength = Number(request.headers.get("Content-Length") || 0);
-    if (declaredLength > maxBytes) return { error: "too_large" };
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).length > maxBytes) return { error: "too_large" };
-    try { return { value: JSON.parse(raw) }; }
-    catch { return { error: "invalid_json" }; }
+    // Reuse the streaming reader so untrusted job and approval bodies are
+    // capped before the Worker buffers the complete request in memory.
+    return await readJsonBodyLimited(request, maxBytes);
   }
 
   if (approvalAction) {
@@ -357,10 +347,32 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
   }
 
   if (request.method === "GET") {
-    const rows = await env.REGI_DB.prepare(
-      "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at FROM regi_jobs ORDER BY updated_at DESC LIMIT 100"
-    ).all();
-    return json({ ok: true, jobs: rows.results || [] }, 200, origin);
+    const url = new URL(request.url);
+    const rawLimit = url.searchParams.get("limit");
+    const limit = rawLimit === null ? 50 : Number(rawLimit);
+    const beforeUpdatedAt = url.searchParams.get("beforeUpdatedAt");
+    const beforeJobId = url.searchParams.get("beforeJobId");
+    if (!Number.isInteger(limit) || limit < 1 || limit > 100 ||
+        ((beforeUpdatedAt === null) !== (beforeJobId === null)) ||
+        (beforeUpdatedAt !== null && (beforeUpdatedAt.length > 40 ||
+          !Number.isFinite(Date.parse(beforeUpdatedAt)) ||
+          !/^[a-f0-9-]{36}$/i.test(beforeJobId)))) {
+      return json({ ok: false, error: "invalid_job_list_cursor" }, 400, origin);
+    }
+    const query = beforeUpdatedAt === null
+      ? "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at, json_extract(payload_json, '$.metadata.sourceTaskId') AS source_task_id FROM regi_jobs ORDER BY updated_at DESC, job_id DESC LIMIT ?"
+      : "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at, json_extract(payload_json, '$.metadata.sourceTaskId') AS source_task_id FROM regi_jobs WHERE updated_at < ? OR (updated_at = ? AND job_id < ?) ORDER BY updated_at DESC, job_id DESC LIMIT ?";
+    const statement = env.REGI_DB.prepare(query);
+    const rows = (beforeUpdatedAt === null
+      ? await statement.bind(limit + 1).all()
+      : await statement.bind(beforeUpdatedAt, beforeUpdatedAt, beforeJobId, limit + 1).all()).results || [];
+    const hasMore = rows.length > limit;
+    const jobs = rows.slice(0, limit);
+    const last = jobs[jobs.length - 1];
+    const nextCursor = hasMore && last
+      ? { beforeUpdatedAt: last.updated_at, beforeJobId: last.job_id }
+      : null;
+    return json({ ok: true, jobs, hasMore, nextCursor }, 200, origin);
   }
   if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
 
@@ -380,6 +392,29 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
     return json({ ok: false, error: "invalid_job_definition" }, 400, origin);
   }
   if (hasSensitiveJobField(body)) return json({ ok: false, error: "sensitive_fields_blocked" }, 400, origin);
+  const sourceTaskId = body.metadata?.sourceTaskId;
+  if (sourceTaskId !== undefined &&
+      (typeof sourceTaskId !== "string" || !/^[A-Za-z0-9._:-]{1,120}$/.test(sourceTaskId))) {
+    return json({ ok: false, error: "invalid_source_task_id" }, 400, origin);
+  }
+  async function findExistingSourceTask() {
+    if (!sourceTaskId) return null;
+    return env.REGI_DB.prepare(
+      "SELECT job_id, title, scope, status, approval, payload_json, revision, created_at, updated_at FROM regi_jobs WHERE json_extract(payload_json, '$.metadata.sourceTaskId') = ? LIMIT 1"
+    ).bind(sourceTaskId).first();
+  }
+  const existingSourceTask = await findExistingSourceTask();
+  if (existingSourceTask) {
+    let existingPayload = {};
+    try { existingPayload = JSON.parse(existingSourceTask.payload_json); } catch { return json({ ok: false, error: "job_record_corrupt" }, 500, origin); }
+    return json({
+      ok: true, duplicate: true,
+      job: { id: existingSourceTask.job_id, title: existingSourceTask.title, scope: existingSourceTask.scope,
+        status: existingSourceTask.status, approval: existingSourceTask.approval,
+        createdAt: existingSourceTask.created_at, steps: existingPayload.steps || [] },
+      note: "Esta tarea de origen ya está guardada en la cola persistente; no se ha creado un duplicado."
+    }, 200, origin);
+  }
   const steps = [];
   const stepIds = new Set();
   for (let index = 0; index < body.steps.length; index++) {
@@ -404,17 +439,34 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
   const timestamp = new Date().toISOString();
   const approval = scope === "external" ? "pending" : "not_required";
   const eventId = crypto.randomUUID();
-  const results = await env.REGI_DB.batch([
-    env.REGI_DB.prepare(
-      "INSERT INTO regi_jobs(job_id,title,scope,status,approval,payload_json,revision,created_at,updated_at) VALUES(?,?,?,'queued',?,?,1,?,?)"
-    ).bind(jobIdNew, title, scope, approval, serialized, timestamp, timestamp),
-    env.REGI_DB.prepare(
-      "INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?, 'created', '{}', ?)"
-    ).bind(eventId, jobIdNew, timestamp)
-  ]);
+  let results;
+  try {
+    results = await env.REGI_DB.batch([
+      env.REGI_DB.prepare(
+        "INSERT INTO regi_jobs(job_id,title,scope,status,approval,payload_json,revision,created_at,updated_at) VALUES(?,?,?,'queued',?,?,1,?,?)"
+      ).bind(jobIdNew, title, scope, approval, serialized, timestamp, timestamp),
+      env.REGI_DB.prepare(
+        "INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?, 'created', '{}', ?)"
+      ).bind(eventId, jobIdNew, timestamp)
+    ]);
+  } catch (error) {
+    // The unique JSON index closes the race when two devices submit the same source task concurrently.
+    const duplicate = await findExistingSourceTask();
+    if (duplicate) {
+      let duplicatePayload = {};
+      try { duplicatePayload = JSON.parse(duplicate.payload_json); } catch { return json({ ok: false, error: "job_record_corrupt" }, 500, origin); }
+      return json({
+        ok: true, duplicate: true,
+        job: { id: duplicate.job_id, title: duplicate.title, scope: duplicate.scope, status: duplicate.status,
+          approval: duplicate.approval, createdAt: duplicate.created_at, steps: duplicatePayload.steps || [] },
+        note: "Esta tarea de origen ya está guardada en la cola persistente; no se ha creado un duplicado."
+      }, 200, origin);
+    }
+    return json({ ok: false, error: "job_create_failed" }, 503, origin);
+  }
   if (!results?.every(result => result?.success)) return json({ ok: false, error: "job_create_failed" }, 503, origin);
   return json({
-    ok: true,
+    ok: true, duplicate: false,
     job: { id: jobIdNew, title, scope, status: "queued", approval, createdAt: timestamp, steps },
     note: "Tarea guardada en la cola persistente. El almacenamiento no inicia su ejecución."
   }, 201, origin);
@@ -580,7 +632,8 @@ export default {
         service: "REGI API",
         version: VERSION,
         status: "gemini_only_gateway_ready",
-        message: "Pasarela limitada a Gemini. Los proveedores con coste potencial están bloqueados.",
+        aiExecutionEnabled: env.REGI_AI_ZERO_COST_CONFIRMED === "true",
+        message: "Pasarela limitada a Gemini. Las llamadas permanecen bloqueadas por defecto hasta verificar y autorizar coste cero.",
       }, 200, origin);
     }
 
@@ -633,7 +686,8 @@ export default {
         providers: {
           gemini: configured(env, "GEMINI_API_KEY"),
         },
-        note: "Solo se informa del proveedor permitido; la configuración no garantiza cuota ni disponibilidad.",
+        aiExecutionEnabled: env.REGI_AI_ZERO_COST_CONFIRMED === "true",
+        note: "Gemini solo se ejecuta si el propietario ha habilitado expresamente la compuerta de coste cero; tener una clave configurada no activa llamadas.",
       }, 200, origin);
     }
 
@@ -642,10 +696,14 @@ export default {
       if (!await authorized(request, env)) {
         return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
       }
-      let body;
-      try { body = await request.json(); } catch {
-        return json({ ok: false, error: "invalid_json" }, 400, origin);
+      // Bound the request stream before parsing so an authenticated owner request
+      // cannot force unbounded memory use at the AI gateway.
+      const parsed = await readJsonBodyLimited(request, 16 * 1024);
+      if (parsed.error === "too_large") {
+        return json({ ok: false, error: "message_payload_too_large" }, 413, origin);
       }
+      if (parsed.error) return json({ ok: false, error: "invalid_json" }, 400, origin);
+      const body = parsed.value;
       const provider = body?.provider;
       const message = typeof body?.message === "string" ? body.message.trim() : "";
       // Free-only safeguard: block paid-provider routes even if secrets exist.
@@ -659,6 +717,16 @@ export default {
       }
       if (!message || message.length > 8000) {
         return json({ ok: false, error: "message_must_be_between_1_and_8000_characters" }, 400, origin);
+      }
+      // Server-side default-off gate: a browser flag is not a security boundary.
+      // No Gemini request is sent unless the owner explicitly sets this Worker variable
+      // after independently verifying a genuinely zero-cost provider configuration.
+      if (env.REGI_AI_ZERO_COST_CONFIRMED !== "true") {
+        return json({
+          ok: false,
+          error: "zero_cost_provider_not_verified",
+          message: "Las llamadas a IA están bloqueadas en el servidor hasta verificar y autorizar expresamente una configuración de coste cero."
+        }, 403, origin);
       }
       const keyName = "GEMINI_API_KEY";
       if (!configured(env, keyName)) {

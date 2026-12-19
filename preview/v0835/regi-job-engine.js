@@ -42,6 +42,15 @@
               step.maxAttempts < 1 || step.maxAttempts > 5 || step.attempts > step.maxAttempts) throw new Error("job_data_invalid");
           stepIds.add(step.id);
         }
+        const activeSteps = job.steps.filter(step => step.status === "running").length;
+        const failedSteps = job.steps.filter(step => step.status === "failed").length;
+        const allStepsCompleted = job.steps.every(step => step.status === "completed");
+        if (activeSteps > 1 || (activeSteps > 0 && job.status !== "running") ||
+            (job.status === "blocked" && failedSteps === 0) ||
+            (job.status === "failed" && failedSteps === 0) ||
+            (job.status === "completed" && !allStepsCompleted) ||
+            (job.status === "cancelled" && activeSteps > 0) ||
+            (job.scope === "external" && !["queued", "cancelled"].includes(job.status))) throw new Error("job_data_invalid");
       }
       return data;
     }
@@ -58,6 +67,36 @@
       job.history.push({ at: job.updatedAt, event, details: clean(details, 240) });
       job.history = job.history.slice(-200);
     }
+    function exportSnapshot() {
+      const jobs = clone(read().jobs);
+      return {
+        application: "REGI",
+        format: "regi-job-backup",
+        version: VERSION,
+        exportedAt: now(),
+        summary: summary(),
+        jobs
+      };
+    }
+    function summary() {
+      const jobs = read().jobs;
+      const byStatus = Object.fromEntries(JOB_STATES.map(status => [status, jobs.filter(job => job.status === status).length]));
+      const steps = jobs.flatMap(job => job.steps);
+      const pendingExternalApprovals = jobs.filter(job => job.scope === "external" && job.approval === "pending").length;
+      const blockedJobs = byStatus.blocked;
+      return {
+        totalJobs: jobs.length,
+        byStatus,
+        totalSteps: steps.length,
+        pendingSteps: steps.filter(step => step.status === "pending").length,
+        runningSteps: steps.filter(step => step.status === "running").length,
+        failedSteps: steps.filter(step => step.status === "failed").length,
+        completedSteps: steps.filter(step => step.status === "completed").length,
+        pendingExternalApprovals,
+        requiresOwnerReview: blockedJobs + pendingExternalApprovals,
+        executionAllowed: false
+      };
+    }
     function list() { return clone(read().jobs).sort((a, b) => a.createdAt.localeCompare(b.createdAt)); }
     function get(id) { const job = read().jobs.find(x => x.id === id); return job ? clone(job) : null; }
     function create(input) {
@@ -71,7 +110,9 @@
         if (!s || typeof s !== "object" || Array.isArray(s)) throw new Error("step_input_invalid");
         const stepTitle = clean(s.title, 180);
         if (!stepTitle) throw new Error("step_title_required");
-        const id = clean(s.id || ("step_" + (i + 1)), 60);
+        if (s.id !== undefined && (typeof s.id !== "string" || !s.id.trim() || s.id.trim().length > 60)) throw new Error("step_id_invalid");
+        const id = s.id === undefined ? ("step_" + (i + 1)) : clean(s.id, 60);
+        if (!id) throw new Error("step_id_invalid");
         return { id, title: stepTitle, status: "pending", attempts: 0,
           maxAttempts: Number.isInteger(s.maxAttempts) ? Math.max(1, Math.min(5, s.maxAttempts)) : 2,
           output: "", evidence: "", lastError: "" };
@@ -80,7 +121,9 @@
       const data = read();
       if (data.jobs.length >= MAX_JOBS) throw new Error("job_limit_reached");
       const stamp = now();
-      const job = { id: clean(input.id || ("job_" + stamp.replace(/\D/g, "") + "_" + Math.random().toString(36).slice(2, 7)), 100),
+      if (input.id !== undefined && (typeof input.id !== "string" || !input.id.trim() || input.id.trim().length > 100)) throw new Error("job_id_invalid");
+      const jobId = input.id === undefined ? ("job_" + stamp.replace(/\D/g, "") + "_" + Math.random().toString(36).slice(2, 7)) : clean(input.id, 100);
+      const job = { id: jobId,
         title, description: clean(input.description, 1000), scope, requiresApproval: scope === "external",
         approval: scope === "external" ? "pending" : "not_required", status: "queued", steps,
         createdAt: stamp, updatedAt: stamp, history: [{ at: stamp, event: "created", details: "" }] };
@@ -103,6 +146,7 @@
     }
     function start(id) {
       return mutate(id, job => {
+        if (job.scope !== "internal") throw new Error("external_execution_disabled");
         if (job.status !== "queued" && job.status !== "paused") throw new Error("job_cannot_start");
         if (job.requiresApproval && job.approval !== "approved") throw new Error("owner_approval_required");
         if (job.steps.some(s => s.status === "failed")) throw new Error("failed_step_requires_retry");
@@ -110,15 +154,25 @@
       });
     }
     function claimNextStep(id) {
-      let claimed = null;
+      let claimed = null, blockedByAttemptLimit = false;
       mutate(id, job => {
         if (job.status !== "running") throw new Error("job_not_running");
         if (job.steps.some(s => s.status === "running")) throw new Error("step_already_in_progress");
         const step = job.steps.find(s => s.status === "pending");
         if (!step) throw new Error("no_pending_steps");
+        if (step.attempts >= step.maxAttempts) {
+          step.status = "failed";
+          step.lastError = "Límite de intentos alcanzado; requiere revisión y autorización del propietario.";
+          job.status = "blocked";
+          record(job, "step_attempt_limit_reached", step.id);
+          record(job, "job_blocked", "No se permiten más intentos automáticos.");
+          blockedByAttemptLimit = true;
+          return;
+        }
         step.status = "running"; step.attempts += 1; step.lastError = "";
         record(job, "step_claimed", step.id); claimed = clone(step);
       });
+      if (blockedByAttemptLimit) throw new Error("step_attempt_limit_reached");
       return claimed;
     }
     function completeStep(id, stepId, result) {
@@ -139,9 +193,11 @@
         if (!step) throw new Error("step_not_found");
         if (step.status !== "running") throw new Error("step_not_running");
         step.lastError = clean(reason || "Error sin detalle", 500);
-        step.status = step.attempts < step.maxAttempts ? "pending" : "failed";
+        // Never retry automatically: every provider or runtime failure requires owner review.
+        step.status = "failed";
         record(job, "step_failed", step.id + ": " + step.lastError);
-        if (step.status === "failed") { job.status = "blocked"; record(job, "job_blocked", "Requiere revisión del propietario"); }
+        job.status = "blocked";
+        record(job, "job_blocked", "Requiere revisión y autorización expresa del propietario");
       });
     }
     function retryStep(id, stepId, ownerConfirmed) {
@@ -168,10 +224,13 @@
       return mutate(id, job => {
         if (job.status !== "running") throw new Error("job_not_running");
         const active = job.steps.find(s => s.status === "running");
-        if (!active) throw new Error("no_interrupted_step");
-        active.status = "pending";
+        if (active) {
+          active.status = "pending";
+          record(job, "recovered_after_interruption", active.id);
+        } else {
+          record(job, "recovered_without_active_step", "Trabajo detenido antes de reclamar el siguiente paso.");
+        }
         job.status = "paused";
-        record(job, "recovered_after_interruption", active.id);
       });
     }
     function cancel(id) {
@@ -182,7 +241,7 @@
         job.status = "cancelled"; record(job, "cancelled");
       });
     }
-    return { create, list, get, approve, start, claimNextStep, completeStep, failStep, retryStep, pause, recoverInterrupted, cancel,
+    return { create, list, get, summary, exportSnapshot, approve, start, claimNextStep, completeStep, failStep, retryStep, pause, recoverInterrupted, cancel,
       constants: { storageKey: KEY, maxJobs: MAX_JOBS, maxSteps: MAX_STEPS } };
   }
   return { createJobEngine };

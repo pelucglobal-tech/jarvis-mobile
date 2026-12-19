@@ -3,16 +3,24 @@
  const normName=v=>String(v||"").trim().toLowerCase(),deptName=d=>String(d.name||d.nombre||"").trim(),agentName=a=>String(a.name||a.nombre||"").trim(),agentDept=a=>String(a.department||a.departamento||"").trim(),taskDept=t=>String(t.department||t.departamento||"").trim(),taskAgent=t=>String(t.agent||t.agente||"").trim();
  const weight=t=>{const p=norm(t.priority||t.prioridad||"media");let n=p==="alta"||p==="high"?3:p==="baja"||p==="low"?1:2;const due=String(t.dueDate||"");if(/^\d{4}-\d{2}-\d{2}$/.test(due)&&due<key)n+=1;return n;};
  const open=ts.filter(t=>!done(t));
+ const registeredNameCounts=new Map(),departmentNameCounts=new Map();
+ for(const a of as){const key=normName(agentName(a));if(key)registeredNameCounts.set(key,(registeredNameCounts.get(key)||0)+1);}
+ for(const d of ds){const key=normName(deptName(d));if(key)departmentNameCounts.set(key,(departmentNameCounts.get(key)||0)+1);}
+ const duplicateDepartmentNames=[...departmentNameCounts].filter(([,count])=>count>1).length;
  const agentRows=as.map(a=>{
   const name=agentName(a),dept=agentDept(a),status=norm(a.status||a.estado||"");
   const permissions=a.permissions&&typeof a.permissions==="object"?a.permissions:{};
   const explicitlyDisabled=["registered_not_active","inactive","inactivo","disabled","deshabilitado","pending","pendiente"].includes(status);
   const explicitlyActive=["active","activo","enabled","habilitado"].includes(status);
   const hasTaskPermission=permissions.readTasks===true||permissions.editTasks===true;
-  const available=explicitlyActive&&!explicitlyDisabled&&hasTaskPermission;
+  const duplicateName=(registeredNameCounts.get(normName(name))||0)>1;
+  const available=explicitlyActive&&!explicitlyDisabled&&hasTaskPermission&&!duplicateName;
   const assigned=open.filter(t=>normName(taskAgent(t))===normName(name));
-  const unavailableReason=available?"":explicitlyDisabled?"El agente está registrado pero no activo.":!explicitlyActive?"No consta una activación expresa del agente.":"No tiene permiso de lectura o edición de tareas habilitado.";
-  return {name,department:dept,openTasks:assigned.length,weightedLoad:assigned.reduce((sum,t)=>sum+weight(t),0),validDepartment:ds.some(d=>normName(deptName(d))===normName(dept)),available,unavailableReason};
+  const unavailableReason=available?"":duplicateName?"El nombre del agente está duplicado; no se puede identificar de forma inequívoca.":explicitlyDisabled?"El agente está registrado pero no activo.":!explicitlyActive?"No consta una activación expresa del agente.":"No tiene permiso de lectura o edición de tareas habilitado.";
+  const departmentMatches=departmentNameCounts.get(normName(dept))||0,validDepartment=departmentMatches===1;
+  const safeAvailable=available&&validDepartment;
+  const reason=!validDepartment?"El nombre del departamento está duplicado o no está registrado; no se puede identificar de forma inequívoca.":unavailableReason;
+  return {name,department:dept,openTasks:assigned.length,weightedLoad:assigned.reduce((sum,t)=>sum+weight(t),0),validDepartment,available:safeAvailable,unavailableReason:reason};
  });
  const departmentRows=ds.map(d=>{
   const name=deptName(d),related=open.filter(t=>normName(taskDept(t))===normName(name)),members=agentRows.filter(a=>normName(a.department)===normName(name));
@@ -20,14 +28,15 @@
  });
  const virtual=agentRows.map(a=>({...a})),suggestions=[];
  open.filter(t=>!taskAgent(t)&&taskDept(t)).forEach(t=>{
-  const dept=taskDept(t),candidates=virtual.filter(a=>a.available&&a.validDepartment&&normName(a.department)===normName(dept));
+  const dept=taskDept(t),departmentMatches=departmentNameCounts.get(normName(dept))||0,candidates=departmentMatches===1?virtual.filter(a=>a.available&&a.validDepartment&&normName(a.department)===normName(dept)):[];
+  if(departmentMatches!==1){suggestions.push({taskId:t.id??null,taskTitle:String(t.text||t.title||"Tarea sin título"),department:dept,agent:null,reason:departmentMatches>1?"El departamento tiene un nombre duplicado; no se propone asignación hasta que el propietario resuelva la ambigüedad.":"El departamento no está registrado; la asignación requiere revisión del propietario."});return;}
   if(!candidates.length){suggestions.push({taskId:t.id??null,taskTitle:String(t.text||t.title||"Tarea sin título"),department:dept,agent:null,reason:"No hay agentes activos y habilitados en este departamento; la asignación requiere revisión del propietario."});return;}
   candidates.sort((a,b)=>a.weightedLoad-b.weightedLoad||a.openTasks-b.openTasks||a.name.localeCompare(b.name));
   const chosen=candidates[0];
   suggestions.push({taskId:t.id??null,taskTitle:String(t.text||t.title||"Tarea sin título"),department:dept,agent:chosen.name,reason:"Menor carga ponderada entre agentes habilitados; propuesta sin aplicar."});
   chosen.openTasks+=1;chosen.weightedLoad+=weight(t);
  });
- return {departments:departmentRows,agents:agentRows,suggestions,unassignedTasks:open.filter(t=>!taskAgent(t)).length,unassignedDepartments:open.filter(t=>!taskDept(t)).length};
+ return {departments:departmentRows,agents:agentRows,suggestions,duplicateDepartmentNameCount:duplicateDepartmentNames,unassignedTasks:open.filter(t=>!taskAgent(t)).length,unassignedDepartments:open.filter(t=>!taskDept(t)).length};
 }
 function departmentObjectiveReport(departments,objectives,tasks,today,context){const ds=Array.isArray(departments)?departments:[],os=Array.isArray(objectives)?objectives:[],ts=Array.isArray(tasks)?tasks:[],ctx={...(context||{}),departments:ds,objectives:os,tasks:ts},key=String(today||new Date().toISOString().slice(0,10)),normText=v=>String(v||"").trim().toLowerCase(),validDate=v=>/^\d{4}-\d{2}-\d{2}$/.test(String(v||""))&&!Number.isNaN(Date.parse(String(v)+"T00:00:00Z"));const rows=os.map(o=>{const id=String(o.id??""),title=String(o.title||o.name||"Objetivo sin título"),department=String(o.department||o.departamento||"").trim(),linked=ts.filter(t=>String(t && t.objectiveId !== undefined ? t.objectiveId : "")===id),completed=linked.filter(done).length,open=linked.length-completed,analyses=linked.filter(t=>!done(t)).map(t=>analyzeTask(t,key,ctx)),blocked=analyses.filter(a=>a.state==="blocked_dependencies"||a.missing.includes("revisar dependencias")).length,overdue=analyses.filter(a=>a.overdue).length,missing=linked.length===0,validDue=validDate(o.dueDate),isOverdue=!!(o.dueDate&&validDue&&String(o.dueDate)<key&&!/^(completado|completed)$/i.test(String(o.status||""))),status=String(o.status||"Activo"),deptKnown=!department||ds.some(d=>normText(d.name||d.nombre)===normText(department)),crossDepartment=linked.filter(t=>{const td=String(t.department||t.departamento||"").trim();return td&&department&&normText(td)!==normText(department)}).length;let recommendation="Revisar el avance y definir el siguiente paso.";if(normText(status)==="en pausa")recommendation="El objetivo está en pausa; decidir si se mantiene pausado o se reactiva.";else if(missing)recommendation="Vincular tareas concretas al objetivo antes de calcular un porcentaje.";else if(/^(completado|completed)$/.test(normText(status)))recommendation=open?"Revisar las tareas abiertas: el objetivo figura completado.":"Objetivo completado; conservar la evidencia del resultado.";else if(isOverdue)recommendation="Revisar el vencimiento y acordar un nuevo plazo o cierre.";else if(blocked)recommendation="Desbloquear primero las tareas previas pendientes.";else if(open===0)recommendation="Todas las tareas vinculadas constan completadas; revisar y validar el cierre.";else if(overdue)recommendation="Atender las tareas vinculadas que tienen la fecha límite vencida.";else recommendation="Continuar con la siguiente tarea abierta según la prioridad del planificador.";const alertReasons=[];if(isOverdue)alertReasons.push("El objetivo ha superado su fecha límite.");if(overdue)alertReasons.push(overdue+" tarea(s) vinculada(s) tienen la fecha vencida.");if(blocked)alertReasons.push(blocked+" tarea(s) están bloqueadas por dependencias.");if(!deptKnown)alertReasons.push("El departamento del objetivo no está registrado.");if(crossDepartment)alertReasons.push(crossDepartment+" tarea(s) pertenecen a otro departamento.");if(/^(completado|completed)$/.test(normText(status))&&open>0)alertReasons.push("El objetivo figura completado, pero conserva tareas abiertas.");if(o.dueDate&&!validDue)alertReasons.push("La fecha límite del objetivo no es válida.");const alertLevel=(isOverdue||overdue)?"critical":(blocked||!deptKnown||crossDepartment>0||(/^(completado|completed)$/.test(normText(status))&&open>0)||(o.dueDate&&!validDue))?"attention":(normText(status)==="en pausa"||missing)?"informational":"clear";return {id,title,department,status,linkedTasks:linked.length,completedTasks:completed,openTasks:open,progressPercent:missing?null:Math.round(completed/linked.length*100),dataStatus:missing?"sin_datos":"calculado_desde_tareas",blockedTasks:blocked,overdueTasks:overdue,objectiveOverdue:isOverdue,dueDate:o.dueDate||"",validDueDate:!o.dueDate||validDue,departmentKnown:deptKnown,crossDepartmentTasks:crossDepartment,alertLevel,alertReasons,recommendation};});return {total:rows.length,withoutTaskData:rows.filter(r=>r.progressPercent===null).length,overdue:rows.filter(r=>r.objectiveOverdue).length,blocked:rows.filter(r=>r.blockedTasks>0).length,critical:rows.filter(r=>r.alertLevel==="critical").length,attention:rows.filter(r=>r.alertLevel==="attention").length,informational:rows.filter(r=>r.alertLevel==="informational").length,rows};}function summarize(tasks,today,context){const list=Array.isArray(tasks)?tasks:[],ctx={...(context||{}),tasks:list},rows=list.map((task,index)=>({task,index,analysis:analyzeTask(task,today,ctx)}));return {total:rows.length,open:rows.filter(x=>x.analysis.state!=="completed").length,needsDefinition:rows.filter(x=>x.analysis.state==="needs_definition").length,stepsPending:rows.filter(x=>x.analysis.state==="steps_pending").length,blockedDependencies:rows.filter(x=>x.analysis.state==="blocked_dependencies").length,readyForReview:rows.filter(x=>x.analysis.state==="ready_for_review").length,overdue:rows.filter(x=>x.analysis.overdue).length,withWarnings:rows.filter(x=>x.analysis.warnings.length>0).length,rows};}function stalledTaskReport(tasks,today,thresholdDays,context){const list=Array.isArray(tasks)?tasks:[],days=Number.isFinite(Number(thresholdDays))&&Number(thresholdDays)>=1?Math.floor(Number(thresholdDays)):3,now=Date.parse(String(today||new Date().toISOString().slice(0,10))+"T00:00:00Z");const rows=[];for(const task of list){if(!task||done(task))continue;const stamps=[task.updatedAt,task.createdAt,task.created].filter(Boolean).map(v=>Date.parse(v)).filter(Number.isFinite);for(const entry of Array.isArray(task.executionLog)?task.executionLog:[])if(entry&&entry.at){const n=Date.parse(entry.at);if(Number.isFinite(n))stamps.push(n);}for(const entry of Array.isArray(task.statusHistory)?task.statusHistory:[])if(entry&&entry.at){const n=Date.parse(entry.at);if(Number.isFinite(n))stamps.push(n);}if(!stamps.length){rows.push({task,kind:"unknown",ageDays:null,lastActivity:null,causes:["No hay una fecha de actividad fiable"],recommendation:"Revisar manualmente el historial y registrar una fecha de seguimiento."});continue;}const last=Math.max(...stamps),age=Math.floor((now-last)/86400000);if(age<0){rows.push({task,kind:"future_timestamp",ageDays:age,lastActivity:new Date(last).toISOString(),causes:["La última fecha registrada está en el futuro"],recommendation:"Comprobar la fecha y hora del dispositivo antes de valorar el seguimiento."});continue;}if(age<days)continue;const extra=Array.isArray(context&&context.tasks)?context.tasks.filter(x=>x&&!list.some(t=>t&&String(t.id)===String(x.id))):[],ctx={...(context||{}),tasks:list.concat(extra)},analysis=analyzeTask(task,String(today||new Date().toISOString().slice(0,10)),ctx),causes=[];if(analysis.blockedDependencies.length)causes.push("Depende de tareas previas pendientes");if(analysis.missing.length&&!analysis.missing.includes("revisar dependencias"))causes.push("Falta completar la definición: "+analysis.missing.join(", "));if(analysis.missing.includes("revisar dependencias")&&!analysis.blockedDependencies.length)causes.push("Revisar las dependencias registradas");if(analysis.warnings.includes("sin agente asignado"))causes.push("No tiene agente asignado");if(analysis.warnings.includes("el agente asignado no está registrado"))causes.push("El agente asignado no está registrado");if(analysis.warnings.includes("el departamento asignado no está registrado"))causes.push("El departamento no está registrado");if(analysis.overdue)causes.push("La fecha límite está vencida");if(!causes.length)causes.push("No se detecta un bloqueo estructural; necesita revisión de progreso");const recommendation=analysis.blockedDependencies.length?"Revisar primero las tareas previas y actualizar su estado.":analysis.missing.length?"Completar los datos que faltan antes de iniciar.":analysis.overdue?"Revisar la fecha límite y decidir el siguiente paso.":analysis.warnings.includes("sin agente asignado")?"Valorar una asignación manual dentro del departamento.":"Revisar el último avance y registrar el próximo paso.";rows.push({task,kind:"stalled",ageDays:age,lastActivity:new Date(last).toISOString(),causes,recommendation});}rows.sort((a,b)=>(b.ageDays??-1)-(a.ageDays??-1));return {thresholdDays:days,stalled:rows.filter(x=>x.kind==="stalled"),unknown:rows.filter(x=>x.kind==="unknown"),futureTimestamps:rows.filter(x=>x.kind==="future_timestamp"),total:rows.length};}function resumeTaskReport(tasks,queueItems,today,thresholdDays,context){
  const list=Array.isArray(tasks)?tasks:[],queue=Array.isArray(queueItems)?queueItems:[],ctx={...(context||{}),tasks:list},key=String(today||new Date().toISOString().slice(0,10)),days=Number.isFinite(Number(thresholdDays))&&Number(thresholdDays)>=1?Math.floor(Number(thresholdDays)):3,rows=[];
@@ -35,9 +44,9 @@ function departmentObjectiveReport(departments,objectives,tasks,today,context){c
  const fields=["status","priority","steps","successCriteria","evidence","dueDate","objectiveId","agent","updatedAt"];
  for(const item of queue){
   if(!item||["completed","cancelled"].includes(norm(item.status)))continue;
-  if(item.status==="queued"){rows.push({item,kind:"not_started",label:"Preparada, no iniciada",reasons:["La cola sigue en espera; no hay constancia de que el trabajo haya comenzado."],nextStep:"Revisar la tarea y decidir manualmente si procede iniciarla.",ageDays:null,changedFields:[]});continue;}
-  if(item.status==="blocked"){rows.push({item,kind:"blocked",label:"Bloqueada",reasons:["La cola está marcada como bloqueada."],nextStep:"Revisar el motivo del bloqueo y sus dependencias antes de continuar.",ageDays:null,changedFields:[]});continue;}
-  const source=list.find(x=>x&&item.sourceTaskId&&String(x.id)===String(item.sourceTaskId));
+  if(norm(item.status)==="queued"){rows.push({item,kind:"not_started",label:"Preparada, no iniciada",reasons:["La cola sigue en espera; no hay constancia de que el trabajo haya comenzado."],nextStep:"Revisar la tarea y decidir manualmente si procede iniciarla.",ageDays:null,changedFields:[]});continue;}
+  if(norm(item.status)==="blocked"){rows.push({item,kind:"blocked",label:"Bloqueada",reasons:["La cola está marcada como bloqueada."],nextStep:"Revisar el motivo del bloqueo y sus dependencias antes de continuar.",ageDays:null,changedFields:[]});continue;}
+  const sourceId=String(item.sourceTaskId||"").trim(),source=list.find(x=>x&&sourceId&&String(x.id||"").trim()===sourceId);
   if(!source){rows.push({item,kind:"missing_source",label:"Tarea original no encontrada",reasons:["No se localiza la tarea de origen en el registro actual."],nextStep:"Localizar o restaurar la tarea original; no reconstruirla automáticamente.",ageDays:null,changedFields:[]});continue;}
   if(done(source)){rows.push({item,kind:"source_completed",label:"Origen completado",reasons:["La tarea original ya figura completada."],nextStep:"Revisar el resultado y cerrar manualmente el registro de cola si corresponde.",ageDays:null,changedFields:[]});continue;}
   const last=stamp(source),age=last===null?null:Math.floor((Date.parse(key+"T00:00:00Z")-last)/86400000),a=analyzeTask(source,key,ctx),changedFields=[];
@@ -53,33 +62,127 @@ function departmentObjectiveReport(departments,objectives,tasks,today,context){c
   const next=a.blockedDependencies.length?"Resolver primero las tareas previas.":a.missing.length?"Completar la definición pendiente antes de continuar.":pending?"Revisar el siguiente paso pendiente y confirmar el último avance.":"Revisar el resultado y registrar evidencia antes de cerrar.";
   rows.push({item,source,kind:"resume_review",label:age!==null&&age>=days?"Revisión por inactividad":"Revisión de continuidad",reasons:reasons.length?reasons:["La tarea está en curso; conviene comprobar su estado antes de reanudar."],nextStep:next,ageDays:age,changedFields,pendingSteps:pending,blockedDependencies:a.blockedDependencies});
  }
- return {thresholdDays:days,total:rows.length,readyForReview:rows.filter(x=>x.kind==="resume_review").length,notStarted:rows.filter(x=>x.kind==="not_started").length,blocked:rows.filter(x=>x.kind==="blocked"||x.kind==="missing_source").length,rows};
+ const activeBySource=new Map(),activeByQueueId=new Map();
+ for(const item of queue){if(!item||["completed","cancelled"].includes(norm(item.status)))continue;const sourceId=String(item.sourceTaskId||"").trim(),queueId=String(item.id||"").trim();if(sourceId)activeBySource.set(sourceId,(activeBySource.get(sourceId)||0)+1);if(queueId)activeByQueueId.set(queueId,(activeByQueueId.get(queueId)||0)+1);}
+ const supportedStatuses=new Set(["queued","blocked","in_progress","running","paused","failed"]);
+ for(const row of rows){
+  const status=norm(row.item&&row.item.status),sourceId=String(row.item&&row.item.sourceTaskId||"").trim(),issues=[];
+  if(!supportedStatuses.has(status))issues.push("Estado de cola no reconocido: "+(status||"vacío")+".");
+  if(!sourceId)issues.push("Falta el identificador de la tarea de origen; no se puede verificar el enlace.");
+  else {const linkedSource=list.find(task=>task&&String(task.id||"").trim()===sourceId);if(!linkedSource)issues.push("La tarea de origen no existe, también en entradas preparadas o bloqueadas.");else if(done(linkedSource))issues.push("La tarea de origen ya figura completada; revisar el cierre de la cola.");}
+  if(sourceId&&(activeBySource.get(sourceId)||0)>1)issues.push("Hay varias entradas activas de cola para la misma tarea de origen.");
+  const queueId=String(row.item&&row.item.id||"").trim();
+  if(!queueId)issues.push("La entrada de cola no tiene identificador propio.");
+  else if((activeByQueueId.get(queueId)||0)>1)issues.push("El identificador de esta entrada de cola está duplicado.");
+  row.queueIntegrityIssues=issues;
+  row.requiresOwnerReview=issues.length>0||row.kind!=="resume_review";
+  row.safeToResume=false;
+ }
+ const duplicateSourceLinks=[...activeBySource.values()].filter(count=>count>1).length,duplicateQueueIds=[...activeByQueueId.values()].filter(count=>count>1).length;
+ return {thresholdDays:days,total:rows.length,readyForReview:rows.filter(x=>x.kind==="resume_review").length,notStarted:rows.filter(x=>x.kind==="not_started").length,blocked:rows.filter(x=>x.kind==="blocked"||x.kind==="missing_source").length,duplicateSourceLinks,duplicateQueueIds,missingSourceLinks:rows.filter(row=>row.queueIntegrityIssues.some(issue=>issue.startsWith("La tarea de origen no existe"))).length,completedSourceLinks:rows.filter(row=>row.queueIntegrityIssues.some(issue=>issue.startsWith("La tarea de origen ya figura completada"))).length,integrityIssueCount:rows.reduce((n,row)=>n+row.queueIntegrityIssues.length,0),requiresOwnerReview:rows.some(row=>row.requiresOwnerReview),safeToResume:false,rows};
+}
+function assignmentReadinessReport(tasks,departments,agents,today){
+ const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"&&!done(t)):[],depts=Array.isArray(departments)?departments:[],team=Array.isArray(agents)?agents:[],key=String(today||new Date().toISOString().slice(0,10));
+ const clean=v=>String(v||"").trim(),same=(a,b)=>norm(a)===norm(b),deptName=d=>clean(d.name||d.nombre),agentName=a=>clean(a.name||a.nombre),agentDept=a=>clean(a.department||a.departamento);
+ const enabled=a=>{const state=norm(a.status||a.estado),perms=a.permissions&&typeof a.permissions==="object"?a.permissions:{};return ["active","activo","enabled","habilitado"].includes(state)&&(perms.readTasks===true||perms.editTasks===true);};
+ const departmentNameCounts=new Map(),agentNameCounts=new Map();
+ for(const d of depts){const key=norm(deptName(d));if(key)departmentNameCounts.set(key,(departmentNameCounts.get(key)||0)+1);}
+ for(const a of team){const key=norm(agentName(a));if(key)agentNameCounts.set(key,(agentNameCounts.get(key)||0)+1);}
+ const weight=t=>{const p=norm(t.priority||t.prioridad||"media");let n=p==="alta"||p==="high"?3:p==="baja"||p==="low"?1:2;const due=clean(t.dueDate);if(/^\d{4}-\d{2}-\d{2}$/.test(due)&&due<key)n++;return n;};
+ const virtualLoad=new Map(team.map(agent=>[agentName(agent),list.filter(t=>same(t.agent||t.agente,agentName(agent))).reduce((sum,t)=>sum+weight(t),0)]));
+ const load=a=>virtualLoad.get(agentName(a))||0;
+ const rows=list.map(task=>{
+  const department=clean(task.department||task.departamento),assigned=clean(task.agent||task.agente),knownDept=depts.find(d=>same(deptName(d),department)),departmentMatches=departmentNameCounts.get(norm(department))||0,currentMatches=assigned?team.filter(a=>same(agentName(a),assigned)):[],current=currentMatches[0]||null,analysis=analyzeTask(task,key,{tasks:list,departments:depts,agents:team});
+  const candidates=knownDept&&departmentMatches===1?team.filter(a=>enabled(a)&&agentNameCounts.get(norm(agentName(a)))===1&&same(agentDept(a),department)&&depts.filter(d=>same(deptName(d),agentDept(a))).length===1).sort((a,b)=>load(a)-load(b)||agentName(a).localeCompare(agentName(b))):[];
+  const issues=[];
+  if(!department)issues.push("Falta departamento.");
+  else if(departmentMatches>1)issues.push("El nombre del departamento está duplicado; se bloquea cualquier propuesta de asignación.");
+  else if(!knownDept)issues.push("El departamento no está registrado.");
+  if(assigned&&!current)issues.push("El agente asignado no está registrado.");
+  else if(currentMatches.length>1)issues.push("El nombre del agente asignado está duplicado; no se puede identificar de forma inequívoca.");
+  else if(current&&!enabled(current))issues.push("El agente asignado no está activo o no tiene permiso de tareas.");
+  else if(current&&department&&!same(agentDept(current),department))issues.push("El agente pertenece a otro departamento.");
+  if(analysis.state==="blocked_dependencies")issues.push("Hay dependencias pendientes.");
+  if(analysis.missing.length)issues.push("La tarea necesita definición: "+analysis.missing.join(", ")+".");
+  let status;
+  if(!department)status="needs_department";
+  else if(departmentMatches>1)status="ambiguous_department";
+  else if(!knownDept)status="unknown_department";
+  else if(assigned&&currentMatches.length>1)status="review_assignment";
+  else if(assigned&&current&&enabled(current)&&same(agentDept(current),department))status="assigned_valid";
+  else if(candidates.length)status=assigned?"review_assignment":"candidate_available";
+  else status="no_eligible_agent";
+  const suggested=candidates.length?agentName(candidates[0]):null,currentLoad=suggested?load(candidates[0]):null,proposedLoad=suggested?(status==="assigned_valid"?currentLoad:currentLoad+weight(task)):null;
+  if(suggested&&status!=="assigned_valid")virtualLoad.set(suggested,proposedLoad);
+  return {taskId:task.id??null,title:clean(task.text||task.title)||"Tarea sin título",department:department||null,assignedAgent:assigned||null,status,candidateCount:candidates.length,suggestedAgent:suggested,candidateAgents:candidates.map(agentName),weightedLoad:currentLoad,proposedLoadAfter:proposedLoad,issues,requiresOwnerApproval:true,assignmentApplied:false,executionAllowed:false};
+ });
+ return {total:rows.length,assignedValid:rows.filter(r=>r.status==="assigned_valid").length,candidatesAvailable:rows.filter(r=>r.status==="candidate_available").length,reviewRequired:rows.filter(r=>r.status==="review_assignment"||r.status==="unknown_department"||r.status==="ambiguous_department").length,ambiguousDepartments:rows.filter(r=>r.status==="ambiguous_department").length,needsDepartment:rows.filter(r=>r.status==="needs_department").length,noEligibleAgent:rows.filter(r=>r.status==="no_eligible_agent").length,rows};
 }
 function dependencyPlan(tasks,today,context){
- const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"):[],all=list,byId=new Map(list.filter(t=>t.id!==undefined&&t.id!==null).map(t=>[String(t.id),t])),rows=[],completedIds=new Set(list.filter(done).filter(t=>t.id!==undefined&&t.id!==null).map(t=>String(t.id))),open=list.filter(t=>!done(t)),openIds=new Set(open.filter(t=>t.id!==undefined&&t.id!==null).map(t=>String(t.id)));
+ const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"):[],all=list,byId=new Map(list.filter(t=>t.id!==undefined&&t.id!==null).map(t=>[String(t.id),t])),idCounts=new Map(),rows=[],completedIds=new Set(list.filter(done).filter(t=>t.id!==undefined&&t.id!==null).map(t=>String(t.id))),open=list.filter(t=>!done(t));
+ for(const task of list){const key=String(task.id??"").trim();if(key)idCounts.set(key,(idCounts.get(key)||0)+1);}
  for(const task of open){
-  const id=task.id===undefined||task.id===null?"":String(task.id),deps=Array.isArray(task.dependsOn)?[...new Set(task.dependsOn.map(String))]:[],missing=deps.filter(dep=>!byId.has(dep)),waiting=deps.filter(dep=>byId.has(dep)&&!completedIds.has(dep)),cycle=!!(id&&dependencyCycle(id,all)),analysis=analyzeTask(task,today,{...(context||{}),tasks:all}),invalid=missing.length>0||cycle,definitionIssues=analysis.missing.filter(x=>x!=="revisar dependencias");
+  const id=task.id===undefined||task.id===null?"":String(task.id).trim(),deps=Array.isArray(task.dependsOn)?[...new Set(task.dependsOn.map(String))]:[],missing=deps.filter(dep=>!byId.has(dep)),ambiguous=deps.filter(dep=>(idCounts.get(dep)||0)>1),waiting=deps.filter(dep=>byId.has(dep)&&!completedIds.has(dep)),cycle=!!(id&&dependencyCycle(id,all)),analysis=analyzeTask(task,today,{...(context||{}),tasks:all}),missingId=!id,duplicateId=!!id&&(idCounts.get(id)||0)>1,invalid=missing.length>0||ambiguous.length>0||cycle||missingId||duplicateId,definitionIssues=analysis.missing.filter(x=>x!=="revisar dependencias");
+  const identityIssues=[];if(missingId)identityIssues.push("La tarea no tiene identificador propio.");if(duplicateId)identityIssues.push("El identificador de la tarea está duplicado.");if(ambiguous.length)identityIssues.push("Hay dependencias que apuntan a identificadores duplicados: "+ambiguous.join(", ")+".");
   const kind=invalid?"invalid":waiting.length?"waiting":definitionIssues.length?"needs_definition":"ready";
-  rows.push({task,id,title:String(task.text||task.title||"Tarea sin título"),kind,missingDependencies:missing,waitingDependencies:waiting.map(dep=>String(byId.get(dep).text||byId.get(dep).title||dep)),definitionIssues,cycle,dependencyCount:deps.length});
+  rows.push({task,id,title:String(task.text||task.title||"Tarea sin título"),kind,missingDependencies:missing,ambiguousDependencies:ambiguous,identityIssues,missingId,duplicateId,waitingDependencies:waiting.filter(dep=>!ambiguous.includes(dep)).map(dep=>String(byId.get(dep).text||byId.get(dep).title||dep)),definitionIssues,cycle,dependencyCount:deps.length});
  }
  const byTaskId=new Map(rows.filter(r=>r.id).map(r=>[r.id,r]));
- const ordered=[],remaining=new Set(rows.filter(r=>r.id&&(r.kind==="ready"||r.kind==="waiting")).map(r=>r.id));
+ const ordered=[],remaining=new Set(rows.filter(r=>r.id&&!r.duplicateId&&(r.kind==="ready"||r.kind==="waiting")).map(r=>r.id));
  while(remaining.size){let moved=false;for(const row of rows){if(!remaining.has(row.id))continue;const deps=Array.isArray(row.task.dependsOn)?row.task.dependsOn.map(String):[];if(deps.every(dep=>completedIds.has(dep)||ordered.some(x=>x.id===dep))){ordered.push(row);remaining.delete(row.id);moved=true;}}if(!moved)break;}
- return {total:rows.length,ready:rows.filter(r=>r.kind==="ready").length,waiting:rows.filter(r=>r.kind==="waiting").length,needsDefinition:rows.filter(r=>r.kind==="needs_definition").length,invalid:rows.filter(r=>r.kind==="invalid").length,ordered:ordered.map((r,index)=>({...r,sequence:index+1})),rows};
+ const requestedParallel=Number(context&&context.maxParallel),maxParallel=Number.isInteger(requestedParallel)?Math.max(1,Math.min(10,requestedParallel)):3;
+ const waveRemaining=new Map(ordered.map(row=>[row.id,row])),scheduled=new Set(completedIds),parallelWaves=[];
+ while(waveRemaining.size){
+  const wave=[],agentsInWave=new Set();
+  for(const row of ordered){
+   if(!waveRemaining.has(row.id)||wave.length>=maxParallel)continue;
+   const deps=Array.isArray(row.task.dependsOn)?row.task.dependsOn.map(String):[];
+   if(!deps.every(dep=>scheduled.has(dep)))continue;
+   const assignedAgent=String(row.task.agent||row.task.agente||"").trim().toLowerCase();
+   if(assignedAgent&&agentsInWave.has(assignedAgent))continue;
+   wave.push(row);
+   if(assignedAgent)agentsInWave.add(assignedAgent);
+  }
+  if(!wave.length)break;
+  const items=wave.map((row,index)=>({id:row.id,title:row.title,position:index+1,department:String(row.task.department||row.task.departamento||""),agent:String(row.task.agent||row.task.agente||"")}));
+  parallelWaves.push({wave:parallelWaves.length+1,count:items.length,items,executionAllowed:false,reason:"Agrupación de planificación; requiere activación y autorización antes de ejecutar."});
+  for(const row of wave){waveRemaining.delete(row.id);scheduled.add(row.id);}
+ }
+ return {total:rows.length,ready:rows.filter(r=>r.kind==="ready").length,waiting:rows.filter(r=>r.kind==="waiting").length,needsDefinition:rows.filter(r=>r.kind==="needs_definition").length,invalid:rows.filter(r=>r.kind==="invalid").length,missingTaskIdCount:rows.filter(r=>r.missingId).length,duplicateTaskIdCount:rows.filter(r=>r.duplicateId).length,ambiguousDependencyCount:rows.reduce((n,r)=>n+r.ambiguousDependencies.length,0),maxParallel,parallelWaves,ordered:ordered.map((r,index)=>({...r,sequence:index+1})),rows};
 }
 function coordinationReport(tasks,departments,agents){
- const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"):[],depts=Array.isArray(departments)?departments:[],team=Array.isArray(agents)?agents:[],byId=new Map(list.filter(t=>t.id!==undefined&&t.id!==null).map(t=>[String(t.id),t])),rows=[];
+ const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"):[],depts=Array.isArray(departments)?departments:[],team=Array.isArray(agents)?agents:[],byId=new Map(list.filter(t=>t.id!==undefined&&t.id!==null).map(t=>[String(t.id),t])),taskIdCounts=new Map(),rows=[];
+ for(const t of list){const id=String(t.id??"").trim();if(id)taskIdCounts.set(id,(taskIdCounts.get(id)||0)+1);}
  const dept=t=>String(t.department||t.departamento||"").trim(),agent=t=>String(t.agent||t.agente||"").trim(),name=t=>String(t.text||t.title||"Tarea sin título");
- const knownDept=value=>depts.find(d=>norm(d.name||d.nombre)===norm(value));
- const knownAgent=value=>team.find(a=>norm(a.name||a.nombre)===norm(value));
- for(const task of list){if(done(task))continue;const taskDept=dept(task),taskAgent=agent(task),issues=[],handoffs=[];
-  if(!taskDept)issues.push("Sin departamento asignado");else if(!knownDept(taskDept))issues.push("Departamento no registrado: "+taskDept);
-  if(!taskAgent)issues.push("Sin agente asignado");else if(!knownAgent(taskAgent))issues.push("Agente no registrado: "+taskAgent);else if(taskDept&&norm(knownAgent(taskAgent).department||knownAgent(taskAgent).departamento)!==norm(taskDept))issues.push("El agente pertenece a otro departamento");
-  for(const depId of Array.isArray(task.dependsOn)?task.dependsOn.map(String):[]){const prior=byId.get(depId);if(!prior)continue;const priorDept=dept(prior);if(taskDept&&priorDept&&norm(taskDept)!==norm(priorDept))handoffs.push({from:priorDept,to:taskDept,dependency:name(prior),task:name(task)});}
+ const departmentsByName=value=>depts.filter(d=>norm(d.name||d.nombre)===norm(value));
+ const knownDept=value=>departmentsByName(value)[0];
+ const agentsByName=value=>team.filter(a=>norm(a.name||a.nombre)===norm(value));
+ const knownAgent=value=>agentsByName(value)[0];
+ for(const task of list){if(done(task))continue;const taskDept=dept(task),taskAgent=agent(task),issues=[],handoffs=[],taskId=String(task.id??"").trim();
+  if(!taskId)issues.push("La tarea no tiene identificador propio.");else if((taskIdCounts.get(taskId)||0)>1)issues.push("El identificador de la tarea está duplicado: "+taskId);
+  if(!taskDept)issues.push("Sin departamento asignado");else if(!knownDept(taskDept))issues.push("Departamento no registrado: "+taskDept);else if(departmentsByName(taskDept).length>1)issues.push("Hay varios departamentos registrados con el mismo nombre: "+taskDept);
+  if(!taskAgent)issues.push("Sin agente asignado");else if(!knownAgent(taskAgent))issues.push("Agente no registrado: "+taskAgent);else {const matches=agentsByName(taskAgent),assigned=matches[0],agentState=norm(assigned.status||assigned.estado),permissions=assigned.permissions&&typeof assigned.permissions==="object"?assigned.permissions:null;if(matches.length>1)issues.push("Hay varios agentes registrados con el mismo nombre: "+taskAgent);if(agentState&&!["active","activo","enabled","habilitado"].includes(agentState))issues.push("El agente asignado no está activo: "+taskAgent);if(permissions&&permissions.readTasks!==true&&permissions.editTasks!==true)issues.push("El agente asignado no tiene permiso para leer o editar tareas: "+taskAgent);if(taskDept&&norm(assigned.department||assigned.departamento)!==norm(taskDept))issues.push("El agente pertenece a otro departamento");}
+  const dependencyIds=Array.isArray(task.dependsOn)?task.dependsOn.map(String):[];
+  if(new Set(dependencyIds).size!==dependencyIds.length)issues.push("Hay dependencias repetidas.");
+  if(task.id!==undefined&&dependencyCycle(task.id,list))issues.push("Se ha detectado una dependencia circular.");
+  for(const depId of dependencyIds){if((taskIdCounts.get(depId)||0)>1){issues.push("Dependencia ambigua: hay varias tareas con el identificador "+depId+".");continue;}const prior=byId.get(depId);if(!prior){issues.push("Dependencia no encontrada: "+depId);continue;}const priorDept=dept(prior);if(taskDept&&priorDept&&norm(taskDept)!==norm(priorDept))handoffs.push({from:priorDept,to:taskDept,sourceAgent:agent(prior)||"Sin agente",targetAgent:taskAgent||"Sin agente",dependency:name(prior),task:name(task),dependencyStatus:done(prior)?"completed":"pending",requiresOwnerApproval:true,handoffApplied:false,executionAllowed:false,deliverable:String(prior.evidence||prior.successCriteria||"Entregable por confirmar")});}
   if(issues.length||handoffs.length)rows.push({id:String(task.id||""),task:name(task),department:taskDept||"Sin departamento",agent:taskAgent||"Sin agente",issues,handoffs});
  }
- const handoffCount=rows.reduce((n,r)=>n+r.handoffs.length,0),issueCount=rows.reduce((n,r)=>n+r.issues.length,0);
- return {total:rows.length,handoffCount,issueCount,rows};
+ const handoffCount=rows.reduce((n,r)=>n+r.handoffs.length,0),issueCount=rows.reduce((n,r)=>n+r.issues.length,0),missingDependencyCount=rows.reduce((n,r)=>n+r.issues.filter(x=>x.startsWith("Dependencia no encontrada:")).length,0),duplicateAgentNameCount=rows.reduce((n,r)=>n+r.issues.filter(x=>x.startsWith("Hay varios agentes registrados con el mismo nombre:")).length,0),duplicateDepartmentNameCount=rows.reduce((n,r)=>n+r.issues.filter(x=>x.startsWith("Hay varios departamentos registrados con el mismo nombre:")).length,0),duplicateTaskIdCount=rows.reduce((n,r)=>n+r.issues.filter(x=>x.startsWith("El identificador de la tarea está duplicado:")).length,0),ambiguousDependencyCount=rows.reduce((n,r)=>n+r.issues.filter(x=>x.startsWith("Dependencia ambigua:")).length,0),missingTaskIdCount=rows.reduce((n,r)=>n+r.issues.filter(x=>x==="La tarea no tiene identificador propio.").length,0),tasksWithIssues=rows.filter(r=>r.issues.length>0).length,tasksWithHandoffs=rows.filter(r=>r.handoffs.length>0).length;
+ return {total:rows.length,handoffCount,issueCount,missingDependencyCount,ambiguousDependencyCount,duplicateAgentNameCount,duplicateDepartmentNameCount,duplicateTaskIdCount,missingTaskIdCount,tasksWithIssues,tasksWithHandoffs,requiresOwnerReview:issueCount>0||handoffCount>0,executionAllowed:false,rows};
+}
+function duplicateTaskReport(tasks){
+ const list=Array.isArray(tasks)?tasks.filter(t=>t&&typeof t==="object"&&!done(t)):[],groups=new Map();
+ const normalizeTitle=value=>String(value||"").normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+ for(const task of list){
+  const title=String(task.text||task.title||"").trim(),key=normalizeTitle(title);
+  if(!key)continue;
+  const department=String(task.department||task.departamento||"").trim(),groupKey=key+"::"+norm(department);
+  if(!groups.has(groupKey))groups.set(groupKey,{normalizedTitle:key,department:department||"Sin departamento",title,items:[]});
+  groups.get(groupKey).items.push({id:task.id??null,title,department:department||"Sin departamento",agent:String(task.agent||task.agente||"Sin agente"),status:String(task.status||task.estado||"Pendiente"),createdAt:String(task.createdAt||task.created||"")});
+ }
+ const duplicates=[...groups.values()].filter(group=>group.items.length>1).map(group=>({...group,count:group.items.length,requiresOwnerReview:true,automaticMerge:false,automaticDeletion:false}));
+ return {openTasks:list.length,duplicateGroups:duplicates.length,duplicateTasks:duplicates.reduce((sum,group)=>sum+group.count,0),groups:duplicates,reviewOnly:true};
 }
 function draftSubtasks(tasks,agents){
  const list=Array.isArray(tasks)?tasks:[],team=Array.isArray(agents)?agents:[],proposals=[];
@@ -102,5 +205,5 @@ function draftSubtasks(tasks,agents){
  }
  return {parentCount:proposals.length,subtaskCount:proposals.reduce((n,x)=>n+x.count,0),groups:proposals};
 }
-return {analyzeTask,summarize,validateDependencies,dependencyCycle,rankTasks,workloadReport,stalledTaskReport,departmentObjectiveReport,resumeTaskReport,dependencyPlan,coordinationReport,draftSubtasks};});
+return {analyzeTask,summarize,validateDependencies,dependencyCycle,rankTasks,workloadReport,assignmentReadinessReport,stalledTaskReport,departmentObjectiveReport,resumeTaskReport,dependencyPlan,coordinationReport,duplicateTaskReport,draftSubtasks};});
 // Stalled-task reporting is advisory only; it never mutates task records.

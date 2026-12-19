@@ -4,6 +4,26 @@ on:
   push:
     branches:
       - main
+      - "feat/**"
+    paths:
+      - "preview/v0835/regi-job-engine.js"
+      - "preview/v0835/test-regi-job-engine.js"
+      - "preview/v0835/regi-job-task-bridge.js"
+      - "preview/v0835/test-regi-job-task-bridge.js"
+      - "preview/v0835/regi-job-task-ui.js"
+      - "preview/v0835/regi-task-planner.js"
+      - "preview/v0835/test-regi-task-planner.js"
+      - "preview/v0835/regi-cloud-sync-client.js"
+      - "preview/v0835/test-regi-cloud-sync-client.js"
+      - "preview/v0835/regi-cloud-sync-snapshot.js"
+      - "preview/v0835/test-regi-cloud-sync-snapshot.js"
+      - "preview/v0835/regi-cloud-sync-workflow.js"
+      - "preview/v0835/test-regi-cloud-sync-workflow.js"
+      - "preview/v0835/regi-cloud-sync-preview.js"
+      - "preview/v0835/test-regi-cloud-sync-preview.js"
+      - "preview/v0835/index.html"
+      - ".github/workflows/regi-job-engine-qa.yml"
+  pull_request:
     paths:
       - "preview/v0835/regi-job-engine.js"
       - "preview/v0835/test-regi-job-engine.js"
@@ -28,7 +48,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: regi-job-engine-qa
+  group: regi-job-engine-qa-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 jobs:

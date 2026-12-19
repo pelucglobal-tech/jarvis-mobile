@@ -14,7 +14,7 @@
   panel.innerHTML='<strong>Motor de trabajos recuperables</strong>'+
    '<p class="small">Convierte una tarea existente en un seguimiento por pasos con puntos de control. Solo registra el avance que tú confirmes; no ejecuta tareas, no activa agentes y no realiza acciones externas. Completar este seguimiento tampoco completa automáticamente la tarea original.</p>'+
    '<label for="regiDurableTaskSelect">Tarea pendiente</label><select id="regiDurableTaskSelect"><option value="">Cargando tareas…</option></select>'+
-   '<div class="actions"><button type="button" class="primary" data-job-action="prepare">Preparar seguimiento</button><button type="button" class="secondary" data-job-action="refresh">Actualizar</button></div>'+
+   '<div class="actions"><button type="button" class="primary" data-job-action="prepare">Preparar seguimiento</button><button type="button" class="secondary" data-job-action="refresh">Actualizar</button><button type="button" class="secondary" data-job-action="backup">Descargar copia de seguridad</button></div>'+
    '<p id="regiDurableJobStatus" class="small" aria-live="polite">Seguimientos guardados en este dispositivo.</p>'+
    '<div id="regiDurableJobList"></div>';
   anchor.insertAdjacentElement("afterend",panel);
@@ -34,6 +34,8 @@
   if(!select||!list)return;
   try{
    const tasks=sourceTasks(),e=engine(),jobs=e.list(),existing=new Set(jobs.map(j=>j.id));
+   const overview=e.summary(),by=overview.byStatus;
+   const overviewHtml='<div class="item" style="margin-bottom:10px"><strong>Resumen operativo local</strong><p class="small">Total: '+overview.totalJobs+' · Preparados: '+by.queued+' · En seguimiento: '+by.running+' · Pausados: '+by.paused+' · Bloqueados: '+by.blocked+' · Completados: '+by.completed+'</p><p class="small">Pasos pendientes: '+overview.pendingSteps+' · En revisión: '+overview.runningSteps+' · Fallidos: '+overview.failedSteps+' · Aprobaciones externas pendientes: '+overview.pendingExternalApprovals+'</p><p class="small">Revisión del propietario necesaria: '+overview.requiresOwnerReview+'. Este panel informa; no autoriza ni ejecuta trabajos.</p></div>';
    const previous=select.value;
    const available=tasks.filter(t=>t&&t.id&&t.text&&!["completada","completado","completed","done"].includes(String(t.status||"").toLowerCase()));
    select.innerHTML='<option value="">Selecciona una tarea pendiente</option>'+available.map(t=>{
@@ -42,8 +44,8 @@
     return '<option value="'+escapeHtml(t.id)+'">'+escapeHtml(t.text)+(already?" · seguimiento creado":"")+'</option>';
    }).join("");
    if(previous&&[...select.options].some(o=>o.value===previous))select.value=previous;
-   if(!jobs.length){list.innerHTML='<p class="small">Todavía no hay seguimientos recuperables. Preparar uno no inicia el trabajo: solo guarda su estructura.</p>';return;}
-   list.innerHTML=jobs.slice().reverse().map(job=>{
+   if(!jobs.length){list.innerHTML=overviewHtml+'<p class="small">Todavía no hay seguimientos recuperables. Preparar uno no inicia el trabajo: solo guarda su estructura.</p>';return;}
+   list.innerHTML=overviewHtml+jobs.slice().reverse().map(job=>{
     const active=job.steps.find(s=>s.status==="running");
     const pending=job.steps.find(s=>s.status==="pending");
     const steps=job.steps.map(step=>{
@@ -66,6 +68,23 @@
   try{
    const e=engine();
    if(action==="refresh"){render();setStatus("Seguimientos actualizados.");return;}
+   if(action==="backup"){
+    if(typeof root.Blob!=="function"||!root.URL||typeof root.URL.createObjectURL!=="function")throw new Error("La descarga de copias no está disponible en este navegador.");
+    const snapshot=e.exportSnapshot();
+    const blob=new root.Blob([JSON.stringify(snapshot,null,2)],{type:"application/json;charset=utf-8"});
+    const url=root.URL.createObjectURL(blob),link=root.document.createElement("a");
+    link.href=url;link.download="regi-copia-trabajos-"+new Date().toISOString().slice(0,10)+".json";
+    link.style.display="none";root.document.body.appendChild(link);
+    let downloaded=false;
+    try{link.click();downloaded=true;}
+    finally{
+     link.remove();
+     if(downloaded&&typeof root.setTimeout==="function")root.setTimeout(()=>root.URL.revokeObjectURL(url),1500);
+     else root.URL.revokeObjectURL(url);
+    }
+    setStatus("Copia descargada. Guárdala en un lugar privado: puede contener títulos, resultados y evidencias de tus trabajos.");
+    return;
+   }
    if(action==="prepare"){
     const id=byId("regiDurableTaskSelect")?.value;if(!id){setStatus("Selecciona primero una tarea.");return;}
     const task=sourceTasks().find(t=>String(t.id)===String(id));if(!task)throw new Error("La tarea ya no existe.");

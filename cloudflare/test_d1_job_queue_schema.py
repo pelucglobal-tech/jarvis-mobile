@@ -77,6 +77,16 @@ class DurableJobSchemaTests(unittest.TestCase):
         with self.assertRaises(sqlite3.IntegrityError):
             self.db.execute("DELETE FROM regi_job_events WHERE event_id='evt-retain'")
 
+    def test_duplicate_source_task_ids_are_rejected(self):
+        self.insert_job(payload_json='{"metadata":{"sourceTaskId":"local-task-42"}}')
+        with self.assertRaises(sqlite3.IntegrityError):
+            self.insert_job(job_id="job-2", payload_json='{"metadata":{"sourceTaskId":"local-task-42"}}')
+
+    def test_jobs_without_source_task_ids_can_coexist(self):
+        self.insert_job(payload_json='{"metadata":{}}')
+        self.insert_job(job_id="job-2", payload_json='{"metadata":{}}')
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM regi_jobs").fetchone()[0], 2)
+
     def test_duplicate_job_ids_are_rejected(self):
         self.insert_job()
         with self.assertRaises(sqlite3.IntegrityError):

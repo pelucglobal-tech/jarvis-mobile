@@ -29,8 +29,18 @@ function jobsDb() {
           return null;
         },
         async all() {
-          if (sql.includes("FROM regi_jobs ORDER BY")) {
-            return { results: [...jobs.values()].map(({ payload_json, ...row }) => row) };
+          if (sql.includes("FROM regi_jobs")) {
+            let rows=[...jobs.values()];
+            if(sql.includes("WHERE updated_at < ? OR")){
+              const [before1,before2,beforeId,limit]=values;
+              rows=rows.filter(row=>row.updated_at<before1||(row.updated_at===before2&&row.job_id<beforeId));
+              rows.sort((a,b)=>b.updated_at.localeCompare(a.updated_at)||b.job_id.localeCompare(a.job_id));
+              rows=rows.slice(0,limit);
+            }else if(sql.includes("ORDER BY updated_at DESC")){
+              rows.sort((a,b)=>b.updated_at.localeCompare(a.updated_at)||b.job_id.localeCompare(a.job_id));
+              rows=rows.slice(0,values[0]);
+            }
+            return { results: rows.map(({ payload_json, ...row }) => ({ ...row, source_task_id: (() => { try { return JSON.parse(payload_json||"{}").metadata?.sourceTaskId || null; } catch { return null; } })() })) };
           }
           if (sql.includes("FROM regi_job_events")) {
             return { results: events.filter(e => e.job_id === values[0]).map(e => ({
@@ -140,7 +150,36 @@ test("owner can create and list an internal queued job", async () => {
   assert.equal(store.events.length, 1);
   const listed = await worker.fetch(req("/api/jobs"), env(store));
   assert.equal(listed.status, 200);
-  assert.equal((await listed.json()).jobs.length, 1);
+  const listedBody = await listed.json();
+  assert.equal(listedBody.jobs.length, 1);
+  assert.equal(listedBody.jobs[0].source_task_id, null);
+});
+
+test("cloud queue list returns stable bounded pages without skipping equal timestamps",async()=>{
+ const store=jobsDb();
+ for(const sourceTaskId of ["page-a","page-b","page-c"]){
+  const response=await worker.fetch(req("/api/jobs","POST",{...task(),metadata:{sourceTaskId}}),env(store));
+  assert.equal(response.status,201);
+ }
+ const first=await worker.fetch(req("/api/jobs?limit=2"),env(store));
+ const firstBody=await first.json();
+ assert.equal(first.status,200);assert.equal(firstBody.jobs.length,2);assert.equal(firstBody.hasMore,true);
+ assert.ok(firstBody.nextCursor.beforeUpdatedAt);assert.ok(firstBody.nextCursor.beforeJobId);
+ const cursor=new URLSearchParams(firstBody.nextCursor);
+ const second=await worker.fetch(req("/api/jobs?limit=2&beforeUpdatedAt="+encodeURIComponent(firstBody.nextCursor.beforeUpdatedAt)+"&beforeJobId="+encodeURIComponent(firstBody.nextCursor.beforeJobId)),env(store));
+ const secondBody=await second.json();
+ assert.equal(second.status,200);assert.equal(secondBody.jobs.length,1);assert.equal(secondBody.hasMore,false);
+ assert.equal(new Set([...firstBody.jobs,...secondBody.jobs].map(job=>job.job_id)).size,3);
+ assert.ok([...firstBody.jobs,...secondBody.jobs].every(job=>/^page-[abc]$/.test(job.source_task_id)));
+});
+
+test("cloud queue list rejects malformed and excessive pagination parameters",async()=>{
+ const store=jobsDb();
+ for(const query of ["/api/jobs?limit=0","/api/jobs?limit=101","/api/jobs?beforeJobId=00000000-0000-4000-8000-000000000001","/api/jobs?limit=nope"]){
+  const response=await worker.fetch(req(query),env(store));
+  assert.equal(response.status,400);
+  assert.equal((await response.json()).error,"invalid_job_list_cursor");
+ }
 });
 
 test("external job remains queued pending owner approval", async () => {
@@ -185,6 +224,18 @@ test("job payload rejects credential-like fields", async () => {
   assert.equal(res.status, 400);
   assert.equal((await res.json()).error, "sensitive_fields_blocked");
   assert.equal(store.jobs.size, 0);
+});
+
+test("job payload rejects private and signing key fields", async () => {
+  for (const field of ["privateKey", "signing_key"]) {
+    const store = jobsDb();
+    const res = await worker.fetch(req("/api/jobs", "POST", {
+      ...task(), metadata: { [field]: "must-not-store" }
+    }), env(store));
+    assert.equal(res.status, 400);
+    assert.equal((await res.json()).error, "sensitive_fields_blocked");
+    assert.equal(store.jobs.size, 0);
+  }
 });
 
 test("job payload rejects malformed steps and unknown fields", async () => {
@@ -308,6 +359,46 @@ test("oversized job body is rejected without Content-Length", async () => {
   assert.equal(store.jobs.size, 0);
 });
 
+test("chunked oversized job body is cancelled before D1 state changes", async () => {
+  const store = jobsDb();
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new TextEncoder().encode(JSON.stringify({
+      title: "Oversized", steps: [{ title: "x" }], metadata: { note: "x".repeat(20 * 1024) }
+    }))); },
+    cancel() { cancelled = true; }
+  });
+  const request = new Request(base + "/api/jobs", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const response = await worker.fetch(request, env(store));
+  assert.equal(response.status, 413);
+  assert.equal((await response.json()).error, "job_payload_too_large");
+  assert.equal(store.jobs.size, 0);
+  assert.equal(cancelled, true);
+  assert.equal(request.body.locked, false);
+});
+
+test("job payload rejects invalid UTF-8 before storing anything", async () => {
+  const store = jobsDb();
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array([0xc3, 0x28])); controller.close(); }
+  });
+  const request = new Request(base + "/api/jobs", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const response = await worker.fetch(request, env(store));
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, "invalid_json");
+  assert.equal(store.jobs.size, 0);
+});
+
 
 test("chunked oversized job-control body is cancelled before D1 state changes and releases its stream lock", async () => {
   const store = jobsDb();
@@ -349,4 +440,76 @@ test("job-control body rejects invalid UTF-8 before any state change", async () 
   assert.equal(response.status, 400);
   assert.equal((await response.json()).error, "invalid_json");
   assert.equal(store.jobs.get(id).status, "queued");
+});
+
+test("AI chat rejects oversized chunked request bodies before provider access", async () => {
+  const store = jobsDb();
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new TextEncoder().encode(JSON.stringify({provider:"gemini",message:"x".repeat(20*1024)}))); },
+    cancel() { cancelled = true; }
+  });
+  const request = new Request(base + "/api/ai/chat", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const response = await worker.fetch(request, { ...env(store), GEMINI_API_KEY: "test-key" });
+  assert.equal(response.status, 413);
+  assert.equal((await response.json()).error, "message_payload_too_large");
+  assert.equal(cancelled, true);
+  assert.equal(request.body.locked, false);
+});
+
+test("AI chat rejects malformed UTF-8 before provider access", async () => {
+  const store = jobsDb();
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array([0xc3, 0x28])); controller.close(); }
+  });
+  const request = new Request(base + "/api/ai/chat", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const response = await worker.fetch(request, { ...env(store), GEMINI_API_KEY: "test-key" });
+  assert.equal(response.status, 400);
+  assert.equal((await response.json()).error, "invalid_json");
+  assert.equal(request.body.locked, false);
+});
+
+
+
+test("AI gateway stays server-side disabled by default and never contacts Gemini",async()=>{
+ const store=jobsDb();
+ const originalFetch=globalThis.fetch;
+ let providerCalls=0;
+ globalThis.fetch=async()=>{providerCalls++;throw new Error("Provider must not be contacted");};
+ try {
+  const response=await worker.fetch(req("/api/ai/chat","POST",{provider:"gemini",message:"Prepara un resumen."}),{...env(store),GEMINI_API_KEY:"configured-test-key"});
+  const body=await response.json();
+  assert.equal(response.status,403);
+  assert.equal(body.error,"zero_cost_provider_not_verified");
+  assert.match(body.message,/coste cero/);
+  assert.equal(providerCalls,0);
+ } finally {
+  globalThis.fetch=originalFetch;
+ }
+});
+
+test("AI status reports the server-side default-off execution gate",async()=>{
+ const store=jobsDb();
+ const response=await worker.fetch(req("/api/ai/status"),{...env(store),GEMINI_API_KEY:"configured-test-key"});
+ const body=await response.json();
+ assert.equal(response.status,200);
+ assert.equal(body.providers.gemini,true);
+ assert.equal(body.aiExecutionEnabled,false);
+});
+
+test("AI gateway remains blocked unless the explicit zero-cost server flag is true",async()=>{
+ const store=jobsDb();
+ const response=await worker.fetch(req("/api/ai/chat","POST",{provider:"gemini",message:"No llamar al proveedor."}),{...env(store),GEMINI_API_KEY:"configured-test-key",REGI_AI_ZERO_COST_CONFIRMED:"false"});
+ assert.equal(response.status,403);
+ assert.equal((await response.json()).error,"zero_cost_provider_not_verified");
 });

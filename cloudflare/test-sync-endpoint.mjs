@@ -74,6 +74,16 @@ test("credential-like fields are blocked", async () => {
   assert.equal((await res.json()).error, "sensitive_fields_blocked");
 });
 
+test("private and signing key fields are blocked", async () => {
+  for (const field of ["privateKey", "signing_key"]) {
+    const res = await worker.fetch(request("PUT", {
+      expectedRevision: 0, data: { profile: { [field]: "do-not-store" } }
+    }), env(stateDb()));
+    assert.equal(res.status, 400);
+    assert.equal((await res.json()).error, "sensitive_fields_blocked");
+  }
+});
+
 test("maximum safe revision is rejected before D1 update", async () => {
   let updateCalls = 0;
   const db = {
@@ -286,7 +296,8 @@ test("AI chat rejects missing Gemini key without a provider request", async () =
   globalThis.fetch = async () => { called = true; throw new Error("provider must not be contacted"); };
   try {
     const res = await worker.fetch(aiRequest({ provider: "gemini", message: "hola" }), {
-      REGI_OWNER_TOKEN: token
+      REGI_OWNER_TOKEN: token,
+      REGI_AI_ZERO_COST_CONFIRMED: "true"
     });
     assert.equal(res.status, 409);
     assert.equal((await res.json()).error, "provider_not_configured");
@@ -308,7 +319,7 @@ test("AI chat sends an authenticated Gemini request and returns mocked output", 
   };
   try {
     const res = await worker.fetch(aiRequest({ provider: "gemini", message: "  prepara un resumen  " }), {
-      REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key"
+      REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key", REGI_AI_ZERO_COST_CONFIRMED: "true"
     });
     const body = await res.json();
     assert.equal(res.status, 200);
@@ -329,7 +340,7 @@ test("AI chat sends an authenticated Gemini request and returns mocked output", 
 });
 
 test("AI chat rejects malformed, empty, and oversized messages", async () => {
-  const envWithKey = { REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key" };
+  const envWithKey = { REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key", REGI_AI_ZERO_COST_CONFIRMED: "true" };
   const malformed = await worker.fetch(aiRequest("{not-json"), envWithKey);
   assert.equal(malformed.status, 400);
   const empty = await worker.fetch(aiRequest({ provider: "gemini", message: "  " }), envWithKey);
@@ -361,7 +372,8 @@ test("temporary owner session can read AI status without the permanent owner tok
   });
   const statusResponse = await worker.fetch(statusRequest, {
     REGI_OWNER_TOKEN: token,
-    GEMINI_API_KEY: "mock-only-key"
+    GEMINI_API_KEY: "mock-only-key",
+    REGI_AI_ZERO_COST_CONFIRMED: "true"
   });
   const statusBody = await statusResponse.json();
   assert.equal(statusResponse.status, 200);
@@ -398,7 +410,8 @@ test("temporary owner session can use the mocked Gemini chat gateway", async () 
     });
     const response = await worker.fetch(chat, {
       REGI_OWNER_TOKEN: token,
-      GEMINI_API_KEY: "mock-only-key"
+      GEMINI_API_KEY: "mock-only-key",
+      REGI_AI_ZERO_COST_CONFIRMED: "true"
     });
     const body = await response.json();
     assert.equal(response.status, 200);
@@ -515,3 +528,44 @@ test("read rejects stored primitive category values", async () => {
   assert.equal(res.status, 500);
   assert.equal((await res.json()).error, "sync_state_invalid");
 });
+
+test("sync upload cancels oversized chunked bodies before allocating the full snapshot", async () => {
+  let cancelled = false;
+  const stream = new ReadableStream({
+    start(controller) {
+      controller.enqueue(new TextEncoder().encode(JSON.stringify({
+        expectedRevision: 0,
+        data: { schemaVersion: 1, categories: { tasks: [{ id: "x", payload: "x".repeat(210 * 1024) }] } }
+      })));
+    },
+    cancel() { cancelled = true; }
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).error, "sync_payload_too_large");
+  assert.equal(cancelled, true);
+  assert.equal(req.body.locked, false);
+});
+
+test("sync upload rejects malformed UTF-8 before JSON parsing", async () => {
+  const stream = new ReadableStream({
+    start(controller) { controller.enqueue(new Uint8Array([0xc3, 0x28])); controller.close(); }
+  });
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    method: "PUT",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  assert.equal(res.status, 400);
+  assert.equal((await res.json()).error, "invalid_json");
+  assert.equal(req.body.locked, false);
+});
+

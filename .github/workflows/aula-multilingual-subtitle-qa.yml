@@ -42,5 +42,12 @@ jobs:
       - name: Run unit tests
         working-directory: scripts
         run: python -m unittest -v test_validate_aula_multilingual_subtitles.py
-      - name: Validate source and five translations
-        run: python scripts/validate_aula_multilingual_subtitles.py
+      - name: Validate and create QA report
+        run: python scripts/validate_aula_multilingual_subtitles.py --report output/aula-multilingual-subtitle-qa.json
+      - name: Upload QA report
+        uses: actions/upload-artifact@v4
+        with:
+          name: aula-multilingual-subtitle-qa
+          path: output/aula-multilingual-subtitle-qa.json
+          if-no-files-found: error
+          retention-days: 14

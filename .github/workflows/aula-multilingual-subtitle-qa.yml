@@ -1,0 +1,46 @@
+name: Aula Digital - Multilingual Subtitle QA
+
+on:
+  push:
+    branches:
+      - feat/automated-education-channel-pilot
+    paths:
+      - "video-production/AULA_DIGITAL_PILOTO_01_BORRADOR.srt"
+      - "products/aula-digital/canal-educacion-ia/subtitulos/**"
+      - "scripts/validate_aula_multilingual_subtitles.py"
+      - "scripts/test_validate_aula_multilingual_subtitles.py"
+      - ".github/workflows/aula-multilingual-subtitle-qa.yml"
+  pull_request:
+    paths:
+      - "video-production/AULA_DIGITAL_PILOTO_01_BORRADOR.srt"
+      - "products/aula-digital/canal-educacion-ia/subtitulos/**"
+      - "scripts/validate_aula_multilingual_subtitles.py"
+      - "scripts/test_validate_aula_multilingual_subtitles.py"
+      - ".github/workflows/aula-multilingual-subtitle-qa.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aula-multilingual-subtitle-qa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  subtitle-structure:
+    name: Validate six-language subtitle structure
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile validator and tests
+        run: python -m py_compile scripts/validate_aula_multilingual_subtitles.py scripts/test_validate_aula_multilingual_subtitles.py
+      - name: Run unit tests
+        working-directory: scripts
+        run: python -m unittest -v test_validate_aula_multilingual_subtitles.py
+      - name: Validate source and five translations
+        run: python scripts/validate_aula_multilingual_subtitles.py

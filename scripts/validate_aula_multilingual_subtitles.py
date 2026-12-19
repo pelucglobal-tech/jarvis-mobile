@@ -26,7 +26,7 @@ def _milliseconds(parts: tuple[str, ...]) -> tuple[int, int]:
 
 
 def parse_srt(content: str) -> list[tuple[int, int, str]]:
-    blocks = [block for block in re.split(r"\r?\n\\s*\r?\n", content.strip()) if block.strip()]
+    blocks = [block for block in re.split(r"\r?\n\s*\r?\n", content.strip()) if block.strip()]
     if not blocks:
         raise ValueError("srt_empty")
     cues = []

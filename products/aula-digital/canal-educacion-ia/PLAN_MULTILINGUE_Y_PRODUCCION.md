@@ -58,3 +58,13 @@ La ampliación a otros idiomas dependerá de calidad, capacidad gratuita y resul
 | Estado | BORRADOR / REVISADO / MUESTRA VALIDADA / APROBADO PARA PUBLICAR |
 | Aprobación del propietario | Pendiente / Concedida |
 | URL de publicación | Solo después de publicar con autorización |
+
+
+## Estado del lote multilingüe — 19/12/2026
+
+- Se han preparado subtítulos borrador para el piloto 01 en español, inglés, portugués (pt-PT), francés, alemán e italiano.
+- Los seis archivos contienen diez bloques con una línea temporal común de 48 segundos.
+- Se corrigió el error de correspondencia de los antiguos archivos EN/PT, que pertenecían a otro tema.
+- Se añadió un validador offline y pruebas unitarias para comprobar numeración, marcas de tiempo, orden, solapamientos, máximo de dos líneas y coincidencia de la línea temporal entre idiomas.
+- Revisión lingüística por hablante competente, sincronización audiovisual y aprobación editorial siguen pendientes.
+- No hay locuciones traducidas ni vídeo multilingüe renderizado. No se ha publicado ni programado contenido.

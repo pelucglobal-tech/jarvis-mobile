@@ -13,6 +13,13 @@ on:
       - "scripts/regi_department_dispatcher.py"
       - "scripts/test_regi_department_dispatcher.py"
       - ".github/workflows/regi-42-department-dispatcher.yml"
+  pull_request:
+    paths:
+      - "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json"
+      - "preview/v0835/regi-org-catalog-v1.json"
+      - "scripts/regi_department_dispatcher.py"
+      - "scripts/test_regi_department_dispatcher.py"
+      - ".github/workflows/regi-42-department-dispatcher.yml"
 
 permissions:
   contents: read

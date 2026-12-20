@@ -4,6 +4,17 @@ on:
   schedule:
     - cron: '17 6 * * *'
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json"
+      - "preview/v0835/regi-org-catalog-v1.json"
+      - "scripts/regi_department_dispatcher.py"
+      - "scripts/test_regi_department_dispatcher.py"
+      - "scripts/regi_background_worker.py"
+      - "scripts/test_regi_background_worker.py"
+      - ".github/workflows/regi-42-department-dispatcher.yml"
   push:
     branches:
       - main

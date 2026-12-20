@@ -18,6 +18,8 @@ on:
       - "products/aula-digital/canal-educacion-ia/subtitulos/**"
       - "scripts/validate_aula_multilingual_subtitles.py"
       - "scripts/test_validate_aula_multilingual_subtitles.py"
+      - "scripts/render_aula_pilot_01.py"
+      - "scripts/test_render_aula_pilot_01.py"
       - ".github/workflows/aula-multilingual-subtitle-qa.yml"
 
 permissions:

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline silent renderer for Aula Digital pilots 01–03."""
 from __future__ import annotations
-import argparse, json, shutil, subprocess, tempfile
+import argparse, json, re, shutil, subprocess, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
@@ -18,7 +18,7 @@ def timestamp(value):
     return int(h)*3600 + int(m)*60 + int(s) + int(ms)/1000
 
 def read_srt(path):
-    blocks = [b for b in path.read_text(encoding="utf-8-sig").strip().split("\n\n") if b.strip()]
+    blocks = [b for b in re.split(r"\r?\n\s*\r?\n", path.read_text(encoding="utf-8-sig").strip()) if b.strip()]
     cues=[]
     for i, block in enumerate(blocks,1):
         lines=block.splitlines()

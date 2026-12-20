@@ -31,8 +31,9 @@ Trabajo programado supervisado (verificado):
 - `POST /api/agents/run` recibe `jobId` y un tipo permitido (`coordinator`, `researcher`, `content` o `quality`).
 - Solo acepta tareas internas en estado `queued`, las reclama con control de revisión, llama a Gemini y guarda el borrador y un evento en D1.
 - No dispone de herramientas, navegador ni permisos para publicar, contactar, comprar o modificar sistemas externos.
-- Está bloqueado por defecto. Requiere que el propietario verifique primero el coste cero y configure manualmente ambos indicadores del Worker: `REGI_AGENT_EXECUTION_ENABLED=true` y `REGI_ZERO_COST_CONFIRMED=true`. Ningún workflow los configura.
-- El despliegue ya no realiza inferencias de Gemini ni escrituras temporales de D1 automáticamente. Las pruebas del agente usan un proveedor simulado.
+- El modo local determinista está disponible sin proveedor ni coste: genera planes, plantillas educativas, análisis de material aportado y revisiones preliminares. El resultado queda identificado como `offline_rules`; no debe confundirse con una respuesta de IA.
+- El modo Gemini sigue bloqueado hasta que el propietario verifique el coste cero y configure manualmente ambos indicadores del Worker: `REGI_AGENT_EXECUTION_ENABLED=true` y `REGI_ZERO_COST_CONFIRMED=true`. Ningún workflow los configura.
+- El despliegue no realiza inferencias de Gemini ni escrituras temporales de D1 automáticamente. Las pruebas verifican el modo local sin llamadas de red y el modo Gemini con proveedor simulado.
 
 ## Endpoints
 

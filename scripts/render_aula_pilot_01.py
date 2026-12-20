@@ -116,7 +116,7 @@ def render(silent=False):
                 raw = tmp / f"voice-{i:02d}-raw.wav"
                 wav = tmp / f"voice-{i:02d}.wav"
                 tts = shutil.which("espeak-ng") or shutil.which("espeak")
-                run([tts, "-v", "es", "-s", "145", "-a", "155", "-w", str(raw), cue["text"]])
+                run([tts, "-v", "es", "-s", "150", "-a", "155", "-w", str(raw), cue["text"]])
                 run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-ar", str(RATE), "-ac", "1", str(wav)])
                 with wave.open(str(wav), "rb") as f:
                     params, frames = f.getparams(), f.readframes(f.getnframes())

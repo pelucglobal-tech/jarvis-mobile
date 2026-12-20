@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:05,000
+Prima di incollare un documento in un'IA,
+controlla queste tre categorie.
+
+2
+00:00:05,000 --> 00:00:18,000
+Prima: password,
+codici di accesso e chiavi API.
+
+3
+00:00:18,000 --> 00:00:31,000
+Seconda: dati bancari
+e documenti d'identità.
+
+4
+00:00:31,000 --> 00:00:45,000
+Terza: dati personali di altre persone
+se non hai il permesso di condividerli.
+
+5
+00:00:45,000 --> 00:01:00,000
+Condividi solo ciò che è indispensabile.
+In caso di dubbio, non incollarlo.

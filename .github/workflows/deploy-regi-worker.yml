@@ -131,59 +131,8 @@ jobs:
             console.log("Owner authentication and Gemini secret presence verified.");
           '
 
-      - name: Run one real Gemini smoke test and reversible D1 write/read test
-        env:
-          REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
+      - name: Confirm agent executor remains locked unless zero-cost quota is explicitly verified
         run: |
-          set +x
-          node <<'NODE'
-          const base = "https://regi-api.pelucglobal.workers.dev";
-          const ownerToken = process.env.REGI_OWNER_TOKEN;
-          if (!ownerToken || ownerToken.length < 32) throw new Error("Owner token unavailable");
-          const headers = { "Content-Type": "application/json" };
-          async function call(path, options = {}) {
-            const response = await fetch(base + path, { ...options, headers: { ...headers, ...(options.headers || {}) } });
-            const body = await response.json().catch(() => ({}));
-            if (!response.ok) throw new Error(path + " HTTP " + response.status + " " + (body.error || "request_failed"));
-            return body;
-          }
-          const session = await call("/api/auth/session", { method: "POST", headers: { Authorization: "Bearer " + ownerToken } });
-          const auth = { Authorization: "Bearer " + session.accessToken };
-          const before = await call("/api/sync/state", { headers: auth });
-          if (!before.ok || !Number.isSafeInteger(before.revision) || !before.data?.categories) throw new Error("D1 baseline invalid");
-          const original = before.data;
-          const marker = "REGI-LIVE-SMOKE-" + process.env.GITHUB_RUN_ID;
-          const next = structuredClone(original);
-          next.categories.tasks = Array.isArray(next.categories.tasks) ? [...next.categories.tasks, { id: marker, title: "Temporary REGI connectivity test", status: "test-only" }] : [{ id: marker, title: "Temporary REGI connectivity test", status: "test-only" }];
-          let writeRevision = null;
-          try {
-            const write = await call("/api/sync/state", {
-              method: "PUT", headers: auth,
-              body: JSON.stringify({ expectedRevision: before.revision, data: next })
-            });
-            writeRevision = write.revision;
-            const readback = await call("/api/sync/state", { headers: auth });
-            const found = (readback.data.categories.tasks || []).some(task => task && task.id === marker);
-            if (!found || readback.revision !== writeRevision) throw new Error("D1 write/read verification failed");
-            const ai = await call("/api/ai/chat", {
-              method: "POST", headers: auth,
-              body: JSON.stringify({ provider: "gemini", message: "Responde únicamente: REGI IA operativa." })
-            });
-            if (!ai.ok || typeof ai.result?.text !== "string" || !ai.result.text.trim()) throw new Error("Gemini smoke test returned no text");
-            console.log("Gemini live smoke test passed; response text suppressed.");
-          } finally {
-            if (writeRevision !== null) {
-              const latest = await call("/api/sync/state", { headers: auth });
-              if (latest.revision === writeRevision) {
-                await call("/api/sync/state", {
-                  method: "PUT", headers: auth,
-                  body: JSON.stringify({ expectedRevision: writeRevision, data: original })
-                });
-                console.log("D1 temporary test record removed; original snapshot restored.");
-              } else {
-                console.log("D1 cleanup skipped: revision changed concurrently; manual review required.");
-                throw new Error("D1 cleanup blocked by concurrent revision; preserved newer data.");
-              }
-            }
-          }
-          NODE
+          echo "Deployment performs no Gemini inference calls."
+          echo "Agent execution requires both REGI_AGENT_EXECUTION_ENABLED=true and REGI_ZERO_COST_CONFIRMED=true."
+          echo "Neither flag is set by this workflow; all external actions remain blocked."

@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "purpose": "Activación limitada de tres trabajadores internos especializados; no altera los 33 perfiles organizativos ni concede permisos externos.",
+  "executionMode": "deterministic_internal_only",
+  "aiEnabled": false,
+  "initialBudgetEUR": 0,
+  "ownerFinalDecision": true,
+  "workers": [
+    {
+      "id": "source_scout",
+      "name": "Explorador de fuentes",
+      "status": "active_internal_only",
+      "permissions": {"readAllowlistedResearch": true, "writeInternalReport": true, "useAI": false, "externalContact": false, "publish": false, "spend": false}
+    },
+    {
+      "id": "aula_editor",
+      "name": "Revisor de Aula Digital",
+      "status": "active_internal_only",
+      "permissions": {"readInternalDrafts": true, "writeInternalReport": true, "useAI": false, "externalContact": false, "publish": false, "spend": false}
+    },
+    {
+      "id": "governance_guardian",
+      "name": "Guardián de gobernanza",
+      "status": "active_internal_only",
+      "permissions": {"readDepartmentRegistry": true, "writeInternalReport": true, "useAI": false, "externalContact": false, "publish": false, "spend": false}
+    }
+  ]
+}

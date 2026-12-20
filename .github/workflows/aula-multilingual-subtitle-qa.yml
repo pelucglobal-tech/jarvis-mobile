@@ -31,9 +31,9 @@ concurrency:
 
 jobs:
   subtitle-structure:
-    name: Validate six-language subtitle structure
+    name: Validate subtitles and render silent MP4 draft
     runs-on: ubuntu-latest
-    timeout-minutes: 3
+    timeout-minutes: 8
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -41,6 +41,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Install local rendering dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
+          python -m pip install --upgrade pip pillow
       - name: Compile validator and tests
         run: python -m py_compile scripts/validate_aula_multilingual_subtitles.py scripts/test_validate_aula_multilingual_subtitles.py scripts/render_aula_pilot_01.py scripts/test_render_aula_pilot_01.py
       - name: Run unit tests
@@ -48,10 +53,33 @@ jobs:
         run: python -m unittest -v test_validate_aula_multilingual_subtitles.py test_render_aula_pilot_01.py
       - name: Validate and create QA report
         run: python scripts/validate_aula_multilingual_subtitles.py --report output/aula-multilingual-subtitle-qa.json
-      - name: Upload QA report
+      - name: Render silent 48-second MP4 draft
+        run: python scripts/render_aula_pilot_01.py --silent
+      - name: Verify rendered MP4 streams and duration
+        run: |
+          python - <<'PY'
+          import json, subprocess
+          path = "output/aula-digital/AULA-PILOTO-01_es-ES.mp4"
+          probe = subprocess.run(
+              ["ffprobe", "-v", "error", "-show_entries",
+               "stream=codec_type,width,height", "-show_entries",
+               "format=duration", "-of", "json", path],
+              check=True, capture_output=True, text=True)
+          data = json.loads(probe.stdout)
+          video = next((s for s in data.get("streams", []) if s.get("codec_type") == "video"), None)
+          duration = float(data["format"]["duration"])
+          assert video is not None, "MP4 has no video stream"
+          assert (video.get("width"), video.get("height")) == (720, 1280), video
+          assert 47.8 <= duration <= 48.2, f"Unexpected duration: {duration}"
+          print(f"PASS: {path} | 720x1280 | {duration:.3f}s | silent draft")
+          PY
+      - name: Upload QA report and rendered draft
         uses: actions/upload-artifact@v4
         with:
-          name: aula-multilingual-subtitle-qa
-          path: output/aula-multilingual-subtitle-qa.json
+          name: aula-pilot-01-render-and-qa
+          path: |
+            output/aula-multilingual-subtitle-qa.json
+            output/aula-digital/AULA-PILOTO-01_es-ES.mp4
+            output/aula-digital/render-manifest.json
           if-no-files-found: error
           retention-days: 14

@@ -99,7 +99,8 @@ class AulaBatchTests(unittest.TestCase):
             "1\n00:00:00,000 --> 00:00:48,000\nTexto de prueba\n",
             encoding="utf-8"
         )
-        self.manifest["videos"][0]["duration_seconds"] = 48
+        for video in self.manifest["videos"]:
+            video["duration_seconds"] = 48
         self.assertEqual(validate(self.manifest, self.root), [])
 
 if __name__ == "__main__":

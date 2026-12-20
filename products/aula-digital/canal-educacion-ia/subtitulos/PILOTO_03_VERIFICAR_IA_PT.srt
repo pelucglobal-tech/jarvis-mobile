@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:05,000
+Uma resposta bem escrita
+não significa que esteja correta.
+
+2
+00:00:05,000 --> 00:00:20,000
+Primeiro, separe os factos concretos
+das opiniões e recomendações.
+
+3
+00:00:20,000 --> 00:00:40,000
+Segundo, procure a afirmação
+numa fonte primária adequada.
+
+4
+00:00:40,000 --> 00:00:53,000
+Terceiro, confirme a data
+e o contexto.
+
+5
+00:00:53,000 --> 00:01:05,000
+Se não conseguir confirmar um dado importante,
+não o apresente como facto.

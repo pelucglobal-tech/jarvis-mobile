@@ -75,7 +75,7 @@ def audit_department_review_plan() -> dict:
     from regi_department_dispatcher import build_report
     from regi_skill_primitives import plan_work
     # The dispatcher validates the real 42-department catalogue and permission registry.
-    audit = build_report(out_dir=OUT)
+    audit = build_report(out_dir=OUT / "department-review-plan-audit")
     catalog_path = ROOT / "preview/v0835/regi-org-catalog-v1.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     departments = catalog["departments"]

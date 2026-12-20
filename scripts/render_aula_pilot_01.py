@@ -142,7 +142,7 @@ def render(silent=False):
         else:
             run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(silent_video), "-i", str(silent_wav),
                  "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac",
-                 "-b:a", "128k", "-shortest", "-movflags", "+faststart", str(target)])
+                 "-b:a", "128k", "-af", "alimiter=limit=0.80:level=false", "-shortest", "-movflags", "+faststart", str(target)])
         probe = json.loads(subprocess.run(
             ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height",
              "-show_entries", "format=duration", "-of", "json", str(target)],

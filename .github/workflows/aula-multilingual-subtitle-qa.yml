@@ -12,6 +12,7 @@ on:
       - "scripts/render_aula_pilot_01.py"
       - "scripts/test_render_aula_pilot_01.py"
       - "scripts/validate_aula_pilots_02_03.py"
+      - "scripts/render_aula_pilots_silent.py"
       - ".github/workflows/aula-multilingual-subtitle-qa.yml"
   pull_request:
     paths:
@@ -58,6 +59,11 @@ jobs:
         run: python scripts/validate_aula_pilots_02_03.py
       - name: Render silent 48-second MP4 draft
         run: python scripts/render_aula_pilot_01.py --silent
+      - name: Render all three silent pilot drafts
+        run: |
+          python scripts/render_aula_pilots_silent.py --pilot 01
+          python scripts/render_aula_pilots_silent.py --pilot 02
+          python scripts/render_aula_pilots_silent.py --pilot 03
       - name: Verify rendered MP4 streams and duration
         run: |
           python - <<'PY'
@@ -84,5 +90,9 @@ jobs:
             output/aula-multilingual-subtitle-qa.json
             output/aula-digital/AULA-PILOTO-01_es-ES.mp4
             output/aula-digital/render-manifest.json
+            output/aula-digital/AULA-PILOTO-02_es-ES.mp4
+            output/aula-digital/AULA-PILOTO-03_es-ES.mp4
+            output/aula-digital/render-manifest-02.json
+            output/aula-digital/render-manifest-03.json
           if-no-files-found: error
           retention-days: 14

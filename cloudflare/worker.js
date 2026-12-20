@@ -624,7 +624,12 @@ export default {
       }, 200, origin);
     }
 
-    if (url.pathname === "/api/agents/run") {\n      try { return await handleAgentRun(request, env, origin); }\n      catch { return json({ ok: false, error: "agent_execution_unavailable" }, 503, origin); }\n    }\n\n    if (url.pathname === "/api/jobs") {
+    if (url.pathname === "/api/agents/run") {
+      try { return await handleAgentRun(request, env, origin); }
+      catch { return json({ ok: false, error: "agent_execution_unavailable" }, 503, origin); }
+    }
+
+    if (url.pathname === "/api/jobs") {
       try { return await handleJobs(request, env, origin); }
       catch { return json({ ok: false, error: "job_storage_unavailable" }, 503, origin); }
     }

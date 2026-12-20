@@ -6,8 +6,6 @@ import re
 import sys
 from pathlib import Path
 
-# Keep the original headings supported while accepting the newer production
-# package format used by pilots 02 and 03.
 REQUIRED_SECTIONS = (
     "## Objetivo didáctico", "## Locución original", "## Storyboard propuesto",
     "## Subtítulos SRT", "## Control de calidad antes de producir",
@@ -20,7 +18,7 @@ REQUIRED_SECTION_GROUPS = (
     ("## Control de calidad antes de producir", "## Control editorial y de seguridad"),
     ("## Criterio de aceptación",),
 )
-TIME = re.compile(r"^(\\d{2}):(\\d{2}):(\\d{2}),(\\d{3})$")
+TIME = re.compile(r"^(\d{2}):(\d{2}):(\d{2}),(\d{3})$")
 
 
 def _safe_file(root: Path, raw: object, prefix: str, errors: list[str]) -> Path | None:
@@ -50,7 +48,7 @@ def _milliseconds(value: str) -> int | None:
 
 def validate_srt(content: str, expected_ms: int = 45000) -> list[str]:
     errors: list[str] = []
-    blocks = [b.strip() for b in re.split(r"\\n\\s*\\n", content.strip()) if b.strip()]
+    blocks = [b.strip() for b in re.split(r"\n\s*\n", content.strip()) if b.strip()]
     if not blocks:
         return ["SRT must contain at least one cue"]
     previous_end = -1

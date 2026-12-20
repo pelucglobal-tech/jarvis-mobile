@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:04,000
+AI can give convincing answers.
+
+2
+00:00:04,000 --> 00:00:09,000
+But sounding confident does not make an answer correct.
+
+3
+00:00:09,000 --> 00:00:14,000
+Check important facts
+
+4
+00:00:14,000 --> 00:00:19,000
+against reliable, independent sources.
+
+5
+00:00:19,000 --> 00:00:24,000
+Look for the date and original context.
+
+6
+00:00:24,000 --> 00:00:29,000
+If you cannot find enough evidence,
+
+7
+00:00:29,000 --> 00:00:34,000
+do not present the answer as fact.
+
+8
+00:00:34,000 --> 00:00:39,000
+Cross-check figures, names and quotes.
+
+9
+00:00:39,000 --> 00:00:44,000
+Correct the content if you find mistakes.
+
+10
+00:00:44,000 --> 00:00:48,000
+The final check is yours.

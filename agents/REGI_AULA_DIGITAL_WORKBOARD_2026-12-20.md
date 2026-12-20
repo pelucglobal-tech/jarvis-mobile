@@ -54,3 +54,12 @@ El dispatcher diario de GitHub Actions actualmente audita los 42 departamentos y
 - Artefacto temporal de QA: `aula-pilot-01-render-and-qa` (incluye los tres MP4 y manifiestos); caducidad indicada por GitHub.
 - Alcance de la prueba: borradores silenciosos; no valida traducción humana, voz, sincronía con locución, licencias ni aprobación editorial. No se ha publicado contenido.
 - Hallazgo documental corregido: los paquetes y textos de locución de los pilotos 02/03 se alinearon con sus subtítulos maestros reales (privacidad y verificación de respuestas IA).
+
+
+## Automatización interna REGI añadida — 20/12/2026
+
+- Se amplió `.github/workflows/regi-42-department-dispatcher.yml` con un segundo job `supervised-content-worker`: ejecuta pruebas de seguridad del trabajador de contenido, valida lotes de borradores y genera informes internos.
+- El workflow mantiene disparador diario (06:17 UTC), ejecución manual y validación de cambios/PR; usa permisos `contents: read`, sin credenciales de IA, sin escritura en el repo y sin acciones externas.
+- El dispatcher comprueba el catálogo de 42 departamentos y los perfiles registrados; el trabajador procesa los lotes de contenido existentes. Ambos son automatizaciones deterministas supervisadas, no agentes LLM autónomos ni procesos 24/7 persistentes.
+- **No está activo en producción todavía:** el cambio está en la rama del PR #49, que sigue abierto y en borrador. El workflow de la rama no se ha ejecutado en GitHub; los workflows nuevos solo podrán activarse tras integrar la definición en la rama predeterminada. No se ha fusionado el PR ni desplegado el Worker.
+- El acceso a IA, D1, secretos, permisos de edición, publicación, contacto y gasto permanece cerrado. La activación de agentes con IA requiere una revisión independiente de seguridad y una autorización explícita de capacidades.

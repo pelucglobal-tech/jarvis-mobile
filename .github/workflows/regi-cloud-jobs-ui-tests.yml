@@ -57,4 +57,4 @@ jobs:
           grep -q 'regi-cloud-jobs-client.js' preview/v0835/index.html
           grep -q 'regi-cloud-jobs-ui.js' preview/v0835/index.html
           grep -q 'no-store' preview/v0835/regi-cloud-jobs-client.js
-          grep -q 'no ejecuta' preview/v0835/regi-cloud-jobs-ui.js
+          grep -q 'Modo local determinista sin coste' preview/v0835/regi-cloud-jobs-ui.js

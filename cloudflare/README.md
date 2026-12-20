@@ -1,6 +1,6 @@
 # REGI API — Cloudflare Worker
 
-## Estado verificado (15 de diciembre de 2026)
+## Estado verificado (20 de diciembre de 2026)
 
 El Worker desplegado es una pasarela limitada a Gemini con autenticación del propietario y una ruta de sincronización D1 protegida. La interfaz incluye inicio de sesión con sesión temporal y sincronización manual supervisada. **No es todavía un sistema multiagente autónomo ni existe sincronización automática entre dispositivos verificada.**
 
@@ -28,12 +28,13 @@ Trabajo programado supervisado (verificado):
 
 ## Ejecutor interno de agentes (v0.5.0)
 
+- `GET /api/agents/status` requiere autenticación del propietario e informa si el modo activo es `offline_rules` o `gemini`, sin invocar proveedores.
 - `POST /api/agents/run` recibe `jobId` y un tipo permitido (`coordinator`, `researcher`, `content` o `quality`).
 - Solo acepta tareas internas en estado `queued`, las reclama con control de revisión, llama a Gemini y guarda el borrador y un evento en D1.
 - No dispone de herramientas, navegador ni permisos para publicar, contactar, comprar o modificar sistemas externos.
 - El modo local determinista está disponible sin proveedor ni coste: genera planes, plantillas educativas, análisis de material aportado y revisiones preliminares. El resultado queda identificado como `offline_rules`; no debe confundirse con una respuesta de IA.
-- El modo Gemini sigue bloqueado hasta que el propietario verifique el coste cero y configure manualmente ambos indicadores del Worker: `REGI_AGENT_EXECUTION_ENABLED=true` y `REGI_ZERO_COST_CONFIRMED=true`. Ningún workflow los configura.
-- El despliegue no realiza inferencias de Gemini ni escrituras temporales de D1 automáticamente. Las pruebas verifican el modo local sin llamadas de red y el modo Gemini con proveedor simulado.
+- El modo Gemini permanece desactivado por defecto. Solo se activa si el propietario configura manualmente ambos indicadores del Worker: `REGI_AGENT_EXECUTION_ENABLED=true` y `REGI_ZERO_COST_CONFIRMED=true`. El endpoint autenticado `GET /api/agents/status` informa del modo activo sin llamar a ningún proveedor.
+- El workflow de despliegue comprueba primero que producción está en `offline_rules`, crea una tarea interna de prueba, ejecuta el agente de contenido sin proveedor y verifica que el resultado queda persistido en D1. No realiza inferencias de Gemini.
 
 ## Endpoints
 

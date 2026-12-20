@@ -12,10 +12,10 @@ Terminar tres pilotos en español y dejar preparados los borradores multilingüe
 
 | Prioridad | Departamento / perfil | Encargo | Estado comprobado | Siguiente salida |
 |---:|---|---|---|---|
-| 1 | D02 · A005–A010 Producción Aula Digital | Guion, storyboard y paquete de tres vídeos | Guiones/storyboards 01–03 preparados | Revisión editorial y locución |
+| 1 | D02 · A005–A010 Producción Aula Digital | Guion, storyboard y paquete de tres vídeos | Guiones/storyboards 01–03 preparados; paquetes 02/03 corregidos para coincidir con SRT maestros | Revisión editorial y locución |
 | 2 | D20 · A039 Subtítulos y accesibilidad | Subtítulos de seis idiomas | Piloto 01: seis idiomas; pilotos 02/03: seis idiomas cada uno; estructura verificada | Revisión humana por hablante competente |
-| 3 | D19 · A038 Edición y posproducción | Render local de borradores | Renderer 01 probado en CI; renderer común 01–03 añadido a CI | Confirmar nuevo CI y reproducir los tres MP4 |
-| 4 | D33 · A052 QA | Validación de SRT y MP4 | Validador 01 y validador 02/03; tests del renderer común añadidos | Confirmar CI y decodificación completa de cada MP4 |
+| 3 | D19 · A038 Edición y posproducción | Render local de borradores | Renderer común 01–03 ejecutado correctamente en CI; tres MP4 silenciosos generados | Revisión audiovisual humana y locución |
+| 4 | D33 · A052 QA | Validación de SRT y MP4 | Validadores 01 y 02/03; tests unitarios y validación de los 12 SRT superados; FFprobe/decodificación del lote completados | Revisión de contenido, traducción y audio |
 | 5 | D14 · E003 I+D | Verificar afirmaciones y fuentes | Revisión editorial pendiente de completar por pieza | Matriz afirmación/fuente/fecha |
 | 6 | D28 · A047 Derechos y licencias | Comprobar recursos audiovisuales | Reglas de derechos documentadas; revisión final pendiente | Registro de licencias por vídeo |
 | 7 | D17 · A036 Diseño visual | Miniaturas y recursos | Storyboards gráficos; no hay miniaturas finales aprobadas | Tres miniaturas originales de borrador |
@@ -41,3 +41,16 @@ Terminar tres pilotos en español y dejar preparados los borradores multilingüe
 
 ## Infraestructura y autonomía
 El dispatcher diario de GitHub Actions actualmente audita los 42 departamentos y genera un informe. No es un motor de agentes ni demuestra operación 24/7. Para activar ejecución persistente se necesita un ejecutor real, permisos mínimos explícitos, límites de consumo, registros, parada inmediata y pruebas de coste cero. Hasta entonces, el avance se realiza como trabajo interno documentado y verificable.
+
+
+## Resultado CI confirmado — 20/12/2026
+
+- Workflow: [Aula Digital - Multilingual Subtitle QA](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50620423031).
+- Ejecución #75: **success**.
+- Compilación Python y pruebas unitarias: PASS.
+- Validación estructural de los pilotos 02 y 03 en ES, EN, PT-PT, FR, DE e IT: PASS.
+- Render silencioso de los pilotos 01, 02 y 03: PASS.
+- Comprobación FFprobe: vídeo 720×1280 y duración objetivo de 48 segundos: PASS.
+- Artefacto temporal de QA: `aula-pilot-01-render-and-qa` (incluye los tres MP4 y manifiestos); caducidad indicada por GitHub.
+- Alcance de la prueba: borradores silenciosos; no valida traducción humana, voz, sincronía con locución, licencias ni aprobación editorial. No se ha publicado contenido.
+- Hallazgo documental corregido: los paquetes y textos de locución de los pilotos 02/03 se alinearon con sus subtítulos maestros reales (privacidad y verificación de respuestas IA).

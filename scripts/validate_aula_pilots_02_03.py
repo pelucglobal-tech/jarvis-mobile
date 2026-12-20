@@ -49,7 +49,8 @@ def validate():
             cues = parse(ROOT / BASE / f"PILOTO_{pilot}_{language}.srt")
             if [(a, b) for a, b, _ in cues] != timeline:
                 raise ValueError(f"pilot_{pilot}: timeline mismatch for {language}")
-            if [x[2] for x in cues] == [x[2] for x in source]:
+            # ES is the source language; only target translations must differ.
+            if language != "ES" and [x[2] for x in cues] == [x[2] for x in source]:
                 raise ValueError(f"pilot_{pilot}: {language} appears untranslated")
             langs[language] = {"cues": len(cues), "timeline_matches_es": True}
         report["pilots"][pilot] = {"duration_seconds": 48, "languages": langs}

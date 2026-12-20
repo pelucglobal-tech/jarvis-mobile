@@ -25,6 +25,7 @@ on:
       - "scripts/test_render_aula_pilot_01.py"
       - "scripts/validate_aula_pilots_02_03.py"
       - "scripts/render_aula_pilots_silent.py"
+      - "scripts/test_render_aula_pilots_silent.py"
       - ".github/workflows/aula-multilingual-subtitle-qa.yml"
 
 permissions:
@@ -93,6 +94,7 @@ jobs:
             output/aula-multilingual-subtitle-qa.json
             output/aula-digital/AULA-PILOTO-01_es-ES.mp4
             output/aula-digital/render-manifest.json
+            output/aula-digital/render-manifest-01.json
             output/aula-digital/AULA-PILOTO-02_es-ES.mp4
             output/aula-digital/AULA-PILOTO-03_es-ES.mp4
             output/aula-digital/render-manifest-02.json

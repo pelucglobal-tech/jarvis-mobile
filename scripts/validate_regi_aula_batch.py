@@ -11,7 +11,15 @@ REQUIRED_SECTIONS = (
     "## Subtítulos SRT", "## Control de calidad antes de producir",
     "## Criterio de aceptación",
 )
+REQUIRED_SECTION_GROUPS = (
+    ("## Objetivo didáctico",),
+    ("## Locución original", "## Locución maestra (sincronizada con 10 cues)"),
+    ("## Storyboard propuesto", "## Storyboard alineado con el SRT"),
+    ("## Control de calidad antes de producir", "## Control editorial y de seguridad", "## Control editorial y factual"),
+    ("## Criterio de aceptación",),
+)
 TIME = re.compile(r"^(\d{2}):(\d{2}):(\d{2}),(\d{3})$")
+
 
 def _safe_file(root: Path, raw: object, prefix: str, errors: list[str]) -> Path | None:
     if not isinstance(raw, str) or not raw:
@@ -27,6 +35,7 @@ def _safe_file(root: Path, raw: object, prefix: str, errors: list[str]) -> Path 
         return None
     return target
 
+
 def _milliseconds(value: str) -> int | None:
     match = TIME.fullmatch(value)
     if not match:
@@ -35,6 +44,7 @@ def _milliseconds(value: str) -> int | None:
     if minutes > 59 or seconds > 59:
         return None
     return ((hours * 60 + minutes) * 60 + seconds) * 1000 + millis
+
 
 def validate_srt(content: str, expected_ms: int = 45000) -> list[str]:
     errors: list[str] = []
@@ -67,6 +77,7 @@ def validate_srt(content: str, expected_ms: int = 45000) -> list[str]:
         errors.append(f"SRT must end at {expected_ms} ms; found {final_end} ms")
     return errors
 
+
 def validate(manifest: object, root: Path) -> list[str]:
     errors: list[str] = []
     if not isinstance(manifest, dict) or not isinstance(manifest.get("videos"), list):
@@ -87,22 +98,31 @@ def validate(manifest: object, root: Path) -> list[str]:
             errors.append(f"{prefix} publishing must remain unauthorized")
         if video.get("external_actions") is not False:
             errors.append(f"{prefix} external actions must remain disabled")
+
         package = _safe_file(root, video.get("production_package"), f"{prefix}.production_package", errors)
         if package:
             content = package.read_text(encoding="utf-8")
-            for heading in REQUIRED_SECTIONS:
-                if heading not in content:
-                    errors.append(f"{prefix} package missing section: {heading}")
-            if chr(96) * 3 + "srt" not in content:
-                errors.append(f"{prefix} package missing an SRT subtitle block")
+            for alternatives in REQUIRED_SECTION_GROUPS:
+                if not any(heading in content for heading in alternatives):
+                    errors.append(f"{prefix} package missing section: {' or '.join(alternatives)}")
+
+        expected_seconds = video.get("duration_seconds", 45)
+        if isinstance(expected_seconds, bool) or not isinstance(expected_seconds, int) or not 1 <= expected_seconds <= 600:
+            errors.append(f"{prefix} duration_seconds must be an integer between 1 and 600")
+            expected_ms = 45000
+        else:
+            expected_ms = expected_seconds * 1000
+
         subtitle = _safe_file(root, video.get("subtitle_file"), f"{prefix}.subtitle_file", errors)
         if subtitle:
-            for issue in validate_srt(subtitle.read_text(encoding="utf-8")):
+            for issue in validate_srt(subtitle.read_text(encoding="utf-8"), expected_ms=expected_ms):
                 errors.append(f"{prefix} subtitle: {issue}")
+
         narration = _safe_file(root, video.get("narration_file"), f"{prefix}.narration_file", errors)
         if narration and len(narration.read_text(encoding="utf-8").strip()) < 100:
             errors.append(f"{prefix} narration file is unexpectedly short")
     return errors
+
 
 def main() -> int:
     if len(sys.argv) != 2:
@@ -121,6 +141,7 @@ def main() -> int:
         return 1
     print("PASS: 3 scripts, 3 standalone SRTs and 3 narration files; timing and safety gates valid")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

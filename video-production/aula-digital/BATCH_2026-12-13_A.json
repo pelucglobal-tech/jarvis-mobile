@@ -6,23 +6,25 @@
     {
       "id": "AULA-002",
       "brand": "Aula Digital con REGI",
-      "title": "Cómo funciona un asistente de inteligencia artificial",
+      "title": "Protege tus datos al usar inteligencia artificial",
       "stage": "script",
+      "duration_seconds": 48,
       "publish_authorized": false,
       "external_actions": false,
       "production_package": "video-production/aula-digital/piloto-02/AULA_002_PAQUETE_PREPRODUCCION.md",
-      "subtitle_file": "video-production/aula-digital/piloto-02/AULA_002.srt",
+      "subtitle_file": "products/aula-digital/canal-educacion-ia/subtitulos/PILOTO_02_ES.srt",
       "narration_file": "video-production/aula-digital/piloto-02/AULA_002_LOCUCION.txt"
     },
     {
       "id": "AULA-003",
       "brand": "Aula Digital con REGI",
-      "title": "Cómo hacer buenas preguntas a una IA",
+      "title": "Comprueba las respuestas de la inteligencia artificial",
       "stage": "script",
+      "duration_seconds": 48,
       "publish_authorized": false,
       "external_actions": false,
       "production_package": "video-production/aula-digital/piloto-03/AULA_003_PAQUETE_PREPRODUCCION.md",
-      "subtitle_file": "video-production/aula-digital/piloto-03/AULA_003.srt",
+      "subtitle_file": "products/aula-digital/canal-educacion-ia/subtitulos/PILOTO_03_ES.srt",
       "narration_file": "video-production/aula-digital/piloto-03/AULA_003_LOCUCION.txt"
     },
     {
@@ -30,6 +32,7 @@
       "brand": "Aula Digital con REGI",
       "title": "Tres usos prácticos de la IA en la vida diaria",
       "stage": "script",
+      "duration_seconds": 45,
       "publish_authorized": false,
       "external_actions": false,
       "production_package": "video-production/aula-digital/piloto-04/AULA_004_PAQUETE_PREPRODUCCION.md",

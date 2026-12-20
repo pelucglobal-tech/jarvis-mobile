@@ -652,6 +652,23 @@ export default {
       }, 200, origin);
     }
 
+    if (url.pathname === "/api/agents/status") {
+      if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+      if (!await authorized(request, env)) {
+        return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
+      }
+      const geminiEnabled = env.REGI_AGENT_EXECUTION_ENABLED === "true"
+        && env.REGI_ZERO_COST_CONFIRMED === "true";
+      return json({
+        ok: true,
+        executionMode: geminiEnabled ? "gemini" : "offline_rules",
+        geminiExecutionEnabled: geminiEnabled,
+        note: geminiEnabled
+          ? "Gemini habilitado por configuración explícita del propietario."
+          : "Solo ejecución local determinista; no se realizan llamadas a proveedores."
+      }, 200, origin);
+    }
+
     if (url.pathname === "/api/agents/run") {
       try { return await handleAgentRun(request, env, origin); }
       catch { return json({ ok: false, error: "agent_execution_unavailable" }, 503, origin); }

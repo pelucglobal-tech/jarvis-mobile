@@ -1,15 +1,15 @@
 AULA-002 — LOCUCIÓN EN ESPAÑOL DE ESPAÑA
-Duración objetivo: 45 segundos
-Estado: texto de locución para revisión; no hay audio generado.
+Duración objetivo: 48 segundos
+Estado: texto maestro alineado con los diez cues del SRT; audio no generado.
 
-¿Alguna vez has preguntado algo a una inteligencia artificial y te ha respondido en segundos?
+Tus datos personales tienen valor.
 
-Un asistente de IA es un programa entrenado para reconocer patrones y generar respuestas a partir de lo que le escribes.
+Antes de usar una herramienta de inteligencia artificial, piensa qué información necesitas compartir.
 
-Tú le das una instrucción. El sistema analiza el contexto y construye una respuesta palabra a palabra.
+Evita introducir contraseñas, datos bancarios o documentos privados.
 
-Puede ayudarte a explicar temas, resumir textos, organizar ideas o preparar un primer borrador.
+Comparte solo lo imprescindible y revisa las opciones de privacidad.
 
-Pero no es infalible: puede equivocarse, inventar datos o no tener información actualizada.
+Recuerda: no todo servicio protege los datos igual. Consulta sus condiciones antes de utilizarlo.
 
-Úsalo como ayudante, comprueba lo importante y conserva siempre tu propio criterio.
+Proteger tus datos también es aprender.

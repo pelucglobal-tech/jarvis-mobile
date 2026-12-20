@@ -63,3 +63,12 @@ El dispatcher diario de GitHub Actions actualmente audita los 42 departamentos y
 - El dispatcher comprueba el catálogo de 42 departamentos y los perfiles registrados; el trabajador procesa los lotes de contenido existentes. Ambos son automatizaciones deterministas supervisadas, no agentes LLM autónomos ni procesos 24/7 persistentes.
 - **No está activo en producción todavía:** el cambio está en la rama del PR #49, que sigue abierto y en borrador. El workflow de la rama no se ha ejecutado en GitHub; los workflows nuevos solo podrán activarse tras integrar la definición en la rama predeterminada. No se ha fusionado el PR ni desplegado el Worker.
 - El acceso a IA, D1, secretos, permisos de edición, publicación, contacto y gasto permanece cerrado. La activación de agentes con IA requiere una revisión independiente de seguridad y una autorización explícita de capacidades.
+
+
+## Primera ejecución confirmada del worker REGI — 20/12/2026
+
+- Workflow run **#28**: [resultado SUCCESS](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50620714541).
+- Job `audit-and-route`: PASS; 42/42 departamentos comprobados, 33 perfiles catalogados auditados (28 nuevos + 5 existentes), 9/42 departamentos tienen perfiles registrados; 33/42 no tienen ninguno. Los 33 perfiles siguen inactivos.
+- Job `supervised-content-worker`: PASS; 6 lotes y 24 guiones comprobados; 24/24 superan las comprobaciones estructurales. Revisión factual, editorial, de derechos y aprobación siguen pendientes.
+- Se generaron dos artefactos de informe de ejecución; son temporales de GitHub Actions y no memoria persistente de REGI.
+- Esta es una ejecución real de dos workers deterministas en CI, no agentes LLM autónomos ni servicio persistente 24/7. No se usaron APIs de IA, secretos, permisos de escritura ni acciones externas.

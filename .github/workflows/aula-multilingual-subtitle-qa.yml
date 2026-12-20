@@ -9,6 +9,8 @@ on:
       - "products/aula-digital/canal-educacion-ia/subtitulos/**"
       - "scripts/validate_aula_multilingual_subtitles.py"
       - "scripts/test_validate_aula_multilingual_subtitles.py"
+      - "scripts/render_aula_pilot_01.py"
+      - "scripts/test_render_aula_pilot_01.py"
       - ".github/workflows/aula-multilingual-subtitle-qa.yml"
   pull_request:
     paths:
@@ -38,10 +40,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Compile validator and tests
-        run: python -m py_compile scripts/validate_aula_multilingual_subtitles.py scripts/test_validate_aula_multilingual_subtitles.py
+        run: python -m py_compile scripts/validate_aula_multilingual_subtitles.py scripts/test_validate_aula_multilingual_subtitles.py scripts/render_aula_pilot_01.py scripts/test_render_aula_pilot_01.py
       - name: Run unit tests
         working-directory: scripts
-        run: python -m unittest -v test_validate_aula_multilingual_subtitles.py
+        run: python -m unittest -v test_validate_aula_multilingual_subtitles.py test_render_aula_pilot_01.py
       - name: Validate and create QA report
         run: python scripts/validate_aula_multilingual_subtitles.py --report output/aula-multilingual-subtitle-qa.json
       - name: Upload QA report

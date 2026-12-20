@@ -62,5 +62,5 @@ test("surfaces the production zero-cost lock without retrying or hiding the API 
 
 test("rejects unknown agent roles before network access",()=>{
  const client=createClient({getToken:async()=>token,fetch:async()=>{throw new Error("must_not_fetch");}});
- assert.throws(()=>client.runAgent("00000000-0000-4000-8000-000000000001","publisher"),/invalid_agent_run_request/);
+ await assert.rejects(client.runAgent("00000000-0000-4000-8000-000000000001","publisher"),/invalid_agent_run_request/);
 });

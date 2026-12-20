@@ -42,3 +42,25 @@ test("rejects failed authentication and stale API responses",async()=>{
  const failing=createClient({getToken:async()=>token,fetch:async()=>response({ok:false,error:"job_revision_conflict"},409)});
  await assert.rejects(failing.list(),/job_revision_conflict/);
 });
+
+test("runs only a fixed internal agent role through the authenticated agent endpoint",async()=>{
+ let seen;
+ const client=createClient({getToken:async()=>token,fetch:async(url,init)=>{seen={url,init};return response({ok:true,job:{status:"completed"},draft:"Borrador interno"});}});
+ const result=await client.runAgent("00000000-0000-4000-8000-000000000001","content");
+ assert.equal(result.draft,"Borrador interno");
+ assert.match(seen.url,/\/api\/agents\/run$/);
+ assert.equal(seen.init.method,"POST");
+ assert.equal(seen.init.cache,"no-store");
+ assert.equal(seen.init.headers.Authorization,"Bearer "+token);
+ assert.deepEqual(JSON.parse(seen.init.body),{jobId:"00000000-0000-4000-8000-000000000001",agentType:"content"});
+});
+
+test("surfaces the production zero-cost lock without retrying or hiding the API error",async()=>{
+ const client=createClient({getToken:async()=>token,fetch:async()=>response({ok:false,error:"agent_execution_locked",message:"Cuota gratuita no verificada."},423)});
+ await assert.rejects(client.runAgent("00000000-0000-4000-8000-000000000001","researcher"),error=>error.status===423&&error.code==="agent_execution_locked"&&/Cuota gratuita/.test(error.message));
+});
+
+test("rejects unknown agent roles before network access",async()=>{
+ const client=createClient({getToken:async()=>token,fetch:async()=>{throw new Error("must_not_fetch");}});
+ await assert.rejects(client.runAgent("00000000-0000-4000-8000-000000000001","publisher"),/invalid_agent_run_request/);
+});

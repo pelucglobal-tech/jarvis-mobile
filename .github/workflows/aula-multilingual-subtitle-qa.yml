@@ -11,6 +11,7 @@ on:
       - "scripts/test_validate_aula_multilingual_subtitles.py"
       - "scripts/render_aula_pilot_01.py"
       - "scripts/test_render_aula_pilot_01.py"
+      - "scripts/validate_aula_pilots_02_03.py"
       - ".github/workflows/aula-multilingual-subtitle-qa.yml"
   pull_request:
     paths:
@@ -47,12 +48,14 @@ jobs:
           sudo apt-get install -y --no-install-recommends ffmpeg fonts-dejavu-core
           python -m pip install --upgrade pip pillow
       - name: Compile validator and tests
-        run: python -m py_compile scripts/validate_aula_multilingual_subtitles.py scripts/test_validate_aula_multilingual_subtitles.py scripts/render_aula_pilot_01.py scripts/test_render_aula_pilot_01.py
+        run: python -m py_compile scripts/validate_aula_multilingual_subtitles.py scripts/test_validate_aula_multilingual_subtitles.py scripts/render_aula_pilot_01.py scripts/test_render_aula_pilot_01.py scripts/validate_aula_pilots_02_03.py
       - name: Run unit tests
         working-directory: scripts
         run: python -m unittest -v test_validate_aula_multilingual_subtitles.py test_render_aula_pilot_01.py
       - name: Validate and create QA report
         run: python scripts/validate_aula_multilingual_subtitles.py --report output/aula-multilingual-subtitle-qa.json
+      - name: Validate pilots 02 and 03 in six languages
+        run: python scripts/validate_aula_pilots_02_03.py
       - name: Render silent 48-second MP4 draft
         run: python scripts/render_aula_pilot_01.py --silent
       - name: Verify rendered MP4 streams and duration

@@ -34,7 +34,7 @@
    const id=esc(job.job_id),revision=Number(job.revision);
    let actions="";
    if(job.status==="queued")actions+='<button type="button" class="secondary" data-cloud-jobs="pause" data-id="'+id+'" data-revision="'+revision+'">Pausar</button>';
-   if(job.status==="queued"&&job.scope==="internal")actions+='<div class="actions"><select id="regiCloudAgentType_'+id+'" aria-label="Agente IA"><option value="coordinator">Coordinador</option><option value="researcher">Investigación</option><option value="content">Contenido</option><option value="quality">Calidad</option></select><button type="button" class="primary" data-cloud-jobs="run-agent" data-id="'+id+'">Ejecutar agente IA</button></div><p class="small">Ejecución bloqueada hasta verificar cuota gratuita de Gemini.</p>';
+   if(job.status==="queued"&&job.scope==="internal")actions+='<div class="actions"><select id="regiCloudAgentType_'+id+'" aria-label="Agente IA"><option value="coordinator">Coordinador</option><option value="researcher">Investigación</option><option value="content">Contenido</option><option value="quality">Calidad</option></select><button type="button" class="primary" data-cloud-jobs="run-agent" data-id="'+id+'">Ejecutar agente interno</button></div><p class="small">Modo local sin coste disponible. Gemini solo se usa si el propietario confirma expresamente una cuota de coste cero.</p>';
    if(job.status==="paused")actions+='<button type="button" class="primary" data-cloud-jobs="resume" data-id="'+id+'" data-revision="'+revision+'">Reanudar</button>';
    if(job.status==="failed")actions+='<button type="button" class="secondary" data-cloud-jobs="retry" data-id="'+id+'" data-revision="'+revision+'">Reintentar</button>';
    if(["queued","paused","blocked","failed"].includes(job.status))actions+='<button type="button" class="secondary" data-cloud-jobs="cancel" data-id="'+id+'" data-revision="'+revision+'">Cancelar</button>';
@@ -72,7 +72,7 @@
    }
    if(action==="detail"){
     const data=await client().detail(id),job=data.job,host=byId("regiCloudJobDetail_"+id);
-    if(host){const steps=job.payload?.steps||[];const events=job.events||[];const agent=job.payload?.agentExecution;host.innerHTML='<p>Descripción: '+esc(job.payload?.description||"Sin descripción")+'</p><p>Pasos: '+steps.map(s=>esc(s.title)+" ("+esc(s.status)+")").join(" · ")+'</p>'+(agent?'<p><strong>Borrador del agente '+esc(agent.agentType)+' · '+esc(agent.model)+'</strong></p><pre class="small" style="white-space:pre-wrap">'+esc(agent.text)+'</pre>':"")+'<p>Historial: '+events.map(e=>esc(e.event_type)+" · "+esc(e.created_at)).join(" | ")+'</p>';}
+    if(host){const steps=job.payload?.steps||[];const events=job.events||[];const agent=job.payload?.agentExecution;host.innerHTML='<p>Descripción: '+esc(job.payload?.description||"Sin descripción")+'</p><p>Pasos: '+steps.map(s=>esc(s.title)+" ("+esc(s.status)+")").join(" · ")+'</p>'+(agent?'<p><strong>Borrador del agente '+esc(agent.agentType)+' · '+esc(agent.model)+' · '+esc(agent.mode||'gemini')+'</strong></p><pre class="small" style="white-space:pre-wrap">'+esc(agent.text)+'</pre>':"")+'<p>Historial: '+events.map(e=>esc(e.event_type)+" · "+esc(e.created_at)).join(" | ")+'</p>';}
     status("Detalle e historial cargados desde D1.");return;
    }
    const revision=Number(button.dataset.revision);

@@ -5,6 +5,7 @@ on:
     paths:
       - "cloudflare/**"
       - ".github/workflows/regi-cloud-agent-executor-qa.yml"
+      - ".github/workflows/deploy-regi-worker.yml"
   push:
     branches:
       - main

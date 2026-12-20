@@ -85,6 +85,7 @@ class AulaBatchTests(unittest.TestCase):
         self.assertTrue(any("narration_file file does not exist" in e for e in validate(self.manifest, self.root)))
 
     def test_accepts_current_package_headings_and_declared_duration(self):
+        # Regression guard for the current 48-second pilot package format.
         package = self.root / self.package
         package.write_text(
             "## Objetivo didáctico\\n"

@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:05,000
+Bevor du ein Dokument in eine KI einfügst,
+prüfe diese drei Kategorien.
+
+2
+00:00:05,000 --> 00:00:18,000
+Erstens: Passwörter,
+Zugangscodes und API-Schlüssel.
+
+3
+00:00:18,000 --> 00:00:31,000
+Zweitens: Bankdaten
+und Ausweisdokumente.
+
+4
+00:00:31,000 --> 00:00:45,000
+Drittens: persönliche Daten anderer Personen,
+wenn du keine Erlaubnis hast, sie weiterzugeben.
+
+5
+00:00:45,000 --> 00:01:00,000
+Teile nur das unbedingt Notwendige.
+Im Zweifel: nicht einfügen.

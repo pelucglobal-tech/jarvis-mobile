@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:04,000
+KI kann überzeugende Antworten liefern.
+
+2
+00:00:04,000 --> 00:00:09,000
+Sicher zu klingen bedeutet jedoch nicht, recht zu haben.
+
+3
+00:00:09,000 --> 00:00:14,000
+Prüfe wichtige Angaben
+
+4
+00:00:14,000 --> 00:00:19,000
+anhand zuverlässiger, unabhängiger Quellen.
+
+5
+00:00:19,000 --> 00:00:24,000
+Achte auf Datum und ursprünglichen Kontext.
+
+6
+00:00:24,000 --> 00:00:29,000
+Wenn du nicht genügend Belege findest,
+
+7
+00:00:29,000 --> 00:00:34,000
+stelle die Antwort nicht als Tatsache dar.
+
+8
+00:00:34,000 --> 00:00:39,000
+Prüfe Zahlen, Namen und Zitate.
+
+9
+00:00:39,000 --> 00:00:44,000
+Korrigiere Inhalte, wenn du Fehler entdeckst.
+
+10
+00:00:44,000 --> 00:00:48,000
+Die letzte Prüfung liegt bei dir.

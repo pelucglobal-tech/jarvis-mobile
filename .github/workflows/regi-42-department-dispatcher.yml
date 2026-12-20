@@ -14,6 +14,8 @@ on:
       - "scripts/test_regi_department_dispatcher.py"
       - "scripts/regi_background_worker.py"
       - "scripts/test_regi_background_worker.py"
+      - "scripts/regi_internal_executor.py"
+      - "scripts/test_regi_internal_executor.py"
       - ".github/workflows/regi-42-department-dispatcher.yml"
   push:
     branches:
@@ -25,6 +27,8 @@ on:
       - "scripts/test_regi_department_dispatcher.py"
       - "scripts/regi_background_worker.py"
       - "scripts/test_regi_background_worker.py"
+      - "scripts/regi_internal_executor.py"
+      - "scripts/test_regi_internal_executor.py"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13.json"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.json"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13-03.json"
@@ -98,4 +102,38 @@ jobs:
             output/regi-background-worker.md
             output/regi-background-worker.json
           retention-days: 7
+          if-no-files-found: error
+
+  bounded-internal-executor:
+    name: Execute REGI's seven allowlisted internal agent tasks
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test bounded executor safety and coordination
+        run: |
+          python -m py_compile scripts/regi_internal_executor.py
+          cd scripts
+          python -m unittest -v test_regi_internal_executor.py
+          cd ..
+      - name: Execute internal tasks only
+        run: python scripts/regi_internal_executor.py
+      - name: Save execution journal and reports
+        uses: actions/upload-artifact@v4
+        with:
+          name: regi-internal-agent-execution-${{ github.run_id }}
+          path: |
+            output/regi-internal-execution-summary.json
+            output/regi-internal-execution-journal.jsonl
+            output/regi-project-status-digest.json
+            output/regi-risk-blocker-audit.json
+            output/regi-registry-evidence-audit.json
+            output/regi-department-automation-report.json
+            output/regi-background-worker.json
+          retention-days: 14
           if-no-files-found: error

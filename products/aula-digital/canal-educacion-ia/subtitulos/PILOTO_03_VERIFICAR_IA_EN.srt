@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:05,000
+A well-written answer
+does not mean it is correct.
+
+2
+00:00:05,000 --> 00:00:20,000
+First, separate factual claims
+from opinions and recommendations.
+
+3
+00:00:20,000 --> 00:00:40,000
+Second, look for the claim
+in an appropriate primary source.
+
+4
+00:00:40,000 --> 00:00:53,000
+Third, check the date
+and the context.
+
+5
+00:00:53,000 --> 00:01:05,000
+If you cannot confirm an important detail,
+do not present it as fact.

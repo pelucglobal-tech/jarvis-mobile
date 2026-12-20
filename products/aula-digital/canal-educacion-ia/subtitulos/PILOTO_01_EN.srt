@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:04,000
+What if a machine could help you learn?
+
+2
+00:00:04,000 --> 00:00:08,000
+Artificial intelligence may seem complicated,
+
+3
+00:00:08,000 --> 00:00:12,000
+but it refers to systems that perform intelligent tasks.
+
+4
+00:00:12,000 --> 00:00:16,000
+For example, it can help you summarize
+
+5
+00:00:16,000 --> 00:00:20,000
+a topic you are studying.
+
+6
+00:00:20,000 --> 00:00:25,000
+It can also help organize a project’s tasks.
+
+7
+00:00:25,000 --> 00:00:30,000
+You choose what to share and review the result.
+
+8
+00:00:30,000 --> 00:00:35,000
+Artificial intelligence can also make mistakes.
+
+9
+00:00:35,000 --> 00:00:41,000
+Check the information and protect your data.
+
+10
+00:00:41,000 --> 00:00:48,000
+Use it as support, not as a substitute for your judgment.

@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:05,000
+Antes de colar um documento numa IA,
+verifique estas três categorias.
+
+2
+00:00:05,000 --> 00:00:18,000
+Primeira: palavras-passe,
+códigos de acesso e chaves API.
+
+3
+00:00:18,000 --> 00:00:31,000
+Segunda: dados bancários
+e documentos de identificação.
+
+4
+00:00:31,000 --> 00:00:45,000
+Terceira: dados pessoais de outras pessoas
+quando não tem autorização para os partilhar.
+
+5
+00:00:45,000 --> 00:01:00,000
+Partilhe apenas o indispensável.
+Em caso de dúvida, não cole.

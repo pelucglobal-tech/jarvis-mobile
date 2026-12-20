@@ -1,0 +1,74 @@
+# REGI — Tablero operativo interno de Aula Digital
+
+**Fecha:** 2026-12-20  
+**Modo:** trabajo interno asistido y revisable; sin ejecución autónoma persistente.  
+**Coste:** 0 EUR.  
+**Estado de los perfiles:** los IDs citados identifican funciones del catálogo; no son procesos de IA activos.
+
+## Prioridad de trabajo
+Terminar tres pilotos en español y dejar preparados los borradores multilingües. No priorizar microtareas manuales.
+
+## Reparto funcional y estado
+
+| Prioridad | Departamento / perfil | Encargo | Estado comprobado | Siguiente salida |
+|---:|---|---|---|---|
+| 1 | D02 · A005–A010 Producción Aula Digital | Guion, storyboard y paquete de tres vídeos | Guiones/storyboards 01–03 preparados; paquetes 02/03 corregidos para coincidir con SRT maestros | Revisión editorial y locución |
+| 2 | D20 · A039 Subtítulos y accesibilidad | Subtítulos de seis idiomas | Piloto 01: seis idiomas; pilotos 02/03: seis idiomas cada uno; estructura verificada | Revisión humana por hablante competente |
+| 3 | D19 · A038 Edición y posproducción | Render local de borradores | Renderer común 01–03 ejecutado correctamente en CI; tres MP4 silenciosos generados | Revisión audiovisual humana y locución |
+| 4 | D33 · A052 QA | Validación de SRT y MP4 | Validadores 01 y 02/03; tests unitarios y validación de los 12 SRT superados; FFprobe/decodificación del lote completados | Revisión de contenido, traducción y audio |
+| 5 | D14 · E003 I+D | Verificar afirmaciones y fuentes | Revisión editorial pendiente de completar por pieza | Matriz afirmación/fuente/fecha |
+| 6 | D28 · A047 Derechos y licencias | Comprobar recursos audiovisuales | Reglas de derechos documentadas; revisión final pendiente | Registro de licencias por vídeo |
+| 7 | D17 · A036 Diseño visual | Miniaturas y recursos | Storyboards gráficos; no hay miniaturas finales aprobadas | Tres miniaturas originales de borrador |
+| 8 | D23 · A042 SEO y metadatos | Títulos y descripciones por idioma | Metadatos de piloto 01 en borrador | Revisar y completar pilotos 02/03 |
+| 9 | D25 · A044 Monetización | Investigar elegibilidad | Investigación preliminar documentada | Actualizar con fuentes oficiales antes de elegir plataforma |
+| 10 | D12 · E001 Canales automatizados | Comparar herramientas y distribución sin coste | Prioridad estratégica registrada | Matriz actualizada de límites, privacidad y coste |
+
+## Puertas de aceptación por vídeo
+1. Guion y afirmaciones revisados.
+2. Locución española natural o voz sintética aceptada expresamente tras escucharla; no clonar voces.
+3. Subtítulos sincronizados y revisión humana de los cinco idiomas traducidos.
+4. MP4 reproducido completo en móvil; imagen, audio, volumen y legibilidad revisados.
+5. Recursos propios o licencias verificadas.
+6. Coste real 0 EUR.
+7. Aprobación editorial del propietario antes de publicar.
+
+## Límites no negociables
+- Ningún perfil de agente se considera activado por aparecer en este tablero.
+- No se conceden permisos de IA externa, edición de tareas, gasto, contratación, contacto, publicación, compromisos ni compartición externa.
+- No abrir cuentas, conectar canales, programar ni publicar.
+- No activar servicios cloud, cuotas o API con coste incierto.
+- Si falta revisión humana, evidencia o autorización, el elemento permanece bloqueado.
+
+## Infraestructura y autonomía
+El dispatcher diario de GitHub Actions actualmente audita los 42 departamentos y genera un informe. No es un motor de agentes ni demuestra operación 24/7. Para activar ejecución persistente se necesita un ejecutor real, permisos mínimos explícitos, límites de consumo, registros, parada inmediata y pruebas de coste cero. Hasta entonces, el avance se realiza como trabajo interno documentado y verificable.
+
+
+## Resultado CI confirmado — 20/12/2026
+
+- Workflow: [Aula Digital - Multilingual Subtitle QA](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50620423031).
+- Ejecución #75: **success**.
+- Compilación Python y pruebas unitarias: PASS.
+- Validación estructural de los pilotos 02 y 03 en ES, EN, PT-PT, FR, DE e IT: PASS.
+- Render silencioso de los pilotos 01, 02 y 03: PASS.
+- Comprobación FFprobe: vídeo 720×1280 y duración objetivo de 48 segundos: PASS.
+- Artefacto temporal de QA: `aula-pilot-01-render-and-qa` (incluye los tres MP4 y manifiestos); caducidad indicada por GitHub.
+- Alcance de la prueba: borradores silenciosos; no valida traducción humana, voz, sincronía con locución, licencias ni aprobación editorial. No se ha publicado contenido.
+- Hallazgo documental corregido: los paquetes y textos de locución de los pilotos 02/03 se alinearon con sus subtítulos maestros reales (privacidad y verificación de respuestas IA).
+
+
+## Automatización interna REGI añadida — 20/12/2026
+
+- Se amplió `.github/workflows/regi-42-department-dispatcher.yml` con un segundo job `supervised-content-worker`: ejecuta pruebas de seguridad del trabajador de contenido, valida lotes de borradores y genera informes internos.
+- El workflow mantiene disparador diario (06:17 UTC), ejecución manual y validación de cambios/PR; usa permisos `contents: read`, sin credenciales de IA, sin escritura en el repo y sin acciones externas.
+- El dispatcher comprueba el catálogo de 42 departamentos y los perfiles registrados; el trabajador procesa los lotes de contenido existentes. Ambos son automatizaciones deterministas supervisadas, no agentes LLM autónomos ni procesos 24/7 persistentes.
+- **No está activo en producción todavía:** el cambio está en la rama del PR #49, que sigue abierto y en borrador. El workflow de la rama no se ha ejecutado en GitHub; los workflows nuevos solo podrán activarse tras integrar la definición en la rama predeterminada. No se ha fusionado el PR ni desplegado el Worker.
+- El acceso a IA, D1, secretos, permisos de edición, publicación, contacto y gasto permanece cerrado. La activación de agentes con IA requiere una revisión independiente de seguridad y una autorización explícita de capacidades.
+
+
+## Primera ejecución confirmada del worker REGI — 20/12/2026
+
+- Workflow run **#28**: [resultado SUCCESS](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50620714541).
+- Job `audit-and-route`: PASS; 42/42 departamentos comprobados, 33 perfiles catalogados auditados (28 nuevos + 5 existentes), 9/42 departamentos tienen perfiles registrados; 33/42 no tienen ninguno. Los 33 perfiles siguen inactivos.
+- Job `supervised-content-worker`: PASS; 6 lotes y 24 guiones comprobados; 24/24 superan las comprobaciones estructurales. Revisión factual, editorial, de derechos y aprobación siguen pendientes.
+- Se generaron dos artefactos de informe de ejecución; son temporales de GitHub Actions y no memoria persistente de REGI.
+- Esta es una ejecución real de dos workers deterministas en CI, no agentes LLM autónomos ni servicio persistente 24/7. No se usaron APIs de IA, secretos, permisos de escritura ni acciones externas.

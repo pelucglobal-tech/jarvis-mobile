@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:05,000
+Before pasting a document into an AI tool,
+check these three categories.
+
+2
+00:00:05,000 --> 00:00:18,000
+First: passwords,
+access codes and API keys.
+
+3
+00:00:18,000 --> 00:00:31,000
+Second: banking details
+and identity documents.
+
+4
+00:00:31,000 --> 00:00:45,000
+Third: other people's personal data
+when you do not have permission to share it.
+
+5
+00:00:45,000 --> 00:01:00,000
+Share only what is essential.
+If in doubt, do not paste it.

@@ -1,0 +1,24 @@
+1
+00:00:00,000 --> 00:00:05,000
+Eine gut formulierte Antwort
+ist nicht automatisch richtig.
+
+2
+00:00:05,000 --> 00:00:20,000
+Unterscheide zuerst konkrete Fakten
+von Meinungen und Empfehlungen.
+
+3
+00:00:20,000 --> 00:00:40,000
+Suche die Aussage anschließend
+in einer geeigneten Primärquelle.
+
+4
+00:00:40,000 --> 00:00:53,000
+Prüfe außerdem das Datum
+und den Zusammenhang.
+
+5
+00:00:53,000 --> 00:01:05,000
+Kannst du eine wichtige Angabe nicht bestätigen,
+stelle sie nicht als Tatsache dar.

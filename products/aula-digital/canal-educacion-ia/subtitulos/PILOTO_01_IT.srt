@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:04,000
+E se una macchina potesse aiutarti a imparare?
+
+2
+00:00:04,000 --> 00:00:08,000
+L’intelligenza artificiale può sembrare complicata,
+
+3
+00:00:08,000 --> 00:00:12,000
+ma indica sistemi che svolgono compiti intelligenti.
+
+4
+00:00:12,000 --> 00:00:16,000
+Per esempio, può aiutarti a riassumere
+
+5
+00:00:16,000 --> 00:00:20,000
+un argomento che stai studiando.
+
+6
+00:00:20,000 --> 00:00:25,000
+Può anche aiutarti a organizzare le attività di un progetto.
+
+7
+00:00:25,000 --> 00:00:30,000
+Decidi tu quali informazioni condividere e controlli il risultato.
+
+8
+00:00:30,000 --> 00:00:35,000
+Anche l’intelligenza artificiale può commettere errori.
+
+9
+00:00:35,000 --> 00:00:41,000
+Verifica le informazioni e proteggi i tuoi dati.
+
+10
+00:00:41,000 --> 00:00:48,000
+Usala come supporto, non come sostituto del tuo giudizio.

@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:04,000
+A inteligência artificial pode dar respostas convincentes.
+
+2
+00:00:04,000 --> 00:00:09,000
+Mas parecer confiante não significa estar certa.
+
+3
+00:00:09,000 --> 00:00:14,000
+Confirma os factos importantes
+
+4
+00:00:14,000 --> 00:00:19,000
+em fontes fiáveis e independentes.
+
+5
+00:00:19,000 --> 00:00:24,000
+Procura a data e o contexto original.
+
+6
+00:00:24,000 --> 00:00:29,000
+Se não encontrares provas suficientes,
+
+7
+00:00:29,000 --> 00:00:34,000
+não apresentes a resposta como um facto.
+
+8
+00:00:34,000 --> 00:00:39,000
+Confirma números, nomes e citações.
+
+9
+00:00:39,000 --> 00:00:44,000
+Corrige o conteúdo se encontrares erros.
+
+10
+00:00:44,000 --> 00:00:48,000
+A última verificação é tua.

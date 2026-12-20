@@ -1,0 +1,33 @@
+1
+00:00:00,000 --> 00:00:04,000
+¿La IA te responde de forma demasiado genérica?
+
+2
+00:00:04,000 --> 00:00:10,000
+No necesitas escribir un prompt enorme.
+Añade cuatro piezas de información.
+
+3
+00:00:10,000 --> 00:00:20,000
+Primero, contexto:
+¿qué situación debo tener en cuenta?
+
+4
+00:00:20,000 --> 00:00:30,000
+Segundo, resultado:
+¿qué quieres conseguir exactamente?
+
+5
+00:00:30,000 --> 00:00:40,000
+Tercero, límites:
+tiempo, condiciones y restricciones.
+
+6
+00:00:40,000 --> 00:00:50,000
+Cuarto, formato:
+¿lista, tabla o pasos?
+
+7
+00:00:50,000 --> 00:01:00,000
+Revisa si respeta tus límites.
+La IA propone; tú decides.

@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:04,000
+Was wäre, wenn eine Maschine dir beim Lernen helfen könnte?
+
+2
+00:00:04,000 --> 00:00:08,000
+Künstliche Intelligenz kann kompliziert wirken,
+
+3
+00:00:08,000 --> 00:00:12,000
+doch dahinter stehen Systeme, die intelligente Aufgaben ausführen.
+
+4
+00:00:12,000 --> 00:00:16,000
+Zum Beispiel kann sie dir helfen, ein Thema
+
+5
+00:00:16,000 --> 00:00:20,000
+für dein Lernen zusammenzufassen.
+
+6
+00:00:20,000 --> 00:00:25,000
+Sie kann auch dabei helfen, die Aufgaben eines Projekts zu ordnen.
+
+7
+00:00:25,000 --> 00:00:30,000
+Du entscheidest, was du teilst, und prüfst das Ergebnis.
+
+8
+00:00:30,000 --> 00:00:35,000
+Künstliche Intelligenz kann sich auch irren.
+
+9
+00:00:35,000 --> 00:00:41,000
+Überprüfe die Informationen und schütze deine Daten.
+
+10
+00:00:41,000 --> 00:00:48,000
+Nutze sie als Unterstützung, nicht als Ersatz für dein eigenes Urteil.

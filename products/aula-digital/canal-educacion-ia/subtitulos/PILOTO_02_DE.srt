@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:04,000
+Deine persönlichen Daten sind wertvoll.
+
+2
+00:00:04,000 --> 00:00:09,000
+Bevor du ein KI-Werkzeug verwendest,
+
+3
+00:00:09,000 --> 00:00:14,000
+überlege, welche Informationen du teilen musst.
+
+4
+00:00:14,000 --> 00:00:19,000
+Gib keine Passwörter,
+
+5
+00:00:19,000 --> 00:00:24,000
+Bankdaten oder privaten Dokumente ein.
+
+6
+00:00:24,000 --> 00:00:29,000
+Teile nur das Nötigste
+
+7
+00:00:29,000 --> 00:00:34,000
+und überprüfe die Datenschutzeinstellungen.
+
+8
+00:00:34,000 --> 00:00:39,000
+Denk daran: Nicht jeder Dienst schützt Daten gleich.
+
+9
+00:00:39,000 --> 00:00:44,000
+Lies die Bedingungen, bevor du den Dienst nutzt.
+
+10
+00:00:44,000 --> 00:00:48,000
+Deine Daten zu schützen gehört zum Lernen.

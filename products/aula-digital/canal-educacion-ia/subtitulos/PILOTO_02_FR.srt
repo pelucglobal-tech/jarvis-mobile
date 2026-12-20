@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:04,000
+Tes données personnelles ont de la valeur.
+
+2
+00:00:04,000 --> 00:00:09,000
+Avant d'utiliser un outil d'intelligence artificielle,
+
+3
+00:00:09,000 --> 00:00:14,000
+réfléchis aux informations que tu dois partager.
+
+4
+00:00:14,000 --> 00:00:19,000
+Évite de saisir des mots de passe,
+
+5
+00:00:19,000 --> 00:00:24,000
+des coordonnées bancaires ou des documents privés.
+
+6
+00:00:24,000 --> 00:00:29,000
+Ne partage que le strict nécessaire
+
+7
+00:00:29,000 --> 00:00:34,000
+et vérifie les paramètres de confidentialité.
+
+8
+00:00:34,000 --> 00:00:39,000
+Rappelle-toi : tous les services ne protègent pas les données de la même façon.
+
+9
+00:00:39,000 --> 00:00:44,000
+Consulte les conditions avant d'utiliser le service.
+
+10
+00:00:44,000 --> 00:00:48,000
+Protéger tes données, c'est aussi apprendre.

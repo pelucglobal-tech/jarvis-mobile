@@ -1,83 +1,49 @@
-# AULA-003 — Cómo hacer buenas preguntas a una IA
+# AULA-003 — Comprueba las respuestas de la inteligencia artificial
 
 **Línea:** Aula Digital con REGI  
-**Duración objetivo:** 45 segundos  
-**Formato previsto:** 16:9, 1280×720, español de España  
-**Estado:** borrador de preproducción; requiere revisión del propietario.  
+**Duración:** 48 segundos  
+**Formato del render QA:** vertical 720×1280; borrador silencioso  
+**Idioma fuente:** español de España  
+**Estado:** paquete de preproducción corregido para coincidir con los SRT maestros; revisión editorial pendiente.  
 **Publicación y acciones externas:** no autorizadas.
 
 ## Objetivo didáctico
-Enseñar una fórmula práctica para obtener respuestas más útiles: contexto + tarea + formato + límites.
+Enseñar una rutina sencilla de verificación: contrastar datos relevantes con fuentes fiables e independientes, revisar fecha y contexto y corregir los errores detectados.
 
-## Locución original (45 s aprox.)
-**0–6 s**  
-Si una IA te responde de forma demasiado general, quizá necesite una instrucción más clara.
+## Locución maestra (sincronizada con 10 cues)
+**0–4 s:** La inteligencia artificial puede dar respuestas convincentes.  
+**4–9 s:** Pero sonar segura no significa tener razón.  
+**9–14 s:** Comprueba los datos importantes  
+**14–19 s:** con fuentes fiables e independientes.  
+**19–24 s:** Busca la fecha y el contexto original.  
+**24–29 s:** Si no encuentras pruebas suficientes,  
+**29–34 s:** no presentes la respuesta como un hecho.  
+**34–39 s:** Contrasta cifras, nombres y citas.  
+**39–44 s:** Y corrige el contenido si detectas errores.  
+**44–48 s:** La última comprobación es tuya.
 
-**6–14 s**  
-Primero, dale contexto: explica qué estás intentando conseguir y para quién.
-
-**14–22 s**  
-Después, concreta la tarea: ¿quieres una explicación, un resumen, una lista o un borrador?
-
-**22–30 s**  
-Indica el formato y los límites: extensión, idioma, tono y qué debe evitar.
-
-**30–39 s**  
-Por ejemplo: explica este tema en español sencillo, en cinco puntos y con un ejemplo cotidiano.
-
-**39–45 s**  
-Y si la respuesta no encaja, añade detalles y vuelve a intentarlo.
-
-## Storyboard propuesto
-| Tiempo | Imagen y movimiento | Texto en pantalla |
+## Storyboard alineado con el SRT
+| Tiempo | Imagen / acción visual original | Texto en pantalla |
 |---|---|---|
-| 0–6 s | Una pregunta vaga se convierte en una tarjeta de aviso. | Sé más concreto |
-| 6–14 s | Campo «Contexto» se rellena con una frase. | 1. Contexto |
-| 14–22 s | Selector visual de explicar, resumir, listar y redactar. | 2. Tarea |
-| 22–30 s | Cuatro etiquetas: formato, idioma, tono, límite. | 3. Formato y límites |
-| 30–39 s | Ejemplo de instrucción completa en una tarjeta. | «Cinco puntos y un ejemplo» |
-| 39–45 s | Tarjeta se ajusta tras una segunda instrucción. | Ajusta y vuelve a probar |
+| 0–4 s | Respuesta de IA ficticia aparece en pantalla. | Una respuesta convincente |
+| 4–9 s | Sello «¿Comprobado?» sobre la respuesta. | Seguridad no significa certeza |
+| 9–14 s | Se resalta una cifra en una tarjeta ficticia. | Comprueba los datos |
+| 14–19 s | Dos fuentes independientes se comparan. | Fuentes fiables e independientes |
+| 19–24 s | Calendario y documento original. | Fecha y contexto |
+| 24–29 s | Lupa sobre una afirmación sin referencias. | Busca pruebas suficientes |
+| 29–34 s | Etiqueta «pendiente de verificar». | No lo presentes como hecho |
+| 34–39 s | Lista de cifras, nombres y citas. | Contrasta cada dato |
+| 39–44 s | Se corrige una frase y queda registro de cambio. | Corrige los errores |
+| 44–48 s | Persona revisando la respuesta; cierre de marca. | La última comprobación es tuya |
 
-## Subtítulos SRT (borrador)
-```srt
-1
-00:00:00,000 --> 00:00:06,000
-Si la IA responde de forma muy general,
-quizá necesite una instrucción más clara.
-
-2
-00:00:06,000 --> 00:00:14,000
-Dale contexto:
-qué quieres conseguir y para quién.
-
-3
-00:00:14,000 --> 00:00:22,000
-Concreta la tarea:
-explicar, resumir, listar o redactar.
-
-4
-00:00:22,000 --> 00:00:30,000
-Indica formato y límites:
-extensión, idioma, tono y qué evitar.
-
-5
-00:00:30,000 --> 00:00:39,000
-Por ejemplo: explícalo en español sencillo,
-en cinco puntos y con un ejemplo.
-
-6
-00:00:39,000 --> 00:00:45,000
-Si no encaja, añade detalles
-y vuelve a intentarlo.
-```
-
-## Control de calidad antes de producir
-- [ ] El ejemplo debe ser comprensible sin conocimientos técnicos.
-- [ ] No prometer que una instrucción garantiza una respuesta correcta.
-- [ ] Mantener el ejemplo visible el tiempo suficiente para leerlo.
-- [ ] Revisar legibilidad móvil, ortografía y subtítulos.
-- [ ] Usar únicamente recursos visuales originales o con licencia válida.
-- [ ] Obtener aprobación del propietario antes de publicar.
+## Control editorial y factual
+- Elegir ejemplos neutros y verificables, con fuentes primarias cuando existan.
+- No usar citas, cifras ni nombres reales sin comprobar la fuente original.
+- No presentar una búsqueda superficial como verificación completa.
+- Revisar legibilidad móvil, ortografía y sincronía con locución.
+- Revisar derechos de todos los recursos visuales y sonoros.
+- Revisión lingüística humana de las traducciones EN, PT-PT, FR, DE e IT.
+- Aprobación expresa del propietario antes de publicar.
 
 ## Criterio de aceptación
-El espectador debe recordar al menos tres elementos de una buena instrucción y poder formular un ejemplo propio.
+El espectador debe recordar al menos tres acciones: buscar fuentes fiables, comprobar fecha/contexto y corregir cualquier error.

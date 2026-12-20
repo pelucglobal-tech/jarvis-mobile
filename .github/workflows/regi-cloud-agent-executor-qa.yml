@@ -1,0 +1,35 @@
+name: REGI - Cloud Agent Executor QA
+
+on:
+  pull_request:
+    paths:
+      - "cloudflare/**"
+      - ".github/workflows/regi-cloud-agent-executor-qa.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "cloudflare/**"
+      - ".github/workflows/regi-cloud-agent-executor-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  cloud-agent-executor:
+    name: Test internal agent executor and Worker safety gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Worker syntax
+        run: node --check cloudflare/worker.js
+      - name: Test Worker APIs and agent execution with mocked Gemini
+        run: node --test cloudflare/test-sync-endpoint.mjs cloudflare/test-job-queue-api.mjs cloudflare/test-agent-execution-api.mjs
+      - name: Test D1 queue schema constraints
+        run: python -m unittest cloudflare/test_d1_job_queue_schema.py -v

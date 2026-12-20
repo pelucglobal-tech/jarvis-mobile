@@ -26,6 +26,14 @@ Trabajo programado supervisado (verificado):
 - El resultado se guardó como artefacto temporal de GitHub Actions (retención de 7 días): `regi-background-work-49376696105`.
 - El proceso valida y prepara informes; no renderiza vídeos, no publica, no solicita trabajos, no crea cuentas y no genera ingresos. Las fuentes fallidas quedan señaladas para revisión.
 
+## Ejecutor interno de agentes (v0.5.0)
+
+- `POST /api/agents/run` recibe `jobId` y un tipo permitido (`coordinator`, `researcher`, `content` o `quality`).
+- Solo acepta tareas internas en estado `queued`, las reclama con control de revisión, llama a Gemini y guarda el borrador y un evento en D1.
+- No dispone de herramientas, navegador ni permisos para publicar, contactar, comprar o modificar sistemas externos.
+- Está bloqueado por defecto. Requiere que el propietario verifique primero el coste cero y configure manualmente ambos indicadores del Worker: `REGI_AGENT_EXECUTION_ENABLED=true` y `REGI_ZERO_COST_CONFIRMED=true`. Ningún workflow los configura.
+- El despliegue ya no realiza inferencias de Gemini ni escrituras temporales de D1 automáticamente. Las pruebas del agente usan un proveedor simulado.
+
 ## Endpoints
 
 - `GET /api/health`: comprueba que el Worker responde.

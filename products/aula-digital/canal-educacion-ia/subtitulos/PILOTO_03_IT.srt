@@ -1,0 +1,39 @@
+1
+00:00:00,000 --> 00:00:04,000
+L'intelligenza artificiale può dare risposte convincenti.
+
+2
+00:00:04,000 --> 00:00:09,000
+Ma un tono sicuro non significa avere ragione.
+
+3
+00:00:09,000 --> 00:00:14,000
+Verifica i dati importanti
+
+4
+00:00:14,000 --> 00:00:19,000
+con fonti affidabili e indipendenti.
+
+5
+00:00:19,000 --> 00:00:24,000
+Cerca la data e il contesto originale.
+
+6
+00:00:24,000 --> 00:00:29,000
+Se non trovi prove sufficienti,
+
+7
+00:00:29,000 --> 00:00:34,000
+non presentare la risposta come un fatto.
+
+8
+00:00:34,000 --> 00:00:39,000
+Verifica numeri, nomi e citazioni.
+
+9
+00:00:39,000 --> 00:00:44,000
+Correggi il contenuto se trovi errori.
+
+10
+00:00:44,000 --> 00:00:48,000
+L'ultima verifica spetta a te.

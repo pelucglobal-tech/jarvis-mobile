@@ -85,16 +85,24 @@ test("agent endpoint requires owner authentication", async () => {
   assert.equal(res.status, 401);
 });
 
-test("agent endpoint is locked by default and makes no provider request", async () => {
+test("default offline agent completes an internal task without calling any provider", async () => {
   const s = store();
   const originalFetch = globalThis.fetch;
   let calls = 0;
   globalThis.fetch = async () => { calls++; throw new Error("must not call provider"); };
   try {
     const res = await worker.fetch(req({ jobId, agentType: "content" }), makeEnv(s, false));
-    assert.equal(res.status, 423);
+    const body = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(body.job.status, "completed");
+    assert.equal(body.provider, "local");
+    assert.equal(body.mode, "offline_rules");
+    assert.match(body.draft, /BORRADOR DE LECCIÓN/);
     assert.equal(calls, 0);
-    assert.equal(s.jobs.get(jobId).status, "queued");
+    const saved = JSON.parse(s.jobs.get(jobId).payload_json).agentExecution;
+    assert.equal(saved.mode, "offline_rules");
+    assert.equal(s.jobs.get(jobId).status, "completed");
+    assert.equal(s.events.at(-1).event_type, "agent_completed");
   } finally { globalThis.fetch = originalFetch; }
 });
 

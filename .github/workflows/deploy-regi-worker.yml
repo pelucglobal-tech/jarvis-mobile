@@ -131,26 +131,6 @@ jobs:
             console.log("Owner authentication and Gemini secret presence verified.");
           '
 
-      - name: Verify production agent executor is locked without a zero-cost confirmation
-        env:
-          REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
-        run: |
-          set +x
-          test -n "$REGI_OWNER_TOKEN"
-          status=$(curl -sS -o /tmp/regi-agent-lock.json -w '%{http_code}' \
-            -X POST \
-            -H "Authorization: Bearer $REGI_OWNER_TOKEN" \
-            -H "Content-Type: application/json" \
-            --data '{"jobId":"11111111-1111-4111-8111-111111111111","agentType":"content"}' \
-            https://regi-api.pelucglobal.workers.dev/api/agents/run)
-          test "$status" = "423"
-          node -e '
-            const fs = require("node:fs");
-            const response = JSON.parse(fs.readFileSync("/tmp/regi-agent-lock.json", "utf8"));
-            if (response.error !== "agent_execution_locked") process.exit(1);
-            console.log("Production agent executor is locked; no Gemini inference was requested.");
-          '
-
       - name: Confirm deployment does not trigger paid or unverified AI work
         run: |
           echo "Deployment performs no Gemini inference calls."

@@ -131,7 +131,7 @@ jobs:
             console.log("Owner authentication and Gemini secret presence verified.");
           '
 
-      - name: Verify real production offline agent execution (no provider calls)
+      - name: Verify all four production offline agents and D1 persistence (no provider calls)
         env:
           REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
         run: |
@@ -140,13 +140,16 @@ jobs:
           auth=(-H "Authorization: Bearer $REGI_OWNER_TOKEN" -H "Content-Type: application/json")
           mode=$(curl -fsS "${auth[@]}" https://regi-api.pelucglobal.workers.dev/api/agents/status)
           node -e 'const x=JSON.parse(process.argv[1]); if(x.ok!==true || x.executionMode!=="offline_rules" || x.geminiExecutionEnabled!==false) process.exit(1); console.log("Production agent mode confirmed: offline_rules; no provider request will be made.")' "$mode"
-          created=$(curl -fsS -X POST "${auth[@]}" -d '{"title":"REGI production agent smoke test","description":"Internal verification of local deterministic content-agent execution; no external actions.","scope":"internal","steps":[{"id":"smoke","title":"Generate a short internal educational draft"}],"metadata":{"source":"github-actions-production-smoke"}}' https://regi-api.pelucglobal.workers.dev/api/jobs)
-          job_id=$(node -e 'const x=JSON.parse(process.argv[1]); if(x.ok!==true || !x.job?.id) process.exit(1); process.stdout.write(x.job.id)' "$created")
-          result=$(curl -fsS -X POST "${auth[@]}" -d "{\"jobId\":\"$job_id\",\"agentType\":\"content\"}" https://regi-api.pelucglobal.workers.dev/api/agents/run)
-          node -e 'const x=JSON.parse(process.argv[1]); if(x.ok!==true || x.mode!=="offline_rules" || x.provider!=="local" || x.job?.status!=="completed" || !/BORRADOR DE LECCIÓN/.test(x.draft||"")) process.exit(1); console.log("Production offline agent completed and saved an internal draft.")' "$result"
-          detail=$(curl -fsS "${auth[@]}" "https://regi-api.pelucglobal.workers.dev/api/jobs/$job_id")
-          node -e 'const x=JSON.parse(process.argv[1]); const a=x.job?.payload?.agentExecution; if(x.ok!==true || x.job?.status!=="completed" || a?.mode!=="offline_rules" || a?.provider!=="local") process.exit(1); console.log("Production D1 persisted the completed agent result.")' "$detail"
-
+          for agent in coordinator researcher content quality; do
+            created=$(curl -fsS -X POST "${auth[@]}" -d "{\"title\":\"REGI production ${agent} smoke test\",\"description\":\"Internal verification of local deterministic ${agent} execution; no external actions.\",\"scope\":\"internal\",\"steps\":[{\"id\":\"smoke\",\"title\":\"Complete an internal agent verification\"}],\"metadata\":{\"source\":\"github-actions-production-smoke\",\"agent\":\"$agent\"}}" https://regi-api.pelucglobal.workers.dev/api/jobs)
+            job_id=$(node -e 'const x=JSON.parse(process.argv[1]); if(x.ok!==true || !x.job?.id) process.exit(1); process.stdout.write(x.job.id)' "$created")
+            result=$(curl -fsS -X POST "${auth[@]}" -d "{\"jobId\":\"$job_id\",\"agentType\":\"$agent\"}" https://regi-api.pelucglobal.workers.dev/api/agents/run)
+            node -e 'const x=JSON.parse(process.argv[1]); if(x.ok!==true || x.mode!=="offline_rules" || x.provider!=="local" || x.job?.status!=="completed" || typeof x.draft!=="string" || x.draft.length<80) process.exit(1); console.log("Production agent completed:", x.job.id)' "$result"
+            detail=$(curl -fsS "${auth[@]}" "https://regi-api.pelucglobal.workers.dev/api/jobs/$job_id")
+            node -e 'const x=JSON.parse(process.argv[1]); const a=x.job?.payload?.agentExecution; if(x.ok!==true || x.job?.status!=="completed" || a?.mode!=="offline_rules" || a?.provider!=="local") process.exit(1); console.log("D1 persistence confirmed for:", x.job.id)' "$detail"
+          done
+          echo "All four internal agent roles completed in production without provider calls."
+          
       - name: Confirm deployment does not trigger paid or unverified AI work
         run: |
           echo "Deployment performs no Gemini inference calls."

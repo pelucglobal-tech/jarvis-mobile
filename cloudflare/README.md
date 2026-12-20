@@ -2,14 +2,14 @@
 
 ## Estado verificado (20 de diciembre de 2026)
 
-El Worker desplegado es una pasarela limitada a Gemini con autenticación del propietario y una ruta de sincronización D1 protegida. La interfaz incluye inicio de sesión con sesión temporal y sincronización manual supervisada. **No es todavía un sistema multiagente autónomo ni existe sincronización automática entre dispositivos verificada.**
+El Worker desplegado incluye autenticación del propietario, sincronización D1 protegida y un ejecutor interno de cuatro roles en modo local determinista. La interfaz incluye inicio de sesión con sesión temporal y sincronización manual supervisada. **No es todavía un sistema multiagente autónomo: no hay agentes LLM independientes trabajando por iniciativa propia ni sincronización automática entre dispositivos verificada.**
 
 Infraestructura verificada:
 - Base D1 `regi-memory` creada por el propietario en Cloudflare, región Western Europe.
 - Tabla `regi_sync_state` y registro inicial creados; consulta `SELECT *` confirmó revision 0 y estado `{}`.
 - `cloudflare/wrangler.toml` declara el binding `REGI_DB` con el ID de la base D1.
-- Último despliegue del Worker completado correctamente: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/49317726256
-- Último despliegue de GitHub Pages completado correctamente: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/49317722482
+- Último despliegue del Worker completado correctamente: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50687011219
+- Último despliegue de GitHub Pages completado correctamente: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50687009892
 - El workflow comprobó `GET /api/health` (HTTP 200), que `GET /api/sync/state` sin token devuelve HTTP 401 `owner_authentication_required` y una lectura autenticada real de `GET /api/sync/state` contra D1 (HTTP 200), validando revisión y esquema versionado sin escribir datos.
 - Las pruebas automatizadas cubren lectura/escritura simulada, autenticación, conflicto de revisión, límites de tamaño, validación estricta de `schemaVersion: 1`, lista permitida de 14 categorías y rechazo de campos sensibles.
 - La tabla D1 tiene un registro inicial en `id = 1`, revisión 0 y estado `{}`; el Worker lo expone como una copia vacía versionada.
@@ -30,11 +30,11 @@ Trabajo programado supervisado (verificado):
 
 - `GET /api/agents/status` requiere autenticación del propietario e informa si el modo activo es `offline_rules` o `gemini`, sin invocar proveedores.
 - `POST /api/agents/run` recibe `jobId` y un tipo permitido (`coordinator`, `researcher`, `content` o `quality`).
-- Solo acepta tareas internas en estado `queued`, las reclama con control de revisión, llama a Gemini y guarda el borrador y un evento en D1.
+- Solo acepta tareas internas en estado `queued`, las reclama con control de revisión, ejecuta el modo local o Gemini según los indicadores explícitos y guarda el borrador y un evento en D1.
 - No dispone de herramientas, navegador ni permisos para publicar, contactar, comprar o modificar sistemas externos.
 - El modo local determinista está disponible sin proveedor ni coste: genera planes, plantillas educativas, análisis de material aportado y revisiones preliminares. El resultado queda identificado como `offline_rules`; no debe confundirse con una respuesta de IA.
 - El modo Gemini permanece desactivado por defecto. Solo se activa si el propietario configura manualmente ambos indicadores del Worker: `REGI_AGENT_EXECUTION_ENABLED=true` y `REGI_ZERO_COST_CONFIRMED=true`. El endpoint autenticado `GET /api/agents/status` informa del modo activo sin llamar a ningún proveedor.
-- El workflow de despliegue comprueba primero que producción está en `offline_rules`, crea una tarea interna de prueba, ejecuta el agente de contenido sin proveedor y verifica que el resultado queda persistido en D1. No realiza inferencias de Gemini.
+- El despliegue de 20-12-2026 confirmó en producción el modo `offline_rules`, ejecutó el agente de contenido y verificó que el resultado quedó persistido en D1. No realizó inferencias de Gemini. El workflow siguiente amplía la prueba a los cuatro roles (coordinator, researcher, content y quality).
 
 ## Endpoints
 

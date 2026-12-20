@@ -84,5 +84,22 @@ class AulaBatchTests(unittest.TestCase):
         self.manifest["videos"][0]["narration_file"] = "missing.txt"
         self.assertTrue(any("narration_file file does not exist" in e for e in validate(self.manifest, self.root)))
 
+    def test_accepts_current_package_headings_and_declared_duration(self):
+        package = self.root / self.package
+        package.write_text(
+            "## Objetivo didáctico\\n"
+            "## Locución maestra (sincronizada con 10 cues)\\n"
+            "## Storyboard alineado con el SRT\\n"
+            "## Control editorial y de seguridad\\n"
+            "## Criterio de aceptación\\n",
+            encoding="utf-8"
+        )
+        (self.root / self.subtitle).write_text(
+            "1\\n00:00:00,000 --> 00:00:48,000\\nTexto de prueba\\n",
+            encoding="utf-8"
+        )
+        self.manifest["videos"][0]["duration_seconds"] = 48
+        self.assertEqual(validate(self.manifest, self.root), [])
+
 if __name__ == "__main__":
     unittest.main()

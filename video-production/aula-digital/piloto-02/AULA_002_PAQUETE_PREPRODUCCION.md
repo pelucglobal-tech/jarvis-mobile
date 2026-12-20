@@ -1,83 +1,49 @@
-# AULA-002 — Cómo funciona un asistente de inteligencia artificial
+# AULA-002 — Protege tus datos al usar inteligencia artificial
 
 **Línea:** Aula Digital con REGI  
-**Duración objetivo:** 45 segundos  
-**Formato previsto:** 16:9, 1280×720, español de España  
-**Estado:** borrador de preproducción; requiere revisión del propietario.  
+**Duración:** 48 segundos  
+**Formato del render QA:** vertical 720×1280; borrador silencioso  
+**Idioma fuente:** español de España  
+**Estado:** paquete de preproducción corregido para coincidir con los SRT maestros; revisión editorial pendiente.  
 **Publicación y acciones externas:** no autorizadas.
 
 ## Objetivo didáctico
-Explicar de forma sencilla qué hace un asistente de IA y evitar la idea equivocada de que comprende o piensa exactamente como una persona.
+Enseñar hábitos básicos para reducir la exposición de datos personales al utilizar herramientas de inteligencia artificial, sin prometer que una opción de privacidad concreta garantiza protección total.
 
-## Locución original (45 s aprox.)
-**0–7 s**  
-¿Alguna vez has preguntado algo a una inteligencia artificial y te ha respondido en segundos?
+## Locución maestra (sincronizada con 10 cues)
+**0–4 s:** Tus datos personales tienen valor.  
+**4–9 s:** Antes de usar una herramienta de inteligencia artificial,  
+**9–14 s:** piensa qué información necesitas compartir.  
+**14–19 s:** Evita introducir contraseñas,  
+**19–24 s:** datos bancarios o documentos privados.  
+**24–29 s:** Comparte solo lo imprescindible  
+**29–34 s:** y revisa las opciones de privacidad.  
+**34–39 s:** Recuerda: no todo servicio protege los datos igual.  
+**39–44 s:** Consulta sus condiciones antes de utilizarlo.  
+**44–48 s:** Proteger tus datos también es aprender.
 
-**7–15 s**  
-Un asistente de IA es un programa entrenado para reconocer patrones y generar respuestas a partir de lo que le escribes.
-
-**15–23 s**  
-Tú le das una instrucción. El sistema analiza el contexto y construye una respuesta palabra a palabra.
-
-**23–32 s**  
-Puede ayudarte a explicar temas, resumir textos, organizar ideas o preparar un primer borrador.
-
-**32–40 s**  
-Pero no es infalible: puede equivocarse, inventar datos o no tener información actualizada.
-
-**40–45 s**  
-Úsalo como ayudante, comprueba lo importante y conserva siempre tu propio criterio.
-
-## Storyboard propuesto
-| Tiempo | Imagen y movimiento | Texto en pantalla |
+## Storyboard alineado con el SRT
+| Tiempo | Imagen / acción visual original | Texto en pantalla |
 |---|---|---|
-| 0–7 s | Pregunta aparece en una burbuja; zoom suave. | ¿Qué hace una IA? |
-| 7–15 s | Diagrama sencillo: instrucción → patrones → respuesta. | Reconoce patrones |
-| 15–23 s | Tarjeta de contexto que se transforma en respuesta. | Analiza el contexto |
-| 23–32 s | Cuatro iconos originales: explicar, resumir, ordenar, redactar. | Te ayuda a trabajar |
-| 32–40 s | Señal de comprobación junto a una respuesta. | Puede equivocarse |
-| 40–45 s | Cierre limpio con marca Aula Digital con REGI. | Comprueba lo importante |
+| 0–4 s | Icono de identidad y escudo; entrada suave. | Tus datos tienen valor |
+| 4–9 s | Ventana genérica de herramienta IA, sin marca. | Antes de compartir… |
+| 9–14 s | Tarjeta con pregunta «¿Es necesario?». | Piensa qué necesitas compartir |
+| 14–19 s | Campo de contraseña ficticia ocultado. | Nunca compartas contraseñas |
+| 19–24 s | Iconos ficticios de banco y documento con señal de exclusión. | Datos bancarios y documentos privados |
+| 24–29 s | Se reduce una lista de datos a lo mínimo. | Solo lo imprescindible |
+| 29–34 s | Panel genérico de ajustes de privacidad. | Revisa la privacidad |
+| 34–39 s | Dos escudos distintos para mostrar políticas diferentes. | Cada servicio es diferente |
+| 39–44 s | Documento de condiciones con lupa. | Lee sus condiciones |
+| 44–48 s | Cierre con escudo y marca de Aula Digital. | Proteger tus datos también es aprender |
 
-## Subtítulos SRT (borrador)
-```srt
-1
-00:00:00,000 --> 00:00:07,000
-¿Alguna vez has preguntado algo a una IA
-y te ha respondido en segundos?
-
-2
-00:00:07,000 --> 00:00:15,000
-Un asistente de IA reconoce patrones
-y genera respuestas a partir de tu texto.
-
-3
-00:00:15,000 --> 00:00:23,000
-Tú das una instrucción.
-El sistema analiza el contexto y responde.
-
-4
-00:00:23,000 --> 00:00:32,000
-Puede explicar temas, resumir textos,
-organizar ideas o preparar borradores.
-
-5
-00:00:32,000 --> 00:00:40,000
-Pero puede equivocarse o inventar datos.
-No siempre está actualizado.
-
-6
-00:00:40,000 --> 00:00:45,000
-Comprueba lo importante
-y conserva tu propio criterio.
-```
-
-## Control de calidad antes de producir
-- [ ] Revisar precisión: no presentar la IA como una mente humana.
-- [ ] Confirmar legibilidad de textos en móvil.
-- [ ] Comprobar que imágenes, iconos y música sean originales o tengan licencia válida.
-- [ ] Revisar sincronía de locución y subtítulos.
-- [ ] Revisar ortografía y pronunciación en español de España.
-- [ ] Obtener aprobación del propietario antes de publicar.
+## Control editorial y de seguridad
+- Usar únicamente datos ficticios en pantalla; nunca mostrar cuentas o documentos reales.
+- No recomendar un servicio concreto ni afirmar que sus ajustes eliminan todos los riesgos.
+- Verificar la terminología y que la explicación no sustituya asesoramiento legal o de seguridad.
+- Comprobar legibilidad móvil, ortografía y sincronía con locución.
+- Revisar derechos de todos los recursos visuales y sonoros.
+- Revisión lingüística humana de las traducciones EN, PT-PT, FR, DE e IT.
+- Aprobación expresa del propietario antes de publicar.
 
 ## Criterio de aceptación
-Un espectador debe poder explicar en una frase qué hace un asistente de IA y recordar que sus respuestas necesitan comprobación.
+El espectador debe recordar que no debe compartir secretos ni documentos privados innecesariamente y que debe revisar las condiciones y opciones de privacidad del servicio utilizado.

@@ -15,7 +15,7 @@ REQUIRED_SECTION_GROUPS = (
     ("## Objetivo didáctico",),
     ("## Locución original", "## Locución maestra (sincronizada con 10 cues)"),
     ("## Storyboard propuesto", "## Storyboard alineado con el SRT"),
-    ("## Control de calidad antes de producir", "## Control editorial y de seguridad"),
+    ("## Control de calidad antes de producir", "## Control editorial y de seguridad", "## Control editorial y factual"),
     ("## Criterio de aceptación",),
 )
 TIME = re.compile(r"^(\d{2}):(\d{2}):(\d{2}),(\d{3})$")

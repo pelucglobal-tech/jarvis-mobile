@@ -35,8 +35,8 @@ def parse_srt(path: Path):
 
 def require_tools(silent=False):
     required = ["ffmpeg", "ffprobe"]
-    if not silent:
-        required.append("espeak-ng")
+    if not silent and not (shutil.which("espeak-ng") or shutil.which("espeak")):
+        raise RuntimeError("Missing local tool: install eSpeak NG or eSpeak")
     missing = [tool for tool in required if not shutil.which(tool)]
     if missing:
         raise RuntimeError("Missing local tools: " + ", ".join(missing))
@@ -115,7 +115,8 @@ def render(silent=False):
             if not silent:
                 raw = tmp / f"voice-{i:02d}-raw.wav"
                 wav = tmp / f"voice-{i:02d}.wav"
-                run(["espeak-ng", "-v", "es", "-s", "145", "-a", "155", "-w", str(raw), cue["text"]])
+                tts = shutil.which("espeak-ng") or shutil.which("espeak")
+                run([tts, "-v", "es", "-s", "145", "-a", "155", "-w", str(raw), cue["text"]])
                 run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(raw), "-ar", str(RATE), "-ac", "1", str(wav)])
                 with wave.open(str(wav), "rb") as f:
                     params, frames = f.getparams(), f.readframes(f.getnframes())
@@ -156,7 +157,7 @@ def render(silent=False):
         manifest = {
             "id": "AULA-PILOTO-01", "file": target.name,
             "duration_seconds": round(float(probe["format"]["duration"]), 2),
-            "resolution": f"{WIDTH}x{HEIGHT}", "voice": "none" if silent else "eSpeak NG Spanish synthetic voice",
+            "resolution": f"{WIDTH}x{HEIGHT}", "voice": "none" if silent else ("eSpeak NG" if shutil.which("espeak-ng") else "eSpeak") + " Spanish synthetic voice",
             "voice_review_required": not silent, "human_language_review_required": True,
             "publishing_authorized": False, "external_actions": False, "spending_eur": 0,
             "status": "local_draft_owner_review_required"

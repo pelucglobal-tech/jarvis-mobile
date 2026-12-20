@@ -1,6 +1,6 @@
 # REGI API — Cloudflare Worker
 
-## Estado verificado (15 de diciembre de 2026)
+## Estado verificado (20 de diciembre de 2026 · API 0.5.1)
 
 El Worker desplegado es una pasarela limitada a Gemini con autenticación del propietario y una ruta de sincronización D1 protegida. La interfaz incluye inicio de sesión con sesión temporal y sincronización manual supervisada. **No es todavía un sistema multiagente autónomo ni existe sincronización automática entre dispositivos verificada.**
 

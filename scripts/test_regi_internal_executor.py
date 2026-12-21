@@ -8,13 +8,13 @@ from unittest.mock import patch
 from regi_internal_executor import execute, PLAN
 
 class InternalExecutorTests(unittest.TestCase):
-    def test_default_plan_contains_sixteen_bounded_internal_audits(self):
+    def test_default_plan_contains_twenty_bounded_internal_audits(self):
         operations = {item["operation"] for item in PLAN}
         self.assertEqual(
             operations,
-            {"department_audit", "content_queue_review", "registry_evidence_audit", "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit", "department_review_plan", "research_source_triage", "automated_income_screen", "education_topic_plan", "infrastructure_preflight", "cross_department_coordination", "support_triage", "privacy_preflight", "localization_quality", "channel_metrics_readiness"}
+            {"department_audit", "content_queue_review", "registry_evidence_audit", "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit", "department_review_plan", "research_source_triage", "automated_income_screen", "education_topic_plan", "infrastructure_preflight", "cross_department_coordination", "support_triage", "privacy_preflight", "localization_quality", "channel_metrics_readiness", "support_triage", "privacy_preflight", "localization_quality", "channel_metrics_readiness_multi_area"}
         )
-        self.assertEqual(len(PLAN), 16)
+        self.assertEqual(len(PLAN), 20)
 
 
     def test_multi_area_agent_handlers_are_offline_and_owner_gated(self):
@@ -79,6 +79,25 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertFalse(report["plan_execution_authorized"])
         self.assertEqual(report["external_actions"], 0)
         self.assertEqual(report["spending_eur"], 0)
+
+
+    def test_new_multi_area_handlers_are_fixture_only_and_owner_gated(self):
+        from regi_internal_executor import (audit_support_triage, audit_privacy_preflight,
+            audit_localization_quality, audit_channel_metrics_readiness)
+        support = audit_support_triage()
+        self.assertFalse(support["message_sent"])
+        self.assertTrue(support["fixture_only"])
+        privacy = audit_privacy_preflight()
+        self.assertEqual(privacy["status"], "blocked_missing_privacy_controls")
+        self.assertFalse(privacy["personal_data_read"])
+        localization = audit_localization_quality()
+        self.assertEqual(localization["language"], "es")
+        self.assertFalse(localization["publication_authorized"])
+        metrics = audit_channel_metrics_readiness()
+        self.assertEqual(metrics["status"], "blocked_missing_owner_data")
+        self.assertIsNone(metrics["revenue_forecast"])
+        for report in (support, privacy, localization, metrics):
+            self.assertTrue(report["owner_review_required"])
 
     def test_rejects_empty_plan(self):
         with self.assertRaisesRegex(ValueError, "execution_plan_invalid"):
@@ -174,6 +193,10 @@ class InternalExecutorTests(unittest.TestCase):
                 "privacy_preflight": handler,
                 "localization_quality": handler,
                 "channel_metrics_readiness": handler,
+                "support_triage": handler,
+                "privacy_preflight": handler,
+                "localization_quality": handler,
+                "channel_metrics_readiness_multi_area": handler,
             }
             result_box = []
             def run():
@@ -188,7 +211,7 @@ class InternalExecutorTests(unittest.TestCase):
             thread.join(timeout=3)
             self.assertFalse(thread.is_alive())
             self.assertEqual(maximum, 3)
-            self.assertEqual(result_box[0]["tasks_completed"], 16)
+            self.assertEqual(result_box[0]["tasks_completed"], 20)
 
     def test_failure_is_recorded_and_not_retried(self):
         with tempfile.TemporaryDirectory() as tmp:

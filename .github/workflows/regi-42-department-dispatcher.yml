@@ -16,6 +16,8 @@ on:
       - "scripts/test_regi_background_worker.py"
       - "scripts/regi_internal_executor.py"
       - "scripts/test_regi_internal_executor.py"
+      - "scripts/regi_cross_department_review_agents.py"
+      - "scripts/test_regi_cross_department_review_agents.py"
       - ".github/workflows/regi-42-department-dispatcher.yml"
   push:
     branches:
@@ -62,6 +64,8 @@ jobs:
           python -m py_compile scripts/regi_department_dispatcher.py
           cd scripts
           python -m unittest -v test_regi_department_dispatcher.py
+          python -m py_compile regi_cross_department_review_agents.py
+          python -m unittest -v test_regi_cross_department_review_agents.py
           cd ..
       - name: Audit all 42 department profiles
         run: python scripts/regi_department_dispatcher.py

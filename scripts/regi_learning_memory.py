@@ -46,13 +46,16 @@ def build_records(sources: list[dict], recorded_at: str | None = None) -> list[d
             continue
         fingerprint = hashlib.sha256((url + "\n" + excerpt).encode("utf-8")).hexdigest()
         records.append({
-            "id": "public-evidence-" + fingerprint[:32],
-            "kind": "public_source_evidence",
+            "id": int(fingerprint[:12], 16),
+            "evidenceId": fingerprint,
             "title": title.strip()[:160],
-            "sourceUrl": url,
-            "excerpt": excerpt,
-            "observedAt": observed_at[:80],
-            "recordedAt": recorded_at,
+            "body": excerpt,
+            "category": "Investigación",
+            "source": url,
+            "tags": ["fuente pública", "Aula Digital", "pendiente revisión"],
+            "createdAt": recorded_at,
+            "updatedAt": recorded_at,
+            "sourceObservedAt": observed_at[:80],
             "reviewStatus": "pending_review",
             "reviewRequired": True,
             "autoApplied": False,
@@ -61,30 +64,29 @@ def build_records(sources: list[dict], recorded_at: str | None = None) -> list[d
     return records
 
 
-def merge_knowledge(existing, incoming: list[dict], updated_at: str | None = None) -> tuple[dict, int]:
-    updated_at = updated_at or utc_now()
+def merge_knowledge(existing, incoming: list[dict], updated_at: str | None = None) -> tuple[list[dict], int]:
     if existing is None:
-        existing = {"schemaVersion": 1, "items": []}
-    if not isinstance(existing, dict) or existing.get("schemaVersion", 1) != 1:
-        raise ValueError("existing_knowledge_schema_unsupported")
-    items = existing.get("items", [])
-    if not isinstance(items, list) or any(not isinstance(item, dict) for item in items):
+        existing = []
+    if not isinstance(existing, list) or any(not isinstance(item, dict) for item in existing):
         raise ValueError("existing_knowledge_items_invalid")
-    merged = list(items)
-    known = {item.get("id") for item in items if isinstance(item.get("id"), str)}
+    merged = list(existing)
+    known = {
+        item.get("evidenceId") or item.get("id")
+        for item in existing
+        if isinstance(item.get("evidenceId") or item.get("id"), (str, int))
+    }
     added = 0
     for item in incoming:
-        if item["id"] not in known:
+        identity = item.get("evidenceId") or item.get("id")
+        if identity not in known:
             merged.append(item)
-            known.add(item["id"])
+            known.add(identity)
             added += 1
     if len(merged) > MAX_ITEMS:
         raise ValueError("knowledge_capacity_review_required")
-    result = {"schemaVersion": 1, "updatedAt": updated_at, "items": merged}
-    if len(json.dumps(result, ensure_ascii=False).encode("utf-8")) > MAX_BYTES:
+    if len(json.dumps(merged, ensure_ascii=False).encode("utf-8")) > MAX_BYTES:
         raise ValueError("knowledge_category_size_limit")
-    return result, added
-
+    return merged, added
 
 def api_request(api_url: str, token: str, method: str, payload: dict | None = None) -> tuple[int, dict]:
     body = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")

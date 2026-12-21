@@ -28,6 +28,8 @@ on:
       - "scripts/test_regi_quality_gates.py"
       - "scripts/regi_income_opportunity_screener.py"
       - "scripts/test_regi_income_opportunity_screener.py"
+      - "scripts/regi_research_and_ops_agents.py"
+      - "scripts/test_regi_research_and_ops_agents.py"
       - ".github/workflows/regi-42-department-dispatcher.yml"
   push:
     branches:
@@ -84,6 +86,8 @@ jobs:
           python -m unittest -v test_regi_quality_gates.py
           python -m py_compile regi_income_opportunity_screener.py
           python -m unittest -v test_regi_income_opportunity_screener.py
+          python -m py_compile regi_research_and_ops_agents.py
+          python -m unittest -v test_regi_research_and_ops_agents.py
           cd ..
       - name: Audit all 42 department profiles
         run: python scripts/regi_department_dispatcher.py

@@ -100,3 +100,12 @@ test("service worker removes only caches owned by REGI", () => {
   assert.equal(serviceWorker.includes("key !== CACHE_NAME).map"), false,
     "cache cleanup must not delete every cache outside REGI's namespace");
 });
+
+test("cloud-synced knowledge stays pending review unless explicitly owner-approved", () => {
+  assert.match(ui, /reviewStatus: explicitlyApproved \? "approved" : "pending_review"/);
+  assert.match(ui, /reviewRequired: !explicitlyApproved/);
+  assert.match(ui, /autoApplied: false/);
+  assert.match(ui, /item\.reviewStatus === "approved"/);
+  assert.match(ui, /item\.reviewRequired === false/);
+  assert.match(ui, /item\.autoApplied !== true/);
+});

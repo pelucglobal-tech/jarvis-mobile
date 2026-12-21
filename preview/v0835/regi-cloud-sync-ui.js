@@ -15,7 +15,20 @@
     function exposeCloudKnowledge(snapshot) {
       const records = snapshot && snapshot.categories && snapshot.categories.knowledge;
       root.REGI_CLOUD_KNOWLEDGE = Array.isArray(records)
-        ? records.filter(item => item && typeof item.title === "string" && typeof item.body === "string").slice(0, 500)
+        ? records.filter(item => item && typeof item.title === "string" && typeof item.body === "string")
+          .slice(0, 500)
+          .map(item => {
+            // Cloud-synced evidence is untrusted until the owner explicitly
+            // approves it. Never inherit an auto-applied flag from the snapshot.
+            const explicitlyApproved = item.reviewStatus === "approved"
+              && item.reviewRequired === false && item.autoApplied !== true;
+            return {
+              ...item,
+              reviewStatus: explicitlyApproved ? "approved" : "pending_review",
+              reviewRequired: !explicitlyApproved,
+              autoApplied: false
+            };
+          })
         : [];
     }
     const missingModules = [];

@@ -39,13 +39,21 @@ def request_json(url, token, method="GET", payload=None):
     body = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
     request = urllib.request.Request(url, data=body, method=method, headers={
         "Authorization": f"Bearer {token}", "Content-Type": "application/json",
-        "Origin": "https://pelucglobal-tech.github.io"})
+        "Origin": ""})
     try:
         with urllib.request.urlopen(request, timeout=25) as response:
             result = json.loads(response.read(256000).decode("utf-8"))
     except urllib.error.HTTPError as exc:
         path = urllib.parse.urlparse(url).path
-        raise RuntimeError(f"REGI API returned HTTP {exc.code} for {method} {path}") from exc
+        error_code = "non_json_response"
+        try:
+            body = json.loads(exc.read(4096).decode("utf-8"))
+            candidate = body.get("error") if isinstance(body, dict) else None
+            if isinstance(candidate, str) and candidate.replace("_", "").isalnum():
+                error_code = candidate[:80]
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            pass
+        raise RuntimeError(f"REGI API returned HTTP {exc.code} for {method} {path} ({error_code})") from exc
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
         path = urllib.parse.urlparse(url).path
         raise RuntimeError(f"REGI API request failed for {method} {path}: {type(exc).__name__}") from exc

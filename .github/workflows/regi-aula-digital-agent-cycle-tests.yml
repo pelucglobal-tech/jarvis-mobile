@@ -1,0 +1,26 @@
+name: REGI Aula Digital Agent Cycle QA (offline)
+
+on:
+  pull_request:
+    paths:
+      - "scripts/regi_aula_digital_agent_cycle.py"
+      - "scripts/test_regi_aula_digital_agent_cycle.py"
+      - "video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.json"
+      - ".github/workflows/regi-aula-digital-agent-cycle-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Test manifest gates and agent orchestration safety
+        working-directory: scripts
+        run: python -m unittest -v test_regi_aula_digital_agent_cycle.py
+      - name: Verify workflow syntax and Python compilation
+        run: python -m py_compile scripts/regi_aula_digital_agent_cycle.py scripts/test_regi_aula_digital_agent_cycle.py

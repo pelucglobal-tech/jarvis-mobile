@@ -1,0 +1,103 @@
+#!/usr/bin/env python3
+"""Run REGI's four bounded local agent roles against the current Aula Digital batch."""
+from __future__ import annotations
+import datetime, json, os, sys, urllib.error, urllib.request
+from pathlib import Path
+
+API_DEFAULT = "https://regi-api.pelucglobal.workers.dev"
+ROLES = ("coordinator", "researcher", "content", "quality")
+REPO_ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = REPO_ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.json"
+OUT = REPO_ROOT / "output/regi-aula-digital-agent-cycle.json"
+
+def load_brief(path: Path = MANIFEST):
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schemaVersion") != 1 or data.get("policy") != "planning_only_owner_review_required":
+        raise ValueError("Aula Digital manifest policy/schema is not approved")
+    if data.get("publishing_authorized") is not False or data.get("external_actions") is not False:
+        raise ValueError("External actions must remain disabled")
+    items = data.get("items")
+    if not isinstance(items, list) or not items:
+        raise ValueError("Aula Digital manifest has no items")
+    titles = []
+    for item in items[:8]:
+        if not isinstance(item, dict) or item.get("publish_authorized") is not False or item.get("external_actions") is not False:
+            raise ValueError("Every selected item must explicitly block publication and external actions")
+        titles.append(str(item.get("title", "")).strip()[:140])
+    if not all(titles):
+        raise ValueError("Aula Digital item is missing a title")
+    batch_id = str(data.get("batchId", "AULA-DIGITAL"))[:100]
+    brief = (f"Batch: {batch_id}. Temas: " + "; ".join(titles)
+        + ". Preparar propuesta de producción de Shorts educativos verticales, español base y adaptación multilingüe propuesta. "
+        + "Trabajar solo con los títulos del manifiesto: no inventar hechos ni afirmar investigación externa. "
+        + "Entregables: plan editorial, fuentes verificables necesarias, estructura de guion y control de calidad. "
+        + "Solo borradores internos; no renderizar, publicar, contactar, comprar ni ejecutar acciones externas. "
+        + "Aprobación final del propietario.")
+    return batch_id, brief[:997] + "..." if len(brief) > 1000 else brief, titles
+
+def request_json(url, token, method="GET", payload=None):
+    body = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    request = urllib.request.Request(url, data=body, method=method, headers={
+        "Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=25) as response:
+            result = json.loads(response.read(256000).decode("utf-8"))
+    except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
+        raise RuntimeError(f"REGI API request failed: {type(exc).__name__}") from exc
+    if not isinstance(result, dict) or result.get("ok") is not True:
+        code = result.get("error", "invalid_api_response") if isinstance(result, dict) else "invalid_api_response"
+        raise RuntimeError(f"REGI API rejected the cycle: {code}")
+    return result
+
+def run_cycle(api, token, batch_id, brief):
+    status = request_json(api + "/api/agents/status", token)
+    if status.get("executionMode") != "offline_rules" or status.get("geminiExecutionEnabled") is not False:
+        raise RuntimeError("Safe gate blocked: production agents are not confirmed in offline_rules mode")
+    cycle_day = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    cycle_tag = f"{batch_id} {cycle_day}"
+    existing = request_json(api + "/api/jobs", token).get("jobs", [])
+    prior = {job.get("title"): job.get("status") for job in existing if isinstance(job, dict)}
+    expected_titles = {role: f"Aula Digital {cycle_tag} — {role}" for role in ROLES}
+    if all(prior.get(title) == "completed" for title in expected_titles.values()):
+        return {"schemaVersion":1,"batchId":batch_id,"cycleDayUtc":cycle_day,"executionMode":"offline_rules",
+                "providerCalls":0,"externalActions":False,"publicationAuthorized":False,
+                "skippedDuplicate":True,"roles":[{"role":role,"status":"already_completed"} for role in ROLES]}
+    if any(title in prior for title in expected_titles.values()):
+        raise RuntimeError("A previous cycle is incomplete; refusing to create duplicate jobs")
+    completed = []
+    for role in ROLES:
+        created = request_json(api + "/api/jobs", token, "POST", {
+            "title": expected_titles[role], "description": brief, "scope": "internal",
+            "steps": [{"id":"prepare","title":"Preparar entregable interno para revisión"},
+                      {"id":"safety","title":"Confirmar ausencia de publicación y acciones externas"}],
+            "metadata": {"source":"aula-digital-supervised-cycle","batchId":batch_id,"agentRole":role}})
+        job_id = created.get("job", {}).get("id")
+        if not isinstance(job_id, str) or len(job_id) != 36:
+            raise RuntimeError(f"REGI did not return a valid job id for {role}")
+        result = request_json(api + "/api/agents/run", token, "POST", {"jobId":job_id,"agentType":role})
+        if result.get("mode") != "offline_rules" or result.get("provider") != "local" or result.get("job",{}).get("status") != "completed":
+            raise RuntimeError(f"Agent {role} did not complete in local deterministic mode")
+        detail = request_json(api + "/api/jobs/" + job_id, token)
+        execution = detail.get("job",{}).get("payload",{}).get("agentExecution",{})
+        if detail.get("job",{}).get("status") != "completed" or execution.get("mode") != "offline_rules" or execution.get("agentType") != role:
+            raise RuntimeError(f"D1 persistence check failed for {role}")
+        completed.append({"role":role,"jobId":job_id,"status":"completed","mode":"offline_rules",
+                          "provider":"local","draft":result.get("draft",""),"persisted":True})
+    return {"schemaVersion":1,"batchId":batch_id,"cycleDayUtc":cycle_day,"executionMode":"offline_rules","providerCalls":0,
+            "externalActions":False,"publicationAuthorized":False,"roles":completed}
+
+def main():
+    token = os.environ.get("REGI_OWNER_TOKEN", "")
+    if len(token) < 32:
+        print("REGI_OWNER_TOKEN missing or invalid; no API request made.", file=sys.stderr); return 2
+    batch_id, brief, _ = load_brief()
+    report = run_cycle(os.environ.get("REGI_API_URL", API_DEFAULT).rstrip("/"), token, batch_id, brief)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    OUT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    print(f"Aula Digital cycle completed: {len(report['roles'])}/4 local roles; D1 persistence verified; no provider calls.")
+    return 0
+
+if __name__ == "__main__":
+    try: raise SystemExit(main())
+    except (OSError,ValueError,RuntimeError,json.JSONDecodeError) as exc:
+        print(f"Aula Digital cycle stopped safely: {exc}",file=sys.stderr); raise SystemExit(1)

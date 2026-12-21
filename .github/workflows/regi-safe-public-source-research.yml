@@ -14,6 +14,8 @@ on:
       - "scripts/test_regi_nightly_research_workflow.py"
       - "scripts/test_qa_regi_shorts.py"
       - "scripts/regi_internal_executor.py"
+      - "scripts/regi_aula_digital_agent_cycle.py"
+      - "scripts/test_regi_aula_digital_agent_cycle.py"
       - "scripts/regi_skill_primitives.py"
       - "scripts/test_regi_skill_primitives.py"
       - "scripts/regi_project_status_digest.py"
@@ -55,6 +57,7 @@ jobs:
           python-version: "3.12"
       - name: Run offline safety tests
         run: |
+          python -m unittest discover -s scripts -p 'test_regi_aula_digital_agent_cycle.py'
           python scripts/test_regi_safe_source_research.py
           python scripts/test_regi_nightly_research_workflow.py
           python -m unittest discover -s scripts -p 'test_regi_background_worker.py'
@@ -70,6 +73,11 @@ jobs:
         run: python scripts/regi_background_worker.py
       - name: Execute bounded internal task plan
         run: python scripts/regi_internal_executor.py
+      - name: Run supervised Aula Digital agent cycle (offline only)
+        env:
+          REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
+          REGI_API_URL: https://regi-api.pelucglobal.workers.dev
+        run: python scripts/regi_aula_digital_agent_cycle.py
       - name: Save REGI background work report
         uses: actions/upload-artifact@v4
         with:
@@ -89,5 +97,6 @@ jobs:
             output/regi-project-status-digest.json
             output/regi-risk-blocker-audit.md
             output/regi-risk-blocker-audit.json
+            output/regi-aula-digital-agent-cycle.json
           retention-days: 7
           if-no-files-found: error

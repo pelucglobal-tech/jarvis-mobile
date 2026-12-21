@@ -16,7 +16,7 @@ class ManifestTests(unittest.TestCase):
         self.assertLessEqual(max(len(item["description"]) for item in items),1000)
     def test_missing_script_section_is_rejected(self):
         with self.assertRaisesRegex(ValueError,"Script section not found"):
-            extract_script_section("## AULA-999 — Otro tema\\nTexto", "AULA-017-S")
+            extract_script_section("## AULA-999 — Otro tema\nTexto", "AULA-017-S")
     def test_publication_enabled_is_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "manifest.json"
@@ -41,7 +41,7 @@ class AgentCycleTests(unittest.TestCase):
     def test_http_failure_reports_status_and_route_without_body(self):
         error = urllib.error.HTTPError("https://example.invalid/api/jobs", 401, "unauthorized", {}, None)
         with patch("regi_aula_digital_agent_cycle.urllib.request.urlopen", side_effect=error):
-            with self.assertRaisesRegex(RuntimeError, r"HTTP 401 for GET /api/jobs \\(non_json_response\\)"):
+            with self.assertRaisesRegex(RuntimeError, r"HTTP 401 for GET /api/jobs \(non_json_response\)"):
                 request_json("https://example.invalid/api/jobs", "x" * 40)
 
     def test_all_roles_are_required_and_ordered(self):

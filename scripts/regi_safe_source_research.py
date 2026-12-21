@@ -19,7 +19,7 @@ OUT = Path("output")
 SOURCES = [
     ("YouTube — Partner Program eligibility", "https://support.google.com/youtubecreatorstudio/answer/72851?hl=en"),
     ("YouTube — Channel monetization policies", "https://support.google.com/youtubecreatorstudio/answer/1311392?hl=en"),
-    ("YouTube Shorts — Monetization policy", "https://support.google.com/youtubecreatorstudio/answer/94522?hl=en"),
+    ("YouTube — Monetization features and Shorts Feed Ads", "https://support.google.com/youtubecreatorstudio/answer/94522?hl=en"),
     ("Google Search — Helpful, reliable, people-first content", "https://developers.google.com/search/docs/fundamentals/creating-helpful-content"),
     ("Instagram Creators — Official creator resources", "https://creators.instagram.com/"),
     ("Gumroad — Official pricing and fees", "https://gumroad.com/pricing"),

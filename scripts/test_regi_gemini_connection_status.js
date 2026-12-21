@@ -33,8 +33,8 @@ async function runTap(result) {
 test("reports configured Gemini only when providers.gemini is true", async () => {
   const { value, elements, button } = await runTap({ providers: { gemini: true } });
   assert.equal(value, true);
-  assert.equal(elements.geminiConnectionBadge.textContent, "Conexión autenticada");
-  assert.match(elements.geminiConnectionInfo.textContent, /cuota y disponibilidad/);
+  assert.equal(elements.geminiConnectionBadge.textContent, "Clave Gemini configurada");
+  assert.match(elements.geminiConnectionInfo.textContent, /NO prueba que Gemini responda/);
   assert.equal(button.disabled, false);
 });
 

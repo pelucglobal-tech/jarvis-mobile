@@ -1,0 +1,71 @@
+name: REGI - Aula Digital Product QA
+
+on:
+  push:
+    branches:
+      - feat/aula-digital-first-reusable-product
+  pull_request:
+    paths:
+      - "products/aula-digital/kit-practico-ia-v1/**"
+      - "products/aula-digital/kit-procesos-pequenos-negocios/**"
+      - "products/aula-digital/kit-calendario-editorial-30-dias/**"
+      - "scripts/test_aula_digital_editorial_calendar.py"
+      - "scripts/regi_editorial_brief_generator.py"
+      - "scripts/test_regi_editorial_brief_generator.py"
+      - "scripts/regi_content_repetition_audit.py"
+      - "scripts/test_regi_content_repetition_audit.py"
+      - "scripts/regi_product_package.py"
+      - "scripts/test_regi_product_package.py"
+      - "scripts/regi_product_manifest.py"
+      - "scripts/test_regi_product_manifest.py"
+      - "scripts/regi_manifest_diff.py"
+      - "scripts/test_regi_manifest_diff.py"
+      - "scripts/regi_catalog_readiness.py"
+      - "scripts/test_regi_catalog_readiness.py"
+      - "scripts/regi_work_queue.py"
+      - "scripts/test_regi_work_queue.py"
+      - "scripts/regi_product_economics.py"
+      - "scripts/test_regi_product_economics.py"
+      - "scripts/regi_product_scaffold_generator.py"
+      - "scripts/test_regi_product_scaffold_generator.py"
+      - "products/aula-digital/IDEAS_PRODUCTOS_BORRADOR.csv"
+      - "scripts/regi_portfolio_dashboard.py"
+      - "scripts/test_regi_portfolio_dashboard.py"
+      - "scripts/regi_sales_scenario.py"
+      - "scripts/test_regi_sales_scenario.py"
+      - "products/aula-digital/ESCENARIOS_VOLUMEN_EJEMPLO.csv"
+      - "products/aula-digital/ESCENARIOS_ECONOMICOS_EJEMPLO.csv"
+      - "scripts/regi_version_review.py"
+      - "scripts/test_regi_version_review.py"
+      - "scripts/regi_product_improvement_queue.py"
+      - "scripts/test_regi_product_improvement_queue.py"
+      - "scripts/regi_production_planner.py"
+      - "scripts/test_regi_production_planner.py"
+      - "products/aula-digital/PLAN_PRODUCCION_EJEMPLO.csv"
+      - "products/aula-digital/README.md"
+      - "scripts/test_aula_digital_process_kit.py"
+      - "scripts/regi_automation_suitability.py"
+      - "scripts/test_regi_automation_suitability.py"
+      - "scripts/test_aula_digital_product.py"
+      - "scripts/regi_draft_content_audit.py"
+      - "scripts/test_regi_draft_content_audit.py"
+      - "scripts/regi_aula_batch_pipeline.py"
+      - "scripts/test_regi_aula_batch_pipeline.py"
+      - "scripts/regi_improvement_proposals.py"
+      - "scripts/test_regi_improvement_proposals.py"
+      - ".github/workflows/regi-aula-digital-product-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  product-content-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate product package
+        run: python -m unittest scripts.test_aula_digital_product scripts.test_aula_digital_process_kit scripts.test_aula_digital_editorial_calendar scripts.test_regi_editorial_brief_generator scripts.test_regi_product_manifest scripts.test_regi_content_repetition_audit scripts.test_regi_product_package scripts.test_regi_manifest_diff scripts.test_regi_catalog_readiness scripts.test_regi_production_planner scripts.test_regi_product_improvement_queue scripts.test_regi_version_review scripts.test_regi_work_queue scripts.test_regi_product_economics scripts.test_regi_sales_scenario scripts.test_regi_portfolio_dashboard scripts.test_regi_product_scaffold_generator scripts.test_regi_automation_suitability scripts.test_regi_draft_content_audit scripts.test_regi_aula_batch_pipeline scripts.test_regi_improvement_proposals -v

@@ -8,6 +8,7 @@ from urllib.request import Request
 
 from regi_safe_source_research import (
     SOURCES,
+    SOURCE_REVIEW,
     SameHostHTTPSRedirectHandler,
     extract_excerpt,
 )
@@ -61,6 +62,19 @@ class SourceCatalogSafetyTests(unittest.TestCase):
     def test_catalog_is_bounded(self) -> None:
         self.assertGreater(len(SOURCES), 0)
         self.assertLessEqual(len(SOURCES), 20)
+
+    def test_every_source_has_market_and_payment_review_fields(self) -> None:
+        titles = {title for title, _ in SOURCES}
+        self.assertEqual(titles, set(SOURCE_REVIEW))
+        for title, metadata in SOURCE_REVIEW.items():
+            with self.subTest(source=title):
+                self.assertTrue(metadata["market_scope"])
+                self.assertTrue(metadata["opportunity_type"])
+                fields = {field.lower() for field in metadata["review_fields"]}
+                self.assertTrue(any("country" in field or "residen" in field for field in fields))
+                self.assertTrue(any("payment" in field or "compensation" in field or "rate" in field for field in fields))
+                self.assertTrue(any("fee" in field or "cost" in field for field in fields))
+
 
 
 class PublicTextExtractionTests(unittest.TestCase):

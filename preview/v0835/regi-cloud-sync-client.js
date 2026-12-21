@@ -6,7 +6,7 @@
   "use strict";
   const DEFAULT_ENDPOINT = "https://regi-api.pelucglobal.workers.dev/api/sync/state";
   const MAX_BYTES = 200 * 1024;
-  const sensitiveKey = /token|secret|password|credential|api.?key|authorization/i;
+  const sensitiveKey = /token|secret|password|credential|api.?key|authorization|private.?key|client.?secret|cookie|session.?id|access.?key|refresh.?token|auth.?header|bearer/i;
   const ALLOWED_CATEGORIES = new Set([
     "tasks", "departments", "agents", "agentProposals", "memory",
     "decisions", "ideas", "activity", "objectives", "knowledge",

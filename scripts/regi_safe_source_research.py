@@ -29,8 +29,8 @@ SOURCES = [
 ]
 
 TERMS = re.compile(
-    r"Spain|Spanish|country|countries|location|eligible|eligibility|remote|"
-    r"project|payment|payout|fee|cost|age|residency|language|assessment",
+    r"\b(?:Spain|Spanish|country|countries|location|eligible|eligibility|remote|"
+    r"project|payment|payout|fee|cost|age|residency|language|assessment)\b",
     re.I,
 )
 
@@ -94,6 +94,13 @@ def extract_excerpt(raw: bytes) -> str:
     return " … ".join(selected)[:650] if selected else text[:450]
 
 
+def classify_evidence(fetch_ok: bool, excerpt: str) -> str:
+    """Distinguish a successful page load from text relevant to opportunity review."""
+    if not fetch_ok:
+        return "fetch_failed"
+    return "relevant_public_text_found" if TERMS.search(excerpt) else "page_loaded_no_matching_terms"
+
+
 def fetch(title: str, url: str) -> dict[str, object]:
     record: dict[str, object] = {
         "title": title,
@@ -116,10 +123,12 @@ def fetch(title: str, url: str) -> dict[str, object]:
             record["http_status"] = response.status
             record["excerpt"] = extract_excerpt(raw)
             record["fetch_ok"] = True
+            record["evidence_status"] = classify_evidence(True, record["excerpt"])
     except (HTTPError, URLError, TimeoutError, OSError, RuntimeError) as exc:
         record["fetch_ok"] = False
         record["error"] = str(exc)[:180]
         record["excerpt"] = ""
+        record["evidence_status"] = classify_evidence(False, "")
     return record
 
 
@@ -137,7 +146,11 @@ def main() -> int:
         "",
     ]
     for item in records:
-        status = "OK" if item["fetch_ok"] else "NO DISPONIBLE"
+        status = {
+            "relevant_public_text_found": "PÁGINA DISPONIBLE · TEXTO PERTINENTE",
+            "page_loaded_no_matching_terms": "PÁGINA DISPONIBLE · SIN TÉRMINOS PERTINENTES",
+            "fetch_failed": "NO DISPONIBLE",
+        }.get(str(item.get("evidence_status", "fetch_failed")), "ESTADO DESCONOCIDO")
         lines += [
             f"## {item['title']} — {status}",
             f"- Fuente: {item['url']}",
@@ -147,6 +160,7 @@ def main() -> int:
         ]
     lines += [
         "## Límites",
+        "- Una página HTTP 200 no equivale a evidencia pertinente: se informa por separado si el extracto contiene términos de revisión.",
         "- No se ha aplicado IA ni se ha inferido que una oportunidad esté abierta.",
         "- Confirmar idioma, residencia, requisitos, remuneración y comisiones en la página original.",
         "- No se han creado cuentas, enviado solicitudes ni contactado con empresas.",
@@ -155,7 +169,11 @@ def main() -> int:
     ]
     (OUT / "safe-source-research.md").write_text("\n".join(lines), encoding="utf-8")
     ok = sum(bool(item["fetch_ok"]) for item in records)
-    print(f"Sources fetched: {ok}/{len(records)}")
+    relevant = sum(item.get("evidence_status") == "relevant_public_text_found" for item in records)
+    no_match = sum(item.get("evidence_status") == "page_loaded_no_matching_terms" for item in records)
+    print(f"Pages loaded: {ok}/{len(records)}")
+    print(f"Relevant public text found: {relevant}/{len(records)}")
+    print(f"Pages loaded without matching terms: {no_match}/{len(records)}")
     print("Reports: output/safe-source-research.md and output/safe-source-research.json")
     return 0 if ok else 1
 

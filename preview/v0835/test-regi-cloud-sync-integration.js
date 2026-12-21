@@ -8,6 +8,7 @@ const snapshot = require("./regi-cloud-sync-snapshot.js");
 
 const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const ui = fs.readFileSync(path.join(__dirname, "regi-cloud-sync-ui.js"), "utf8");
+const serviceWorker = fs.readFileSync(path.join(__dirname, "sw.js"), "utf8");
 
 test("published REGI page loads cloud-sync dependencies in safe order", () => {
   const files = [
@@ -49,4 +50,30 @@ test("UI requires explicit confirmation and never applies cloud downloads to loc
   assert.match(html, /La descarga se muestra aquí para revisión y no se aplica automáticamente/);
   assert.match(ui, /no se ha aplicado, subido ni modificado ningún dato/i);
   assert.doesNotMatch(ui, /localStorage\.setItem\s*\(/);
+});
+
+test("cloud save button reports missing modules instead of failing silently", () => {
+  assert.match(ui, /No se ha activado el guardado: falta cargar/);
+  assert.match(ui, /uploadButton\.disabled = true/);
+  assert.match(ui, /setAttribute\("aria-disabled", "true"\)/);
+});
+
+test("cloud save button announces progress and always clears its busy state", () => {
+  assert.match(ui, /Preparando el guardado de la selección/);
+  assert.match(ui, /Consultando la última revisión de la nube/);
+  assert.match(ui, /Subiendo la selección a la nube/);
+  assert.match(ui, /removeAttribute\("aria-busy"\)/);
+  assert.match(ui, /finally\s*\{[\s\S]*uploadButton\.disabled = false/);
+});
+
+test("published cloud page registers its own versioned service worker", () => {
+  assert.match(html, /navigator\.serviceWorker\.register\('\.\/sw\.js'\)/);
+  assert.match(html, /REGI MOBILE v0.8.38/);
+});
+
+test("service worker removes only caches owned by REGI", () => {
+  assert.ok(serviceWorker.includes('const CACHE_PREFIX = "regi-mobile-"'));
+  assert.ok(serviceWorker.includes("key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME"));
+  assert.equal(serviceWorker.includes("key !== CACHE_NAME).map"), false,
+    "cache cleanup must not delete every cache outside REGI's namespace");
 });

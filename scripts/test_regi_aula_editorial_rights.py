@@ -29,6 +29,32 @@ class EditorialRightsTests(unittest.TestCase):
             result = audit_item({"id": "AULA-PATH", "title": "Ruta", "source": "../outside.md"}, Path(tmp))
         self.assertEqual(result["factual_review"]["status"], "blocked_missing_script_source")
 
+    def test_symlink_to_file_outside_root_is_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            root = base / "project"
+            root.mkdir()
+            outside = base / "outside.md"
+            outside.write_text("Contenido que no debe leerse.", encoding="utf-8")
+            (root / "script-link.md").symlink_to(outside)
+            result = audit_item(
+                {"id": "AULA-SYMLINK", "title": "Enlace simbólico", "source": "script-link.md"},
+                root,
+            )
+        self.assertEqual(result["factual_review"]["status"], "blocked_missing_script_source")
+        self.assertEqual(result["factual_review"]["claim_like_matches_for_human_review"], 0)
+
+    def test_symlink_inside_root_is_allowed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "actual.md").write_text("Texto interno.", encoding="utf-8")
+            (root / "script-link.md").symlink_to(root / "actual.md")
+            result = audit_item(
+                {"id": "AULA-INTERNAL-LINK", "title": "Enlace interno", "source": "script-link.md"},
+                root,
+            )
+        self.assertNotEqual(result["factual_review"]["status"], "blocked_missing_script_source")
+
 
 if __name__ == "__main__":
     unittest.main()

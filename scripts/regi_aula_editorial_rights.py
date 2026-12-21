@@ -29,11 +29,25 @@ CLAIM_PATTERN = re.compile(
 
 
 def _source_text(item: dict[str, Any], root: Path) -> str:
+    """Read only regular files that resolve inside root; reject escaping symlinks."""
     source = item.get("source")
-    if not isinstance(source, str) or Path(source).is_absolute() or ".." in Path(source).parts:
+    if not isinstance(source, str):
         return ""
-    path = root / source
-    return path.read_text(encoding="utf-8") if path.is_file() else ""
+    relative = Path(source)
+    if relative.is_absolute() or ".." in relative.parts:
+        return ""
+
+    resolved_root = root.resolve()
+    try:
+        candidate = (resolved_root / relative).resolve(strict=True)
+        candidate.relative_to(resolved_root)
+        if not candidate.is_file():
+            return ""
+        return candidate.read_text(encoding="utf-8")
+    except (OSError, RuntimeError, ValueError):
+        # Missing files, symlink loops, permission errors, and paths outside
+        # the configured project root are all treated as unavailable evidence.
+        return ""
 
 
 def audit_item(item: dict[str, Any], root: Path) -> dict[str, Any]:
@@ -100,6 +114,9 @@ def build_report(root: Path) -> dict[str, Any]:
             errors.append(f"invalid items list: {relative}")
             continue
         for item in items:
+            if not isinstance(item, dict):
+                errors.append(f"invalid item record: {relative}")
+                continue
             if item.get("publish_authorized") is not False or item.get("external_actions") is not False:
                 errors.append(f"external-action gate not closed: {item.get('id', 'UNKNOWN')}")
                 continue

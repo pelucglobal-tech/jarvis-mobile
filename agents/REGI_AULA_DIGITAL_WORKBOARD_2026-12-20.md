@@ -1,6 +1,6 @@
 # REGI — Tablero operativo interno de Aula Digital
 
-**Fecha:** 2026-12-20  
+**Fecha:** 2026-12-21  
 **Modo:** trabajo interno asistido y revisable; sin ejecución autónoma persistente.  
 **Coste:** 0 EUR.  
 **Estado de los perfiles:** los IDs citados identifican funciones del catálogo; no son procesos de IA activos.
@@ -40,7 +40,7 @@ Terminar tres pilotos en español y dejar preparados los borradores multilingüe
 - Si falta revisión humana, evidencia o autorización, el elemento permanece bloqueado.
 
 ## Infraestructura y autonomía
-El dispatcher diario de GitHub Actions actualmente audita los 42 departamentos y genera un informe. No es un motor de agentes ni demuestra operación 24/7. Para activar ejecución persistente se necesita un ejecutor real, permisos mínimos explícitos, límites de consumo, registros, parada inmediata y pruebas de coste cero. Hasta entonces, el avance se realiza como trabajo interno documentado y verificable.
+El dispatcher de GitHub Actions está programado cada seis horas (minuto 17 UTC), audita los 42 departamentos y genera un informe. Los jobs son finitos; esto no es un servicio persistente 24/7. No es un motor de agentes ni demuestra operación 24/7. Para activar ejecución persistente se necesita un ejecutor real, permisos mínimos explícitos, límites de consumo, registros, parada inmediata y pruebas de coste cero. Hasta entonces, el avance se realiza como trabajo interno documentado y verificable.
 
 
 ## Resultado CI confirmado — 20/12/2026
@@ -72,3 +72,25 @@ El dispatcher diario de GitHub Actions actualmente audita los 42 departamentos y
 - Job `supervised-content-worker`: PASS; 6 lotes y 24 guiones comprobados; 24/24 superan las comprobaciones estructurales. Revisión factual, editorial, de derechos y aprobación siguen pendientes.
 - Se generaron dos artefactos de informe de ejecución; son temporales de GitHub Actions y no memoria persistente de REGI.
 - Esta es una ejecución real de dos workers deterministas en CI, no agentes LLM autónomos ni servicio persistente 24/7. No se usaron APIs de IA, secretos, permisos de escritura ni acciones externas.
+
+
+## Ejecución verificada del nuevo ciclo — 21/12/2026
+
+- Workflow: [REGI - 42 Department Dispatcher](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50917141016), commit `50c44faa`; resultado global **success**.
+- Ejecutor acotado: **28/28 tareas internas completadas**; 38 pruebas de seguridad y ejecución superadas; concurrencia máxima 3; journal e informes guardados como artefactos temporales.
+- Auditoría: **42/42 departamentos comprobados** y 66 perfiles revisados; todos continúan `registered_not_active`. Distribución: 13 `existing_pipeline`, 7 `scheduled_audit`, 15 `manual_review`, 3 `integration_pending`, 2 `blocked_owner_decision`, 1 `blocked_owner_approval`, 1 `blocked_integration`.
+- Worker de contenido: **24 guiones en seis lotes** comprobados; 24 estructuralmente completos y 0 secciones ausentes. La ejecución encontró **0/0 fuentes públicas** en el registro disponible: no equivale a investigación factual completada.
+- La auditoría mantiene los 42 departamentos visibles, pero el plan de revisión operativa excluye D13 (Trabajos online/microtareas manuales). D12 Canales automatizados y D14 Investigación y Desarrollo quedan en primera prioridad.
+- Artefactos temporales del run: [informe 42 departamentos](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50917141016/artifacts/17488681202), [ejecución interna](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50917141016/artifacts/17488465573), [worker de contenido](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50917141016/artifacts/17487991515). Los artefactos caducan según la retención de GitHub.
+
+## Próxima prioridad de producción
+
+1. Trabajar primero en tres vídeos piloto distintos y demostrativos, no escalar todavía los 24 Shorts tipográficos.
+2. Verificar cada afirmación con fuente primaria y fecha; registrar URL y evidencia por pieza.
+3. Grabar/validar locución española y revisar cada MP4 completo, incluyendo móvil, audio y legibilidad.
+4. Registrar licencia o procedencia de cada imagen, música, fuente y recurso.
+5. Mantener EN, PT-PT, FR, DE e IT como borradores hasta revisión humana competente.
+6. Preparar una versión de muestra descargable del kit práctico de IA y un control de calidad de los tres productos digitales; sin precio, tienda, cobros ni distribución externa.
+7. No publicar ni abrir cuentas sin aprobación expresa del propietario.
+
+**Estado comercial:** no hay canal publicado, tienda, ventas ni ingresos confirmados. El objetivo inmediato es producir un primer recurso útil, original y verificable, no simular monetización.

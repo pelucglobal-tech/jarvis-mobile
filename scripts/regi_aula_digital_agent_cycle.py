@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run REGI's four bounded local agent roles against the current Aula Digital batch."""
 from __future__ import annotations
-import datetime, json, os, sys, urllib.error, urllib.request
+import datetime, json, os, sys, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 API_DEFAULT = "https://regi-api.pelucglobal.workers.dev"
@@ -42,8 +42,12 @@ def request_json(url, token, method="GET", payload=None):
     try:
         with urllib.request.urlopen(request, timeout=25) as response:
             result = json.loads(response.read(256000).decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        path = urllib.parse.urlparse(url).path
+        raise RuntimeError(f"REGI API returned HTTP {exc.code} for {method} {path}") from exc
     except (urllib.error.URLError, TimeoutError, json.JSONDecodeError) as exc:
-        raise RuntimeError(f"REGI API request failed: {type(exc).__name__}") from exc
+        path = urllib.parse.urlparse(url).path
+        raise RuntimeError(f"REGI API request failed for {method} {path}: {type(exc).__name__}") from exc
     if not isinstance(result, dict) or result.get("ok") is not True:
         code = result.get("error", "invalid_api_response") if isinstance(result, dict) else "invalid_api_response"
         raise RuntimeError(f"REGI API rejected the cycle: {code}")

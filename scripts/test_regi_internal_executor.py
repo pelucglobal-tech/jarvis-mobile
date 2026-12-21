@@ -143,6 +143,20 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertEqual(policy["budget_eur"], 0)
         self.assertFalse(policy["secrets_read"])
 
+
+    def test_multi_area_readiness_matrix_checks_all_departments_without_activation(self):
+        from regi_internal_executor import audit_multi_area_readiness_matrix
+        report = audit_multi_area_readiness_matrix()
+        self.assertEqual(report["departments_checked"], 42)
+        self.assertGreater(report["departments_with_existing_or_scheduled_automation"], 0)
+        self.assertGreater(report["departments_blocked_or_waiting_for_integration"], 0)
+        self.assertEqual(report["agent_profiles_activated"], 0)
+        self.assertEqual(report["permission_changes"], 0)
+        self.assertEqual(report["external_actions"], 0)
+        self.assertEqual(report["spending_eur"], 0)
+        self.assertTrue(report["owner_review_required"])
+
+
     def test_rejects_empty_plan(self):
         with self.assertRaisesRegex(ValueError, "execution_plan_invalid"):
             execute([], Path(tempfile.gettempdir()) / "unused.jsonl", "test")
@@ -245,6 +259,7 @@ class InternalExecutorTests(unittest.TestCase):
                 "support_integration": handler,
                 "digital_product_portfolio": handler,
                 "zero_cost_policy": handler,
+                "multi_area_readiness_matrix": handler,
             }
             result_box = []
             def run():
@@ -259,7 +274,7 @@ class InternalExecutorTests(unittest.TestCase):
             thread.join(timeout=3)
             self.assertFalse(thread.is_alive())
             self.assertEqual(maximum, 3)
-            self.assertEqual(result_box[0]["tasks_completed"], 24)
+            self.assertEqual(result_box[0]["tasks_completed"], 25)
 
     def test_failure_is_recorded_and_not_retried(self):
         with tempfile.TemporaryDirectory() as tmp:

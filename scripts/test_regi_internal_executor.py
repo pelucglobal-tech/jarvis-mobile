@@ -8,7 +8,7 @@ from unittest.mock import patch
 from regi_internal_executor import execute, PLAN
 
 class InternalExecutorTests(unittest.TestCase):
-    def test_default_plan_contains_seven_bounded_internal_audits(self):
+    def test_default_plan_contains_eleven_bounded_internal_audits(self):
         operations = {item["operation"] for item in PLAN}
         self.assertEqual(
             operations,

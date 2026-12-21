@@ -210,7 +210,10 @@ HANDLERS: dict[str, Callable[[], dict]] = {
     "support_triage": audit_support_triage,
     "privacy_preflight": audit_privacy_preflight,
     "localization_quality": audit_localization_quality,
-    "channel_metrics_readiness": audit_channel_metrics_readiness,
+    "support_triage": audit_support_triage,
+    "privacy_preflight": audit_privacy_preflight,
+    "localization_quality": audit_localization_quality,
+    "channel_metrics_readiness_multi_area": audit_channel_metrics_readiness,
 }
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
@@ -229,6 +232,10 @@ PLAN = (
     {"task_id": "REGI-INT-014", "operation": "privacy_preflight"},
     {"task_id": "REGI-INT-015", "operation": "localization_quality"},
     {"task_id": "REGI-INT-016", "operation": "channel_metrics_readiness"},
+    {"task_id": "REGI-INT-017", "operation": "support_triage"},
+    {"task_id": "REGI-INT-018", "operation": "privacy_preflight"},
+    {"task_id": "REGI-INT-019", "operation": "localization_quality"},
+    {"task_id": "REGI-INT-020", "operation": "channel_metrics_readiness_multi_area"},
 )
 
 def utc_now() -> str:

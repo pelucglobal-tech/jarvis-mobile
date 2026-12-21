@@ -4,10 +4,19 @@ from __future__ import annotations
 
 import unittest
 
-from regi_learning_memory import build_records, merge_knowledge
+from regi_learning_memory import build_records, merge_knowledge, validate_api_base
 
 
 class LearningEvidenceTests(unittest.TestCase):
+    def test_api_base_requires_clean_https_origin(self):
+        self.assertEqual(validate_api_base("https://regi.example/"), "https://regi.example")
+        for value in ("http://regi.example", "https://user:pass@regi.example",
+                      "https://regi.example/path", "https://regi.example/?token=x",
+                      "https://regi.example/#fragment", ""):
+            with self.subTest(value=value):
+                with self.assertRaisesRegex(ValueError, "owner_authenticated_https_configuration_required"):
+                    validate_api_base(value)
+
     def setUp(self):
         self.sources = [
             {

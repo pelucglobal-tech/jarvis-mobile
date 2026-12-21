@@ -1,0 +1,82 @@
+#!/usr/bin/env python3
+"""Offline tests for REGI's persistent, review-only learning memory."""
+from __future__ import annotations
+
+import unittest
+
+from regi_learning_memory import build_records, merge_knowledge
+
+
+class LearningEvidenceTests(unittest.TestCase):
+    def setUp(self):
+        self.sources = [
+            {
+                "title": "Official creator guidance",
+                "url": "https://example.com/creator",
+                "excerpt": "Original educational content helps viewers learn.",
+                "checked_at_utc": "2026-12-21 10:00:00 UTC",
+                "fetch_ok": True,
+            },
+            {
+                "title": "Unavailable source",
+                "url": "https://example.com/unavailable",
+                "excerpt": "Do not persist this.",
+                "checked_at_utc": "2026-12-21 10:00:00 UTC",
+                "fetch_ok": False,
+            },
+            {
+                "title": "Unsafe URL",
+                "url": "http://example.com/unsafe",
+                "excerpt": "Do not persist this either.",
+                "checked_at_utc": "2026-12-21 10:00:00 UTC",
+                "fetch_ok": True,
+            },
+        ]
+
+    def test_only_successful_https_evidence_is_collected(self):
+        records = build_records(self.sources, "2026-12-21T12:00:00Z")
+        self.assertEqual(len(records), 1)
+        self.assertEqual(records[0]["sourceUrl"], "https://example.com/creator")
+
+    def test_evidence_is_pending_review_and_never_auto_applied(self):
+        record = build_records(self.sources, "2026-12-21T12:00:00Z")[0]
+        self.assertEqual(record["reviewStatus"], "pending_review")
+        self.assertTrue(record["reviewRequired"])
+        self.assertFalse(record["autoApplied"])
+
+    def test_stable_fingerprint_deduplicates_repeated_evidence(self):
+        first = build_records(self.sources, "2026-12-21T12:00:00Z")
+        second = build_records(self.sources, "2026-12-22T12:00:00Z")
+        self.assertEqual(first[0]["id"], second[0]["id"])
+
+    def test_merge_preserves_existing_owner_knowledge_and_adds_evidence(self):
+        existing = {
+            "schemaVersion": 1,
+            "items": [{"id": "owner-note-1", "text": "Owner-authored note"}],
+        }
+        incoming = build_records(self.sources, "2026-12-21T12:00:00Z")
+        merged, added = merge_knowledge(existing, incoming, "2026-12-21T12:00:00Z")
+        self.assertEqual(added, 1)
+        self.assertEqual(merged["items"][0]["id"], "owner-note-1")
+        self.assertEqual(len(merged["items"]), 2)
+
+    def test_duplicate_merge_does_not_add_second_copy(self):
+        incoming = build_records(self.sources, "2026-12-21T12:00:00Z")
+        once, _ = merge_knowledge(None, incoming, "2026-12-21T12:00:00Z")
+        twice, added = merge_knowledge(once, incoming, "2026-12-22T12:00:00Z")
+        self.assertEqual(added, 0)
+        self.assertEqual(len(twice["items"]), 1)
+
+    def test_invalid_existing_memory_fails_closed(self):
+        with self.assertRaisesRegex(ValueError, "existing_knowledge_items_invalid"):
+            merge_knowledge({"schemaVersion": 1, "items": "not-a-list"}, [], "2026-12-21T12:00:00Z")
+
+    def test_learning_never_discards_old_records_at_capacity(self):
+        existing = {"schemaVersion": 1, "items": [{"id": str(i)} for i in range(1000)]}
+        incoming = build_records(self.sources, "2026-12-21T12:00:00Z")
+        with self.assertRaisesRegex(ValueError, "knowledge_capacity_review_required"):
+            merge_knowledge(existing, incoming, "2026-12-21T12:00:00Z")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

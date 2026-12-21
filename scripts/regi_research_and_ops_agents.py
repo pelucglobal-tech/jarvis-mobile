@@ -26,7 +26,10 @@ def research_source_triage(records):
         url=row.get("url")
         if not isinstance(url,str): raise ValueError("url_invalid")
         if not is_safe_https_url(url):
-            status="blocked_unsafe_source_url"
+            try:
+                status = "blocked_non_https" if urlparse(url).scheme != "https" else "blocked_unsafe_source_url"
+            except ValueError:
+                status = "blocked_unsafe_source_url"
         elif url in seen:
             status="duplicate_source"
         else:

@@ -14,10 +14,10 @@ class ManifestTests(unittest.TestCase):
         self.assertIn("LOCUCIÓN:",items[0]["description"])
         self.assertIn("STORYBOARD:",items[0]["description"])
         self.assertLessEqual(max(len(item["description"]) for item in items),1000)
-        self.assertTrue(all(item["subtitleSrt"].startswith("1\\n00:00:00,000 -->") for item in items))
+        self.assertTrue(all(item["subtitleSrt"].startswith("1\n00:00:00,000 -->") for item in items))
         self.assertTrue(all(item["durationSeconds"] in (22,23) for item in items))
     def test_missing_timed_srt_is_rejected(self):
-        source = "## AULA-017-S — Título\\n**Subtítulos SRT**\\nSin bloque SRT"
+        source = "## AULA-017-S — Título\n**Subtítulos SRT**\nSin bloque SRT"
         with self.assertRaisesRegex(ValueError,"Timed SRT subtitles missing"):
             extract_srt_section(source,"AULA-017-S")
     def test_missing_script_section_is_rejected(self):
@@ -33,7 +33,7 @@ class ManifestTests(unittest.TestCase):
 
 class AgentCycleTests(unittest.TestCase):
     def test_persisted_execution_must_match_exact_job_role_and_draft(self):
-        draft = "BORRADOR DE LECCIÓN\\n" + ("Contenido validado para revisión humana. " * 4)
+        draft = "BORRADOR DE LECCIÓN\n" + ("Contenido validado para revisión humana. " * 4)
         detail = {"ok":True,"job":{"job_id":"12345678-1234-1234-1234-123456789012",
             "status":"completed","payload":{"agentExecution":{"agentType":"content",
             "mode":"offline_rules","provider":"local","text":draft,

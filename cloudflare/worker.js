@@ -703,7 +703,16 @@ export default {
         service: "REGI API",
         version: VERSION,
         status: "gemini_only_gateway_ready",
-        message: "Pasarela limitada a Gemini. Los proveedores con coste potencial están bloqueados.",
+        capabilities: {
+          databaseConfigured: Boolean(env.REGI_DB),
+          ownerAuthenticationConfigured: configured(env, "REGI_OWNER_TOKEN"),
+          geminiConfigured: configured(env, "GEMINI_API_KEY"),
+          agentExecutionMode: env.REGI_AGENT_EXECUTION_ENABLED === "true" && env.REGI_ZERO_COST_CONFIRMED === "true"
+            ? "gemini_supervised"
+            : "offline_rules",
+        },
+        message: "Pasarela limitada a Gemini. Los proveedores con coste potencial están bloqueados; los indicadores solo confirman presencia de configuración, no disponibilidad ni cuota.",
+
       }, 200, origin);
     }
 

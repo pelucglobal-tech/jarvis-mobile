@@ -38,6 +38,8 @@ jobs:
         run: node --test preview/v0835/test-regi-cloud-jobs-client.mjs
       - name: Check cloud queue API syntax
         run: node --check cloudflare/worker.js
+      - name: Test public API health capability reporting
+        run: node --test cloudflare/test-health-endpoint.mjs
       - name: Test owner-authenticated cloud queue API and idempotency
         run: node --test cloudflare/test-job-queue-api.mjs cloudflare/test-source-task-idempotency.mjs
       - name: Test D1 queue schema constraints and unique source-task index

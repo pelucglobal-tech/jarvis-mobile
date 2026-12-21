@@ -6,6 +6,12 @@ on:
       - "scripts/test_regi_cross_department_review_agents.py"
       - "scripts/regi_zero_cost_guard.py"
       - "scripts/test_regi_zero_cost_guard.py"
+      - "scripts/regi_task_coordinator.py"
+      - "scripts/test_regi_task_coordinator.py"
+      - "scripts/regi_privacy_preflight.py"
+      - "scripts/test_regi_privacy_preflight.py"
+      - "scripts/regi_quality_gates.py"
+      - "scripts/test_regi_quality_gates.py"
       - ".github/workflows/regi-cross-department-review-agents.yml"
   workflow_dispatch:
 permissions:
@@ -23,3 +29,7 @@ jobs:
           python -m unittest discover -s scripts -p 'test_regi_cross_department_review_agents.py' -v
           python -m py_compile scripts/regi_zero_cost_guard.py
           python -m unittest discover -s scripts -p 'test_regi_zero_cost_guard.py' -v
+          python -m py_compile scripts/regi_task_coordinator.py scripts/regi_privacy_preflight.py scripts/regi_quality_gates.py
+          python -m unittest discover -s scripts -p 'test_regi_task_coordinator.py' -v
+          python -m unittest discover -s scripts -p 'test_regi_privacy_preflight.py' -v
+          python -m unittest discover -s scripts -p 'test_regi_quality_gates.py' -v

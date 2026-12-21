@@ -7,7 +7,7 @@ CREATE TABLE IF NOT EXISTS regi_jobs (
   scope TEXT NOT NULL CHECK (scope IN ('internal', 'external')),
   status TEXT NOT NULL CHECK (status IN ('queued', 'running', 'paused', 'blocked', 'completed', 'failed', 'cancelled')),
   approval TEXT NOT NULL CHECK (approval IN ('not_required', 'pending', 'approved', 'rejected')),
-  payload_json TEXT NOT NULL,
+  payload_json TEXT NOT NULL CHECK (json_valid(payload_json)),
   revision INTEGER NOT NULL DEFAULT 1 CHECK (revision >= 1),
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL,
@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS regi_job_events (
   event_id TEXT PRIMARY KEY,
   job_id TEXT NOT NULL,
   event_type TEXT NOT NULL CHECK (length(event_type) BETWEEN 1 AND 80),
-  details_json TEXT NOT NULL DEFAULT '{}',
+  details_json TEXT NOT NULL DEFAULT '{}' CHECK (json_valid(details_json)),
   created_at TEXT NOT NULL,
   FOREIGN KEY (job_id) REFERENCES regi_jobs(job_id) ON DELETE RESTRICT
 );

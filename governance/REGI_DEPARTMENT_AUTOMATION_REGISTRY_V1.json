@@ -36,7 +36,7 @@
       "automationMode": "existing_pipeline",
       "trigger": "every 6 hours",
       "handler": "safe_public_source_research",
-      "scope": "Consulta lista permitida de fuentes públicas; no usa IA ni inicia sesión."
+      "scope": "Consulta fuentes oficiales de canales educativos y productos digitales; conserva evidencia en Conocimiento pendiente de revisión."
     },
     {
       "id": "D05",
@@ -99,7 +99,7 @@
       "automationMode": "existing_pipeline",
       "trigger": "every 6 hours",
       "handler": "safe_public_source_research",
-      "scope": "Monitoriza fuentes públicas de oportunidades; no postula ni crea cuentas."
+      "scope": "Monitoriza fuentes oficiales de monetización y contenido educativo; conserva evidencia pendiente de revisión."
     },
     {
       "id": "D14",
@@ -281,7 +281,7 @@
       "automationMode": "existing_pipeline",
       "trigger": "every 6 hours",
       "handler": "safe_public_source_research",
-      "scope": "Investigación pública limitada a fuentes permitidas; cobertura internacional por ampliar."
+      "scope": "Investigación pública programada para Aula Digital; evidencia con fuente y fecha, sin publicación ni aplicación automática."
     },
     {
       "id": "D40",

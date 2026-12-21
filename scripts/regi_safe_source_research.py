@@ -17,20 +17,18 @@ TIMEOUT = 15
 OUT = Path("output")
 
 SOURCES = [
-    ("TELUS Digital AI Community — Spain", "https://jobs.telusdigital.com/search/cfm5/ai-community-artificial-intelligence/jobs/in/country/spain?ns_category=artificial-intelligence"),
-    ("Prolific — participant eligibility", "https://participant-help.prolific.com/en/articles/445007-who-can-participate-in-studies-on-prolific"),
-    ("OneForma — projects", "https://www.oneforma.com/projects/"),
-    ("OneForma — Spanish projects", "https://www.oneforma.com/projects/language/spanish/?category=ai-training"),
-    ("Clickworker — worker information", "https://www.clickworker.com/clickworker/"),
-    ("Outlier — flexible working guidelines", "https://outlier.ai/legal/flexible-working-guidelines"),
-    ("CrowdGen — project allocation criteria", "https://help.crowdgen.com/s/topic/0TOTR0000005UAL4A2/general-project-faq"),
-    ("CrowdGen — contributor information", "https://help.crowdgen.com/s/article/What-you-can-expect-from-CrowdGen"),
-    ("RWS TrainAI — remote roles", "https://jobs.lever.co/rws/?workplaceType=remote"),
+    ("YouTube — Partner Program eligibility", "https://support.google.com/youtube/answer/72851?hl=en"),
+    ("YouTube — Channel monetization policies", "https://support.google.com/youtube/answer/1311392?hl=en"),
+    ("YouTube Shorts — Monetization policy", "https://support.google.com/youtube/answer/12504220?hl=en"),
+    ("Google Search — Helpful, reliable, people-first content", "https://developers.google.com/search/docs/fundamentals/creating-helpful-content"),
+    ("Instagram Creators — Official creator resources", "https://creators.instagram.com/"),
+    ("Gumroad — Official pricing and fees", "https://gumroad.com/pricing"),
 ]
 
 TERMS = re.compile(
-    r"Spain|Spanish|country|countries|location|eligible|eligibility|remote|"
-    r"project|payment|payout|fee|cost|age|residency|language|assessment",
+    r"creator|channel|monetization|eligibility|shorts|educational|education|"
+    r"content|original|reused|repetitive|audience|retention|policy|fee|"
+    r"pricing|digital product|helpful|quality|Spain|Spanish",
     re.I,
 )
 
@@ -133,7 +131,7 @@ def main() -> int:
         "",
         f"- Fecha UTC: {time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime())}",
         "- Método: lectura pública de lista permitida; sin IA, credenciales ni inicio de sesión.",
-        "- Alcance: extractos orientativos; no equivalen a confirmar vacantes, elegibilidad ni pagos.",
+        "- Alcance: educación digital, canales automatizados, monetización y requisitos de contenido; los extractos no garantizan alcance ni ingresos.",
         "",
     ]
     for item in records:
@@ -147,8 +145,8 @@ def main() -> int:
         ]
     lines += [
         "## Límites",
-        "- No se ha aplicado IA ni se ha inferido que una oportunidad esté abierta.",
-        "- Confirmar idioma, residencia, requisitos, remuneración y comisiones en la página original.",
+        "- No se ha aplicado IA ni se ha inferido que exista elegibilidad, monetización o ingresos.",
+        "- Confirmar requisitos, políticas, derechos de uso y comisiones en la página original.",
         "- No se han creado cuentas, enviado solicitudes ni contactado con empresas.",
         "- Si una fuente falla, se registra el error y no se sustituye por una fuente no autorizada.",
         "",

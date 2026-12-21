@@ -10,6 +10,8 @@ on:
     paths:
       - "scripts/regi_internal_executor.py"
       - "scripts/test_regi_internal_executor.py"
+      - "scripts/regi_learning_memory.py"
+      - "scripts/test_regi_learning_memory.py"
       - ".github/workflows/regi-safe-public-source-research.yml"
   push:
     branches:
@@ -29,6 +31,8 @@ on:
       - "scripts/test_regi_project_status_digest.py"
       - "scripts/regi_registry_evidence_audit.py"
       - "scripts/test_regi_internal_executor.py"
+      - "scripts/regi_learning_memory.py"
+      - "scripts/test_regi_learning_memory.py"
       - "scripts/test_regi_registry_evidence_audit.py"
       - "scripts/regi_department_dispatcher.py"
       - "scripts/test_regi_department_dispatcher.py"
@@ -65,6 +69,8 @@ jobs:
           python-version: "3.12"
       - name: Test internal executor priorities and safety gates
         run: python -m unittest discover -s scripts -p 'test_regi_internal_executor.py' -v
+      - name: Test persistent learning memory safeguards
+        run: python -m unittest discover -s scripts -p 'test_regi_learning_memory.py' -v
 
   background-work:
     if: github.event_name != 'pull_request'
@@ -90,8 +96,14 @@ jobs:
           python -m unittest discover -s scripts -p 'test_regi_department_dispatcher.py'
           python -m unittest discover -s scripts -p 'test_regi_registry_evidence_audit.py'
           python -m unittest discover -s scripts -p 'test_regi_project_status_digest.py'
+          python -m unittest discover -s scripts -p 'test_regi_learning_memory.py'
       - name: Collect allowlisted public sources
         run: python scripts/regi_safe_source_research.py
+      - name: Persist review-only evidence in REGI knowledge memory
+        env:
+          REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
+          REGI_API_URL: https://regi-api.pelucglobal.workers.dev
+        run: python scripts/regi_learning_memory.py
       - name: Process internal production queue
         run: python scripts/regi_background_worker.py
       - name: Execute bounded internal task plan
@@ -121,5 +133,6 @@ jobs:
             output/regi-risk-blocker-audit.md
             output/regi-risk-blocker-audit.json
             output/regi-aula-digital-agent-cycle.json
+            output/regi-learning-memory.json
           retention-days: 7
           if-no-files-found: error

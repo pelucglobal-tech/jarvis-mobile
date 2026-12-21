@@ -12,6 +12,12 @@
     if (!status || !tokenInput || !loginButton) return;
 
     function setStatus(message) { status.textContent = message; }
+    function exposeCloudKnowledge(snapshot) {
+      const records = snapshot && snapshot.categories && snapshot.categories.knowledge;
+      root.REGI_CLOUD_KNOWLEDGE = Array.isArray(records)
+        ? records.filter(item => item && typeof item.title === "string" && typeof item.body === "string").slice(0, 500)
+        : [];
+    }
     const missingModules = [];
     if (!root.REGI_CLOUD_SYNC) missingModules.push("cliente de nube");
     if (!root.REGI_CLOUD_SYNC_WORKFLOW) missingModules.push("flujo de sincronización");
@@ -65,6 +71,7 @@
       const result = await workflow.download(current);
       revision = result.revision;
       cloudSnapshot = result.data;
+      exposeCloudKnowledge(cloudSnapshot);
       if (revisionLabel) revisionLabel.textContent = "Revisión en la nube: " + revision + " · " + (result.updatedAt || "sin fecha");
       if (downloadOutput) downloadOutput.textContent = JSON.stringify(cloudSnapshot, null, 2);
       setStatus("Conexión verificada. La nube contiene la revisión " + revision + ". Los datos descargados se muestran para revisión y no se aplican al dispositivo.");
@@ -125,6 +132,7 @@
         const latest = await workflow.download(current);
         revision = latest.revision;
         cloudSnapshot = latest.data;
+        exposeCloudKnowledge(cloudSnapshot);
         const localSnapshot = root.REGI_CLOUD_SYNC_SNAPSHOT.buildSnapshot(localStorage, selected);
         const comparison = root.REGI_CLOUD_SYNC_PREVIEW.compareSnapshots(
           localSnapshot, latest.data, selected, root.REGI_CLOUD_SYNC_SNAPSHOT

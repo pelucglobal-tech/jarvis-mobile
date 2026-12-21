@@ -26,7 +26,7 @@ class AgentCycleTests(unittest.TestCase):
             def __exit__(self, *args): return False
             def read(self, size): return b'{"ok":true,"executionMode":"offline_rules"}'
         def fake_open(request, timeout):
-            self.assertEqual(request.get_header("Origin"), "https://pelucglobal-tech.github.io")
+            self.assertEqual(request.get_header("Origin"), "")
             return Response()
         with patch("regi_aula_digital_agent_cycle.urllib.request.urlopen", side_effect=fake_open):
             self.assertTrue(request_json("https://example.invalid/api/agents/status", "x"*40)["ok"])
@@ -34,7 +34,7 @@ class AgentCycleTests(unittest.TestCase):
     def test_http_failure_reports_status_and_route_without_body(self):
         error = urllib.error.HTTPError("https://example.invalid/api/jobs", 401, "unauthorized", {}, None)
         with patch("regi_aula_digital_agent_cycle.urllib.request.urlopen", side_effect=error):
-            with self.assertRaisesRegex(RuntimeError, r"HTTP 401 for GET /api/jobs"):
+            with self.assertRaisesRegex(RuntimeError, r"HTTP 401 for GET /api/jobs \(non_json_response\)"):
                 request_json("https://example.invalid/api/jobs", "x" * 40)
 
     def test_all_roles_are_required_and_ordered(self):

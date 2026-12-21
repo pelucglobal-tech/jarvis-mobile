@@ -3,9 +3,9 @@ from __future__ import annotations
 
 ALLOWED_SUPPORT_CATEGORIES = {"account_access", "content_question", "technical_issue", "billing"}
 SENSITIVE_MARKERS = (
-    "password", "contraseña", "contrasena", "token", "api_key", "api key",
-    "bearer ", "dni", "pasaporte", "passport", "bank_account",
-    "cuenta bancaria", "iban", "card_number", "número de tarjeta",
+    "password", "contraseña", "contrasena", "clave", "token", "api_key", "api key",
+    "bearer ", "dni", "pasaporte", "passport", "bank_account", "cuenta bancaria",
+    "número de cuenta", "numero de cuenta", "iban", "card_number", "número de tarjeta",
     "numero de tarjeta", "card number",
 )
 

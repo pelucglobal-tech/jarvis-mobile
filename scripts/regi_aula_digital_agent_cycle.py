@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Run REGI's four bounded local agent roles against the current Aula Digital batch."""
+"""Run REGI's four bounded local agent roles on each Aula Digital script."""
 from __future__ import annotations
-import datetime, json, os, sys, urllib.error, urllib.parse, urllib.request
+import datetime, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
 
 API_DEFAULT = "https://regi-api.pelucglobal.workers.dev"
@@ -10,6 +10,26 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = REPO_ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.json"
 OUT = REPO_ROOT / "output/regi-aula-digital-agent-cycle.json"
 
+def extract_script_section(source: str, item_id: str) -> str:
+    match = re.search(
+        rf"(?ms)^##\\s+{re.escape(item_id)}\\s+—.*?(?=^##\\s+|\\Z)", source
+    )
+    if not match:
+        raise ValueError(f"Script section not found for {item_id}")
+    section = match.group(0)
+    narration = re.search(r"(?s)\\*\\*Locución:\\*\\*\\s*\n«(.*?)»", section)
+    if not narration:
+        raise ValueError(f"Locution missing for {item_id}")
+    storyboard = re.search(r"(?s)\\*\\*Storyboard\\*\\*\\s*\n(.*?)(?=^\\*\\*Subtítulos|\\Z)", section)
+    visual_notes = storyboard.group(1).strip() if storyboard else ""
+    brief = (
+        f"GUION ORIGINAL ({item_id})\\nLOCUCIÓN: {narration.group(1).strip()}\\n"
+        f"STORYBOARD: {visual_notes}\\n"
+        "Usa este material concreto; conserva su sentido, no añadas hechos no verificados. "
+        "Propón adaptación multilingüe solo como borrador revisable."
+    )
+    return brief[:997] + "..." if len(brief) > 1000 else brief
+
 def load_brief(path: Path = MANIFEST):
     data = json.loads(path.read_text(encoding="utf-8"))
     if data.get("schemaVersion") != 1 or data.get("policy") != "planning_only_owner_review_required":
@@ -17,23 +37,25 @@ def load_brief(path: Path = MANIFEST):
     if data.get("publishing_authorized") is not False or data.get("external_actions") is not False:
         raise ValueError("External actions must remain disabled")
     items = data.get("items")
-    if not isinstance(items, list) or not items:
-        raise ValueError("Aula Digital manifest has no items")
-    titles = []
-    for item in items[:8]:
+    if not isinstance(items, list) or not items or len(items) > 8:
+        raise ValueError("Aula Digital manifest must contain 1–8 items")
+    prepared = []
+    for item in items:
         if not isinstance(item, dict) or item.get("publish_authorized") is not False or item.get("external_actions") is not False:
             raise ValueError("Every selected item must explicitly block publication and external actions")
-        titles.append(str(item.get("title", "")).strip()[:140])
-    if not all(titles):
-        raise ValueError("Aula Digital item is missing a title")
+        item_id = str(item.get("id", "")).strip()[:80]
+        title = str(item.get("title", "")).strip()[:140]
+        source_path = item.get("source")
+        if not item_id or not title or not isinstance(source_path, str) or Path(source_path).is_absolute() or ".." in Path(source_path).parts:
+            raise ValueError("Aula Digital item has invalid identity, title or source path")
+        source_file = REPO_ROOT / source_path
+        if not source_file.is_file():
+            raise ValueError(f"Source document is missing for {item_id}")
+        source = source_file.read_text(encoding="utf-8")
+        prepared.append({"id":item_id,"title":title,"durationSeconds":item.get("durationSeconds"),
+                         "description":extract_script_section(source,item_id)})
     batch_id = str(data.get("batchId", "AULA-DIGITAL"))[:100]
-    brief = (f"Batch: {batch_id}. Temas: " + "; ".join(titles)
-        + ". Preparar propuesta de producción de Shorts educativos verticales, español base y adaptación multilingüe propuesta. "
-        + "Trabajar solo con los títulos del manifiesto: no inventar hechos ni afirmar investigación externa. "
-        + "Entregables: plan editorial, fuentes verificables necesarias, estructura de guion y control de calidad. "
-        + "Solo borradores internos; no renderizar, publicar, contactar, comprar ni ejecutar acciones externas. "
-        + "Aprobación final del propietario.")
-    return batch_id, brief[:997] + "..." if len(brief) > 1000 else brief, titles
+    return batch_id, prepared
 
 def request_json(url, token, method="GET", payload=None):
     body = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -62,7 +84,7 @@ def request_json(url, token, method="GET", payload=None):
         raise RuntimeError(f"REGI API rejected the cycle: {code}")
     return result
 
-def run_cycle(api, token, batch_id, brief):
+def run_cycle(api, token, batch_id, items):
     status = request_json(api + "/api/agents/status", token)
     if status.get("executionMode") != "offline_rules" or status.get("geminiExecutionEnabled") is not False:
         raise RuntimeError("Safe gate blocked: production agents are not confirmed in offline_rules mode")
@@ -70,44 +92,49 @@ def run_cycle(api, token, batch_id, brief):
     cycle_tag = f"{batch_id} {cycle_day}"
     existing = request_json(api + "/api/jobs", token).get("jobs", [])
     prior = {job.get("title"): job.get("status") for job in existing if isinstance(job, dict)}
-    expected_titles = {role: f"Aula Digital {cycle_tag} — {role}" for role in ROLES}
-    if all(prior.get(title) == "completed" for title in expected_titles.values()):
+    expected = {(item["id"], role): f"Aula {item['id']} {cycle_tag} — {role}" for item in items for role in ROLES}
+    if all(prior.get(title) == "completed" for title in expected.values()):
         return {"schemaVersion":1,"batchId":batch_id,"cycleDayUtc":cycle_day,"executionMode":"offline_rules",
                 "providerCalls":0,"externalActions":False,"publicationAuthorized":False,
-                "skippedDuplicate":True,"roles":[{"role":role,"status":"already_completed"} for role in ROLES]}
-    if any(title in prior for title in expected_titles.values()):
-        raise RuntimeError("A previous cycle is incomplete; refusing to create duplicate jobs")
+                "skippedDuplicate":True,"roles":[{"itemId":item_id,"role":role,"status":"already_completed"}
+                    for item_id,role in expected]}
+    if any(title in prior for title in expected.values()):
+        raise RuntimeError("A previous per-Short cycle is incomplete; refusing to create duplicate jobs")
     completed = []
-    for role in ROLES:
-        created = request_json(api + "/api/jobs", token, "POST", {
-            "title": expected_titles[role], "description": brief, "scope": "internal",
-            "steps": [{"id":"prepare","title":"Preparar entregable interno para revisión"},
-                      {"id":"safety","title":"Confirmar ausencia de publicación y acciones externas"}],
-            "metadata": {"source":"aula-digital-supervised-cycle","batchId":batch_id,"agentRole":role}})
-        job_id = created.get("job", {}).get("id")
-        if not isinstance(job_id, str) or len(job_id) != 36:
-            raise RuntimeError(f"REGI did not return a valid job id for {role}")
-        result = request_json(api + "/api/agents/run", token, "POST", {"jobId":job_id,"agentType":role})
-        if result.get("mode") != "offline_rules" or result.get("provider") != "local" or result.get("job",{}).get("status") != "completed":
-            raise RuntimeError(f"Agent {role} did not complete in local deterministic mode")
-        detail = request_json(api + "/api/jobs/" + job_id, token)
-        execution = detail.get("job",{}).get("payload",{}).get("agentExecution",{})
-        if detail.get("job",{}).get("status") != "completed" or execution.get("mode") != "offline_rules" or execution.get("agentType") != role:
-            raise RuntimeError(f"D1 persistence check failed for {role}")
-        completed.append({"role":role,"jobId":job_id,"status":"completed","mode":"offline_rules",
-                          "provider":"local","draft":result.get("draft",""),"persisted":True})
-    return {"schemaVersion":1,"batchId":batch_id,"cycleDayUtc":cycle_day,"executionMode":"offline_rules","providerCalls":0,
-            "externalActions":False,"publicationAuthorized":False,"roles":completed}
+    for item in items:
+        for role in ROLES:
+            title = expected[(item["id"], role)]
+            created = request_json(api + "/api/jobs", token, "POST", {
+                "title": title, "description": item["description"], "scope": "internal",
+                "steps": [{"id":"prepare","title":f"Preparar entregable para {item['id']}"},
+                          {"id":"safety","title":"Confirmar ausencia de publicación y acciones externas"}],
+                "metadata": {"source":"aula-digital-per-short-cycle","batchId":batch_id,"itemId":item["id"],"agentRole":role}})
+            job_id = created.get("job", {}).get("id")
+            if not isinstance(job_id, str) or len(job_id) != 36:
+                raise RuntimeError(f"REGI did not return a valid job id for {item['id']}/{role}")
+            result = request_json(api + "/api/agents/run", token, "POST", {"jobId":job_id,"agentType":role})
+            if result.get("mode") != "offline_rules" or result.get("provider") != "local" or result.get("job",{}).get("status") != "completed":
+                raise RuntimeError(f"Agent {item['id']}/{role} did not complete in local deterministic mode")
+            detail = request_json(api + "/api/jobs/" + job_id, token)
+            execution = detail.get("job",{}).get("payload",{}).get("agentExecution",{})
+            if detail.get("job",{}).get("status") != "completed" or execution.get("mode") != "offline_rules" or execution.get("agentType") != role:
+                raise RuntimeError(f"D1 persistence check failed for {item['id']}/{role}")
+            completed.append({"itemId":item["id"],"title":item["title"],"role":role,"jobId":job_id,
+                              "status":"completed","mode":"offline_rules","provider":"local",
+                              "draft":result.get("draft",""),"persisted":True})
+    return {"schemaVersion":1,"batchId":batch_id,"cycleDayUtc":cycle_day,"executionMode":"offline_rules",
+            "providerCalls":0,"externalActions":False,"publicationAuthorized":False,
+            "itemsProcessed":len(items),"rolesPerItem":len(ROLES),"roles":completed}
 
 def main():
     token = os.environ.get("REGI_OWNER_TOKEN", "")
     if len(token) < 32:
         print("REGI_OWNER_TOKEN missing or invalid; no API request made.", file=sys.stderr); return 2
-    batch_id, brief, _ = load_brief()
-    report = run_cycle(os.environ.get("REGI_API_URL", API_DEFAULT).rstrip("/"), token, batch_id, brief)
+    batch_id, items = load_brief()
+    report = run_cycle(os.environ.get("REGI_API_URL", API_DEFAULT).rstrip("/"), token, batch_id, items)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
-    print(f"Aula Digital cycle completed: {len(report['roles'])}/4 local roles; D1 persistence verified; no provider calls.")
+    OUT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    print(f"Aula Digital cycle completed: {len(report['roles'])}/{len(items)*len(ROLES)} per-Short local roles; D1 persistence verified; no provider calls.")
     return 0
 
 if __name__ == "__main__":

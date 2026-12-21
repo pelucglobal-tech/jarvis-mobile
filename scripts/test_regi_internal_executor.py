@@ -8,13 +8,13 @@ from unittest.mock import patch
 from regi_internal_executor import execute, PLAN
 
 class InternalExecutorTests(unittest.TestCase):
-    def test_default_plan_contains_eleven_bounded_internal_audits(self):
+    def test_default_plan_contains_sixteen_bounded_internal_audits(self):
         operations = {item["operation"] for item in PLAN}
         self.assertEqual(
             operations,
-            {"department_audit", "content_queue_review", "registry_evidence_audit", "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit", "department_review_plan", "research_source_triage", "automated_income_screen", "education_topic_plan", "infrastructure_preflight", "cross_department_coordination"}
+            {"department_audit", "content_queue_review", "registry_evidence_audit", "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit", "department_review_plan", "research_source_triage", "automated_income_screen", "education_topic_plan", "infrastructure_preflight", "cross_department_coordination", "support_triage", "privacy_preflight", "localization_quality", "channel_metrics_readiness"}
         )
-        self.assertEqual(len(PLAN), 12)
+        self.assertEqual(len(PLAN), 16)
 
 
     def test_multi_area_agent_handlers_are_offline_and_owner_gated(self):
@@ -170,6 +170,10 @@ class InternalExecutorTests(unittest.TestCase):
                 "education_topic_plan": handler,
                 "infrastructure_preflight": handler,
                 "cross_department_coordination": handler,
+                "support_triage": handler,
+                "privacy_preflight": handler,
+                "localization_quality": handler,
+                "channel_metrics_readiness": handler,
             }
             result_box = []
             def run():
@@ -184,7 +188,7 @@ class InternalExecutorTests(unittest.TestCase):
             thread.join(timeout=3)
             self.assertFalse(thread.is_alive())
             self.assertEqual(maximum, 3)
-            self.assertEqual(result_box[0]["tasks_completed"], 12)
+            self.assertEqual(result_box[0]["tasks_completed"], 16)
 
     def test_failure_is_recorded_and_not_retried(self):
         with tempfile.TemporaryDirectory() as tmp:

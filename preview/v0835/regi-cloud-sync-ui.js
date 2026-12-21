@@ -45,7 +45,8 @@
     let expiryTimer = null;
 
     function clearSession(message) {
-      session = null; expiresAt = 0; revision = null; cloudSnapshot = null;\n      root.REGI_CLOUD_KNOWLEDGE = [];
+      session = null; expiresAt = 0; revision = null; cloudSnapshot = null;
+      root.REGI_CLOUD_KNOWLEDGE = [];
       if (expiryTimer) { clearTimeout(expiryTimer); expiryTimer = null; }
       if (downloadOutput) downloadOutput.textContent = "";
       if (revisionLabel) revisionLabel.textContent = "Sin sesión";

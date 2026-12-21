@@ -1,0 +1,44 @@
+name: REGI - Aula Digital editorial and rights preflight
+
+on:
+  pull_request:
+    paths:
+      - "scripts/regi_aula_editorial_rights.py"
+      - "scripts/test_regi_aula_editorial_rights.py"
+      - "video-production/aula-digital/SHORTS_BATCH_*.json"
+      - "video-production/aula-digital/SHORTS_BATCH_*.md"
+      - ".github/workflows/regi-aula-editorial-rights.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/regi_aula_editorial_rights.py"
+      - "scripts/test_regi_aula_editorial_rights.py"
+      - "video-production/aula-digital/SHORTS_BATCH_*.json"
+      - "video-production/aula-digital/SHORTS_BATCH_*.md"
+      - ".github/workflows/regi-aula-editorial-rights.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  editorial-rights-preflight:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run unit tests
+        run: python -m unittest discover -s scripts -p 'test_regi_aula_editorial_rights.py' -v
+      - name: Build owner-review report
+        run: python scripts/regi_aula_editorial_rights.py
+      - name: Upload report for owner review
+        uses: actions/upload-artifact@v4
+        with:
+          name: regi-aula-editorial-rights-preflight-${{ github.run_id }}
+          path: output/aula-review/editorial-rights-preflight.json
+          retention-days: 14
+          if-no-files-found: error

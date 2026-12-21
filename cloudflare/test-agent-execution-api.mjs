@@ -79,6 +79,30 @@ const makeEnv = (s, flags = true) => ({
   ...(flags ? { REGI_AGENT_EXECUTION_ENABLED: "true", REGI_ZERO_COST_CONFIRMED: "true" } : {})
 });
 
+test("offline content agent builds a specific lesson from supplied narration and storyboard", async () => {
+  const s = store();
+  const original = JSON.parse(s.jobs.get(jobId).payload_json);
+  original.description = "GUION ORIGINAL (AULA-017-S) LOCUCIÓN: «Activa la verificación en dos pasos para proteger tu cuenta. Guarda los códigos de recuperación en un lugar seguro.» STORYBOARD: | 0–3 s | Cuenta con candado | ¿Solo usas contraseña? | | 3–8 s | Segundo paso | Añade otra barrera |";
+  s.jobs.set(jobId, { ...s.jobs.get(jobId), payload_json: JSON.stringify(original) });
+  const res = await worker.fetch(req({ jobId, agentType: "content" }), makeEnv(s, false));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.match(body.draft, /LOCUCIÓN BASE/);
+  assert.match(body.draft, /Activa la verificación en dos pasos/);
+  assert.match(body.draft, /0–3 s: Cuenta con candado/);
+  assert.match(body.draft, /ADAPTACIÓN MULTILINGÜE/);
+  assert.match(body.draft, /No implica verificación factual/);
+});
+
+test("offline quality agent identifies missing sources and review gates", async () => {
+  const s = store();
+  const res = await worker.fetch(req({ jobId, agentType: "quality" }), makeEnv(s, false));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.match(body.draft, /Fuentes externas no consultadas/);
+  assert.match(body.draft, /aprobación del propietario pendiente/);
+});
+
 test("agent endpoint requires owner authentication", async () => {
   const s = store();
   const res = await worker.fetch(req({ jobId, agentType: "content" }, false), makeEnv(s));
@@ -97,7 +121,7 @@ test("default offline agent completes an internal task without calling any provi
     assert.equal(body.job.status, "completed");
     assert.equal(body.provider, "local");
     assert.equal(body.mode, "offline_rules");
-    assert.match(body.draft, /BORRADOR DE LECCIÓN/);
+    assert.match(body.draft, /BORRADOR EDUCATIVO ESPECÍFICO/);
     assert.equal(calls, 0);
     const saved = JSON.parse(s.jobs.get(jobId).payload_json).agentExecution;
     assert.equal(saved.mode, "offline_rules");

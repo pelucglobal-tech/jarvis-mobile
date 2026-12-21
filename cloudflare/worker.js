@@ -475,19 +475,35 @@ function buildOfflineAgentDraft(agentType, job, payload) {
   const steps = Array.isArray(payload.steps) ? payload.steps.slice(0, 20).map(step =>
     typeof step?.title === "string" ? step.title.slice(0, 180) : ""
   ).filter(Boolean) : [];
-  const supplied = description || "No se ha proporcionado descripción.";
   const plan = steps.length ? steps.map((step, index) => (index + 1) + ". " + step).join("\n") : "Definir pasos concretos antes de iniciar.";
-  const common = "MODO: reglas locales deterministas (sin llamada a IA).\nTAREA: " + title + "\nDESCRIPCIÓN RECIBIDA: " + supplied;
+  const narrationMatch = description.match(/LOCUCIÓN:\s*[«"]([^»"]+)[»"]/i);
+  const narration = narrationMatch ? narrationMatch[1].trim() : "";
+  const sceneMatches = [...description.matchAll(/\|\s*(\d+\s*[–-]\s*\d+\s*s)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|/g)].slice(0, 8);
+  const scenes = sceneMatches.map(match => match[1].trim() + ": " + match[2].trim() + " | Texto: " + match[3].trim());
+  const common = "MODO: reglas locales deterministas (sin llamada a IA).\nTAREA: " + title + "\nDESCRIPCIÓN RECIBIDA: " + description;
   if (agentType === "coordinator") {
-    return common + "\n\nOBJETIVO\nConvertir la tarea en entregables internos revisables.\n\nPLAN PROPUESTO\n" + plan + "\n\nDEPENDENCIAS Y BLOQUEOS\nFaltan fuentes, responsables o criterios de aceptación si no están incluidos en la tarea.\n\nSIGUIENTE PASO\nCompletar los datos ausentes y solicitar revisión del propietario antes de cualquier acción externa.";
+    return common + "\n\nOBJETIVO\nPreparar un paquete educativo específico a partir del guion suministrado.\n\nENTREGABLES\n- Locución base conservada.\n- Secuencia visual alineada con la locución.\n- Revisión factual, lingüística y de accesibilidad.\n\nPLAN PROPUESTO\n" + plan + "\n\nBLOQUEOS\nNo se han adjuntado fuentes externas verificadas ni autorización de publicación.\n\nSIGUIENTE PASO\nCompletar revisión y solicitar aprobación del propietario.";
   }
   if (agentType === "researcher") {
-    return common + "\n\nMATERIAL DISPONIBLE\nSolo se ha recibido la descripción y los pasos de esta tarea; no se han consultado fuentes externas.\n\nHECHOS CONFIRMADOS\n" + (description ? "- La tarea solicita: " + description : "- No se ha aportado información verificable.") + "\n\nPREGUNTAS DE INVESTIGACIÓN\n- ¿Qué afirmaciones necesitan fuentes primarias?\n- ¿Qué fecha, ámbito geográfico y público objetivo aplican?\n\nCONCLUSIÓN\nNo se inventan fuentes ni se presentan hipótesis como hechos.\n\nPASOS REGISTRADOS\n" + plan;
+    return common + "\n\nMATERIAL ANALIZADO\n" + (narration || "No se ha podido identificar una locución completa.") +
+      "\n\nVERIFICACIÓN PENDIENTE\nContrastar las recomendaciones con fuentes primarias u oficiales. No se han consultado fuentes externas en este modo local. No inventar citas, fechas ni estadísticas.\n\nPASOS\n" + plan;
   }
   if (agentType === "content") {
-    return common + "\n\nBORRADOR DE LECCIÓN (PLANTILLA)\n1. Título: " + title + "\n2. Objetivo de aprendizaje: explicar el tema indicado con lenguaje claro.\n3. Introducción: presentar el problema y por qué importa.\n4. Desarrollo: dividir el contenido en conceptos breves y ejemplos que deberán verificarse.\n5. Práctica: proponer un ejercicio guiado y una pregunta de comprobación.\n6. Resumen: enumerar los aprendizajes principales una vez completado el contenido.\n\nGUION DE PRODUCCIÓN\n" + plan + "\n\nCONTROL EDITORIAL\nPlantilla inicial sin investigación externa ni afirmaciones factuales añadidas. Requiere revisión y enriquecimiento antes de publicarse.";
+    return common + "\n\nBORRADOR EDUCATIVO ESPECÍFICO\nTÍTULO: " + title +
+      "\nOBJETIVO: aplicar el consejo práctico explicado en el guion.\n\nLOCUCIÓN BASE (CONSERVADA)\n" +
+      (narration || "Pendiente: no se recibió una locución identificable.") +
+      "\n\nPLAN VISUAL POR ESCENA\n" + (scenes.length ? scenes.join("\n") : "Storyboard no recibido; completar escenas antes de producir.") +
+      "\n\nPRÁCTICA\nPide al espectador que identifique una acción concreta que pueda aplicar hoy.\nCOMPROBACIÓN: ¿puede explicar el consejo con sus propias palabras?\n\nADAPTACIÓN MULTILINGÜE\nPreparar traducciones fieles en una fase separada; requieren revisión lingüística competente.\n\nCONTROL EDITORIAL\nBorrador derivado del guion proporcionado. No implica verificación factual ni autorización de publicación.";
   }
-  return common + "\n\nREVISIÓN DE CALIDAD\n- Objetivo: " + (description ? "descrito" : "falta definir") + "\n- Pasos: " + steps.length + "\n- Evidencias y fuentes: no adjuntadas por el ejecutor local\n- Criterios de aceptación: comprobar antes de dar por válido\n- Riesgos: evitar datos no verificados y cualquier acción externa\n\nRESULTADO\nRevisión preliminar; no equivale a aprobación editorial o factual.\n\nPLAN A REVISAR\n" + plan;
+  const findings = [
+    narration ? "Locución original recibida (" + narration.length + " caracteres)." : "Falta una locución identificable.",
+    scenes.length ? "Storyboard: " + scenes.length + " escenas detectadas." : "Falta una secuencia visual legible.",
+    "Fuentes externas no consultadas; verificar afirmaciones con documentación oficial.",
+    "Subtítulos y traducciones requieren revisión humana.",
+    "Publicación y acciones externas bloqueadas; aprobación del propietario pendiente."
+  ];
+  return common + "\n\nREVISIÓN DE CALIDAD ESPECÍFICA\n- " + findings.join("\n- ") +
+    "\n\nCRITERIOS\n- Locución y escenas coinciden.\n- Las afirmaciones factuales tienen fuentes verificables.\n- El resultado es claro y accesible.\n- No se ejecutan acciones externas.\n\nRESULTADO\nRevisión preliminar; no equivale a aprobación factual ni editorial.\n\nPLAN A REVISAR\n" + plan;
 }
 
 async function handleAgentRun(request, env, origin) {

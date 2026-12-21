@@ -145,6 +145,26 @@ def audit_infrastructure_readiness() -> dict:
             "network_access": report["networkAccess"], "deployment_authorized": report["deploymentAuthorized"],
             "budget_eur": report["budgetEUR"], "owner_review_required": True}
 
+
+def audit_cross_department_coordination() -> dict:
+    from regi_task_coordinator import validate
+    report = validate({"schemaVersion": 1, "budgetEUR": 0, "tasks": [
+        {"taskId": "research", "departmentId": "D15", "action": "internal_prepare", "dependsOn": []},
+        {"taskId": "education", "departmentId": "D12", "action": "internal_prepare", "dependsOn": ["research"]},
+        {"taskId": "technology", "departmentId": "D30", "action": "internal_prepare", "dependsOn": ["research"]},
+        {"taskId": "release", "departmentId": "D12", "action": "publish", "dependsOn": ["education", "technology"]},
+    ]})
+    return {"agent": "REGI_CROSS_DEPARTMENT_TASK_COORDINATOR",
+            "tasks_total": report["summary"]["tasks_total"],
+            "tasks_ready_for_internal_queue": report["summary"]["tasks_ready_for_internal_queue"],
+            "tasks_blocked": report["summary"]["tasks_blocked"],
+            "blocked_release_requires_owner_approval":
+                any(row["taskId"] == "release" and row["status"] == "blocked_owner_approval"
+                    for row in report["tasks"]),
+            "mode": report["mode"], "budget_eur": report["budgetEUR"],
+            "external_actions": report["external_actions"],
+            "publishing_authorized": report["publishing_authorized"]}
+
 HANDLERS: dict[str, Callable[[], dict]] = {
     "department_audit": audit_departments,
     "content_queue_review": review_content_queue,
@@ -157,6 +177,7 @@ HANDLERS: dict[str, Callable[[], dict]] = {
     "automated_income_screen": audit_income_pipeline,
     "education_topic_plan": audit_education_pipeline,
     "infrastructure_preflight": audit_infrastructure_readiness,
+    "cross_department_coordination": audit_cross_department_coordination,
 }
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
@@ -170,6 +191,7 @@ PLAN = (
     {"task_id": "REGI-INT-009", "operation": "automated_income_screen"},
     {"task_id": "REGI-INT-010", "operation": "education_topic_plan"},
     {"task_id": "REGI-INT-011", "operation": "infrastructure_preflight"},
+    {"task_id": "REGI-INT-012", "operation": "cross_department_coordination"},
 )
 
 def utc_now() -> str:

@@ -1,14 +1,9 @@
 from pathlib import Path
 import re
 import unittest
-from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 PREVIEW = ROOT / "products/aula-digital/kit-practico-ia-v1/vista-previa/index.html"
-ALLOWED_PRODUCT_PATHS = {
-    "/pelucglobal-tech/jarvis-mobile/blob/feat/aula-digital-first-reusable-product/products/aula-digital/kit-practico-ia-v1/MUESTRA_GRATUITA_5_PLANTILLAS.md",
-    "/pelucglobal-tech/jarvis-mobile/blob/feat/aula-digital-first-reusable-product/products/aula-digital/kit-practico-ia-v1/GUIA_25_PLANTILLAS.md",
-}
 
 
 class ProductPreviewTests(unittest.TestCase):
@@ -23,11 +18,12 @@ class ProductPreviewTests(unittest.TestCase):
     def test_product_links_point_to_expected_draft_sources(self):
         hrefs = re.findall(r'href="([^"]+)"', self.html)
         self.assertEqual(len(hrefs), 2)
+        self.assertEqual(set(hrefs), {
+            "../MUESTRA_GRATUITA_5_PLANTILLAS.md",
+            "../GUIA_25_PLANTILLAS.md",
+        })
         for href in hrefs:
-            parsed = urlparse(href)
-            self.assertEqual(parsed.scheme, "https")
-            self.assertEqual(parsed.netloc, "github.com")
-            self.assertIn(parsed.path, ALLOWED_PRODUCT_PATHS)
+            self.assertTrue((PREVIEW.parent / href).resolve().is_file())
 
     def test_no_forms_tracking_or_external_scripts(self):
         lowered = self.html.lower()

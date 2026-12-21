@@ -8,13 +8,13 @@ from unittest.mock import patch
 from regi_internal_executor import execute, PLAN
 
 class InternalExecutorTests(unittest.TestCase):
-    def test_default_plan_contains_twenty_five_bounded_internal_audits(self):
+    def test_default_plan_contains_twenty_six_bounded_internal_audits(self):
         operations = {item["operation"] for item in PLAN}
         self.assertEqual(
             operations,
-            {"department_audit", "content_queue_review", "registry_evidence_audit", "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit", "department_review_plan", "research_source_triage", "automated_income_screen", "education_topic_plan", "infrastructure_preflight", "cross_department_coordination", "support_triage", "privacy_preflight", "localization_quality", "channel_metrics_readiness", "accessibility_review", "rights_clearance_preflight", "claims_quality_review", "digital_product_readiness", "sync_continuity", "support_integration", "digital_product_portfolio", "zero_cost_policy", "multi_area_readiness_matrix"}
+            {"department_audit", "content_queue_review", "registry_evidence_audit", "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit", "department_review_plan", "research_source_triage", "automated_income_screen", "education_topic_plan", "infrastructure_preflight", "cross_department_coordination", "support_triage", "privacy_preflight", "localization_quality", "channel_metrics_readiness", "accessibility_review", "rights_clearance_preflight", "claims_quality_review", "digital_product_readiness", "sync_continuity", "support_integration", "digital_product_portfolio", "zero_cost_policy", "multi_area_readiness_matrix", "owner_decision_queue"}
         )
-        self.assertEqual(len(PLAN), 25)
+        self.assertEqual(len(PLAN), 26)
 
 
     def test_multi_area_agent_handlers_are_offline_and_owner_gated(self):
@@ -157,6 +157,28 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertTrue(report["owner_review_required"])
 
 
+
+    def test_owner_decision_queue_prioritizes_blockers_and_requires_owner_review(self):
+        from regi_internal_executor import audit_owner_decision_queue
+        report = audit_owner_decision_queue()
+        self.assertEqual(report["departments_checked"], 42)
+        self.assertGreater(report["priority_1_owner_decisions"], 0)
+        self.assertGreater(report["priority_2_integrations"], 0)
+        self.assertGreater(report["priority_3_manual_reviews"], 0)
+        self.assertEqual(report["queue_items"], sum([
+            report["priority_1_owner_decisions"],
+            report["priority_2_integrations"],
+            report["priority_3_manual_reviews"],
+        ]))
+        self.assertEqual(report["agent_profiles_activated"], 0)
+        self.assertEqual(report["permissions_changed"], 0)
+        self.assertEqual(report["external_actions"], 0)
+        self.assertEqual(report["spending_eur"], 0)
+        self.assertTrue(report["owner_review_required"])
+        priorities = [item["priority"] for item in report["queue"]]
+        self.assertEqual(priorities, sorted(priorities))
+
+
     def test_rejects_empty_plan(self):
         with self.assertRaisesRegex(ValueError, "execution_plan_invalid"):
             execute([], Path(tempfile.gettempdir()) / "unused.jsonl", "test")
@@ -260,6 +282,7 @@ class InternalExecutorTests(unittest.TestCase):
                 "digital_product_portfolio": handler,
                 "zero_cost_policy": handler,
                 "multi_area_readiness_matrix": handler,
+                "owner_decision_queue": handler,
             }
             result_box = []
             def run():
@@ -274,7 +297,7 @@ class InternalExecutorTests(unittest.TestCase):
             thread.join(timeout=3)
             self.assertFalse(thread.is_alive())
             self.assertEqual(maximum, 3)
-            self.assertEqual(result_box[0]["tasks_completed"], 25)
+            self.assertEqual(result_box[0]["tasks_completed"], 26)
 
     def test_failure_is_recorded_and_not_retried(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -8,6 +8,7 @@ on:
       - "preview/v0835/index.html"
       - "scripts/test_regi_gemini_connection_status.js"
       - "scripts/test_regi_chat_context.js"
+      - "scripts/test_regi_memory_context.js"
       - ".github/workflows/regi-gemini-status-tests.yml"
   push:
     branches:
@@ -36,3 +37,5 @@ jobs:
         run: node --test scripts/test_regi_gemini_connection_status.js
       - name: Test short-lived REGI conversation context
         run: node --test scripts/test_regi_chat_context.js
+      - name: Test combined REGI memory and conversation context
+        run: node --test scripts/test_regi_memory_context.js

@@ -27,4 +27,13 @@ jobs:
         with:
           python-version: "3.12"
       - name: Validate three Spanish digital product packs
-        run: python -m unittest -v scripts.test_regi_digital_product_pack
+        run: python -m unittest -v scripts.test_regi_digital_product_pack scripts.test_regi_aula_draft_packager
+      - name: Build deterministic review-only ZIP packages
+        run: python scripts/regi_aula_draft_packager.py --output-dir dist/aula-digital
+      - name: Upload review-only draft packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: regi-aula-digital-product-drafts-${{ github.run_id }}
+          path: dist/aula-digital/
+          retention-days: 14
+          if-no-files-found: error

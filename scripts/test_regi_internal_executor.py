@@ -123,7 +123,14 @@ class InternalExecutorTests(unittest.TestCase):
         from regi_internal_executor import audit_sync_continuity, audit_support_integration
         from regi_internal_executor import audit_digital_product_portfolio, audit_zero_cost_policy
         sync = audit_sync_continuity()
-        self.assertIn(sync["status"], {"ready_for_owner_device_test", "blocked_missing_sync_assets"})
+        self.assertEqual(sync["status"], "ready_for_owner_device_test")
+        self.assertEqual(sync["required_assets"], {
+            "index.html": True,
+            "preview/v0835/index.html": True,
+            "preview/v0835/regi-cloud-sync-ui.js": True,
+            "preview/v0835/manifest.webmanifest": True,
+            "preview/v0835/sw.js": True,
+        })
         self.assertFalse(sync["cross_device_verified"])
         self.assertFalse(sync["cloud_write_performed"])
         support = audit_support_integration()

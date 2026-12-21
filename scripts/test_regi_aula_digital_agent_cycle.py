@@ -62,6 +62,46 @@ class AgentCycleTests(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError,"does not match"):
             validate_persisted_execution(detail,"12345678-1234-1234-1234-123456789012","content",draft+" altered")
 
+    def test_partial_cycle_resumes_only_missing_roles(self):
+        from datetime import datetime, timezone
+        day = datetime.now(timezone.utc).date().isoformat()
+        titles = {role: f"Aula AULA-017-S test-batch {day} — {role}" for role in ROLES}
+        calls = []
+        def fake_request(url, token, method="GET", payload=None):
+            if url.endswith("/api/agents/status"):
+                return {"ok":True,"executionMode":"offline_rules","geminiExecutionEnabled":False}
+            if url.endswith("/api/jobs"):
+                return {"ok":True,"jobs":[{"title":titles["coordinator"],"status":"completed","job_id":"done-1"}]}
+            raise AssertionError("Unexpected API call")
+        def fake_role(api, token, batch_id, item, role, title):
+            calls.append(role)
+            return {"itemId":item["id"],"role":role,"status":"completed","jobId":"new-"+role}
+        item=[{"id":"AULA-017-S","title":"Test","description":"Script"}]
+        with patch("regi_aula_digital_agent_cycle.request_json",side_effect=fake_request), \
+             patch("regi_aula_digital_agent_cycle.run_agent_role",side_effect=fake_role):
+            report=run_cycle("https://example.invalid","x"*40,"test-batch",item)
+        self.assertEqual(calls,["researcher","content","quality"])
+        self.assertEqual(len(report["roles"]),4)
+        self.assertEqual(report["roles"][0]["status"],"already_completed")
+
+    def test_incomplete_existing_role_blocks_without_duplicate_creation(self):
+        from datetime import datetime, timezone
+        day = datetime.now(timezone.utc).date().isoformat()
+        title = f"Aula AULA-017-S test-batch {day} — coordinator"
+        def fake(url, token, method="GET", payload=None):
+            if url.endswith("/api/agents/status"):
+                return {"ok":True,"executionMode":"offline_rules","geminiExecutionEnabled":False}
+            if url.endswith("/api/jobs"):
+                return {"ok":True,"jobs":[{"title":title,"status":"running"}]}
+            raise AssertionError("Unexpected API call")
+        item=[{"id":"AULA-017-S","title":"Test","description":"Script"}]
+        with patch("regi_aula_digital_agent_cycle.request_json",side_effect=fake) as request, \
+             patch("regi_aula_digital_agent_cycle.run_agent_role") as run:
+            with self.assertRaisesRegex(RuntimeError,"refusing to duplicate"):
+                run_cycle("https://example.invalid","x"*40,"test-batch",item)
+            self.assertEqual(request.call_count,2)
+            run.assert_not_called()
+
     def test_api_calls_use_expected_headers(self):
         class Response:
             def __enter__(self): return self

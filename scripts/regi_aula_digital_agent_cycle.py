@@ -161,22 +161,38 @@ def run_cycle(api, token, batch_id, items):
     cycle_day = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     cycle_tag = f"{batch_id} {cycle_day}"
     existing = request_json(api + "/api/jobs", token).get("jobs", [])
-    prior = {job.get("title"): job.get("status") for job in existing if isinstance(job, dict)}
+    prior = {job.get("title"): job for job in existing if isinstance(job, dict) and isinstance(job.get("title"), str)}
     expected = {(item["id"], role): f"Aula {item['id']} {cycle_tag} — {role}" for item in items for role in ROLES}
-    if all(prior.get(title) == "completed" for title in expected.values()):
+    blocked = [(key, prior[title].get("status")) for key, title in expected.items()
+               if title in prior and prior[title].get("status") != "completed"]
+    if blocked:
+        raise RuntimeError("A previous per-Short role is not completed; refusing to duplicate or take over queued/running/failed jobs")
+    completed = []
+    pending_by_item = {}
+    for item in items:
+        pending_roles = []
+        for role in ROLES:
+            title = expected[(item["id"], role)]
+            existing_job = prior.get(title)
+            if existing_job:
+                completed.append({"itemId":item["id"],"role":role,"status":"already_completed",
+                                  "jobId":existing_job.get("job_id")})
+            else:
+                pending_roles.append(role)
+        pending_by_item[item["id"]] = pending_roles
+    if not any(pending_by_item.values()):
         return {"schemaVersion":1,"batchId":batch_id,"cycleDayUtc":cycle_day,"executionMode":"offline_rules",
                 "providerCalls":0,"externalActions":False,"publicationAuthorized":False,
-                "skippedDuplicate":True,"roles":[{"itemId":item_id,"role":role,"status":"already_completed"}
-                    for item_id,role in expected]}
-    if any(title in prior for title in expected.values()):
-        raise RuntimeError("A previous per-Short cycle is incomplete; refusing to create duplicate jobs")
-    completed = []
+                "skippedDuplicate":True,"roles":completed}
     for item in items:
-        # Roles for one Short are independent. Run at most three simultaneously and
-        # retain input order in the report; no model/provider or external action is added.
+        # Resume only missing roles. Existing completed roles are preserved; any
+        # queued/running/failed role blocks the cycle to avoid duplicate execution.
+        pending_roles = pending_by_item[item["id"]]
+        if not pending_roles:
+            continue
         with ThreadPoolExecutor(max_workers=AGENT_CONCURRENCY) as pool:
             futures = [pool.submit(run_agent_role, api, token, batch_id, item, role, expected[(item["id"], role)])
-                       for role in ROLES]
+                       for role in pending_roles]
             completed.extend(future.result() for future in futures)
     return {"schemaVersion":1,"batchId":batch_id,"cycleDayUtc":cycle_day,"executionMode":"offline_rules",
             "providerCalls":0,"externalActions":False,"publicationAuthorized":False,

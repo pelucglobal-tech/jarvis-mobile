@@ -194,6 +194,31 @@ def audit_channel_metrics_readiness() -> dict:
     return {**report, "fixture_only": True}
 
 
+
+def audit_accessibility_review() -> dict:
+    from regi_content_safety_agents import accessibility_review
+    return {**accessibility_review({"captions_present": True, "contrast_checked": False,
+        "plain_language": True, "alt_text_present": False}), "fixture_only": True}
+
+
+def audit_rights_clearance_preflight() -> dict:
+    from regi_content_safety_agents import rights_clearance_preflight
+    return {**rights_clearance_preflight({"assets_original_or_licensed": True,
+        "license_evidence_recorded": False, "music_rights_checked": False}), "fixture_only": True}
+
+
+def audit_claims_quality_review() -> dict:
+    from regi_content_safety_agents import claims_quality_review
+    return {**claims_quality_review({"claims_listed": 3, "sources_attached": True,
+        "high_impact_claims_checked": False}), "fixture_only": True}
+
+
+def audit_digital_product_readiness() -> dict:
+    from regi_content_safety_agents import digital_product_readiness
+    return {**digital_product_readiness({"problem_defined": True, "sample_prepared": True,
+        "zero_cost_checked": True, "terms_and_tax_reviewed": False}), "fixture_only": True}
+
+
 HANDLERS: dict[str, Callable[[], dict]] = {
     "department_audit": audit_departments,
     "content_queue_review": review_content_queue,
@@ -211,6 +236,10 @@ HANDLERS: dict[str, Callable[[], dict]] = {
     "privacy_preflight": audit_privacy_preflight,
     "localization_quality": audit_localization_quality,
     "channel_metrics_readiness": audit_channel_metrics_readiness,
+    "accessibility_review": audit_accessibility_review,
+    "rights_clearance_preflight": audit_rights_clearance_preflight,
+    "claims_quality_review": audit_claims_quality_review,
+    "digital_product_readiness": audit_digital_product_readiness,
 }
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
@@ -229,6 +258,10 @@ PLAN = (
     {"task_id": "REGI-INT-014", "operation": "privacy_preflight"},
     {"task_id": "REGI-INT-015", "operation": "localization_quality"},
     {"task_id": "REGI-INT-016", "operation": "channel_metrics_readiness"},
+    {"task_id": "REGI-INT-017", "operation": "accessibility_review"},
+    {"task_id": "REGI-INT-018", "operation": "rights_clearance_preflight"},
+    {"task_id": "REGI-INT-019", "operation": "claims_quality_review"},
+    {"task_id": "REGI-INT-020", "operation": "digital_product_readiness"},
 )
 
 def utc_now() -> str:

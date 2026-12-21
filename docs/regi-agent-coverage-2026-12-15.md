@@ -1,36 +1,40 @@
-# REGI — Cobertura real de perfiles por departamento
-**Fecha:** 2026-12-15  
-**Actualización documental:** 2026-12-15. Auditoría ampliada en el código y CI posterior; ver [última ejecución del dispatcher](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/49441227216) — success.
+# REGI — Cobertura real de perfiles y manejadores
 
-## Resultado
-- Departamentos auditados: **42/42**.
-- Perfiles nuevos enumerados y comprobados: **28**.
-- Perfiles existentes localizados en `APPROVED_PROJECT_AGENTS` y auditados individualmente: **5**.
-- Total declarado, enumerado e identificado: **33**.
-- Departamentos con perfiles nuevos asignados: **6/42**.
-- Departamentos con perfiles existentes o nuevos: **9/42**.
-- Perfiles antiguos con esquema incompleto de permisos: **5/5**; los campos `hire`, `commit` y `shareExternally` no estaban definidos y se tratan como desconocidos/bloqueados.
-- Departamentos sin perfiles nuevos asignados: **36/42**.
-- Agentes activados por este informe: **0**.
+**Revisión:** 2026-12-21  
+**Fuente de verificación:** auditoría `A094_agent_handler_coverage_audit`, incorporada en [PR #123](https://github.com/pelucglobal-tech/jarvis-mobile/pull/123). Esta página sustituye las cifras históricas del informe del 15 de diciembre, que ya no representan el catálogo actual.
 
-## Distribución de los 28 perfiles enumerados
-| Departamento | Perfiles |
-|---|---:|
-| D01 — Dirección y coordinación REGI | 4 |
-| D02 — Producción Aula Digital | 6 |
-| D03 — Producción PELUC KIDS | 5 |
-| D04 — Investigación e inteligencia de oportunidades | 4 |
-| D05 — Distribución y crecimiento | 4 |
-| D07 — Tecnología, datos y control de calidad | 5 |
+## Resultado de la última auditoría
 
-## Prioridades que necesitan cobertura
-Los departamentos **D12 — Canales automatizados** y **D13 — Trabajos online** no tienen perfiles nuevos asignados en el catálogo. También carecen de perfiles nuevos enumerados los demás 34 departamentos sin cobertura.
+- Departamentos incluidos en el catálogo: **42**.
+- Perfiles nuevos comprobados por la auditoría: **61**.
+- Perfiles con manejadores internos acotados y allowlisted: **55**.
+- Perfiles bloqueados para decisión del propietario: **6**.
+- Manejadores únicos referenciados por los perfiles mapeados: **26**.
+- Referencias a manejadores inexistentes: **0**; la cobertura de manejadores pasó.
+- Perfiles activados por la auditoría: **0**.
+- Permisos modificados por la auditoría: **0**.
+- Llamadas a IA, acciones externas y gasto de esta auditoría: **0**.
 
-La siguiente mejora organizativa debería proponer asignaciones explícitas para D12 y D13 y revisar la identidad de los cinco perfiles existentes. No se inventan nombres ni se cambian permisos por inferencia.
+La auditoría verifica que los manejadores asignados existen en el registro interno permitido. **No demuestra que los 55 perfiles sean agentes autónomos activos**, que estén ejecutándose continuamente ni que tengan acceso a Gemini u otros proveedores.
 
-## Salvaguardas
-- Los 28 perfiles nuevos y los 5 existentes continúan en estado `registered_not_active`.
-- Los nueve permisos de los 28 perfiles nuevos están explícitamente desactivados. En los cinco perfiles antiguos, los seis campos existentes están desactivados; tres campos faltaban en el esquema y se marcan como desconocidos/bloqueados. La vista previa incorpora una migración que completa esos campos con `false` al cargar.
-- Los 33 perfiles registrados no son agentes de IA activos ni prueban autonomía operativa.
-- No se ha habilitado publicación, contacto, gasto, contratación ni compromisos externos.
-- El informe de auditoría es una fotografía del catálogo de esta ejecución; cualquier modificación exige nuevas pruebas.
+## Interpretación operativa
+
+Un perfil registrado, un perfil vinculado a un manejador y un agente activo son estados distintos:
+
+1. **Registrado:** existe una definición de perfil.
+2. **Con manejador acotado:** sus operaciones internas referenciadas resuelven a manejadores allowlisted.
+3. **Activo y operativo:** requiere habilitación explícita, ejecución comprobada y supervisión propia. La auditoría A094 no realiza esa activación.
+
+Los seis perfiles bloqueados siguen requiriendo decisión del propietario. No se asignan identidades, departamentos, capacidades ni permisos por inferencia.
+
+## Salvaguardas vigentes
+
+- La auditoría no activa perfiles ni cambia permisos.
+- No habilita gasto, compras, contratación, publicación, contacto externo ni compromisos.
+- No realiza llamadas a IA ni operaciones externas.
+- La cobertura de manejadores no equivale a autonomía 24/7 ni a aprendizaje automático.
+- Cualquier activación posterior debe tener alcance limitado, pruebas, registro y aprobación explícita del propietario para las capacidades sensibles.
+
+## Historial
+
+El informe anterior del 15 de diciembre reflejaba una enumeración inicial de 28 perfiles nuevos y 5 perfiles existentes. La auditoría posterior amplió la comprobación a 61 perfiles nuevos y detectó 55 con manejadores acotados y 6 pendientes de decisión. Las cifras antiguas se conservan aquí solo como contexto histórico, no como estado actual.

@@ -120,3 +120,19 @@ const assignedCandidates=p.draftSubtasks([{id:"candidate-parent",text:"Lección"
 assert.deepEqual(assignedCandidates.groups[0].proposals[0].candidateAgents,["Agente activo Aula"]);
 assert.equal(assignedCandidates.groups[0].proposals[0].agent,null);
 assert.equal(assignedCandidates.groups[0].proposals[0].executionAllowed,false);
+const invalidCalendarDates=["2026-02-29","2026-02-30","2026-04-31","2026-13-01","2026-00-10","2026-01-00","2026-1-01","2026-01-1"];
+for(const invalidDate of invalidCalendarDates){
+ const invalidTask=p.analyzeTask({status:"Pendiente",dueDate:invalidDate,department:"Aula Digital",steps:[{done:false}],successCriteria:"OK"},today,context);
+ assert.equal(invalidTask.overdue,false,"invalid task date must not be overdue: "+invalidDate);
+ assert.ok(invalidTask.warnings.includes("la fecha límite no tiene un formato válido"),"invalid task date must be warned: "+invalidDate);
+ const invalidObjective=p.departmentObjectiveReport([{name:"Aula Digital"}],[{id:"bad-date",title:"Fecha inválida",department:"Aula Digital",status:"Activo",dueDate:invalidDate}],[],today,context);
+ assert.equal(invalidObjective.rows[0].validDueDate,false,"invalid objective date must be rejected: "+invalidDate);
+ assert.equal(invalidObjective.rows[0].objectiveOverdue,false,"invalid objective date must not be overdue: "+invalidDate);
+}
+const leapDay=p.analyzeTask({status:"Pendiente",dueDate:"2024-02-29",department:"Aula Digital",steps:[{done:false}],successCriteria:"OK"},today,context);
+assert.equal(leapDay.warnings.includes("la fecha límite no tiene un formato válido"),false);
+const invalidRank=p.rankTasks([
+ {id:"invalid",status:"Pendiente",dueDate:"2026-02-31",priority:"Media"},
+ {id:"valid",status:"Pendiente",dueDate:"2026-12-20",priority:"Media"}
+],today,context);
+assert.equal(invalidRank[0].task.id,"valid","invalid calendar dates must sort after valid dates");

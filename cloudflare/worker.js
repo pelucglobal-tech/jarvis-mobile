@@ -469,6 +469,36 @@ const INTERNAL_AGENT_TYPES = Object.freeze({
   quality: "Revisa precisión, claridad, coherencia, riesgos y criterios de aceptación. Devuelve defectos concretos y correcciones propuestas."
 });
 
+function inspectSrtTrack(value, durationSeconds) {
+  if (typeof value !== "string" || !value.trim()) return { valid: false, reason: "No se recibió un archivo SRT con tiempos." };
+  const blocks = value.trim().split(/\\n\\s*\\n/);
+  if (!blocks.length || blocks.length > 40) return { valid: false, reason: "El número de bloques SRT está fuera del límite permitido." };
+  let previousEnd = -1;
+  const issues = [];
+  const toMs = (stamp) => {
+    const match = stamp.match(/^(\\d{2}):(\\d{2}):(\\d{2}),(\\d{3})$/);
+    if (!match) return null;
+    const [, hours, minutes, seconds, millis] = match;
+    if (Number(minutes) > 59 || Number(seconds) > 59) return null;
+    return ((Number(hours) * 60 + Number(minutes)) * 60 + Number(seconds)) * 1000 + Number(millis);
+  };
+  blocks.forEach((block, index) => {
+    const lines = block.split(/\\r?\\n/);
+    const timing = lines[1]?.match(/^(\\d{2}:\\d{2}:\\d{2},\\d{3})\\s+-->\\s+(\\d{2}:\\d{2}:\\d{2},\\d{3})$/);
+    const start = timing ? toMs(timing[1]) : null;
+    const end = timing ? toMs(timing[2]) : null;
+    const text = lines.slice(2).join(" ").trim();
+    if (lines[0]?.trim() !== String(index + 1) || start === null || end === null || end <= start || !text) {
+      issues.push("Bloque " + (index + 1) + ": índice, tiempo o texto inválido.");
+    } else {
+      if (start < previousEnd) issues.push("Bloque " + (index + 1) + ": tiempos solapados o desordenados.");
+      if (Number.isFinite(durationSeconds) && end > durationSeconds * 1000) issues.push("Bloque " + (index + 1) + ": excede la duración del Short.");
+      previousEnd = end;
+    }
+  });
+  return { valid: issues.length === 0, count: blocks.length, issues };
+}
+
 function buildOfflineAgentDraft(agentType, job, payload) {
   const title = String(job.title || "Tarea interna").slice(0, 140);
   const description = String(payload.description || "").slice(0, 1000);
@@ -497,10 +527,16 @@ function buildOfflineAgentDraft(agentType, job, payload) {
   const captionDraft = captionSegments.length
     ? captionSegments.map((line, index) => (index + 1) + ". " + line).join("\n")
     : "Pendiente: falta locución para preparar subtítulos.";
+  const metadata = payload.metadata && typeof payload.metadata === "object" ? payload.metadata : {};
+  const originalSrt = typeof metadata.subtitleSrt === "string" ? metadata.subtitleSrt.trim() : "";
+  const srtReview = inspectSrtTrack(originalSrt, Number(metadata.durationSeconds));
+  const srtReport = originalSrt
+    ? (srtReview.valid ? "SRT recibido: " + srtReview.count + " bloques; estructura, orden y duración superan la comprobación automática." : "SRT recibido con incidencias: " + srtReview.issues.join(" "))
+    : "No se recibió SRT temporizado; crear y revisar antes de producción.";
 
   const common = "MODO: reglas locales deterministas (sin llamada a IA).\nTAREA: " + title + "\nDESCRIPCIÓN RECIBIDA: " + description;
   if (agentType === "coordinator") {
-    return common + "\n\nOBJETIVO\nPreparar un paquete educativo específico a partir del guion suministrado.\n\nENTREGABLES\n- Locución base conservada.\n- Secuencia visual alineada con la locución.\n- Revisión factual, lingüística y de accesibilidad.\n\nPLAN PROPUESTO\n" + plan + "\n\nBLOQUEOS\nNo se han adjuntado fuentes externas verificadas ni autorización de publicación.\n\nSIGUIENTE PASO\nCompletar revisión y solicitar aprobación del propietario.";
+    return common + "\n\nOBJETIVO\nPreparar un paquete educativo específico a partir del guion suministrado.\n\nENTREGABLES\n- Locución base conservada.\n- Secuencia visual alineada con la locución.\n- Archivo SRT temporizado incluido y pendiente de revisión humana.\n- Revisión factual, lingüística y de accesibilidad.\n\nSUBTÍTULOS TEMPORIZADOS\n" + srtReport + (originalSrt ? "\\n" + originalSrt : "") + "\n\nPLAN PROPUESTO\n" + plan + "\n\nBLOQUEOS\nNo se han adjuntado fuentes externas verificadas ni autorización de publicación.\n\nSIGUIENTE PASO\nCompletar revisión y solicitar aprobación del propietario.";
   }
   if (agentType === "researcher") {
     return common + "\n\nMATERIAL ANALIZADO\n" + (narration || "No se ha podido identificar una locución completa.") +
@@ -511,14 +547,14 @@ function buildOfflineAgentDraft(agentType, job, payload) {
       "\nOBJETIVO: aplicar el consejo práctico explicado en el guion.\n\nLOCUCIÓN BASE (CONSERVADA)\n" +
       (narration || "Pendiente: no se recibió una locución identificable.") +
       "\n\nPLAN VISUAL POR ESCENA\n" + (scenes.length ? scenes.join("\n") : "Storyboard no recibido; completar escenas antes de producir.") +
-      "\n\nSUBTÍTULOS — BORRADOR DE SEGMENTOS (sin tiempos SRT)\n" + captionDraft +
+      "\n\nSUBTÍTULOS SRT ORIGINALES (tiempos por revisar)\n" + (originalSrt || "No se recibió SRT; segmentos orientativos sin tiempos:\\n" + captionDraft) + "\n\nVALIDACIÓN AUTOMÁTICA SRT\n" + srtReport +
       "\n\nPRÁCTICA\nPide al espectador que identifique una acción concreta que pueda aplicar hoy.\nCOMPROBACIÓN: ¿puede explicar el consejo con sus propias palabras?\n\nADAPTACIÓN MULTILINGÜE\nPreparar traducciones fieles en una fase separada; requieren revisión lingüística competente.\n\nCONTROL EDITORIAL\nLos segmentos de subtítulos son una división orientativa del texto, no una temporización validada. Borrador derivado del guion proporcionado. No implica verificación factual ni autorización de publicación.";
   }
   const findings = [
     narration ? "Locución original recibida (" + narration.length + " caracteres)." : "Falta una locución identificable.",
     scenes.length ? "Storyboard: " + scenes.length + " escenas detectadas." : "Falta una secuencia visual legible.",
     "Fuentes externas no consultadas; verificar afirmaciones con documentación oficial.",
-    "Subtítulos y traducciones requieren revisión humana.",
+    "Subtítulos y traducciones requieren revisión humana. " + srtReport,
     "Publicación y acciones externas bloqueadas; aprobación del propietario pendiente."
   ];
   return common + "\n\nREVISIÓN DE CALIDAD ESPECÍFICA\n- " + findings.join("\n- ") +

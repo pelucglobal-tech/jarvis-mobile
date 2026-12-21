@@ -536,7 +536,7 @@ function buildOfflineAgentDraft(agentType, job, payload) {
 
   const common = "MODO: reglas locales deterministas (sin llamada a IA).\nTAREA: " + title + "\nDESCRIPCIÓN RECIBIDA: " + description;
   if (agentType === "coordinator") {
-    return common + "\n\nOBJETIVO\nPreparar un paquete educativo específico a partir del guion suministrado.\n\nENTREGABLES\n- Locución base conservada.\n- Secuencia visual alineada con la locución.\n- Archivo SRT temporizado incluido y pendiente de revisión humana.\n- Revisión factual, lingüística y de accesibilidad.\n\nSUBTÍTULOS TEMPORIZADOS\n" + srtReport + (originalSrt ? "\\n" + originalSrt : "") + "\n\nPLAN PROPUESTO\n" + plan + "\n\nBLOQUEOS\nNo se han adjuntado fuentes externas verificadas ni autorización de publicación.\n\nSIGUIENTE PASO\nCompletar revisión y solicitar aprobación del propietario.";
+    return common + "\n\nOBJETIVO\nPreparar un paquete educativo específico a partir del guion suministrado.\n\nENTREGABLES\n- Locución base conservada.\n- Secuencia visual alineada con la locución.\n- Archivo SRT temporizado incluido y pendiente de revisión humana.\n- Revisión factual, lingüística y de accesibilidad.\n\nSUBTÍTULOS TEMPORIZADOS\n" + srtReport + (originalSrt ? "\n" + originalSrt : "") + "\n\nPLAN PROPUESTO\n" + plan + "\n\nBLOQUEOS\nNo se han adjuntado fuentes externas verificadas ni autorización de publicación.\n\nSIGUIENTE PASO\nCompletar revisión y solicitar aprobación del propietario.";
   }
   if (agentType === "researcher") {
     return common + "\n\nMATERIAL ANALIZADO\n" + (narration || "No se ha podido identificar una locución completa.") +
@@ -548,7 +548,7 @@ function buildOfflineAgentDraft(agentType, job, payload) {
       (narration || "Pendiente: no se recibió una locución identificable.") +
       "\n\nPLAN VISUAL POR ESCENA\n" + (scenes.length ? scenes.join("\n") : "Storyboard no recibido; completar escenas antes de producir.") +
       "\n\nSUBTÍTULOS SRT ORIGINALES (tiempos por revisar)\n" + (originalSrt || "No se recibió SRT; segmentos orientativos sin tiempos:\\n" + captionDraft) + "\n\nVALIDACIÓN AUTOMÁTICA SRT\n" + srtReport +
-      "\n\nPRÁCTICA\nPide al espectador que identifique una acción concreta que pueda aplicar hoy.\nCOMPROBACIÓN: ¿puede explicar el consejo con sus propias palabras?\n\nADAPTACIÓN MULTILINGÜE\nPreparar traducciones fieles en una fase separada; requieren revisión lingüística competente.\n\nCONTROL EDITORIAL\nLos segmentos de subtítulos son una división orientativa del texto, no una temporización validada. Borrador derivado del guion proporcionado. No implica verificación factual ni autorización de publicación.";
+      "\n\nPRÁCTICA\nPide al espectador que identifique una acción concreta que pueda aplicar hoy.\nCOMPROBACIÓN: ¿puede explicar el consejo con sus propias palabras?\n\nADAPTACIÓN MULTILINGÜE\nPreparar traducciones fieles en una fase separada; requieren revisión lingüística competente.\n\nCONTROL EDITORIAL\nLos tiempos SRT son una propuesta inicial y requieren revisión humana con la locución final. Borrador derivado del guion proporcionado. No implica verificación factual ni autorización de publicación.";
   }
   const findings = [
     narration ? "Locución original recibida (" + narration.length + " caracteres)." : "Falta una locución identificable.",

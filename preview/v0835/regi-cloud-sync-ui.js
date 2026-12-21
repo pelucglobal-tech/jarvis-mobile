@@ -70,7 +70,8 @@
       const current = activeToken();
       const result = await workflow.download(current);
       revision = result.revision;
-      cloudSnapshot = result.data;\n      exposeCloudKnowledge(cloudSnapshot);
+      cloudSnapshot = result.data;
+      exposeCloudKnowledge(cloudSnapshot);
       if (revisionLabel) revisionLabel.textContent = "Revisión en la nube: " + revision + " · " + (result.updatedAt || "sin fecha");
       if (downloadOutput) downloadOutput.textContent = JSON.stringify(cloudSnapshot, null, 2);
       setStatus("Conexión verificada. La nube contiene la revisión " + revision + ". Los datos descargados se muestran para revisión y no se aplican al dispositivo.");

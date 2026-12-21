@@ -196,9 +196,21 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertEqual(report["new_profiles_expected"], 61)
         self.assertEqual(report["new_profiles_found"], 61)
         self.assertEqual(report["total_profiles_declared"], 66)
-        self.assertEqual(report["profiles_mapped_to_bounded_offline_handlers"], 23)
-        self.assertEqual(report["profiles_blocked_for_owner_decision"], 5)
-        self.assertEqual(report["profiles_without_handler_mapping"], 33)
+        self.assertEqual(report["profiles_mapped_to_bounded_offline_handlers"], 55)
+        self.assertEqual(report["profiles_blocked_for_owner_decision"], 6)
+        self.assertEqual(report["profiles_without_handler_mapping"], 0)
+        self.assertEqual(
+            {row["department_id"] for row in report["blocked_profiles"]}, {"D03", "D21"}
+        )
+        self.assertTrue(all(
+            row["profile_status"] == "registered_not_active"
+            and row["bounded_handlers"] == []
+            for row in report["blocked_profiles"]
+        ))
+        self.assertTrue(all(
+            row["department_id"] not in {"D03", "D21"}
+            for row in report["mapped_profiles"]
+        ))
         self.assertEqual(report["profile_status_counts"], {"registered_not_active": 61})
         self.assertEqual(report["agent_profiles_activated"], 0)
         self.assertEqual(report["permissions_changed"], 0)

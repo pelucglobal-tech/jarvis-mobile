@@ -380,6 +380,8 @@ def audit_agent_roster_reconciliation() -> dict:
     if counts.get("existingApprovedAgents", 0) + len(profiles) != counts.get("totalAgentProfiles"):
         raise ValueError("total_agent_profile_count_mismatch")
 
+    # Every profile is mapped only to existing, bounded, offline audit handlers.
+    # Mapping is descriptive: it does not activate agents, grant permissions, or execute work.
     handler_map = {
         "D01": ["cross_department_coordination", "owner_decision_queue", "department_review_plan"],
         "D02": ["education_topic_plan", "content_queue_review", "accessibility_review",
@@ -387,8 +389,45 @@ def audit_agent_roster_reconciliation() -> dict:
         "D03": [],
         "D04": ["research_source_triage"],
         "D05": ["channel_metrics_readiness", "digital_product_portfolio"],
+        "D06": ["research_source_triage"],
         "D07": ["infrastructure_preflight", "sync_continuity", "zero_cost_policy",
                 "skill_registry_audit"],
+        "D08": ["zero_cost_policy", "digital_product_readiness"],
+        "D09": ["support_triage", "support_integration", "privacy_preflight"],
+        "D10": ["automated_income_screen", "research_source_triage"],
+        "D11": ["agent_roster_reconciliation", "multi_area_readiness_matrix"],
+        "D12": ["education_topic_plan", "automated_income_screen", "content_queue_review",
+                "digital_product_portfolio", "research_source_triage"],
+        "D13": ["zero_cost_policy"],
+        "D14": ["research_source_triage", "skill_registry_audit"],
+        "D15": ["education_topic_plan", "localization_quality"],
+        "D16": ["content_queue_review", "claims_quality_review"],
+        "D17": ["accessibility_review", "rights_clearance_preflight"],
+        "D18": ["localization_quality"],
+        "D19": ["content_queue_review", "accessibility_review"],
+        "D20": ["accessibility_review", "localization_quality"],
+        "D21": [],
+        "D22": ["claims_quality_review", "localization_quality"],
+        "D23": ["claims_quality_review", "channel_metrics_readiness"],
+        "D24": ["channel_metrics_readiness"],
+        "D25": ["automated_income_screen", "digital_product_readiness"],
+        "D26": ["registry_evidence_audit", "project_status_digest"],
+        "D27": ["privacy_preflight", "zero_cost_policy"],
+        "D28": ["rights_clearance_preflight"],
+        "D29": ["infrastructure_preflight", "zero_cost_policy"],
+        "D30": ["infrastructure_preflight", "risk_and_blocker_audit"],
+        "D31": ["sync_continuity"],
+        "D32": ["skill_registry_audit", "cross_department_coordination"],
+        "D33": ["skill_registry_audit", "registry_evidence_audit"],
+        "D34": ["localization_quality", "education_topic_plan"],
+        "D35": ["zero_cost_policy", "digital_product_readiness"],
+        "D36": ["project_status_digest", "department_review_plan"],
+        "D37": ["skill_registry_audit", "digital_product_readiness"],
+        "D38": ["risk_and_blocker_audit", "owner_decision_queue"],
+        "D39": ["research_source_triage"],
+        "D40": ["content_queue_review", "claims_quality_review"],
+        "D41": ["accessibility_review", "sync_continuity"],
+        "D42": ["registry_evidence_audit", "owner_decision_queue"],
     }
     mapped = []
     blocked = []
@@ -405,8 +444,12 @@ def audit_agent_roster_reconciliation() -> dict:
             "profile_status": profile.get("status"),
             "bounded_handlers": handlers,
         }
-        if department_id == "D03":
-            entry["blocker"] = "owner_must_approve_child_audience_and_safety_criteria"
+        if department_id in {"D03", "D21"}:
+            entry["blocker"] = (
+                "owner_must_approve_child_audience_and_safety_criteria"
+                if department_id == "D03"
+                else "adult_safety_review_and_owner_approval_required"
+            )
             blocked.append(entry)
         elif handlers:
             mapped.append(entry)

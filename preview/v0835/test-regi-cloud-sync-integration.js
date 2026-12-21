@@ -80,6 +80,15 @@ test("cloud save button announces progress and always clears its busy state", ()
   assert.match(ui, /finally\s*\{[\s\S]*uploadButton\.disabled = false/);
 });
 
+test("owner sessions survive reload in tab storage and renew without the permanent key", () => {
+  assert.match(ui, /SESSION_STORAGE_KEY/);
+  assert.match(ui, /sessionStorage\.setItem/);
+  assert.match(ui, /client\.refreshSession\(refreshToken\)/);
+  assert.match(ui, /activeToken\(\)\.then\(\(\) => refresh\(\)\)/);
+  assert.doesNotMatch(ui, /addEventListener\("pagehide"/);
+  assert.doesNotMatch(ui, /localStorage\.setItem\s*\(\s*SESSION_STORAGE_KEY/);
+});
+
 test("published cloud page registers its own versioned service worker", () => {
   assert.match(html, /navigator\.serviceWorker\.register\('\.\/sw\.js'\)/);
   assert.match(html, /REGI MOBILE v0.8.38/);

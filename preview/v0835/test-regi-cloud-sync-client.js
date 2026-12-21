@@ -91,12 +91,30 @@ test("owner can exchange permanent token for a short-lived session without persi
     assert.equal(init.method, "POST");
     assert.equal(init.headers.Authorization, "Bearer " + token);
     assert.equal(init.credentials, "omit");
-    return response({ ok: true, accessToken: "s".repeat(80), expiresIn: 900 });
+    return response({ ok: true, accessToken: "s".repeat(80), refreshToken: "r".repeat(80), expiresIn: 900, refreshExpiresIn: 604800 });
   });
   const client = createCloudSyncClient({ fetch: f.fetch });
   const session = await client.createSession(token);
   assert.equal(session.accessToken.length, 80);
   assert.equal(session.expiresIn, 900);
+  assert.equal(session.refreshToken.length, 80);
+  assert.equal(session.refreshExpiresIn, 604800);
+  assert.equal(f.calls.length, 1);
+});
+
+test("refresh exchange rotates access and refresh tokens using the refresh endpoint", async () => {
+  const f = fakeFetch(async (url, init) => {
+    assert.equal(url, "https://regi-api.pelucglobal.workers.dev/api/auth/refresh");
+    assert.equal(init.method, "POST");
+    assert.equal(init.headers.Authorization, "Bearer " + "r".repeat(80));
+    assert.equal(init.credentials, "omit");
+    return response({ ok: true, accessToken: "a".repeat(80), refreshToken: "b".repeat(80), expiresIn: 900, refreshExpiresIn: 604800 });
+  });
+  const client = createCloudSyncClient({ fetch: f.fetch });
+  const session = await client.refreshSession("r".repeat(80));
+  assert.equal(session.accessToken, "a".repeat(80));
+  assert.equal(session.refreshToken, "b".repeat(80));
+  assert.equal(session.refreshExpiresIn, 604800);
   assert.equal(f.calls.length, 1);
 });
 

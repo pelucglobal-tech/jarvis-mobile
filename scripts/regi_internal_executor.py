@@ -219,6 +219,75 @@ def audit_digital_product_readiness() -> dict:
         "zero_cost_checked": True, "terms_and_tax_reviewed": False}), "fixture_only": True}
 
 
+def audit_sync_continuity() -> dict:
+    required = [
+        "index.html", "preview/v0835/regi-cloud-sync-ui.js",
+        "manifest.webmanifest", "sw.js",
+    ]
+    present = {path: (ROOT / path).is_file() for path in required}
+    return {
+        "agent": "A087_sync_continuity_preflight",
+        "status": "ready_for_owner_device_test" if all(present.values()) else "blocked_missing_sync_assets",
+        "required_assets": present,
+        "cross_device_verified": False,
+        "cloud_write_performed": False,
+        "owner_review_required": True,
+        "external_actions": 0,
+    }
+
+
+def audit_support_integration() -> dict:
+    registry = json.loads((ROOT / "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json").read_text(encoding="utf-8"))
+    row = next(item for item in registry["departments"] if item["id"] == "D09")
+    return {
+        "agent": "A088_community_support_integration_gate",
+        "department_mode": row["automationMode"],
+        "status": "integration_pending" if row["automationMode"] == "integration_pending" else "owner_review_required",
+        "messages_sent": 0,
+        "customer_data_read": False,
+        "external_actions": 0,
+        "owner_review_required": True,
+    }
+
+
+def audit_digital_product_portfolio() -> dict:
+    required = [
+        "products/aula-digital/kit-practico-ia-v1/GUIA_25_PLANTILLAS.md",
+        "products/aula-digital/kit-calendario-editorial-30-dias/GUIA_CALENDARIO_30_DIAS.md",
+        "products/aula-digital/kit-procesos-pequenos-negocios/GUIA_20_PROCESOS.md",
+    ]
+    present = {path: (ROOT / path).is_file() for path in required}
+    return {
+        "agent": "A089_digital_product_portfolio_audit",
+        "status": "ready_for_owner_review" if all(present.values()) else "blocked_product_materials_missing",
+        "products_expected": len(required),
+        "products_present": sum(present.values()),
+        "sales_enabled": False,
+        "publishing_authorized": False,
+        "owner_review_required": True,
+        "budget_eur": 0,
+    }
+
+
+def audit_zero_cost_policy() -> dict:
+    catalog = json.loads((ROOT / "preview/v0835/regi-org-catalog-v1.json").read_text(encoding="utf-8"))
+    rules = catalog.get("rules", {})
+    passed = (
+        rules.get("initialBudgetEUR") == 0
+        and rules.get("noPaidServicesOrUnverifiedBilling") is True
+        and rules.get("noExternalActionsWithoutSpecificOwnerAuthorization") is True
+    )
+    return {
+        "agent": "A090_zero_cost_and_owner_policy_guard",
+        "status": "policy_passed" if passed else "blocked_policy_mismatch",
+        "budget_eur": rules.get("initialBudgetEUR"),
+        "paid_services_blocked": rules.get("noPaidServicesOrUnverifiedBilling") is True,
+        "external_actions_owner_gated": rules.get("noExternalActionsWithoutSpecificOwnerAuthorization") is True,
+        "secrets_read": False,
+        "external_actions": 0,
+    }
+
+
 HANDLERS: dict[str, Callable[[], dict]] = {
     "department_audit": audit_departments,
     "content_queue_review": review_content_queue,
@@ -240,6 +309,10 @@ HANDLERS: dict[str, Callable[[], dict]] = {
     "rights_clearance_preflight": audit_rights_clearance_preflight,
     "claims_quality_review": audit_claims_quality_review,
     "digital_product_readiness": audit_digital_product_readiness,
+    "sync_continuity": audit_sync_continuity,
+    "support_integration": audit_support_integration,
+    "digital_product_portfolio": audit_digital_product_portfolio,
+    "zero_cost_policy": audit_zero_cost_policy,
 }
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
@@ -262,6 +335,10 @@ PLAN = (
     {"task_id": "REGI-INT-018", "operation": "rights_clearance_preflight"},
     {"task_id": "REGI-INT-019", "operation": "claims_quality_review"},
     {"task_id": "REGI-INT-020", "operation": "digital_product_readiness"},
+    {"task_id": "REGI-INT-021", "operation": "sync_continuity"},
+    {"task_id": "REGI-INT-022", "operation": "support_integration"},
+    {"task_id": "REGI-INT-023", "operation": "digital_product_portfolio"},
+    {"task_id": "REGI-INT-024", "operation": "zero_cost_policy"},
 )
 
 def utc_now() -> str:

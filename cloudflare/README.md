@@ -84,3 +84,16 @@ No afirmar que la memoria está sincronizada entre dispositivos hasta completar 
 - El token de sesión temporal sigue limitado a memoria y caduca a los 15 minutos. La clave permanente no debe copiarse al chat, al repositorio ni a informes.
 - El 15-12-2026 se verificaron en el backend la disponibilidad de Gemini, una conversación de prueba real y una escritura/lectura D1 temporal no sensible con limpieza posterior. Estas pruebas de backend no sustituyen la validación desde el navegador Android del propietario.
 - La página móvil v0.8.38 está publicada; la validación visual y funcional desde el teléfono del propietario sigue pendiente.
+
+
+## Integración programada de Aula Digital (21 de diciembre de 2026)
+
+- PR #64 conectó el lote `SHORTS_BATCH_2026-12-14-05.json` con el ejecutor de cuatro roles y añadió una ejecución programada supervisada cada seis horas.
+- El ciclo es idempotente por día UTC: si los cuatro roles ya terminaron ese día, no crea trabajos duplicados.
+- PR #65 añadió diagnóstico seguro de errores HTTP; PR #66 y #67 ajustaron el origen de las llamadas servidor-servidor; PR #68 alineó el User-Agent con el cliente HTTP usado por los smoke tests de producción.
+- Ejecución de producción completada: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50721781950
+- Resultado verificado: coordinador, investigador, contenido y calidad completaron 4/4 tareas; los cuatro resultados se guardaron y se verificó su persistencia en D1. No hubo llamadas a proveedores de IA ni acciones externas.
+- El mismo ciclo revisó 24 borradores de scripts en 6 lotes, consultó 8 de 9 fuentes públicas permitidas y completó 7/7 tareas internas acotadas.
+- Informe de ejecución guardado en el artefacto `regi-background-work-50721781950`, con retención de 7 días.
+- Los cuatro roles siguen funcionando con reglas locales deterministas: no son cuatro modelos LLM independientes, no trabajan por iniciativa propia fuera de los ciclos programados y sus resultados son borradores para revisión del propietario.
+- Publicar, contactar, comprar o asumir compromisos sigue bloqueado sin autorización expresa.

@@ -8,13 +8,13 @@ from unittest.mock import patch
 from regi_internal_executor import execute, PLAN
 
 class InternalExecutorTests(unittest.TestCase):
-    def test_default_plan_contains_twenty_seven_bounded_internal_audits(self):
+    def test_default_plan_contains_twenty_eight_bounded_internal_audits(self):
         operations = {item["operation"] for item in PLAN}
         self.assertEqual(
             operations,
-            {"department_audit", "content_queue_review", "registry_evidence_audit", "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit", "department_review_plan", "research_source_triage", "automated_income_screen", "education_topic_plan", "infrastructure_preflight", "cross_department_coordination", "support_triage", "privacy_preflight", "localization_quality", "channel_metrics_readiness", "accessibility_review", "rights_clearance_preflight", "claims_quality_review", "digital_product_readiness", "sync_continuity", "support_integration", "digital_product_portfolio", "zero_cost_policy", "multi_area_readiness_matrix", "owner_decision_queue", "agent_roster_reconciliation"}
+            {"department_audit", "content_queue_review", "registry_evidence_audit", "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit", "department_review_plan", "research_source_triage", "automated_income_screen", "education_topic_plan", "infrastructure_preflight", "cross_department_coordination", "support_triage", "privacy_preflight", "localization_quality", "channel_metrics_readiness", "accessibility_review", "rights_clearance_preflight", "claims_quality_review", "digital_product_readiness", "sync_continuity", "support_integration", "digital_product_portfolio", "zero_cost_policy", "multi_area_readiness_matrix", "owner_decision_queue", "agent_roster_reconciliation", "agent_handler_coverage"}
         )
-        self.assertEqual(len(PLAN), 27)
+        self.assertEqual(len(PLAN), 28)
 
 
     def test_multi_area_agent_handlers_are_offline_and_owner_gated(self):
@@ -220,6 +220,25 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertTrue(report["owner_review_required"])
 
 
+    def test_agent_handler_coverage_resolves_every_mapped_profile_to_allowlisted_handlers(self):
+        from regi_internal_executor import audit_agent_handler_coverage, HANDLERS
+        report = audit_agent_handler_coverage()
+        self.assertEqual(report["status"], "coverage_passed")
+        self.assertEqual(report["profiles_checked"], 61)
+        self.assertEqual(report["profiles_with_bounded_handlers"], 55)
+        self.assertEqual(report["profiles_blocked_for_owner_decision"], 6)
+        self.assertGreater(report["handler_references_checked"], 0)
+        self.assertEqual(report["unique_handlers_referenced"], 24)
+        self.assertEqual(report["allowlisted_handlers_available"], len(HANDLERS))
+        self.assertEqual(report["missing_handler_references"], [])
+        self.assertEqual(report["agent_profiles_activated"], 0)
+        self.assertEqual(report["permissions_changed"], 0)
+        self.assertEqual(report["ai_calls"], 0)
+        self.assertEqual(report["external_actions"], 0)
+        self.assertEqual(report["spending_eur"], 0)
+        self.assertTrue(report["owner_review_required"])
+
+
     def test_rejects_empty_plan(self):
         with self.assertRaisesRegex(ValueError, "execution_plan_invalid"):
             execute([], Path(tempfile.gettempdir()) / "unused.jsonl", "test")
@@ -324,7 +343,7 @@ class InternalExecutorTests(unittest.TestCase):
                 "zero_cost_policy": handler,
                 "multi_area_readiness_matrix": handler,
                 "owner_decision_queue": handler,
-                "agent_roster_reconciliation": handler,
+                "agent_roster_reconciliation": handler,\n                "agent_handler_coverage": handler,
             }
             result_box = []
             def run():
@@ -339,7 +358,7 @@ class InternalExecutorTests(unittest.TestCase):
             thread.join(timeout=3)
             self.assertFalse(thread.is_alive())
             self.assertEqual(maximum, 3)
-            self.assertEqual(result_box[0]["tasks_completed"], 27)
+            self.assertEqual(result_box[0]["tasks_completed"], 28)
 
     def test_failure_is_recorded_and_not_retried(self):
         with tempfile.TemporaryDirectory() as tmp:

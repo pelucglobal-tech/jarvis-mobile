@@ -6,8 +6,9 @@ from pathlib import Path
 
 API_DEFAULT = "https://regi-api.pelucglobal.workers.dev"
 ROLES = ("coordinator", "researcher", "content", "quality")
-MANIFEST = Path("video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.json")
-OUT = Path("output/regi-aula-digital-agent-cycle.json")
+REPO_ROOT = Path(__file__).resolve().parents[1]
+MANIFEST = REPO_ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.json"
+OUT = REPO_ROOT / "output/regi-aula-digital-agent-cycle.json"
 
 def load_brief(path: Path = MANIFEST):
     data = json.loads(path.read_text(encoding="utf-8"))

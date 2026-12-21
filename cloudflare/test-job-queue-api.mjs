@@ -210,3 +210,23 @@ test("oversized job body is rejected without Content-Length", async () => {
   assert.equal((await res.json()).error, "job_payload_too_large");
   assert.equal(store.jobs.size, 0);
 });
+
+test("oversized streaming job body is cancelled before full buffering", async () => {
+  const store = jobsDb();
+  let cancelled = false;
+  const stream = new ReadableStream({
+    pull(controller) { controller.enqueue(new Uint8Array(17 * 1024)); },
+    cancel() { cancelled = true; }
+  });
+  const request = new Request(base + "/api/jobs", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: stream,
+    duplex: "half"
+  });
+  const res = await worker.fetch(request, env(store));
+  assert.equal(res.status, 413);
+  assert.equal((await res.json()).error, "job_payload_too_large");
+  assert.equal(cancelled, true);
+  assert.equal(store.jobs.size, 0);
+});

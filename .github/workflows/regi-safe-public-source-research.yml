@@ -89,7 +89,7 @@ jobs:
           python -m unittest discover -s scripts -p 'test_regi_skill_primitives.py'
           python -m unittest discover -s scripts -p 'test_regi_department_dispatcher.py'
           python -m unittest discover -s scripts -p 'test_regi_registry_evidence_audit.py'
-          python -m unittest discover -s scripts -p 'test_regi_project_status_digest.py'
+          python -m unittest discover -s scripts -p 'test_regi_project_status_digest.py'\n          python -m unittest discover -s scripts -p 'test_regi_learning_memory.py'
       - name: Collect allowlisted public sources
         run: python scripts/regi_safe_source_research.py
       - name: Process internal production queue
@@ -120,6 +120,6 @@ jobs:
             output/regi-project-status-digest.json
             output/regi-risk-blocker-audit.md
             output/regi-risk-blocker-audit.json
-            output/regi-aula-digital-agent-cycle.json
+            output/regi-aula-digital-agent-cycle.json\n            output/regi-learning-memory.json
           retention-days: 7
           if-no-files-found: error

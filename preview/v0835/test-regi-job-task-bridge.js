@@ -18,7 +18,7 @@ test("crea paso de revisión cuando la tarea no tiene pasos definidos",()=>{
 test("rechaza tarea sin identificador",()=>assert.throws(()=>bridge.toJobInput({text:"Tarea"}),/source_task_id_required/));
 test("rechaza tarea sin título",()=>assert.throws(()=>bridge.toJobInput({id:"x"}),/source_task_title_required/));
 test("rechaza tarea principal completada",()=>assert.throws(()=>bridge.toJobInput({id:"x",text:"Tarea",status:"Completada"}),/source_task_already_completed/));
-test("rechaza tarea cuyos pasos ya están todos completados",()=>assert.throws(()=>bridge.toJobInput({id:"x",text:"Tarea",steps:[{text:"Uno",done:true}]}),/source_task_has_no_pending_steps/));
+test("rechaza tarea cuyos pasos ya están todos completados",()=>assert.throws(()=>bridge.toJobInput({id:"x",text:"Tarea",steps:[{text:"Uno",done:true}]}),/source_task_already_completed/));
 test("limita el número de pasos pendientes",()=>{
  const steps=Array.from({length:51},(_,i)=>({text:"Paso "+i,done:false}));
  assert.throws(()=>bridge.toJobInput({id:"x",text:"Tarea",steps}),/source_task_too_many_steps/);

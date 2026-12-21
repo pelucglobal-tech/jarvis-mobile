@@ -9,7 +9,23 @@
     const logoutButton = document.getElementById("regiCloudSyncLogout");
     const downloadOutput = document.getElementById("regiCloudSyncCloudData");
     const revisionLabel = document.getElementById("regiCloudSyncRevision");
-    if (!status || !tokenInput || !loginButton || !root.REGI_CLOUD_SYNC || !root.REGI_CLOUD_SYNC_WORKFLOW) return;
+    if (!status || !tokenInput || !loginButton) return;
+
+    function setStatus(message) { status.textContent = message; }
+    const missingModules = [];
+    if (!root.REGI_CLOUD_SYNC) missingModules.push("cliente de nube");
+    if (!root.REGI_CLOUD_SYNC_WORKFLOW) missingModules.push("flujo de sincronización");
+    if (!root.REGI_CLOUD_SYNC_SNAPSHOT) missingModules.push("constructor de selección");
+    if (!root.REGI_CLOUD_SYNC_PREVIEW) missingModules.push("comparador de memoria");
+    if (missingModules.length) {
+      setStatus("No se ha activado el guardado: falta cargar " + missingModules.join(", ")
+        + ". Actualiza REGI desde internet y vuelve a abrir esta sección.");
+      if (uploadButton) {
+        uploadButton.disabled = true;
+        uploadButton.setAttribute("aria-disabled", "true");
+      }
+      return;
+    }
 
     const client = root.REGI_CLOUD_SYNC.createCloudSyncClient();
     const workflow = root.REGI_CLOUD_SYNC_WORKFLOW.createSyncWorkflow({
@@ -22,7 +38,6 @@
     let cloudSnapshot = null;
     let expiryTimer = null;
 
-    function setStatus(message) { status.textContent = message; }
     function clearSession(message) {
       session = null; expiresAt = 0; revision = null; cloudSnapshot = null;
       if (expiryTimer) { clearTimeout(expiryTimer); expiryTimer = null; }
@@ -136,13 +151,17 @@
     });
 
     if (uploadButton) uploadButton.addEventListener("click", async function () {
+      uploadButton.disabled = true;
+      uploadButton.setAttribute("aria-busy", "true");
+      setStatus("Preparando el guardado de la selección…");
       try {
-        uploadButton.disabled = true;
         const current = activeToken();
+        setStatus("Sesión válida. Consultando la última revisión de la nube…");
         const latest = await workflow.download(current);
         revision = latest.revision;
         const selected = selectedCategories();
         if (!selected.length) throw new Error("Selecciona al menos una categoría antes de subir.");
+        setStatus("Preparando " + selected.length + " categoría(s) seleccionada(s)…");
         // Merge selected local categories into the latest cloud snapshot.
         // This preserves every unselected category instead of replacing it.
         const localSelection = workflow.prepareUpload(localStorage, selected);
@@ -154,17 +173,22 @@
           setStatus("Subida cancelada. No se han modificado los datos de la nube.");
           return;
         }
+        setStatus("Subiendo la selección a la nube…");
         const result = await client.push(current, latest.revision, mergedSnapshot);
         if (!result || result.revision !== latest.revision + 1) {
           throw new Error("invalid_upload_revision");
         }
         revision = result.revision;
         if (revisionLabel) revisionLabel.textContent = "Revisión en la nube: " + revision + " · " + (result.updatedAt || "actualizada");
-        setStatus("Copia actualizada. Se han modificado las categorías seleccionadas y se han conservado las demás. Revisión " + revision + ".");
+        setStatus("Guardado confirmado por el servidor. Verificando la nueva revisión…");
         await refresh();
       } catch (error) {
         setStatus("No se pudo subir la copia: " + String(error.message || error));
-      } finally { uploadButton.disabled = false; }
+      } finally {
+        uploadButton.disabled = false;
+        uploadButton.removeAttribute("aria-busy");
+        uploadButton.removeAttribute("aria-disabled");
+      }
     });
   }
   if (root.document) {

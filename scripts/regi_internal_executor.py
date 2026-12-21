@@ -99,6 +99,52 @@ def audit_department_review_plan() -> dict:
     }
 
 
+
+def audit_research_sources() -> dict:
+    from regi_research_and_ops_agents import research_source_triage
+    report = research_source_triage([
+        {"url": "https://example.org/research/one", "title": "Sample source", "publishedAt": "2026-01-01", "excerpt": "Offline fixture"},
+        {"url": "https://example.org/research/one", "title": "Duplicate fixture"},
+        {"url": "http://example.org/blocked", "title": "Blocked insecure fixture"},
+    ])
+    counts = {}
+    for row in report["results"]:
+        counts[row["status"]] = counts.get(row["status"], 0) + 1
+    return {"agent": "A076_research_source_triage", "fixture_records": len(report["results"]),
+            "status_counts": counts, "network_access": report["networkAccess"],
+            "claims_verified": report["claimsVerified"], "owner_review_required": True}
+
+def audit_income_pipeline() -> dict:
+    from regi_income_opportunity_screener import screen_opportunity
+    report = screen_opportunity({"kind": "digital_resource", "startupCostEUR": 0,
+        "monthlyCostEUR": 0, "evidence": ["https://example.org/evidence/a", "https://example.org/evidence/b"],
+        "ownerFit": "education_tutorials"})
+    return {"agent": "A075_automated_income_screener", "fixture_status": report["status"],
+            "budget_eur": report["budgetEUR"], "income_guaranteed": report["income_guaranteed"],
+            "external_actions": report["external_actions"], "publishing_authorized": False,
+            "owner_review_required": True}
+
+def audit_education_pipeline() -> dict:
+    from regi_research_and_ops_agents import score_education_topic
+    report = score_education_topic({"topic": "Seguridad digital para principiantes",
+        "audience": "Personas que empiezan", "learningOutcome": "Reconocer señales básicas de fraude online",
+        "sourceUrls": ["https://example.org/guide/a", "https://example.org/guide/b"],
+        "originalAngle": "Explicación práctica en español con ejemplos cotidianos", "format": "tutorial"})
+    return {"agent": "A077_spanish_education_topic_planner", "fixture_status": report["status"],
+            "editorial_score": report["score"], "max_score": report["maxScore"],
+            "language": report["language"], "publishing_authorized": report["publishingAuthorized"],
+            "revenue_forecast": report["revenueForecast"], "owner_review_required": True}
+
+def audit_infrastructure_readiness() -> dict:
+    from regi_research_and_ops_agents import infrastructure_preflight
+    report = infrastructure_preflight({"healthEndpointConfigured": True, "ownerAuthRequired": True,
+        "corsRestricted": True, "databaseBindingConfigured": True, "secretsStoredServerSide": True,
+        "loggingRedactsSecrets": True, "zeroCostVerified": True, "debugMode": False})
+    return {"agent": "A078_infrastructure_preflight", "fixture_status": report["status"],
+            "missing_controls": report["missingControls"], "secrets_read": report["secretsRead"],
+            "network_access": report["networkAccess"], "deployment_authorized": report["deploymentAuthorized"],
+            "budget_eur": report["budgetEUR"], "owner_review_required": True}
+
 HANDLERS: dict[str, Callable[[], dict]] = {
     "department_audit": audit_departments,
     "content_queue_review": review_content_queue,
@@ -107,6 +153,10 @@ HANDLERS: dict[str, Callable[[], dict]] = {
     "risk_and_blocker_audit": audit_risks_and_blockers,
     "skill_registry_audit": audit_skill_registry,
     "department_review_plan": audit_department_review_plan,
+    "research_source_triage": audit_research_sources,
+    "automated_income_screen": audit_income_pipeline,
+    "education_topic_plan": audit_education_pipeline,
+    "infrastructure_preflight": audit_infrastructure_readiness,
 }
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
@@ -116,6 +166,10 @@ PLAN = (
     {"task_id": "REGI-INT-005", "operation": "risk_and_blocker_audit"},
     {"task_id": "REGI-INT-006", "operation": "skill_registry_audit"},
     {"task_id": "REGI-INT-007", "operation": "department_review_plan"},
+    {"task_id": "REGI-INT-008", "operation": "research_source_triage"},
+    {"task_id": "REGI-INT-009", "operation": "automated_income_screen"},
+    {"task_id": "REGI-INT-010", "operation": "education_topic_plan"},
+    {"task_id": "REGI-INT-011", "operation": "infrastructure_preflight"},
 )
 
 def utc_now() -> str:

@@ -5,6 +5,7 @@ import hashlib, json, re, shutil, subprocess, tempfile
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from regi_espeak_tts import add_spanish_voice
+from regi_aula_visuals import make_aula_slide
 
 BATCH = Path("video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.json")
 SOURCE = Path("video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.md")
@@ -66,29 +67,7 @@ def wrap(draw,text,fnt,width):
     return result
 
 def make_slide(item,cue,index,total,path):
-    im=Image.new("RGB",(W,H),COLORS[index%len(COLORS)])
-    d=ImageDraw.Draw(im)
-    d.rounded_rectangle((36,40,W-36,H-40),radius=40,outline=(84,125,150),width=3)
-    d.ellipse((W-210,110,W-70,250),fill=(42,84,105))
-    d.ellipse((65,H-260,205,H-120),fill=(34,75,91))
-    d.text((76,82),"AULA DIGITAL",font=getfont(27,True),fill=(144,211,218))
-    d.text((76,128),"con REGI",font=getfont(22),fill=(190,207,220))
-    d.rounded_rectangle((76,220,W-76,227),radius=3,fill=(104,190,190))
-    title=wrap(d,item["title"],getfont(26,True),W-152)
-    y=260
-    for line in title[:3]:
-        d.text((76,y),line,font=getfont(26,True),fill=(180,214,225)); y+=40
-    lines=wrap(d,cue["text"],getfont(52,True),W-150)
-    y=max(520,(H-len(lines)*70)//2)
-    for line in lines:
-        b=d.textbbox((0,0),line,font=getfont(52,True))
-        d.text(((W-(b[2]-b[0]))//2,y),line,font=getfont(52,True),fill="white"); y+=70
-    by=H-145
-    d.rounded_rectangle((76,by,W-76,by+10),radius=5,fill=(62,82,101))
-    mx=76+int((W-152)*(index+1)/total)
-    d.rounded_rectangle((76,by,mx,by+10),radius=5,fill=(116,218,205))
-    d.text((76,H-105),"BORRADOR · VOZ SINTÉTICA · REVISIÓN PENDIENTE",font=getfont(15,True),fill=(190,202,213))
-    im.save(path,format="PNG",optimize=True)
+    make_aula_slide(item,cue,index,total,path)
 
 def run(cmd): subprocess.run(cmd,check=True,stdout=subprocess.PIPE,stderr=subprocess.PIPE)
 

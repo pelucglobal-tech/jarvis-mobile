@@ -8,6 +8,7 @@ on:
     branches:
       - main
     paths:
+      - "scripts/regi_aula_visuals.py"
       - "scripts/render_regi_shorts.py"
       - "scripts/regi_espeak_tts.py"
       - "scripts/qa_regi_shorts.py"

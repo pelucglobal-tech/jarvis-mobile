@@ -2,7 +2,7 @@
 import json, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
-from regi_aula_digital_agent_cycle import ROLES, load_brief, request_json, run_cycle, extract_script_section, extract_srt_section, validate_persisted_execution
+from regi_aula_digital_agent_cycle import ROLES, load_brief, request_json, run_cycle, extract_script_section, extract_srt_section, validate_persisted_execution, validate_api_base
 import urllib.error
 
 class ManifestTests(unittest.TestCase):
@@ -32,6 +32,21 @@ class ManifestTests(unittest.TestCase):
             with self.assertRaises(ValueError): load_brief(path)
 
 class AgentCycleTests(unittest.TestCase):
+    def test_api_base_requires_clean_https_origin(self):
+        self.assertEqual(validate_api_base("https://regi.example/"), "https://regi.example")
+        for value in ("http://regi.example", "https://user:pass@regi.example",
+                      "https://regi.example/path", "https://regi.example/?token=x",
+                      "https://regi.example/#fragment", ""):
+            with self.subTest(value=value):
+                with self.assertRaises(ValueError):
+                    validate_api_base(value)
+
+    def test_invalid_api_base_stops_before_owner_token_is_sent(self):
+        with patch("regi_aula_digital_agent_cycle.request_json") as request:
+            with self.assertRaisesRegex(ValueError, "clean HTTPS"):
+                run_cycle("http://attacker.example", "x" * 40, "test-batch", [])
+            request.assert_not_called()
+
     def test_persisted_execution_must_match_exact_job_role_and_draft(self):
         draft = "BORRADOR DE LECCIÓN\n" + ("Contenido validado para revisión humana. " * 4)
         detail = {"ok":True,"job":{"job_id":"12345678-1234-1234-1234-123456789012",

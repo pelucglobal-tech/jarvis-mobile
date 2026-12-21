@@ -3,6 +3,7 @@
 from __future__ import annotations
 import datetime, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 from pathlib import Path
+from urllib.parse import urlparse
 
 API_DEFAULT = "https://regi-api.pelucglobal.workers.dev"
 ROLES = ("coordinator", "researcher", "content", "quality")
@@ -73,6 +74,19 @@ def load_brief(path: Path = MANIFEST):
     batch_id = str(data.get("batchId", "AULA-DIGITAL"))[:100]
     return batch_id, prepared
 
+def validate_api_base(api: str) -> str:
+    """Only send the owner token to a clean HTTPS API origin."""
+    if not isinstance(api, str) or not api.strip():
+        raise ValueError("REGI API URL is missing")
+    parsed = urlparse(api.strip())
+    if (parsed.scheme != "https" or not parsed.hostname or parsed.username or
+            parsed.password or parsed.query or parsed.fragment):
+        raise ValueError("REGI API URL must be a clean HTTPS URL without credentials, query or fragment")
+    if parsed.path not in ("", "/"):
+        raise ValueError("REGI API URL must be an origin, not a path")
+    return api.strip().rstrip("/")
+
+
 def request_json(url, token, method="GET", payload=None):
     body = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
     request = urllib.request.Request(url, data=body, method=method, headers={
@@ -113,6 +127,7 @@ def validate_persisted_execution(detail, job_id: str, role: str, draft: str) -> 
     return execution
 
 def run_cycle(api, token, batch_id, items):
+    api = validate_api_base(api)
     status = request_json(api + "/api/agents/status", token)
     if status.get("executionMode") != "offline_rules" or status.get("geminiExecutionEnabled") is not False:
         raise RuntimeError("Safe gate blocked: production agents are not confirmed in offline_rules mode")
@@ -161,8 +176,9 @@ def main():
     token = os.environ.get("REGI_OWNER_TOKEN", "")
     if len(token) < 32:
         print("REGI_OWNER_TOKEN missing or invalid; no API request made.", file=sys.stderr); return 2
+    api = validate_api_base(os.environ.get("REGI_API_URL", API_DEFAULT))
     batch_id, items = load_brief()
-    report = run_cycle(os.environ.get("REGI_API_URL", API_DEFAULT).rstrip("/"), token, batch_id, items)
+    report = run_cycle(api, token, batch_id, items)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Aula Digital cycle completed: {len(report['roles'])}/{len(items)*len(ROLES)} per-Short local roles; D1 persistence verified; no provider calls.")

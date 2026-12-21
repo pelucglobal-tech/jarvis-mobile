@@ -44,7 +44,7 @@ def build_records(sources: list[dict], recorded_at: str | None = None) -> list[d
         excerpt = " ".join(excerpt.split())[:650]
         if not excerpt:
             continue
-        fingerprint = hashlib.sha256((url + "\\n" + excerpt).encode("utf-8")).hexdigest()
+        fingerprint = hashlib.sha256((url + "\n" + excerpt).encode("utf-8")).hexdigest()
         records.append({
             "id": "public-evidence-" + fingerprint[:32],
             "kind": "public_source_evidence",
@@ -61,7 +61,7 @@ def build_records(sources: list[dict], recorded_at: str | None = None) -> list[d
     return records
 
 
-def merge_knowledge(existing, incoming: list[dict], updated_at: str | None = None) -> dict:
+def merge_knowledge(existing, incoming: list[dict], updated_at: str | None = None) -> tuple[dict, int]:
     updated_at = updated_at or utc_now()
     if existing is None:
         existing = {"schemaVersion": 1, "items": []}
@@ -173,7 +173,7 @@ def main() -> int:
         "externalActions": False
     }
     OUTPUT.parent.mkdir(exist_ok=True)
-    OUTPUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    OUTPUT.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(report, ensure_ascii=False))
     return 0
 

@@ -101,7 +101,6 @@
         createdAt: new Date().toISOString(),
         updatedAt: new Date().toISOString()
       };
-      window.knowledge.unshift(item);
       const saved = typeof window.regiSaveApprovedLearning === 'function' ? window.regiSaveApprovedLearning(item) : false;
       if (saved) {
         button.textContent = 'Aprendizaje guardado en este dispositivo';

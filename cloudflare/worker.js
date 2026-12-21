@@ -84,7 +84,8 @@ async function createSessionToken(ownerToken, tokenType = "access") {
   const typ = tokenType === "refresh" ? "regi-owner-refresh" : "regi-owner-session";
   const payload = base64UrlEncode(new TextEncoder().encode(JSON.stringify({
     typ,
-    exp: Math.floor(Date.now() / 1000) + ttl
+    exp: Math.floor(Date.now() / 1000) + ttl,
+    jti: crypto.randomUUID()
   })));
   const key = await sessionKey(ownerToken, ["sign"]);
   const signature = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload)));

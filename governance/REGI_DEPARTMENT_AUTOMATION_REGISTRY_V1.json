@@ -99,7 +99,8 @@
       "automationMode": "existing_pipeline",
       "trigger": "every 6 hours",
       "handler": "safe_public_source_research",
-      "scope": "Monitoriza fuentes públicas de oportunidades; no postula ni crea cuentas."
+      "scope": "PRIORIDAD FINAL: monitoriza fuentes públicas de oportunidades, pero no es una línea principal de ingresos. No priorizar microtareas que exijan que el propietario las complete personalmente; solo reconsiderar opciones realmente automatizables, gratuitas y sujetas a aprobación. No postula, crea cuentas ni ejecuta tareas.",
+      "priority": "last"
     },
     {
       "id": "D14",
@@ -304,5 +305,13 @@
       "handler": "governance_and_evidence_audit",
       "scope": "Audita estado de departamentos, permisos, tareas y evidencias."
     }
-  ]
+  ],
+  "incomeStrategyPriority": {
+    "primary": "automated_or_asset_based_income",
+    "deprioritized": [
+      "D13"
+    ],
+    "rule": "Las microtareas que requieren trabajo manual del propietario quedan al final; priorizar vías de ingresos automatizables que no dependan de que el propietario complete cada tarea.",
+    "ownerApprovalRequiredForExternalActions": true
+  }
 }

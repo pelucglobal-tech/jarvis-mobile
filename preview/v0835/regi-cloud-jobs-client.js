@@ -23,6 +23,21 @@
    if(!response.ok||data?.ok!==true){const error=new Error(data?.message||data?.error||"cloud_jobs_request_failed");error.status=response.status;throw error;}
    return data;
   }
+  async function runAgentTeam(jobId){
+   if(!/^[a-f0-9-]{36}$/i.test(String(jobId)))throw new Error("invalid_agent_team_request");
+   const token=await getToken();
+   if(typeof token!=="string"||token.length<32)throw new Error("owner_session_required");
+   const teamEndpoint=endpoint.replace(/\/api\/jobs\/?$/,"/api/agents/team-run");
+   const response=await fetchImpl(teamEndpoint,{
+    method:"POST",
+    headers:{Authorization:"Bearer "+token,Accept:"application/json","Content-Type":"application/json"},
+    cache:"no-store",credentials:"omit",redirect:"error",
+    body:JSON.stringify({jobId})
+   });
+   let data;try{data=await response.json();}catch(_){throw new Error("invalid_agent_team_response");}
+   if(!response.ok||data?.ok!==true){const error=new Error(data?.message||data?.error||"agent_team_run_failed");error.status=response.status;error.code=data?.error;throw error;}
+   return data;
+  }
   async function runAgent(jobId,agentType){
    if(!/^[a-f0-9-]{36}$/i.test(String(jobId))||!["coordinator","researcher","content","quality"].includes(agentType))throw new Error("invalid_agent_run_request");
    const token=await getToken();
@@ -40,6 +55,7 @@
   }
   return Object.freeze({
    runAgent,
+   runAgentTeam,
    list(){return request("","GET");},
    detail(id){if(!/^[a-f0-9-]{36}$/i.test(String(id)))throw new Error("invalid_job_id");return request("/"+encodeURIComponent(id),"GET");},
    create(job){

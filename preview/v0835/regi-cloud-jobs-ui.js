@@ -35,6 +35,7 @@
    let actions="";
    if(job.status==="queued")actions+='<button type="button" class="secondary" data-cloud-jobs="pause" data-id="'+id+'" data-revision="'+revision+'">Pausar</button>';
    if(job.status==="queued"&&job.scope==="internal")actions+='<div class="actions"><select id="regiCloudAgentType_'+id+'" aria-label="Agente IA"><option value="coordinator">Coordinador</option><option value="researcher">Investigación</option><option value="content">Contenido</option><option value="quality">Calidad</option></select><button type="button" class="primary" data-cloud-jobs="run-agent" data-id="'+id+'">Ejecutar agente interno</button></div><p class="small">Modo local determinista sin coste. No llama a Gemini ni publica contenido.</p>';
+   if(job.status==="queued"&&job.scope==="internal")actions+='<button type="button" class="primary" data-cloud-jobs="run-team" data-id="'+id+'">Ejecutar equipo de 4 agentes</button><p class="small">Coordinación, investigación, contenido y calidad en modo local sin coste. Sin llamadas a Gemini ni acciones externas.</p>';
    if(job.status==="paused")actions+='<button type="button" class="primary" data-cloud-jobs="resume" data-id="'+id+'" data-revision="'+revision+'">Reanudar</button>';
    if(job.status==="failed")actions+='<button type="button" class="secondary" data-cloud-jobs="retry" data-id="'+id+'" data-revision="'+revision+'">Reintentar</button>';
    if(["queued","paused","blocked","failed"].includes(job.status))actions+='<button type="button" class="secondary" data-cloud-jobs="cancel" data-id="'+id+'" data-revision="'+revision+'">Cancelar</button>';
@@ -70,9 +71,17 @@
     status("Agente "+agentType+" terminó el borrador. Resultado guardado para revisión.");
     await refresh();return;
    }
+   if(action==="run-team"){
+    if(!root.confirm("¿Ejecutar los cuatro roles internos sobre esta tarea? Trabajarán en modo local determinista, sin llamadas a IA, costes ni acciones externas. Los cuatro borradores quedarán pendientes de tu revisión."))return;
+    status("Ejecutando equipo interno: coordinación, investigación, contenido y calidad…");
+    const result=await client().runAgentTeam(id);
+    status("Equipo completado: "+(result.agents||[]).length+" agentes · modo "+result.mode+" · 0 llamadas a proveedores. Revisa los cuatro resultados.");
+    await refresh();return;
+   }
+
    if(action==="detail"){
     const data=await client().detail(id),job=data.job,host=byId("regiCloudJobDetail_"+id);
-    if(host){const steps=job.payload?.steps||[];const events=job.events||[];const agent=job.payload?.agentExecution;host.innerHTML='<p>Descripción: '+esc(job.payload?.description||"Sin descripción")+'</p><p>Pasos: '+steps.map(s=>esc(s.title)+" ("+esc(s.status)+")").join(" · ")+'</p>'+(agent?'<p><strong>Borrador del agente '+esc(agent.agentType)+' · '+esc(agent.model)+' · '+esc(agent.mode||'gemini')+'</strong></p><pre class="small" style="white-space:pre-wrap">'+esc(agent.text)+'</pre>':"")+'<p>Historial: '+events.map(e=>esc(e.event_type)+" · "+esc(e.created_at)).join(" | ")+'</p>';}
+    if(host){const steps=job.payload?.steps||[];const events=job.events||[];const agent=job.payload?.agentExecution;host.innerHTML='<p>Descripción: '+esc(job.payload?.description||"Sin descripción")+'</p><p>Pasos: '+steps.map(s=>esc(s.title)+" ("+esc(s.status)+")").join(" · ")+'</p>'+(agent?'<p><strong>Borrador del agente '+esc(agent.agentType)+' · '+esc(agent.model)+' · '+esc(agent.mode||'gemini')+'</strong></p><pre class="small" style="white-space:pre-wrap">'+esc(agent.text)+'</pre>':"")+(Array.isArray(job.payload?.agentExecutions)?job.payload.agentExecutions.map(a=>'<p><strong>'+esc(a.agentType)+' · '+esc(a.model)+' · '+esc(a.mode)+'</strong></p><pre class="small" style="white-space:pre-wrap">'+esc(a.text)+'</pre>').join(''):"")+'<p>Historial: '+events.map(e=>esc(e.event_type)+" · "+esc(e.created_at)).join(" | ")+'</p>';}
     status("Detalle e historial cargados desde D1.");return;
    }
    const revision=Number(button.dataset.revision);

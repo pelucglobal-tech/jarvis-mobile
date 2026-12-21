@@ -14,6 +14,15 @@ const req = (body, auth = true) => new Request(base + "/api/agents/run", {
   body: JSON.stringify(body)
 });
 
+const teamReq = (body, auth = true) => new Request(base + "/api/agents/team-run", {
+  method: "POST",
+  headers: {
+    ...(auth ? { Authorization: "Bearer " + token } : {}),
+    "Content-Type": "application/json"
+  },
+  body: JSON.stringify(body)
+});
+
 function store(scope = "internal") {
   const jobs = new Map([[jobId, {
     job_id: jobId, title: "Preparar un borrador educativo", scope,
@@ -57,7 +66,7 @@ function store(scope = "internal") {
             return { success: true, meta: { changes: 1 } };
           }
           if (sql.startsWith("INSERT INTO regi_job_events")) {
-            events.push({ event_type: sql.includes("'agent_completed'") ? "agent_completed" : "agent_failed", details_json: values[2] });
+            events.push({ event_type: sql.includes("'agent_team_completed'") ? "agent_team_completed" : sql.includes("'agent_completed'") ? "agent_completed" : sql.includes("'agent_team_failed'") ? "agent_team_failed" : "agent_failed", details_json: values[2] });
             return { success: true, meta: { changes: 1 } };
           }
           return { success: true, meta: { changes: 0 } };
@@ -188,4 +197,47 @@ test("internal agent runs through mocked Gemini and persists a reviewable draft"
     assert.equal(JSON.parse(saved.payload_json).agentExecution.agentType, "content");
     assert.equal(s.events.at(-1).event_type, "agent_completed");
   } finally { globalThis.fetch = originalFetch; }
+});
+
+
+test("four-role team runner completes one internal job with local-only drafts and no provider calls", async () => {
+  const s = store();
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; throw new Error("must_not_call_provider"); };
+  try {
+    const res = await worker.fetch(teamReq({ jobId }), makeEnv(s, true));
+    const body = await res.json();
+    assert.equal(res.status, 200);
+    assert.deepEqual(body.agents, ["coordinator", "researcher", "content", "quality"]);
+    assert.equal(body.mode, "offline_rules");
+    assert.equal(body.providerCalls, 0);
+    assert.equal(body.externalActions, false);
+    assert.equal(calls, 0);
+    assert.equal(s.jobs.get(jobId).status, "completed");
+    const saved = JSON.parse(s.jobs.get(jobId).payload_json).agentExecutions;
+    assert.equal(saved.length, 4);
+    assert.deepEqual(saved.map(item => item.agentType), body.agents);
+    assert.ok(saved.every(item => item.provider === "local" && item.mode === "offline_rules" && item.text.length > 0));
+    assert.equal(s.events.at(-1).event_type, "agent_team_completed");
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("four-role team runner requires owner authentication and refuses external jobs", async () => {
+  const noAuthStore = store();
+  const noAuth = await worker.fetch(teamReq({ jobId }, false), makeEnv(noAuthStore));
+  assert.equal(noAuth.status, 401);
+  const externalStore = store("external");
+  const external = await worker.fetch(teamReq({ jobId }), makeEnv(externalStore));
+  assert.equal(external.status, 403);
+  assert.equal(externalStore.jobs.get(jobId).status, "queued");
+});
+
+test("four-role team runner rejects malformed and already completed jobs", async () => {
+  const s = store();
+  const bad = await worker.fetch(teamReq({ jobId: "bad" }), makeEnv(s));
+  assert.equal(bad.status, 400);
+  s.jobs.set(jobId, { ...s.jobs.get(jobId), status: "completed" });
+  const done = await worker.fetch(teamReq({ jobId }), makeEnv(s));
+  assert.equal(done.status, 409);
 });

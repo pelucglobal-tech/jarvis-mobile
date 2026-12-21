@@ -15,6 +15,7 @@ on:
     paths:
       - "preview/v0835/index.html"
       - "scripts/test_regi_gemini_connection_status.js"
+      - "scripts/test_regi_chat_context.js"
       - ".github/workflows/regi-gemini-status-tests.yml"
 
 permissions:

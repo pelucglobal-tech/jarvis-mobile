@@ -444,8 +444,12 @@ def audit_agent_roster_reconciliation() -> dict:
             "profile_status": profile.get("status"),
             "bounded_handlers": handlers,
         }
-        if department_id == "D03":
-            entry["blocker"] = "owner_must_approve_child_audience_and_safety_criteria"
+        if department_id in {"D03", "D21"}:
+            entry["blocker"] = (
+                "owner_must_approve_child_audience_and_safety_criteria"
+                if department_id == "D03"
+                else "adult_safety_review_and_owner_approval_required"
+            )
             blocked.append(entry)
         elif handlers:
             mapped.append(entry)

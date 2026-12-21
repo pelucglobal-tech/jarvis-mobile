@@ -2,11 +2,13 @@
 """Run REGI's four bounded local agent roles on each Aula Digital script."""
 from __future__ import annotations
 import datetime, json, os, re, sys, urllib.error, urllib.parse, urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from urllib.parse import urlparse
 
 API_DEFAULT = "https://regi-api.pelucglobal.workers.dev"
 ROLES = ("coordinator", "researcher", "content", "quality")
+AGENT_CONCURRENCY = 3  # Bounded parallelism; keep Worker/API load predictable.
 REPO_ROOT = Path(__file__).resolve().parents[1]
 MANIFEST = REPO_ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.json"
 OUT = REPO_ROOT / "output/regi-aula-digital-agent-cycle.json"
@@ -126,6 +128,31 @@ def validate_persisted_execution(detail, job_id: str, role: str, draft: str) -> 
         raise RuntimeError(f"D1 persisted output does not match completed role {role}/{job_id}")
     return execution
 
+def run_agent_role(api, token, batch_id, item, role, title):
+    """Create, run and verify one bounded local role execution."""
+    created = request_json(api + "/api/jobs", token, "POST", {
+        "title": title, "description": item["description"], "scope": "internal",
+        "steps": [{"id":"prepare","title":f"Preparar entregable para {item['id']}"},
+                  {"id":"safety","title":"Confirmar ausencia de publicación y acciones externas"}],
+        "metadata": {"source":"aula-digital-per-short-cycle","batchId":batch_id,"itemId":item["id"],"agentRole":role,
+                     "durationSeconds":item["durationSeconds"],"subtitleSrt":item["subtitleSrt"]}})
+    job_id = created.get("job", {}).get("id")
+    if not isinstance(job_id, str) or len(job_id) != 36:
+        raise RuntimeError(f"REGI did not return a valid job id for {item['id']}/{role}")
+    result = request_json(api + "/api/agents/run", token, "POST", {"jobId":job_id,"agentType":role})
+    if result.get("mode") != "offline_rules" or result.get("provider") != "local" or result.get("job",{}).get("status") != "completed":
+        raise RuntimeError(f"Agent {item['id']}/{role} did not complete in local deterministic mode")
+    detail = request_json(api + "/api/jobs/" + job_id, token)
+    draft = result.get("draft", "")
+    if not isinstance(draft, str) or len(draft) < 80:
+        raise RuntimeError(f"Agent {item['id']}/{role} returned an empty or invalid draft")
+    execution = validate_persisted_execution(detail, job_id, role, draft)
+    return {"itemId":item["id"],"title":item["title"],"role":role,"jobId":job_id,
+            "status":"completed","mode":"offline_rules","provider":"local",
+            "draft":draft,"persisted":True,"persistedCharacters":len(execution["text"]),
+            "completedAt":execution["completedAt"]}
+
+
 def run_cycle(api, token, batch_id, items):
     api = validate_api_base(api)
     status = request_json(api + "/api/agents/status", token)
@@ -145,32 +172,15 @@ def run_cycle(api, token, batch_id, items):
         raise RuntimeError("A previous per-Short cycle is incomplete; refusing to create duplicate jobs")
     completed = []
     for item in items:
-        for role in ROLES:
-            title = expected[(item["id"], role)]
-            created = request_json(api + "/api/jobs", token, "POST", {
-                "title": title, "description": item["description"], "scope": "internal",
-                "steps": [{"id":"prepare","title":f"Preparar entregable para {item['id']}"},
-                          {"id":"safety","title":"Confirmar ausencia de publicación y acciones externas"}],
-                "metadata": {"source":"aula-digital-per-short-cycle","batchId":batch_id,"itemId":item["id"],"agentRole":role,
-                             "durationSeconds":item["durationSeconds"],"subtitleSrt":item["subtitleSrt"]}})
-            job_id = created.get("job", {}).get("id")
-            if not isinstance(job_id, str) or len(job_id) != 36:
-                raise RuntimeError(f"REGI did not return a valid job id for {item['id']}/{role}")
-            result = request_json(api + "/api/agents/run", token, "POST", {"jobId":job_id,"agentType":role})
-            if result.get("mode") != "offline_rules" or result.get("provider") != "local" or result.get("job",{}).get("status") != "completed":
-                raise RuntimeError(f"Agent {item['id']}/{role} did not complete in local deterministic mode")
-            detail = request_json(api + "/api/jobs/" + job_id, token)
-            draft = result.get("draft", "")
-            if not isinstance(draft, str) or len(draft) < 80:
-                raise RuntimeError(f"Agent {item['id']}/{role} returned an empty or invalid draft")
-            execution = validate_persisted_execution(detail, job_id, role, draft)
-            completed.append({"itemId":item["id"],"title":item["title"],"role":role,"jobId":job_id,
-                              "status":"completed","mode":"offline_rules","provider":"local",
-                              "draft":draft,"persisted":True,"persistedCharacters":len(execution["text"]),
-                              "completedAt":execution["completedAt"]})
+        # Roles for one Short are independent. Run at most three simultaneously and
+        # retain input order in the report; no model/provider or external action is added.
+        with ThreadPoolExecutor(max_workers=AGENT_CONCURRENCY) as pool:
+            futures = [pool.submit(run_agent_role, api, token, batch_id, item, role, expected[(item["id"], role)])
+                       for role in ROLES]
+            completed.extend(future.result() for future in futures)
     return {"schemaVersion":1,"batchId":batch_id,"cycleDayUtc":cycle_day,"executionMode":"offline_rules",
             "providerCalls":0,"externalActions":False,"publicationAuthorized":False,
-            "itemsProcessed":len(items),"rolesPerItem":len(ROLES),"roles":completed}
+            "itemsProcessed":len(items),"rolesPerItem":len(ROLES),"maxParallelRoles":AGENT_CONCURRENCY,"roles":completed}
 
 def main():
     token = os.environ.get("REGI_OWNER_TOKEN", "")

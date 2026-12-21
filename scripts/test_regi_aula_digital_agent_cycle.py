@@ -2,7 +2,7 @@
 import json, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
-from regi_aula_digital_agent_cycle import ROLES, load_brief, request_json, run_cycle, extract_script_section, extract_srt_section, validate_persisted_execution, validate_api_base
+from regi_aula_digital_agent_cycle import AGENT_CONCURRENCY, ROLES, load_brief, request_json, run_cycle, extract_script_section, extract_srt_section, validate_persisted_execution, validate_api_base
 import urllib.error
 
 class ManifestTests(unittest.TestCase):
@@ -82,6 +82,10 @@ class AgentCycleTests(unittest.TestCase):
 
     def test_all_roles_are_required_and_ordered(self):
         self.assertEqual(ROLES,("coordinator","researcher","content","quality"))
+
+    def test_parallel_agent_execution_is_bounded(self):
+        self.assertEqual(AGENT_CONCURRENCY, 3)
+        self.assertLessEqual(AGENT_CONCURRENCY, len(ROLES))
 
     def test_gemini_mode_stops_before_job_creation(self):
         with patch("regi_aula_digital_agent_cycle.request_json",return_value={

@@ -26,5 +26,18 @@ class AgentCycleTests(unittest.TestCase):
             "ok":True,"executionMode":"gemini","geminiExecutionEnabled":True}) as request:
             with self.assertRaises(RuntimeError): run_cycle("https://example.invalid","x"*40,"test-batch","test")
             self.assertEqual(request.call_count,1)
+    def test_completed_cycle_is_idempotent(self):
+        def fake(url, token, method="GET", payload=None):
+            if url.endswith("/api/agents/status"):
+                return {"ok":True,"executionMode":"offline_rules","geminiExecutionEnabled":False}
+            if url.endswith("/api/jobs"):
+                from datetime import datetime, timezone
+                day = datetime.now(timezone.utc).date().isoformat()
+                return {"ok":True,"jobs":[{"title":f"Aula Digital test-batch {day} — {role}","status":"completed"} for role in ROLES]}
+            raise AssertionError("A completed cycle must not create or run jobs")
+        with patch("regi_aula_digital_agent_cycle.request_json",side_effect=fake) as request:
+            report = run_cycle("https://example.invalid","x"*40,"test-batch","test")
+            self.assertTrue(report["skippedDuplicate"])
+            self.assertEqual(request.call_count,2)
 
 if __name__ == "__main__": unittest.main(verbosity=2)

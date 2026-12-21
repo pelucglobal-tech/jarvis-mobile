@@ -4,6 +4,8 @@ on:
     paths:
       - "scripts/regi_cross_department_review_agents.py"
       - "scripts/test_regi_cross_department_review_agents.py"
+      - "scripts/regi_zero_cost_guard.py"
+      - "scripts/test_regi_zero_cost_guard.py"
       - ".github/workflows/regi-cross-department-review-agents.yml"
   workflow_dispatch:
 permissions:
@@ -17,4 +19,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run isolated offline tests
-        run: python -m unittest discover -s scripts -p 'test_regi_cross_department_review_agents.py' -v
+        run: |
+          python -m unittest discover -s scripts -p 'test_regi_cross_department_review_agents.py' -v
+          python -m py_compile scripts/regi_zero_cost_guard.py
+          python -m unittest discover -s scripts -p 'test_regi_zero_cost_guard.py' -v

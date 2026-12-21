@@ -76,27 +76,36 @@ async function sessionKey(ownerToken, usage) {
   return material;
 }
 
-async function createSessionToken(ownerToken) {
+const ACCESS_SESSION_SECONDS = 15 * 60;
+const REFRESH_SESSION_SECONDS = 7 * 24 * 60 * 60;
+
+async function createSessionToken(ownerToken, tokenType = "access") {
+  const ttl = tokenType === "refresh" ? REFRESH_SESSION_SECONDS : ACCESS_SESSION_SECONDS;
+  const typ = tokenType === "refresh" ? "regi-owner-refresh" : "regi-owner-session";
   const payload = base64UrlEncode(new TextEncoder().encode(JSON.stringify({
-    typ: "regi-owner-session",
-    exp: Math.floor(Date.now() / 1000) + 15 * 60
+    typ,
+    exp: Math.floor(Date.now() / 1000) + ttl,
+    jti: crypto.randomUUID()
   })));
   const key = await sessionKey(ownerToken, ["sign"]);
   const signature = new Uint8Array(await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(payload)));
   return payload + "." + base64UrlEncode(signature);
 }
 
-async function isValidSessionToken(token, ownerToken) {
+async function isValidSessionToken(token, ownerToken, tokenType = "access") {
   if (typeof token !== "string" || token.length > 1024) return false;
   const parts = token.split(".");
   if (parts.length !== 2) return false;
   try {
     const payloadBytes = base64UrlDecode(parts[0]);
     const payload = JSON.parse(new TextDecoder().decode(payloadBytes));
-    if (payload?.typ !== "regi-owner-session"
+    const refresh = tokenType === "refresh";
+    const expectedType = refresh ? "regi-owner-refresh" : "regi-owner-session";
+    const maximumLifetime = refresh ? REFRESH_SESSION_SECONDS + 60 : ACCESS_SESSION_SECONDS + 60;
+    if (payload?.typ !== expectedType
         || !Number.isSafeInteger(payload.exp)
         || payload.exp <= Math.floor(Date.now() / 1000)
-        || payload.exp > Math.floor(Date.now() / 1000) + 16 * 60) return false;
+        || payload.exp > Math.floor(Date.now() / 1000) + maximumLifetime) return false;
     const key = await sessionKey(ownerToken, ["verify"]);
     return await crypto.subtle.verify("HMAC", key, base64UrlDecode(parts[1]), new TextEncoder().encode(parts[0]));
   } catch {
@@ -722,13 +731,34 @@ export default {
       if (!ownerToken || ownerToken.length < 32 || !await authorizedOwnerToken(request, ownerToken)) {
         return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
       }
-      const accessToken = await createSessionToken(ownerToken);
       return json({
         ok: true,
-        accessToken,
+        accessToken: await createSessionToken(ownerToken, "access"),
+        refreshToken: await createSessionToken(ownerToken, "refresh"),
         tokenType: "Bearer",
-        expiresIn: 900,
-        note: "Sesión temporal de 15 minutos. No guardar en almacenamiento persistente."
+        expiresIn: ACCESS_SESSION_SECONDS,
+        refreshExpiresIn: REFRESH_SESSION_SECONDS,
+        note: "Acceso de 15 minutos renovable durante 7 días; cierre independiente por dispositivo."
+      }, 200, origin);
+    }
+
+    if (url.pathname === "/api/auth/refresh") {
+      if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+      const ownerToken = env.REGI_OWNER_TOKEN;
+      const header = request.headers.get("Authorization") || "";
+      const supplied = header.startsWith("Bearer ") ? header.slice(7) : "";
+      if (!ownerToken || ownerToken.length < 32
+          || !await isValidSessionToken(supplied, ownerToken, "refresh")) {
+        return json({ ok: false, error: "refresh_authentication_required" }, 401, origin);
+      }
+      return json({
+        ok: true,
+        accessToken: await createSessionToken(ownerToken, "access"),
+        refreshToken: await createSessionToken(ownerToken, "refresh"),
+        tokenType: "Bearer",
+        expiresIn: ACCESS_SESSION_SECONDS,
+        refreshExpiresIn: REFRESH_SESSION_SECONDS,
+        note: "Sesión renovada; el token de renovación se ha rotado."
       }, 200, origin);
     }
 

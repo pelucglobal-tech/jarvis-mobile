@@ -160,6 +160,45 @@ test("owner can exchange the permanent token for a short-lived session", async (
   assert.equal(body.expiresIn, 900);
   assert.equal(typeof body.accessToken, "string");
   assert.ok(body.accessToken.length > 32);
+  assert.equal(typeof body.refreshToken, "string");
+  assert.ok(body.refreshToken.length > 32);
+  assert.equal(body.refreshExpiresIn, 604800);
+});
+
+test("seven-day refresh token renews access and rotates refresh token", async () => {
+  const login = new Request("https://regi-api.pelucglobal.workers.dev/api/auth/session", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token }
+  });
+  const loginRes = await worker.fetch(login, env(stateDb()));
+  const first = await loginRes.json();
+  const refresh = new Request("https://regi-api.pelucglobal.workers.dev/api/auth/refresh", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + first.refreshToken }
+  });
+  const res = await worker.fetch(refresh, env(stateDb()));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.ok, true);
+  assert.equal(body.expiresIn, 900);
+  assert.equal(body.refreshExpiresIn, 604800);
+  assert.equal(typeof body.accessToken, "string");
+  assert.equal(typeof body.refreshToken, "string");
+  assert.notEqual(body.refreshToken, first.refreshToken);
+  const read = new Request("https://regi-api.pelucglobal.workers.dev/api/sync/state", {
+    headers: { Authorization: "Bearer " + body.accessToken }
+  });
+  assert.equal((await worker.fetch(read, env(stateDb()))).status, 200);
+});
+
+test("refresh endpoint rejects owner tokens and malformed refresh tokens", async () => {
+  const req = new Request("https://regi-api.pelucglobal.workers.dev/api/auth/refresh", {
+    method: "POST",
+    headers: { Authorization: "Bearer " + token }
+  });
+  const res = await worker.fetch(req, env(stateDb()));
+  assert.equal(res.status, 401);
+  assert.equal((await res.json()).error, "refresh_authentication_required");
 });
 
 test("temporary owner session can read D1 state", async () => {

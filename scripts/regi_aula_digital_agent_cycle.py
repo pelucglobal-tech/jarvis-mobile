@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Run REGI's four bounded local agent roles against the current Aula Digital batch."""
 from __future__ import annotations
-import json, os, sys, urllib.error, urllib.request
+import datetime, json, os, sys, urllib.error, urllib.request
 from pathlib import Path
 
 API_DEFAULT = "https://regi-api.pelucglobal.workers.dev"
@@ -53,10 +53,21 @@ def run_cycle(api, token, batch_id, brief):
     status = request_json(api + "/api/agents/status", token)
     if status.get("executionMode") != "offline_rules" or status.get("geminiExecutionEnabled") is not False:
         raise RuntimeError("Safe gate blocked: production agents are not confirmed in offline_rules mode")
+    cycle_day = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    cycle_tag = f"{batch_id} {cycle_day}"
+    existing = request_json(api + "/api/jobs", token).get("jobs", [])
+    prior = {job.get("title"): job.get("status") for job in existing if isinstance(job, dict)}
+    expected_titles = {role: f"Aula Digital {cycle_tag} — {role}" for role in ROLES}
+    if all(prior.get(title) == "completed" for title in expected_titles.values()):
+        return {"schemaVersion":1,"batchId":batch_id,"cycleDayUtc":cycle_day,"executionMode":"offline_rules",
+                "providerCalls":0,"externalActions":False,"publicationAuthorized":False,
+                "skippedDuplicate":True,"roles":[{"role":role,"status":"already_completed"} for role in ROLES]}
+    if any(title in prior for title in expected_titles.values()):
+        raise RuntimeError("A previous cycle is incomplete; refusing to create duplicate jobs")
     completed = []
     for role in ROLES:
         created = request_json(api + "/api/jobs", token, "POST", {
-            "title": f"Aula Digital {batch_id} — {role}", "description": brief, "scope": "internal",
+            "title": expected_titles[role], "description": brief, "scope": "internal",
             "steps": [{"id":"prepare","title":"Preparar entregable interno para revisión"},
                       {"id":"safety","title":"Confirmar ausencia de publicación y acciones externas"}],
             "metadata": {"source":"aula-digital-supervised-cycle","batchId":batch_id,"agentRole":role}})
@@ -72,7 +83,7 @@ def run_cycle(api, token, batch_id, brief):
             raise RuntimeError(f"D1 persistence check failed for {role}")
         completed.append({"role":role,"jobId":job_id,"status":"completed","mode":"offline_rules",
                           "provider":"local","draft":result.get("draft",""),"persisted":True})
-    return {"schemaVersion":1,"batchId":batch_id,"executionMode":"offline_rules","providerCalls":0,
+    return {"schemaVersion":1,"batchId":batch_id,"cycleDayUtc":cycle_day,"executionMode":"offline_rules","providerCalls":0,
             "externalActions":False,"publicationAuthorized":False,"roles":completed}
 
 def main():

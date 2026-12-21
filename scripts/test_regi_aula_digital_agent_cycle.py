@@ -27,6 +27,7 @@ class AgentCycleTests(unittest.TestCase):
             def read(self, size): return b'{"ok":true,"executionMode":"offline_rules"}'
         def fake_open(request, timeout):
             self.assertEqual(request.get_header("Origin"), "")
+            self.assertEqual(request.get_header("User-agent"), "curl/8.5.0")
             return Response()
         with patch("regi_aula_digital_agent_cycle.urllib.request.urlopen", side_effect=fake_open):
             self.assertTrue(request_json("https://example.invalid/api/agents/status", "x"*40)["ok"])

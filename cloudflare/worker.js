@@ -480,6 +480,24 @@ function buildOfflineAgentDraft(agentType, job, payload) {
   const narration = narrationMatch ? narrationMatch[1].trim() : "";
   const sceneMatches = [...description.matchAll(/\|\s*(\d+\s*[–-]\s*\d+\s*s)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|/g)].slice(0, 8);
   const scenes = sceneMatches.map(match => match[1].trim() + ": " + match[2].trim() + " | Texto: " + match[3].trim());
+  const captionSegments = narration
+    ? narration.split(/(?<=[.!?])\s+/).flatMap(sentence => {
+        const words = sentence.trim().split(/\s+/);
+        const chunks = [];
+        let current = "";
+        for (const word of words) {
+          const candidate = current ? current + " " + word : word;
+          if (candidate.length > 42 && current) { chunks.push(current); current = word; }
+          else current = candidate;
+        }
+        if (current) chunks.push(current);
+        return chunks;
+      }).slice(0, 12)
+    : [];
+  const captionDraft = captionSegments.length
+    ? captionSegments.map((line, index) => (index + 1) + ". " + line).join("\n")
+    : "Pendiente: falta locución para preparar subtítulos.";
+
   const common = "MODO: reglas locales deterministas (sin llamada a IA).\nTAREA: " + title + "\nDESCRIPCIÓN RECIBIDA: " + description;
   if (agentType === "coordinator") {
     return common + "\n\nOBJETIVO\nPreparar un paquete educativo específico a partir del guion suministrado.\n\nENTREGABLES\n- Locución base conservada.\n- Secuencia visual alineada con la locución.\n- Revisión factual, lingüística y de accesibilidad.\n\nPLAN PROPUESTO\n" + plan + "\n\nBLOQUEOS\nNo se han adjuntado fuentes externas verificadas ni autorización de publicación.\n\nSIGUIENTE PASO\nCompletar revisión y solicitar aprobación del propietario.";
@@ -493,7 +511,8 @@ function buildOfflineAgentDraft(agentType, job, payload) {
       "\nOBJETIVO: aplicar el consejo práctico explicado en el guion.\n\nLOCUCIÓN BASE (CONSERVADA)\n" +
       (narration || "Pendiente: no se recibió una locución identificable.") +
       "\n\nPLAN VISUAL POR ESCENA\n" + (scenes.length ? scenes.join("\n") : "Storyboard no recibido; completar escenas antes de producir.") +
-      "\n\nPRÁCTICA\nPide al espectador que identifique una acción concreta que pueda aplicar hoy.\nCOMPROBACIÓN: ¿puede explicar el consejo con sus propias palabras?\n\nADAPTACIÓN MULTILINGÜE\nPreparar traducciones fieles en una fase separada; requieren revisión lingüística competente.\n\nCONTROL EDITORIAL\nBorrador derivado del guion proporcionado. No implica verificación factual ni autorización de publicación.";
+      "\n\nSUBTÍTULOS — BORRADOR DE SEGMENTOS (sin tiempos SRT)\n" + captionDraft +
+      "\n\nPRÁCTICA\nPide al espectador que identifique una acción concreta que pueda aplicar hoy.\nCOMPROBACIÓN: ¿puede explicar el consejo con sus propias palabras?\n\nADAPTACIÓN MULTILINGÜE\nPreparar traducciones fieles en una fase separada; requieren revisión lingüística competente.\n\nCONTROL EDITORIAL\nLos segmentos de subtítulos son una división orientativa del texto, no una temporización validada. Borrador derivado del guion proporcionado. No implica verificación factual ni autorización de publicación.";
   }
   const findings = [
     narration ? "Locución original recibida (" + narration.length + " caracteres)." : "Falta una locución identificable.",

@@ -19,6 +19,22 @@ class MultiAreaAgentTests(unittest.TestCase):
         self.assertTrue(report["sensitive_data_detected"])
         self.assertFalse(report["message_sent"])
 
+    def test_support_blocks_spanish_credentials_and_bank_details(self):
+        messages = [
+            "Mi contraseña es ejemplo123",
+            "Te paso mi clave de acceso",
+            "Mi cuenta bancaria es ES123456789",
+            "El número de tarjeta es 4111111111111111",
+            "Aquí tienes mi API key",
+            "Authorization: Bearer abcdef123",
+        ]
+        for message in messages:
+            with self.subTest(message=message):
+                report = support_triage({"category": "account_access", "message": message, "language": "es"})
+                self.assertEqual(report["status"], "blocked_sensitive_data")
+                self.assertTrue(report["sensitive_data_detected"])
+                self.assertFalse(report["message_sent"])
+
     def test_privacy_preflight_lists_missing_controls(self):
         report = privacy_preflight({"purpose": "Soporte", "data_minimized": True, "consent_required": False, "retention_defined": False})
         self.assertEqual(report["missing_controls"], ["consent_required", "retention_defined"])

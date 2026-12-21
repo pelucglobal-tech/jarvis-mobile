@@ -136,7 +136,7 @@ jobs:
           if-no-files-found: error
 
   bounded-internal-executor:
-    name: Execute REGI's twenty-four allowlisted internal tasks
+    name: Execute REGI's twenty-five allowlisted internal tasks
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:

@@ -30,6 +30,11 @@ class DispatcherTests(unittest.TestCase):
             self.assertTrue((Path(tmp) / "regi-department-automation-report.json").is_file())
             self.assertTrue((Path(tmp) / "regi-department-automation-report.md").is_file())
 
+    def test_owner_approval_is_a_plain_auditable_string(self):
+        catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
+        self.assertIsInstance(catalog["approval"], str)
+        self.assertIn("Aprobación expresa del propietario", catalog["approval"])
+
     def test_catalog_has_all_42_unique_department_ids(self):
         catalog = json.loads(CATALOG.read_text(encoding="utf-8"))
         ids = [row["id"] for row in catalog["departments"]]

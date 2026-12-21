@@ -73,10 +73,10 @@ class InternalExecutorTests(unittest.TestCase):
         from regi_internal_executor import audit_department_review_plan
         report = audit_department_review_plan()
         self.assertEqual(report["departments_in_catalogue"], 42)
-        self.assertEqual(report["departments_in_review_plan"], 42)
+        self.assertEqual(report["departments_in_review_plan"], 41)
         self.assertEqual(report["priority_departments_first"][:2], ["D12", "D14"])
         self.assertNotIn("D13", report["priority_departments_first"])
-        self.assertEqual(report["manual_task_departments_last"], ["D13"])
+        self.assertEqual(report["excluded_department_ids"], ["D13"])
         self.assertEqual(report["planner_status"], "plan_validated")
         self.assertFalse(report["plan_execution_authorized"])
         self.assertEqual(report["external_actions"], 0)

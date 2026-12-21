@@ -16,6 +16,20 @@ on:
       - "scripts/test_regi_background_worker.py"
       - "scripts/regi_internal_executor.py"
       - "scripts/test_regi_internal_executor.py"
+      - "scripts/regi_cross_department_review_agents.py"
+      - "scripts/test_regi_cross_department_review_agents.py"
+      - "scripts/regi_zero_cost_guard.py"
+      - "scripts/test_regi_zero_cost_guard.py"
+      - "scripts/regi_task_coordinator.py"
+      - "scripts/test_regi_task_coordinator.py"
+      - "scripts/regi_privacy_preflight.py"
+      - "scripts/test_regi_privacy_preflight.py"
+      - "scripts/regi_quality_gates.py"
+      - "scripts/test_regi_quality_gates.py"
+      - "scripts/regi_income_opportunity_screener.py"
+      - "scripts/test_regi_income_opportunity_screener.py"
+      - "scripts/regi_research_and_ops_agents.py"
+      - "scripts/test_regi_research_and_ops_agents.py"
       - ".github/workflows/regi-42-department-dispatcher.yml"
   push:
     branches:
@@ -62,6 +76,18 @@ jobs:
           python -m py_compile scripts/regi_department_dispatcher.py
           cd scripts
           python -m unittest -v test_regi_department_dispatcher.py
+          python -m py_compile regi_cross_department_review_agents.py
+          python -m unittest -v test_regi_cross_department_review_agents.py
+          python -m py_compile regi_zero_cost_guard.py regi_task_coordinator.py
+          python -m unittest -v test_regi_zero_cost_guard.py test_regi_task_coordinator.py
+          python -m py_compile regi_privacy_preflight.py
+          python -m unittest -v test_regi_privacy_preflight.py
+          python -m py_compile regi_quality_gates.py
+          python -m unittest -v test_regi_quality_gates.py
+          python -m py_compile regi_income_opportunity_screener.py
+          python -m unittest -v test_regi_income_opportunity_screener.py
+          python -m py_compile regi_research_and_ops_agents.py
+          python -m unittest -v test_regi_research_and_ops_agents.py
           cd ..
       - name: Audit all 42 department profiles
         run: python scripts/regi_department_dispatcher.py

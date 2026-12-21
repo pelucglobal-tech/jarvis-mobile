@@ -343,7 +343,8 @@ class InternalExecutorTests(unittest.TestCase):
                 "zero_cost_policy": handler,
                 "multi_area_readiness_matrix": handler,
                 "owner_decision_queue": handler,
-                "agent_roster_reconciliation": handler,\n                "agent_handler_coverage": handler,
+                "agent_roster_reconciliation": handler,
+                "agent_handler_coverage": handler,
             }
             result_box = []
             def run():

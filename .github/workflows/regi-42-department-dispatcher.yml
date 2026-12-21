@@ -145,9 +145,9 @@ jobs:
           python-version: '3.12'
       - name: Test bounded executor safety and coordination
         run: |
-          python -m py_compile scripts/regi_internal_executor.py
+          python -m py_compile scripts/regi_internal_executor.py scripts/regi_multi_area_agents.py
           cd scripts
-          python -m unittest -v test_regi_internal_executor.py
+          python -m unittest -v test_regi_multi_area_agents.py test_regi_internal_executor.py
           cd ..
       - name: Execute internal tasks only
         run: python scripts/regi_internal_executor.py

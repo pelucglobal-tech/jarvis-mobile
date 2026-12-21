@@ -228,7 +228,7 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertEqual(report["profiles_with_bounded_handlers"], 55)
         self.assertEqual(report["profiles_blocked_for_owner_decision"], 6)
         self.assertGreater(report["handler_references_checked"], 0)
-        self.assertEqual(report["unique_handlers_referenced"], 24)
+        self.assertEqual(report["unique_handlers_referenced"], 26)
         self.assertEqual(report["allowlisted_handlers_available"], len(HANDLERS))
         self.assertEqual(report["missing_handler_references"], [])
         self.assertEqual(report["agent_profiles_activated"], 0)

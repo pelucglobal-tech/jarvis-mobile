@@ -98,6 +98,20 @@ test("offline content agent builds a specific lesson from supplied narration and
   assert.match(body.draft, /No implica verificación factual/);
 });
 
+test("offline agents recognize unquoted narration from source scripts", async () => {
+  const s = store();
+  const original = JSON.parse(s.jobs.get(jobId).payload_json);
+  original.description = "GUION ORIGINAL LOCUCIÓN: Una contraseña puede filtrarse. Activa la verificación en dos pasos y guarda tus códigos de recuperación. STORYBOARD: | 0–3 s | Cuenta protegida | Añade otra barrera |";
+  s.jobs.set(jobId, { ...s.jobs.get(jobId), payload_json: JSON.stringify(original) });
+  const res = await worker.fetch(req({ jobId, agentType: "researcher" }), makeEnv(s, false));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.match(body.draft, /MATERIAL ANALIZADO/);
+  assert.match(body.draft, /Una contraseña puede filtrarse/);
+  assert.match(body.draft, /Activa la verificación en dos pasos y guarda tus códigos de recuperación/);
+  assert.doesNotMatch(body.draft, /No se ha podido identificar una locución completa/);
+});
+
 test("offline quality agent identifies invalid SRT timing against Short duration", async () => {
   const s = store();
   const original = JSON.parse(s.jobs.get(jobId).payload_json);

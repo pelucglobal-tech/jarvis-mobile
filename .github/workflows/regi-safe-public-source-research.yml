@@ -31,6 +31,8 @@ on:
       - "scripts/test_regi_project_status_digest.py"
       - "scripts/regi_registry_evidence_audit.py"
       - "scripts/test_regi_internal_executor.py"
+      - "scripts/regi_learning_memory.py"
+      - "scripts/test_regi_learning_memory.py"
       - "scripts/test_regi_registry_evidence_audit.py"
       - "scripts/regi_department_dispatcher.py"
       - "scripts/test_regi_department_dispatcher.py"
@@ -67,6 +69,8 @@ jobs:
           python-version: "3.12"
       - name: Test internal executor priorities and safety gates
         run: python -m unittest discover -s scripts -p 'test_regi_internal_executor.py' -v
+      - name: Test persistent learning memory safeguards
+        run: python -m unittest discover -s scripts -p 'test_regi_learning_memory.py' -v
 
   background-work:
     if: github.event_name != 'pull_request'

@@ -148,6 +148,36 @@ function containsSensitiveField(value, depth = 0) {
   );
 }
 
+async function readJsonBodyLimited(request, maxBytes) {
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (declaredLength > maxBytes) return { error: "too_large" };
+  if (!request.body) return { error: "invalid_json" };
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let total = 0;
+  let raw = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      total += value.byteLength;
+      if (total > maxBytes) {
+        try { await reader.cancel("body_too_large"); } catch {}
+        return { error: "too_large" };
+      }
+      raw += decoder.decode(value, { stream: true });
+    }
+    raw += decoder.decode();
+    try { return { value: JSON.parse(raw) }; }
+    catch { return { error: "invalid_json" }; }
+  } catch {
+    try { await reader.cancel("body_read_failed"); } catch {}
+    return { error: "invalid_json" };
+  } finally {
+    try { reader.releaseLock(); } catch {}
+  }
+}
+
 async function handleSync(request, env, origin) {
   if (request.method !== "GET" && request.method !== "PUT") {
     return json({ ok: false, error: "method_not_allowed" }, 405, origin);
@@ -189,21 +219,12 @@ async function handleSync(request, env, origin) {
     return json({ ok: true, revision: row.revision, updatedAt: row.updated_at, data }, 200, origin);
   }
 
-  const declaredLength = Number(request.headers.get("Content-Length") || 0);
-  if (declaredLength > MAX_SYNC_BYTES) {
+  const parsed = await readJsonBodyLimited(request, MAX_SYNC_BYTES);
+  if (parsed.error === "too_large") {
     return json({ ok: false, error: "sync_payload_too_large" }, 413, origin);
   }
-  let rawBody;
-  try { rawBody = await request.text(); } catch {
-    return json({ ok: false, error: "invalid_json" }, 400, origin);
-  }
-  if (new TextEncoder().encode(rawBody).length > MAX_SYNC_BYTES) {
-    return json({ ok: false, error: "sync_payload_too_large" }, 413, origin);
-  }
-  let body;
-  try { body = JSON.parse(rawBody); } catch {
-    return json({ ok: false, error: "invalid_json" }, 400, origin);
-  }
+  if (parsed.error) return json({ ok: false, error: "invalid_json" }, 400, origin);
+  const body = parsed.value;
   if (!body || Object.keys(body).some(key => key !== "expectedRevision" && key !== "data")
       || !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 0
       || body.expectedRevision === Number.MAX_SAFE_INTEGER
@@ -270,18 +291,9 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
     return json({ ok: false, error: "job_storage_not_configured" }, 503, origin);
   }
 
-  async function readBoundedJson(maxBytes) {
-    const declaredLength = Number(request.headers.get("Content-Length") || 0);
-    if (declaredLength > maxBytes) return { error: "too_large" };
-    const raw = await request.text();
-    if (new TextEncoder().encode(raw).length > maxBytes) return { error: "too_large" };
-    try { return { value: JSON.parse(raw) }; }
-    catch { return { error: "invalid_json" }; }
-  }
-
   if (approvalAction) {
     if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
-    const parsed = await readBoundedJson(4096);
+    const parsed = await readJsonBodyLimited(request, 4096);
     if (parsed.error === "too_large") return json({ ok: false, error: "job_payload_too_large" }, 413, origin);
     if (parsed.error) return json({ ok: false, error: parsed.error }, 400, origin);
     const body = parsed.value;
@@ -334,7 +346,7 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
   }
   if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
 
-  const parsed = await readBoundedJson(MAX_JOB_BYTES);
+  const parsed = await readJsonBodyLimited(request, MAX_JOB_BYTES);
   if (parsed.error === "too_large") return json({ ok: false, error: "job_payload_too_large" }, 413, origin);
   if (parsed.error) return json({ ok: false, error: parsed.error }, 400, origin);
   const body = parsed.value;

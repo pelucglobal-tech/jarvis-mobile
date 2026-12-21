@@ -1,4 +1,4 @@
-name: REGI Aula Digital Agent Cycle QA
+name: REGI Aula Digital Agent Cycle QA (offline)
 
 on:
   pull_request:

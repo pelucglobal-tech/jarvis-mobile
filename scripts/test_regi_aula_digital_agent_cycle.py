@@ -20,6 +20,17 @@ class ManifestTests(unittest.TestCase):
             with self.assertRaises(ValueError): load_brief(path)
 
 class AgentCycleTests(unittest.TestCase):
+    def test_api_calls_use_allowlisted_origin(self):
+        class Response:
+            def __enter__(self): return self
+            def __exit__(self, *args): return False
+            def read(self, size): return b'{"ok":true,"executionMode":"offline_rules"}'
+        def fake_open(request, timeout):
+            self.assertEqual(request.get_header("Origin"), "https://pelucglobal-tech.github.io")
+            return Response()
+        with patch("regi_aula_digital_agent_cycle.urllib.request.urlopen", side_effect=fake_open):
+            self.assertTrue(request_json("https://example.invalid/api/agents/status", "x"*40)["ok"])
+
     def test_http_failure_reports_status_and_route_without_body(self):
         error = urllib.error.HTTPError("https://example.invalid/api/jobs", 401, "unauthorized", {}, None)
         with patch("regi_aula_digital_agent_cycle.urllib.request.urlopen", side_effect=error):

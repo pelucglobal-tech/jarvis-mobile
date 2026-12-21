@@ -2,7 +2,8 @@
 import json, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
-from regi_aula_digital_agent_cycle import ROLES, load_brief, run_cycle
+from regi_aula_digital_agent_cycle import ROLES, load_brief, request_json, run_cycle
+import urllib.error
 
 class ManifestTests(unittest.TestCase):
     def test_current_manifest_is_review_only(self):
@@ -19,6 +20,12 @@ class ManifestTests(unittest.TestCase):
             with self.assertRaises(ValueError): load_brief(path)
 
 class AgentCycleTests(unittest.TestCase):
+    def test_http_failure_reports_status_and_route_without_body(self):
+        error = urllib.error.HTTPError("https://example.invalid/api/jobs", 401, "unauthorized", {}, None)
+        with patch("regi_aula_digital_agent_cycle.urllib.request.urlopen", side_effect=error):
+            with self.assertRaisesRegex(RuntimeError, r"HTTP 401 for GET /api/jobs"):
+                request_json("https://example.invalid/api/jobs", "x" * 40)
+
     def test_all_roles_are_required_and_ordered(self):
         self.assertEqual(ROLES,("coordinator","researcher","content","quality"))
     def test_gemini_mode_stops_before_job_creation(self):

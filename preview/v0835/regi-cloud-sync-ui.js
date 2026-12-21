@@ -39,28 +39,41 @@
       snapshotBuilder: root.REGI_CLOUD_SYNC_SNAPSHOT
     });
     let session = null;
+    let refreshToken = null;
     let expiresAt = 0;
     let revision = null;
     let cloudSnapshot = null;
     let expiryTimer = null;
+    const SESSION_STORAGE_KEY = "regi.owner.device-session.v1";
 
+    function persistSession() {
+      try { sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({ session, refreshToken, expiresAt })); }
+      catch { clearSession("Este navegador no permite conservar la sesión de forma temporal. Inicia sesión de nuevo."); }
+    }
+    function installSession(created) {
+      session = created.accessToken;
+      refreshToken = created.refreshToken;
+      expiresAt = Date.now() + created.expiresIn * 1000;
+      persistSession();
+      if (expiryTimer) clearTimeout(expiryTimer);
+      expiryTimer = setTimeout(function () {
+        activeToken().catch(function () { clearSession("La sesión ha caducado. Inicia sesión de nuevo."); });
+      }, Math.max(1000, created.expiresIn * 1000 - 60000));
+    }
     function clearSession(message) {
-      session = null; expiresAt = 0; revision = null; cloudSnapshot = null;
+      session = null; refreshToken = null; expiresAt = 0; revision = null; cloudSnapshot = null;
+      try { sessionStorage.removeItem(SESSION_STORAGE_KEY); } catch {}
       root.REGI_CLOUD_KNOWLEDGE = [];
       if (expiryTimer) { clearTimeout(expiryTimer); expiryTimer = null; }
       if (downloadOutput) downloadOutput.textContent = "";
       if (revisionLabel) revisionLabel.textContent = "Sin sesión";
       if (message) setStatus(message);
     }
-    // Clear the in-memory bearer session when the page is hidden or enters
-    // the back-forward cache, so returning to the page requires owner login.
-    root.addEventListener("pagehide", function () {
-      clearSession("Sesión cerrada al salir de la página. Inicia sesión de nuevo.");
-    });
-    function activeToken() {
-      if (!session || Date.now() >= expiresAt) {
-        clearSession("La sesión ha caducado. Inicia sesión de nuevo.");
-        throw new Error("La sesión ha caducado. Inicia sesión de nuevo.");
+    async function activeToken() {
+      if (!refreshToken) throw new Error("Inicia sesión para acceder a la nube.");
+      if (!session || Date.now() >= expiresAt - 60000) {
+        const renewed = await client.refreshSession(refreshToken);
+        installSession(renewed);
       }
       return session;
     }
@@ -68,7 +81,7 @@
       return Array.from(document.querySelectorAll(".regi-sync-category:checked")).map(el => el.value);
     }
     async function refresh() {
-      const current = activeToken();
+      const current = await activeToken();
       const result = await workflow.download(current);
       revision = result.revision;
       cloudSnapshot = result.data;
@@ -84,15 +97,12 @@
       tokenInput.value = "";
       if (ownerToken.length < 32) { setStatus("Introduce la clave privada del propietario (mínimo 32 caracteres)."); return; }
       loginButton.disabled = true;
-      setStatus("Validando acceso y creando sesión temporal…");
+      setStatus("Validando acceso y preparando una sesión segura para este dispositivo…");
       try {
         const created = await client.createSession(ownerToken);
-        session = created.accessToken;
-        expiresAt = Date.now() + created.expiresIn * 1000;
-        if (expiryTimer) clearTimeout(expiryTimer);
-        expiryTimer = setTimeout(function () { clearSession("La sesión privada ha caducado automáticamente."); }, created.expiresIn * 1000);
+        installSession(created);
         await refresh();
-        setStatus("Sesión privada activa durante un máximo de 15 minutos. La clave permanente no se ha guardado.");
+        setStatus("Sesión de este dispositivo activa: acceso renovable automáticamente durante 7 días. La clave permanente no se ha guardado.");
       } catch (error) {
         clearSession("No se pudo iniciar sesión: " + String(error.message || error));
       } finally {
@@ -126,7 +136,7 @@
     compareButton.addEventListener("click", async function () {
       try {
         compareButton.disabled = true;
-        const current = activeToken();
+        const current = await activeToken();
         const selected = selectedCategories();
         if (!selected.length) throw new Error("Selecciona al menos una categoría para comparar.");
         setStatus("Comparando las categorías seleccionadas. No se modificará ningún dato…");
@@ -164,7 +174,7 @@
       uploadButton.setAttribute("aria-busy", "true");
       setStatus("Preparando el guardado de la selección…");
       try {
-        const current = activeToken();
+        const current = await activeToken();
         setStatus("Sesión válida. Consultando la última revisión de la nube…");
         const latest = await workflow.download(current);
         revision = latest.revision;
@@ -199,6 +209,22 @@
         uploadButton.removeAttribute("aria-disabled");
       }
     });
+
+    // Restore only this tab's temporary device session after a reload.
+    try {
+      const saved = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || "null");
+      if (saved && typeof saved.session === "string" && typeof saved.refreshToken === "string"
+          && Number.isFinite(saved.expiresAt) && saved.expiresAt > Date.now()) {
+        session = saved.session;
+        refreshToken = saved.refreshToken;
+        expiresAt = saved.expiresAt;
+        activeToken().then(() => refresh()).catch(error => {
+          clearSession("No se pudo renovar la sesión guardada: " + String(error.message || error));
+        });
+      }
+    } catch {
+      clearSession("No se pudo recuperar la sesión temporal de este dispositivo.");
+    }
   }
   if (root.document) {
     if (root.document.readyState === "loading") root.document.addEventListener("DOMContentLoaded", start, { once: true });

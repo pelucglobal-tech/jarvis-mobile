@@ -692,6 +692,93 @@ async function handleAgentRun(request, env, origin) {
   }
 }
 
+async function handleAgentTeamRun(request, env, origin) {
+  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+  if (!await authorized(request, env)) return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
+  if (!env.REGI_DB || typeof env.REGI_DB.prepare !== "function") {
+    return json({ ok: false, error: "job_storage_not_configured" }, 503, origin);
+  }
+  let body;
+  try { body = await request.json(); } catch {
+    return json({ ok: false, error: "invalid_json" }, 400, origin);
+  }
+  if (!body || Object.keys(body).some(key => key !== "jobId")
+      || typeof body.jobId !== "string" || !/^[a-f0-9-]{36}$/i.test(body.jobId)) {
+    return json({ ok: false, error: "invalid_agent_team_request" }, 400, origin);
+  }
+  const row = await env.REGI_DB.prepare(
+    "SELECT job_id, title, scope, status, approval, payload_json, revision FROM regi_jobs WHERE job_id = ?"
+  ).bind(body.jobId).first();
+  if (!row) return json({ ok: false, error: "job_not_found" }, 404, origin);
+  if (row.scope !== "internal" || row.approval !== "not_required") {
+    return json({ ok: false, error: "internal_jobs_only" }, 403, origin);
+  }
+  if (row.status !== "queued") return json({ ok: false, error: "job_not_queued" }, 409, origin);
+  let payload;
+  try { payload = JSON.parse(row.payload_json); } catch {
+    return json({ ok: false, error: "job_record_corrupt" }, 500, origin);
+  }
+  const startedAt = new Date().toISOString();
+  const claimed = await env.REGI_DB.prepare(
+    "UPDATE regi_jobs SET status = 'running', revision = revision + 1, updated_at = ? WHERE job_id = ? AND scope = 'internal' AND status = 'queued' AND approval = 'not_required' AND revision = ?"
+  ).bind(startedAt, body.jobId, row.revision).run();
+  if (!claimed?.success || claimed.meta?.changes !== 1) {
+    return json({ ok: false, error: "job_claim_conflict" }, 409, origin);
+  }
+  try {
+    const executions = Object.keys(INTERNAL_AGENT_TYPES).map(agentType => ({
+      agentType,
+      provider: "local",
+      model: "regi-offline-rules-v1",
+      mode: "offline_rules",
+      text: String(buildOfflineAgentDraft(agentType, row, payload)).slice(0, 12000),
+      completedAt: new Date().toISOString()
+    }));
+    const completedAt = new Date().toISOString();
+    const nextPayload = { ...payload, agentExecutions: executions };
+    const details = JSON.stringify({
+      agents: executions.map(item => item.agentType),
+      provider: "local",
+      mode: "offline_rules",
+      externalActions: false,
+      providerCalls: 0
+    });
+    const saved = await env.REGI_DB.batch([
+      env.REGI_DB.prepare(
+        "UPDATE regi_jobs SET status = 'completed', payload_json = ?, revision = revision + 1, updated_at = ? WHERE job_id = ? AND status = 'running' AND revision = ?"
+      ).bind(JSON.stringify(nextPayload), completedAt, body.jobId, row.revision + 1),
+      env.REGI_DB.prepare(
+        "INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?, 'agent_team_completed', ?, ?)"
+      ).bind(crypto.randomUUID(), body.jobId, details, completedAt)
+    ]);
+    if (!saved?.[0]?.success || saved[0].meta?.changes !== 1) {
+      return json({ ok: false, error: "agent_team_result_save_conflict" }, 409, origin);
+    }
+    return json({
+      ok: true,
+      job: { id: body.jobId, status: "completed", revision: row.revision + 2 },
+      agents: executions.map(item => item.agentType),
+      provider: "local",
+      mode: "offline_rules",
+      providerCalls: 0,
+      externalActions: false,
+      results: executions,
+      note: "Los cuatro roles internos han preparado resultados deterministas sin llamadas a IA, costes ni acciones externas. Requieren revisión del propietario."
+    }, 200, origin);
+  } catch (error) {
+    const failedAt = new Date().toISOString();
+    await env.REGI_DB.batch([
+      env.REGI_DB.prepare(
+        "UPDATE regi_jobs SET status = 'failed', revision = revision + 1, updated_at = ? WHERE job_id = ? AND status = 'running' AND revision = ?"
+      ).bind(failedAt, body.jobId, row.revision + 1),
+      env.REGI_DB.prepare(
+        "INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?, 'agent_team_failed', ?, ?)"
+      ).bind(crypto.randomUUID(), body.jobId, JSON.stringify({ error: String(error?.message || "agent_team_failed").slice(0, 200) }), failedAt)
+    ]);
+    return json({ ok: false, error: "agent_team_execution_failed" }, 500, origin);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -782,6 +869,11 @@ export default {
     if (url.pathname === "/api/agents/run") {
       try { return await handleAgentRun(request, env, origin); }
       catch { return json({ ok: false, error: "agent_execution_unavailable" }, 503, origin); }
+    }
+
+    if (url.pathname === "/api/agents/team-run") {
+      try { return await handleAgentTeamRun(request, env, origin); }
+      catch { return json({ ok: false, error: "agent_team_execution_unavailable" }, 503, origin); }
     }
 
     if (url.pathname === "/api/jobs") {

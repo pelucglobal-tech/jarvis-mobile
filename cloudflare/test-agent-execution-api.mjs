@@ -90,7 +90,7 @@ test("offline content agent builds a specific lesson from supplied narration and
   assert.match(body.draft, /LOCUCIÓN BASE/);
   assert.match(body.draft, /Activa la verificación en dos pasos/);
   assert.match(body.draft, /0–3 s: Cuenta con candado/);
-  assert.match(body.draft, /ADAPTACIÓN MULTILINGÜE/);
+  assert.match(body.draft, /ADAPTACIÓN MULTILINGÜE/);\n  assert.match(body.draft, /SUBTÍTULOS — BORRADOR DE SEGMENTOS/);\n  assert.match(body.draft, /1\\. Activa la verificación en dos pasos/);\n  assert.match(body.draft, /sin tiempos SRT/);
   assert.match(body.draft, /No implica verificación factual/);
 });
 

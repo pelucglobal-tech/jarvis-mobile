@@ -12,6 +12,9 @@ on:
       - "scripts/test_regi_internal_executor.py"
       - "scripts/regi_learning_memory.py"
       - "scripts/test_regi_learning_memory.py"
+      - "scripts/test_regi_safe_source_research.py"
+      - "scripts/regi_safe_source_research.py"
+      - "scripts/test_regi_safe_source_research.py"
       - ".github/workflows/regi-safe-public-source-research.yml"
   push:
     branches:
@@ -71,6 +74,8 @@ jobs:
         run: python -m unittest discover -s scripts -p 'test_regi_internal_executor.py' -v
       - name: Test persistent learning memory safeguards
         run: python -m unittest discover -s scripts -p 'test_regi_learning_memory.py' -v
+      - name: Test public-source monitor safety
+        run: python scripts/test_regi_safe_source_research.py
 
   background-work:
     if: github.event_name != 'pull_request'

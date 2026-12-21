@@ -30,6 +30,18 @@ def extract_script_section(source: str, item_id: str) -> str:
     )
     return brief[:997] + "..." if len(brief) > 1000 else brief
 
+def extract_srt_section(source: str, item_id: str) -> str:
+    match = re.search(rf"(?ms)^##\s+{re.escape(item_id)}\s+—.*?(?=^##\s+|\Z)", source)
+    if not match:
+        raise ValueError(f"Script section not found for {item_id}")
+    srt = re.search(r"(?ms)^\*\*Subtítulos SRT\*\*\s*\n\x60\x60\x60srt\n(.*?)\n\x60\x60\x60", match.group(0))
+    if not srt:
+        raise ValueError(f"Timed SRT subtitles missing for {item_id}")
+    value = srt.group(1).strip()
+    if not value or len(value) > 4000:
+        raise ValueError(f"Timed SRT subtitles invalid for {item_id}")
+    return value
+
 def load_brief(path: Path = MANIFEST):
     data = json.loads(path.read_text(encoding="utf-8"))
     if data.get("schemaVersion") != 1 or data.get("policy") != "planning_only_owner_review_required":
@@ -52,8 +64,12 @@ def load_brief(path: Path = MANIFEST):
         if not source_file.is_file():
             raise ValueError(f"Source document is missing for {item_id}")
         source = source_file.read_text(encoding="utf-8")
-        prepared.append({"id":item_id,"title":title,"durationSeconds":item.get("durationSeconds"),
-                         "description":extract_script_section(source,item_id)})
+        duration = item.get("durationSeconds")
+        if not isinstance(duration, int) or not 1 <= duration <= 180:
+            raise ValueError(f"Invalid duration for {item_id}")
+        prepared.append({"id":item_id,"title":title,"durationSeconds":duration,
+                         "description":extract_script_section(source,item_id),
+                         "subtitleSrt":extract_srt_section(source,item_id)})
     batch_id = str(data.get("batchId", "AULA-DIGITAL"))[:100]
     return batch_id, prepared
 
@@ -120,7 +136,8 @@ def run_cycle(api, token, batch_id, items):
                 "title": title, "description": item["description"], "scope": "internal",
                 "steps": [{"id":"prepare","title":f"Preparar entregable para {item['id']}"},
                           {"id":"safety","title":"Confirmar ausencia de publicación y acciones externas"}],
-                "metadata": {"source":"aula-digital-per-short-cycle","batchId":batch_id,"itemId":item["id"],"agentRole":role}})
+                "metadata": {"source":"aula-digital-per-short-cycle","batchId":batch_id,"itemId":item["id"],"agentRole":role,
+                             "durationSeconds":item["durationSeconds"],"subtitleSrt":item["subtitleSrt"]}})
             job_id = created.get("job", {}).get("id")
             if not isinstance(job_id, str) or len(job_id) != 36:
                 raise RuntimeError(f"REGI did not return a valid job id for {item['id']}/{role}")

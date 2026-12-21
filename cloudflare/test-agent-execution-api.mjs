@@ -83,6 +83,7 @@ test("offline content agent builds a specific lesson from supplied narration and
   const s = store();
   const original = JSON.parse(s.jobs.get(jobId).payload_json);
   original.description = "GUION ORIGINAL (AULA-017-S) LOCUCIÓN: «Activa la verificación en dos pasos para proteger tu cuenta. Guarda los códigos de recuperación en un lugar seguro.» STORYBOARD: | 0–3 s | Cuenta con candado | ¿Solo usas contraseña? | | 3–8 s | Segundo paso | Añade otra barrera |";
+  original.metadata = { durationSeconds: 22, subtitleSrt: "1\n00:00:00,000 --> 00:00:03,000\n¿Solo usas contraseña?\n\n2\n00:00:03,000 --> 00:00:08,000\nAñade otra barrera\n\n3\n00:00:08,000 --> 00:00:15,000\nActiva la verificación\n\n4\n00:00:15,000 --> 00:00:22,000\nProtege la recuperación" };
   s.jobs.set(jobId, { ...s.jobs.get(jobId), payload_json: JSON.stringify(original) });
   const res = await worker.fetch(req({ jobId, agentType: "content" }), makeEnv(s, false));
   const body = await res.json();
@@ -91,10 +92,21 @@ test("offline content agent builds a specific lesson from supplied narration and
   assert.match(body.draft, /Activa la verificación en dos pasos/);
   assert.match(body.draft, /0–3 s: Cuenta con candado/);
   assert.match(body.draft, /ADAPTACIÓN MULTILINGÜE/);
-  assert.match(body.draft, /SUBTÍTULOS — BORRADOR DE SEGMENTOS/);
-  assert.match(body.draft, /1\. Activa la verificación en dos pasos/);
-  assert.match(body.draft, /sin tiempos SRT/);
+  assert.match(body.draft, /SUBTÍTULOS SRT ORIGINALES/);
+  assert.match(body.draft, /SRT recibido: 4 bloques/);
+  assert.match(body.draft, /00:00:15,000 --> 00:00:22,000/);
   assert.match(body.draft, /No implica verificación factual/);
+});
+
+test("offline quality agent identifies invalid SRT timing against Short duration", async () => {
+  const s = store();
+  const original = JSON.parse(s.jobs.get(jobId).payload_json);
+  original.metadata = { durationSeconds: 22, subtitleSrt: "1\n00:00:00,000 --> 00:00:25,000\nTexto fuera de duración" };
+  s.jobs.set(jobId, { ...s.jobs.get(jobId), payload_json: JSON.stringify(original) });
+  const res = await worker.fetch(req({ jobId, agentType: "quality" }), makeEnv(s, false));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.match(body.draft, /excede la duración del Short/);
 });
 
 test("offline quality agent identifies missing sources and review gates", async () => {

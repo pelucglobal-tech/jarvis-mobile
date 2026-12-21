@@ -37,5 +37,11 @@ jobs:
               raise SystemExit("Missing API version")
           if data.get("status") != "gemini_only_gateway_ready":
               raise SystemExit("Unexpected provider gateway status")
-          print(f"REGI API healthy: version={data['version']}; status={data['status']}")
+          capabilities = data.get("capabilities") or {}
+          for key in ("databaseConfigured", "ownerAuthenticationConfigured", "geminiConfigured"):
+              if capabilities.get(key) is not True:
+                  raise SystemExit(f"REGI API capability is not configured: {key}")
+          if capabilities.get("agentExecutionMode") != "offline_rules":
+              raise SystemExit("Unexpected agent execution mode; expected safe offline_rules")
+          print(f"REGI API healthy: version={data['version']}; capabilities={capabilities}")
           PY

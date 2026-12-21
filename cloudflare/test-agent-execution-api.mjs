@@ -121,7 +121,7 @@ test("default offline agent completes an internal task without calling any provi
     assert.equal(body.job.status, "completed");
     assert.equal(body.provider, "local");
     assert.equal(body.mode, "offline_rules");
-    assert.match(body.draft, /BORRADOR DE LECCIÓN/);
+    assert.match(body.draft, /BORRADOR EDUCATIVO ESPECÍFICO/);
     assert.equal(calls, 0);
     const saved = JSON.parse(s.jobs.get(jobId).payload_json).agentExecution;
     assert.equal(saved.mode, "offline_rules");

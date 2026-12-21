@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "cloudflare/**"
+      - "preview/v0835/index.html"
+      - "scripts/test_regi_gemini_connection_status.js"
       - ".github/workflows/regi-cloud-agent-executor-qa.yml"
       - ".github/workflows/deploy-regi-worker.yml"
   push:
@@ -32,5 +34,7 @@ jobs:
         run: node --check cloudflare/worker.js
       - name: Test Worker APIs and agent execution with mocked Gemini
         run: node --test cloudflare/test-sync-endpoint.mjs cloudflare/test-job-queue-api.mjs cloudflare/test-agent-execution-api.mjs
+      - name: Test REGI Gemini connection status
+        run: node --test scripts/test_regi_gemini_connection_status.js
       - name: Test D1 queue schema constraints
         run: python -m unittest cloudflare/test_d1_job_queue_schema.py -v

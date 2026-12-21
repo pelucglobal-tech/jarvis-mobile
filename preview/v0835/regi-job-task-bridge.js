@@ -7,14 +7,23 @@
   "use strict";
   const clean=(v,max)=>String(v==null?"":v).trim().slice(0,max);
   const completed=v=>["completada","completado","completed","done"].includes(clean(v,30).toLowerCase());
+  function isCompleted(task){
+    if(!task||typeof task!=="object"||Array.isArray(task))return false;
+    if(completed(task.status||task.estado))return true;
+    const steps=Array.isArray(task.steps)?task.steps:[];
+    return steps.length>0&&steps.every(step=>step&&(
+      step.done===true||completed(step.status||step.estado)
+    ));
+  }
+  function isStepCompleted(step){return !!step&&(step.done===true||completed(step.status||step.estado));}
   function toJobInput(task){
     if(!task||typeof task!=="object"||Array.isArray(task))throw new Error("source_task_invalid");
     const sourceId=clean(task.id,100),title=clean(task.text||task.title,140);
     if(!sourceId)throw new Error("source_task_id_required");
     if(!title)throw new Error("source_task_title_required");
-    if(completed(task.status||task.estado))throw new Error("source_task_already_completed");
+    if(isCompleted(task))throw new Error("source_task_already_completed");
     const sourceSteps=Array.isArray(task.steps)?task.steps:[];
-    const pending=sourceSteps.filter(s=>s&&s.done!==true&&s.status!=="completed");
+    const pending=sourceSteps.filter(s=>s&&!isStepCompleted(s));
     if(sourceSteps.length&&!pending.length)throw new Error("source_task_has_no_pending_steps");
     if(pending.length>50)throw new Error("source_task_too_many_steps");
     const steps=(pending.length?pending:[{text:"Revisar la tarea y registrar el resultado",done:false}]).map((step,index)=>{
@@ -41,5 +50,5 @@
   function stepLabel(status){
     return ({pending:"Pendiente",running:"En revisión",completed:"Completado",failed:"Fallido"})[status]||"Desconocido";
   }
-  return {toJobInput,statusLabel,stepLabel};
+  return {toJobInput,statusLabel,stepLabel,isCompleted};
 });

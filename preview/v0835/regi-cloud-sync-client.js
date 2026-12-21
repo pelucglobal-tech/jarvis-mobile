@@ -50,6 +50,7 @@
     const fetchImpl = options.fetch || (typeof fetch === "function" ? fetch.bind(globalThis) : null);
     const endpoint = options.endpoint || DEFAULT_ENDPOINT;
     const sessionEndpoint = options.sessionEndpoint || endpoint.replace("/api/sync/state", "/api/auth/session");
+    const refreshEndpoint = options.refreshEndpoint || endpoint.replace("/api/sync/state", "/api/auth/refresh");
     if (!fetchImpl) throw new Error("fetch_unavailable");
 
     async function request(method, token, body) {
@@ -84,12 +85,46 @@
       let result;
       try { result = await response.json(); } catch { throw new Error("invalid_session_response"); }
       if (!response.ok || result?.ok !== true || typeof result.accessToken !== "string"
-          || result.accessToken.length < 32 || result.expiresIn !== 900) {
+          || result.accessToken.length < 32 || typeof result.refreshToken !== "string"
+          || result.refreshToken.length < 32 || result.expiresIn !== 900
+          || result.refreshExpiresIn !== 604800) {
         const error = new Error(result?.error || "session_request_failed");
         error.status = response.status;
         throw error;
       }
-      return Object.freeze({ accessToken: result.accessToken, expiresIn: result.expiresIn });
+      return Object.freeze({
+        accessToken: result.accessToken,
+        refreshToken: result.refreshToken,
+        expiresIn: result.expiresIn,
+        refreshExpiresIn: result.refreshExpiresIn
+      });
+    }
+
+    async function refreshSession(refreshToken) {
+      if (typeof refreshToken !== "string" || refreshToken.length < 32) throw new Error("refresh_token_required");
+      const response = await fetchImpl(refreshEndpoint, {
+        method: "POST",
+        headers: { Authorization: "Bearer " + refreshToken, Accept: "application/json" },
+        cache: "no-store",
+        credentials: "omit",
+        redirect: "error"
+      });
+      let result;
+      try { result = await response.json(); } catch { throw new Error("invalid_refresh_response"); }
+      if (!response.ok || result?.ok !== true || typeof result.accessToken !== "string"
+          || result.accessToken.length < 32 || typeof result.refreshToken !== "string"
+          || result.refreshToken.length < 32 || result.expiresIn !== 900
+          || result.refreshExpiresIn !== 604800) {
+        const error = new Error(result?.error || "session_refresh_failed");
+        error.status = response.status;
+        throw error;
+      }
+      return Object.freeze({
+        accessToken: result.accessToken,
+        refreshToken: result.refreshToken,
+        expiresIn: result.expiresIn,
+        refreshExpiresIn: result.refreshExpiresIn
+      });
     }
 
     return Object.freeze({

@@ -24,6 +24,8 @@ on:
       - "scripts/test_regi_task_coordinator.py"
       - "scripts/regi_privacy_preflight.py"
       - "scripts/test_regi_privacy_preflight.py"
+      - "scripts/regi_quality_gates.py"
+      - "scripts/test_regi_quality_gates.py"
       - ".github/workflows/regi-42-department-dispatcher.yml"
   push:
     branches:
@@ -76,6 +78,8 @@ jobs:
           python -m unittest -v test_regi_zero_cost_guard.py test_regi_task_coordinator.py
           python -m py_compile regi_privacy_preflight.py
           python -m unittest -v test_regi_privacy_preflight.py
+          python -m py_compile regi_quality_gates.py
+          python -m unittest -v test_regi_quality_gates.py
           cd ..
       - name: Audit all 42 department profiles
         run: python scripts/regi_department_dispatcher.py

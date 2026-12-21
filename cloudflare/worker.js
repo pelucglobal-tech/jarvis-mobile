@@ -410,7 +410,7 @@ async function readProviderError(response) {
 
 async function askGeminiOnly(env, message, systemRules = SYSTEM_RULES) {
   // Try the general Flash model first; fall back to Flash-Lite only on capacity errors.
-  const primaryModel = env.GEMINI_MODEL || "gemini-3.7-flash";
+  const primaryModel = env.GEMINI_MODEL || "gemini-3.8-flash";
   const models = [...new Set([primaryModel, "gemini-3.5-flash-lite"])];
   let lastError = null;
 

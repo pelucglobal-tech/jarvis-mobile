@@ -180,6 +180,8 @@ test("internal agent runs through mocked Gemini and persists a reviewable draft"
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async (_url, options) => {
     const input = JSON.parse(options.body);
+    assert.equal(new URL(_url).pathname, "/v1beta/interactions");
+    assert.equal(input.model, "gemini-3.8-flash");
     assert.match(input.input, /Agente asignado: content/);
     return new Response(JSON.stringify({
       model: "mock-gemini",

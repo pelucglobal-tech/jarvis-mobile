@@ -131,7 +131,8 @@
         setStatus("Comparando las categorías seleccionadas. No se modificará ningún dato…");
         const latest = await workflow.download(current);
         revision = latest.revision;
-        cloudSnapshot = latest.data;\n        exposeCloudKnowledge(cloudSnapshot);
+        cloudSnapshot = latest.data;
+        exposeCloudKnowledge(cloudSnapshot);
         const localSnapshot = root.REGI_CLOUD_SYNC_SNAPSHOT.buildSnapshot(localStorage, selected);
         const comparison = root.REGI_CLOUD_SYNC_PREVIEW.compareSnapshots(
           localSnapshot, latest.data, selected, root.REGI_CLOUD_SYNC_SNAPSHOT

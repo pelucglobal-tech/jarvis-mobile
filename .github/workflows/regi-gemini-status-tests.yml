@@ -1,0 +1,34 @@
+name: REGI - Gemini Connection Status Tests
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "preview/v0835/index.html"
+      - "scripts/test_regi_gemini_connection_status.js"
+      - ".github/workflows/regi-gemini-status-tests.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "preview/v0835/index.html"
+      - "scripts/test_regi_gemini_connection_status.js"
+      - ".github/workflows/regi-gemini-status-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  gemini-status:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test owner and Gemini connection status
+        run: node --test scripts/test_regi_gemini_connection_status.js

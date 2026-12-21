@@ -2474,4 +2474,15 @@ function regiPrepareCloudSyncPreview(){
 <script src="./regi-org-catalog.js"></script>
 <script src="./regi-cloud-jobs-client.js"></script>
 <script src="./regi-cloud-jobs-ui.js"></script>
+<script>
+/* Bridge the isolated voice helper to REGI's existing local knowledge store. */
+window.regiSaveApprovedLearning = function(item){
+  if(!item || typeof item !== 'object' || !Array.isArray(knowledge)) return false;
+  knowledge.unshift(item);
+  const saved = save('knowledge', knowledge);
+  if(!saved) knowledge.shift();
+  return saved === true;
+};
+</script>
+<script src="./regi-voice-conversation.js"></script>
 </body></html>

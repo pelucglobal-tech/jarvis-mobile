@@ -1,0 +1,33 @@
+name: REGI Cloud API QA
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "cloudflare/worker.js"
+      - "cloudflare/test-sync-endpoint.mjs"
+      - ".github/workflows/regi-cloud-api-qa.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regi-cloud-api-qa-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  cloud-api-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout pull request code
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check Worker syntax
+        run: node --check cloudflare/worker.js
+      - name: Run Cloudflare API tests
+        run: node --test cloudflare/test-sync-endpoint.mjs

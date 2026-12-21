@@ -129,6 +129,7 @@
 
     return Object.freeze({
       createSession,
+      refreshSession,
       pull(token) {
         return request("GET", token).then(result => {
           if (!Number.isSafeInteger(result.revision) || result.revision < 0) {

@@ -8,7 +8,20 @@ const snapshot = require("./regi-cloud-sync-snapshot.js");
 
 const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const ui = fs.readFileSync(path.join(__dirname, "regi-cloud-sync-ui.js"), "utf8");
-const serviceWorker = fs.readFileSync(path.join(__dirname, "sw.js"), "utf8");
+const serviceWorker = fs.readFileSync(path.join(__dirname, "sw.js"), "utf8");\nconst entryPage = fs.readFileSync(path.join(__dirname, "..", "..", "index.html"), "utf8");
+
+test("public entry page identifies the deployed v0.8.38 app without stale labels", () => {
+  assert.match(entryPage, /REGI MOBILE v0\\.8\\.38/);
+  assert.doesNotMatch(entryPage, /v0\\.8\\.36/);
+  assert.match(entryPage, /\\.\\/preview\\/v0835\\/index\\.html/);
+});
+
+test("reviewed cloud knowledge is exposed to REGI's knowledge search without auto-applying it", () => {
+  assert.match(ui, /function exposeCloudKnowledge/);
+  assert.match(ui, /root\\.REGI_CLOUD_KNOWLEDGE/);
+  assert.match(html, /allKnowledge=\\[\\.\\.\\.knowledge,\\.\\.\\.cloudKnowledge\\]/);
+  assert.match(html, /Evidencia pendiente de revisión/);
+});
 
 test("published REGI page loads cloud-sync dependencies in safe order", () => {
   const files = [

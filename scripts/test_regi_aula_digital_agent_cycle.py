@@ -2,7 +2,7 @@
 import json, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
-from regi_aula_digital_agent_cycle import ROLES, load_brief, request_json, run_cycle, extract_script_section
+from regi_aula_digital_agent_cycle import ROLES, load_brief, request_json, run_cycle, extract_script_section, validate_persisted_execution
 import urllib.error
 
 class ManifestTests(unittest.TestCase):
@@ -26,6 +26,21 @@ class ManifestTests(unittest.TestCase):
             with self.assertRaises(ValueError): load_brief(path)
 
 class AgentCycleTests(unittest.TestCase):
+    def test_persisted_execution_must_match_exact_job_role_and_draft(self):
+        draft = "BORRADOR DE LECCIÓN\\n" + ("Contenido validado para revisión humana. " * 4)
+        detail = {"ok":True,"job":{"job_id":"12345678-1234-1234-1234-123456789012",
+            "status":"completed","payload":{"agentExecution":{"agentType":"content",
+            "mode":"offline_rules","provider":"local","text":draft,
+            "completedAt":"2026-12-21T00:00:00Z"}}}}
+        result = validate_persisted_execution(detail,"12345678-1234-1234-1234-123456789012","content",draft)
+        self.assertEqual(result["text"],draft)
+        with self.assertRaisesRegex(RuntimeError,"does not match"):
+            validate_persisted_execution(detail,"different-job-id","content",draft)
+        with self.assertRaisesRegex(RuntimeError,"does not match"):
+            validate_persisted_execution(detail,"12345678-1234-1234-1234-123456789012","quality",draft)
+        with self.assertRaisesRegex(RuntimeError,"does not match"):
+            validate_persisted_execution(detail,"12345678-1234-1234-1234-123456789012","content",draft+" altered")
+
     def test_api_calls_use_expected_headers(self):
         class Response:
             def __enter__(self): return self

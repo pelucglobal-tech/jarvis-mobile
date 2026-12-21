@@ -251,17 +251,32 @@ def audit_support_integration() -> dict:
 
 
 def audit_digital_product_portfolio() -> dict:
-    required = [
-        "products/aula-digital/kit-practico-ia-v1/GUIA_25_PLANTILLAS.md",
-        "products/aula-digital/kit-calendario-editorial-30-dias/GUIA_CALENDARIO_30_DIAS.md",
-        "products/aula-digital/kit-procesos-pequenos-negocios/GUIA_20_PROCESOS.md",
-    ]
-    present = {path: (ROOT / path).is_file() for path in required}
+    required = {
+        "kit-practico-ia-v1": (
+            "GUIA_25_PLANTILLAS.md", "MUESTRA_GRATUITA_5_PLANTILLAS.md",
+            "FICHA_PRODUCTO_Y_VALIDACION.md",
+        ),
+        "kit-calendario-editorial-30-dias": (
+            "GUIA_CALENDARIO_30_DIAS.md", "MUESTRA_7_IDEAS.md",
+            "FICHA_PRODUCTO.md",
+        ),
+        "kit-procesos-pequenos-negocios": (
+            "GUIA_20_PROCESOS.md", "MUESTRA_5_PROCESOS.md",
+            "FICHA_PRODUCTO.md",
+        ),
+    }
+    missing = {
+        product: [name for name in files
+                  if not (ROOT / "products/aula-digital" / product / name).is_file()]
+        for product, files in required.items()
+    }
+    ready = sum(not files for files in missing.values())
     return {
         "agent": "A089_digital_product_portfolio_audit",
-        "status": "ready_for_owner_review" if all(present.values()) else "blocked_product_materials_missing",
+        "status": "ready_for_owner_review" if ready == len(required) else "blocked_product_materials_missing",
         "products_expected": len(required),
-        "products_present": sum(present.values()),
+        "products_ready": ready,
+        "missing_files": missing,
         "sales_enabled": False,
         "publishing_authorized": False,
         "owner_review_required": True,

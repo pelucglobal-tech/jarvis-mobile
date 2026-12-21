@@ -2,15 +2,21 @@
 import json, tempfile, unittest
 from pathlib import Path
 from unittest.mock import patch
-from regi_aula_digital_agent_cycle import ROLES, load_brief, request_json, run_cycle
+from regi_aula_digital_agent_cycle import ROLES, load_brief, request_json, run_cycle, extract_script_section
 import urllib.error
 
 class ManifestTests(unittest.TestCase):
-    def test_current_manifest_is_review_only(self):
-        batch, brief, titles = load_brief()
+    def test_current_manifest_loads_concrete_script_for_each_short(self):
+        batch, items = load_brief()
         self.assertTrue(batch.startswith("AULA-DIGITAL"))
-        self.assertTrue(titles)
-        self.assertLessEqual(len(brief), 1000)
+        self.assertEqual(len(items),4)
+        self.assertIn("Activa la verificación en dos pasos",items[0]["description"])
+        self.assertIn("LOCUCIÓN:",items[0]["description"])
+        self.assertIn("STORYBOARD:",items[0]["description"])
+        self.assertLessEqual(max(len(item["description"]) for item in items),1000)
+    def test_missing_script_section_is_rejected(self):
+        with self.assertRaisesRegex(ValueError,"Script section not found"):
+            extract_script_section("## AULA-999 — Otro tema\\nTexto", "AULA-017-S")
     def test_publication_enabled_is_rejected(self):
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "manifest.json"
@@ -20,7 +26,7 @@ class ManifestTests(unittest.TestCase):
             with self.assertRaises(ValueError): load_brief(path)
 
 class AgentCycleTests(unittest.TestCase):
-    def test_api_calls_use_allowlisted_origin(self):
+    def test_api_calls_use_expected_headers(self):
         class Response:
             def __enter__(self): return self
             def __exit__(self, *args): return False
@@ -35,27 +41,30 @@ class AgentCycleTests(unittest.TestCase):
     def test_http_failure_reports_status_and_route_without_body(self):
         error = urllib.error.HTTPError("https://example.invalid/api/jobs", 401, "unauthorized", {}, None)
         with patch("regi_aula_digital_agent_cycle.urllib.request.urlopen", side_effect=error):
-            with self.assertRaisesRegex(RuntimeError, r"HTTP 401 for GET /api/jobs \(non_json_response\)"):
+            with self.assertRaisesRegex(RuntimeError, r"HTTP 401 for GET /api/jobs \\(non_json_response\\)"):
                 request_json("https://example.invalid/api/jobs", "x" * 40)
 
     def test_all_roles_are_required_and_ordered(self):
         self.assertEqual(ROLES,("coordinator","researcher","content","quality"))
+
     def test_gemini_mode_stops_before_job_creation(self):
         with patch("regi_aula_digital_agent_cycle.request_json",return_value={
             "ok":True,"executionMode":"gemini","geminiExecutionEnabled":True}) as request:
-            with self.assertRaises(RuntimeError): run_cycle("https://example.invalid","x"*40,"test-batch","test")
+            with self.assertRaises(RuntimeError): run_cycle("https://example.invalid","x"*40,"test-batch",[])
             self.assertEqual(request.call_count,1)
-    def test_completed_cycle_is_idempotent(self):
+
+    def test_completed_cycle_is_idempotent_for_each_item_and_role(self):
         def fake(url, token, method="GET", payload=None):
             if url.endswith("/api/agents/status"):
                 return {"ok":True,"executionMode":"offline_rules","geminiExecutionEnabled":False}
             if url.endswith("/api/jobs"):
                 from datetime import datetime, timezone
                 day = datetime.now(timezone.utc).date().isoformat()
-                return {"ok":True,"jobs":[{"title":f"Aula Digital test-batch {day} — {role}","status":"completed"} for role in ROLES]}
+                return {"ok":True,"jobs":[{"title":f"Aula AULA-017-S test-batch {day} — {role}","status":"completed"} for role in ROLES]}
             raise AssertionError("A completed cycle must not create or run jobs")
+        item=[{"id":"AULA-017-S","title":"Test","description":"Script"}]
         with patch("regi_aula_digital_agent_cycle.request_json",side_effect=fake) as request:
-            report = run_cycle("https://example.invalid","x"*40,"test-batch","test")
+            report = run_cycle("https://example.invalid","x"*40,"test-batch",item)
             self.assertTrue(report["skippedDuplicate"])
             self.assertEqual(request.call_count,2)
 

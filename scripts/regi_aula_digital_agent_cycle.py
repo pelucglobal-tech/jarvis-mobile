@@ -20,7 +20,7 @@ def extract_script_section(source: str, item_id: str) -> str:
     narration = re.search(r"(?s)\*\*Locución:\*\*\s*\n«(.*?)»", section)
     if not narration:
         raise ValueError(f"Locution missing for {item_id}")
-    storyboard = re.search(r"(?s)\*\*Storyboard\*\*\s*\n(.*?)(?=^\*\*Subtítulos|\Z)", section)
+    storyboard = re.search(r"(?sm)\*\*Storyboard\*\*\s*\n(.*?)(?=^\*\*Subtítulos|\Z)", section)
     visual_notes = storyboard.group(1).strip() if storyboard else ""
     brief = (
         f"GUION ORIGINAL ({item_id})\nLOCUCIÓN: {narration.group(1).strip()}\n"

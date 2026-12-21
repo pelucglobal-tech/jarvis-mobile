@@ -1,11 +1,13 @@
 # REGI — Ampliación segura del equipo de agentes (propuesta)
 
 Fecha: 2026-12-21  
-Base revisada: `main` en `07477307ff29295ebc5891ecae7d3735b6f34771`
+Base revisada: `main` en `ca36c7c98fabd23e91fe9338e8525a7b43268184`
 
 ## Estado real: no confundir perfiles con agentes ejecutándose
 
-Los workflows existentes `.github/workflows/regi-42-department-dispatcher.yml` y `.github/workflows/regi-safe-public-source-research.yml` ejecutan trabajos programados y limitados. El segundo se programa cada seis horas; el primero, diariamente. El pipeline supervisado incluye auditoría, investigación pública permitida, preparación de contenidos y un ejecutor de siete tareas internas. Son procesos deterministas/offline, no agentes LLM autónomos con iniciativa libre.
+Los workflows existentes `.github/workflows/regi-42-department-dispatcher.yml` y `.github/workflows/regi-safe-public-source-research.yml` ejecutan trabajos programados y limitados. El segundo se programa cada seis horas; el primero, diariamente. El pipeline supervisado incluye auditoría, investigación pública permitida, preparación de contenidos y un ejecutor de 27 tareas internas allowlisted. Son procesos deterministas/offline, no agentes LLM autónomos con iniciativa libre.
+
+La API expone indicadores de configuración de D1, autenticación del propietario y Gemini. Estos indicadores confirman presencia de configuración, no disponibilidad del proveedor, cuota, éxito de llamadas ni sincronización entre dispositivos. El modo de ejecución seguro permanece en `offline_rules` salvo habilitación explícita y controles de coste.
 
 Esta propuesta **no activa agentes ni concede permisos**. Registra seis roles internos candidatos para ampliar la cobertura sin duplicar los cuatro roles ya cubiertos por el pipeline ni alterar los workflows de producción.
 

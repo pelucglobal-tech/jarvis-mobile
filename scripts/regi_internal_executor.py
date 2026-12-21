@@ -482,6 +482,44 @@ def audit_agent_roster_reconciliation() -> dict:
     }
 
 
+def audit_agent_handler_coverage() -> dict:
+    """Verify every profile-to-handler mapping resolves to an allowlisted offline executor."""
+    roster = audit_agent_roster_reconciliation()
+    mapped_profiles = roster["mapped_profiles"]
+    missing = []
+    references = 0
+    for profile in mapped_profiles:
+        for handler in profile["bounded_handlers"]:
+            references += 1
+            if handler not in HANDLERS:
+                missing.append({
+                    "agent_id": profile["agent_id"],
+                    "department_id": profile["department_id"],
+                    "handler": handler,
+                })
+    if roster["profiles_without_handler_mapping"] != 0:
+        raise ValueError("agent_profile_handler_mapping_incomplete")
+    return {
+        "agent": "A094_agent_handler_coverage_audit",
+        "profiles_checked": roster["new_profiles_found"],
+        "profiles_with_bounded_handlers": len(mapped_profiles),
+        "profiles_blocked_for_owner_decision": roster["profiles_blocked_for_owner_decision"],
+        "handler_references_checked": references,
+        "unique_handlers_referenced": len({
+            handler for profile in mapped_profiles for handler in profile["bounded_handlers"]
+        }),
+        "allowlisted_handlers_available": len(HANDLERS),
+        "missing_handler_references": missing,
+        "status": "coverage_passed" if not missing else "blocked_missing_handler",
+        "agent_profiles_activated": 0,
+        "permissions_changed": 0,
+        "ai_calls": 0,
+        "external_actions": 0,
+        "spending_eur": 0,
+        "owner_review_required": True,
+    }
+
+
 def audit_zero_cost_policy() -> dict:
     catalog = json.loads((ROOT / "preview/v0835/regi-org-catalog-v1.json").read_text(encoding="utf-8"))
     rules = catalog.get("rules", {})
@@ -529,6 +567,7 @@ HANDLERS: dict[str, Callable[[], dict]] = {
     "multi_area_readiness_matrix": audit_multi_area_readiness_matrix,
     "owner_decision_queue": audit_owner_decision_queue,
     "agent_roster_reconciliation": audit_agent_roster_reconciliation,
+    "agent_handler_coverage": audit_agent_handler_coverage,
 }
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
@@ -558,6 +597,7 @@ PLAN = (
     {"task_id": "REGI-INT-025", "operation": "multi_area_readiness_matrix"},
     {"task_id": "REGI-INT-026", "operation": "owner_decision_queue"},
     {"task_id": "REGI-INT-027", "operation": "agent_roster_reconciliation"},
+    {"task_id": "REGI-INT-028", "operation": "agent_handler_coverage"},
 )
 
 def utc_now() -> str:

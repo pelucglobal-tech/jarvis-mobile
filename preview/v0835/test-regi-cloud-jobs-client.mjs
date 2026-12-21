@@ -64,3 +64,23 @@ test("rejects unknown agent roles before network access",async()=>{
  const client=createClient({getToken:async()=>token,fetch:async()=>{throw new Error("must_not_fetch");}});
  await assert.rejects(client.runAgent("00000000-0000-4000-8000-000000000001","publisher"),/invalid_agent_run_request/);
 });
+
+
+test("runs the fixed four-role local team through the authenticated team endpoint",async()=>{
+ let seen;
+ const client=createClient({getToken:async()=>token,fetch:async(url,init)=>{seen={url,init};return response({ok:true,agents:["coordinator","researcher","content","quality"],mode:"offline_rules",providerCalls:0,externalActions:false});}});
+ const result=await client.runAgentTeam("00000000-0000-4000-8000-000000000001");
+ assert.deepEqual(result.agents,["coordinator","researcher","content","quality"]);
+ assert.equal(result.mode,"offline_rules");
+ assert.equal(result.providerCalls,0);
+ assert.match(seen.url,/\/api\/agents\/team-run$/);
+ assert.equal(seen.init.method,"POST");
+ assert.equal(seen.init.cache,"no-store");
+ assert.equal(seen.init.headers.Authorization,"Bearer "+token);
+ assert.deepEqual(JSON.parse(seen.init.body),{jobId:"00000000-0000-4000-8000-000000000001"});
+});
+
+test("rejects malformed team jobs before network access",async()=>{
+ const client=createClient({getToken:async()=>token,fetch:async()=>{throw new Error("must_not_fetch");}});
+ await assert.rejects(client.runAgentTeam("not-a-job"),/invalid_agent_team_request/);
+});

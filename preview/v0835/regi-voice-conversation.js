@@ -91,10 +91,6 @@
         status('Primero completa una conversación para poder guardarla.');
         return;
       }
-      if (!Array.isArray(window.knowledge)) {
-        status('La biblioteca local no está disponible en esta versión.');
-        return;
-      }
       const item = {
         id: Date.now(),
         title: 'Conversación aprobada: ' + prompt.slice(0, 90),
@@ -106,7 +102,7 @@
         updatedAt: new Date().toISOString()
       };
       window.knowledge.unshift(item);
-      const saved = typeof window.save === 'function' ? window.save('knowledge', window.knowledge) : false;
+      const saved = typeof window.regiSaveApprovedLearning === 'function' ? window.regiSaveApprovedLearning(item) : false;
       if (saved) {
         button.textContent = 'Aprendizaje guardado en este dispositivo';
         button.disabled = true;
@@ -114,7 +110,6 @@
         if (typeof window.renderKnowledge === 'function') window.renderKnowledge();
         status('Conversación guardada en la biblioteca local. La sincronización con la nube sigue siendo un paso separado.');
       } else {
-        window.knowledge.shift();
         status('No se pudo guardar el aprendizaje. Comprueba el almacenamiento del navegador.');
       }
     });

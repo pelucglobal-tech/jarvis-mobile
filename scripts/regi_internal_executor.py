@@ -284,6 +284,35 @@ def audit_digital_product_portfolio() -> dict:
     }
 
 
+
+def audit_multi_area_readiness_matrix() -> dict:
+    """Summarize real automation modes across all 42 departments without activating permissions."""
+    registry = json.loads((ROOT / "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json").read_text(encoding="utf-8"))
+    rows = registry.get("departments", [])
+    if len(rows) != 42 or len({row.get("id") for row in rows}) != 42:
+        raise ValueError("department_automation_registry_invalid")
+    counts = {}
+    for row in rows:
+        mode = row.get("automationMode")
+        if not isinstance(mode, str) or not mode:
+            raise ValueError("department_automation_mode_invalid")
+        counts[mode] = counts.get(mode, 0) + 1
+    automated = counts.get("existing_pipeline", 0) + counts.get("scheduled_audit", 0)
+    blocked = sum(value for mode, value in counts.items() if mode.startswith("blocked") or mode == "integration_pending")
+    return {
+        "agent": "A091_multi_area_readiness_matrix",
+        "departments_checked": len(rows),
+        "automation_modes": dict(sorted(counts.items())),
+        "departments_with_existing_or_scheduled_automation": automated,
+        "departments_blocked_or_waiting_for_integration": blocked,
+        "agent_profiles_activated": 0,
+        "permission_changes": 0,
+        "external_actions": 0,
+        "spending_eur": 0,
+        "owner_review_required": True,
+    }
+
+
 def audit_zero_cost_policy() -> dict:
     catalog = json.loads((ROOT / "preview/v0835/regi-org-catalog-v1.json").read_text(encoding="utf-8"))
     rules = catalog.get("rules", {})
@@ -328,6 +357,7 @@ HANDLERS: dict[str, Callable[[], dict]] = {
     "support_integration": audit_support_integration,
     "digital_product_portfolio": audit_digital_product_portfolio,
     "zero_cost_policy": audit_zero_cost_policy,
+    "multi_area_readiness_matrix": audit_multi_area_readiness_matrix,
 }
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
@@ -354,6 +384,7 @@ PLAN = (
     {"task_id": "REGI-INT-022", "operation": "support_integration"},
     {"task_id": "REGI-INT-023", "operation": "digital_product_portfolio"},
     {"task_id": "REGI-INT-024", "operation": "zero_cost_policy"},
+    {"task_id": "REGI-INT-025", "operation": "multi_area_readiness_matrix"},
 )
 
 def utc_now() -> str:

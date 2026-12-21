@@ -37,7 +37,7 @@ class CatalogReadinessTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             folder = self.make_product(root, "kit-c", [(self.COMPLETE[0], "  "), (self.COMPLETE[1], "Muestra.")])
-            (folder / self.COMPLETE[2]).write_bytes(b"\\xff")
+            (folder / self.COMPLETE[2]).write_bytes(b"\xff")
             row = audit_catalog(root)[0]
             self.assertEqual(row["guide_present"], "no")
             self.assertEqual(row["product_sheet_present"], "no")

@@ -159,7 +159,16 @@
       return mutate(id, job => {
         if (job.status !== "running") throw new Error("job_not_running");
         const active = job.steps.find(s => s.status === "running");
-        if (active) active.status = "pending";
+        if (active) {
+          if (active.attempts >= active.maxAttempts) {
+            active.status = "failed";
+            job.status = "blocked";
+            record(job, "step_attempt_limit_reached", active.id);
+            record(job, "job_blocked", "Requiere revisión del propietario");
+            return;
+          }
+          active.status = "pending";
+        }
         job.status = "paused"; record(job, "paused", reason);
       });
     }
@@ -169,6 +178,14 @@
         if (job.status !== "running") throw new Error("job_not_running");
         const active = job.steps.find(s => s.status === "running");
         if (!active) throw new Error("no_interrupted_step");
+        if (active.attempts >= active.maxAttempts) {
+          active.status = "failed";
+          job.status = "blocked";
+          record(job, "step_attempt_limit_reached", active.id);
+          record(job, "recovered_after_interruption", active.id);
+          record(job, "job_blocked", "Requiere revisión del propietario");
+          return;
+        }
         active.status = "pending";
         job.status = "paused";
         record(job, "recovered_after_interruption", active.id);

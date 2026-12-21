@@ -63,3 +63,30 @@ test("preview UI exposes explicit owner-confirmed recovery for interrupted work"
   assert.match(ui, /root\.confirm\(/);
   assert.match(ui, /no se ejecutará nada automáticamente/i);
 });
+
+test("pausing at the attempt limit blocks the job for owner-authorized retry", () => {
+  const e=createJobEngine(memory()),j=make(e);
+  e.start(j.id); e.claimNextStep(j.id); e.failStep(j.id,"a","first attempt");
+  e.claimNextStep(j.id);
+  const paused=e.pause(j.id,"interrupted at final attempt");
+  assert.equal(paused.status,"blocked");
+  assert.equal(paused.steps[0].status,"failed");
+  assert.equal(paused.steps[0].attempts,2);
+  assert.throws(()=>e.start(j.id),/job_cannot_start|failed_step_requires_retry/);
+  const retried=e.retryStep(j.id,"a",true);
+  assert.equal(retried.status,"paused");
+  assert.equal(retried.steps[0].maxAttempts,3);
+});
+
+test("recovering at the attempt limit blocks instead of allowing unlimited retries", () => {
+  const e=createJobEngine(memory()),j=make(e);
+  e.start(j.id); e.claimNextStep(j.id); e.failStep(j.id,"a","first attempt");
+  e.claimNextStep(j.id);
+  const recovered=e.recoverInterrupted(j.id,true);
+  assert.equal(recovered.status,"blocked");
+  assert.equal(recovered.steps[0].status,"failed");
+  assert.equal(recovered.steps[0].attempts,2);
+  assert.ok(recovered.history.some(h=>h.event==="step_attempt_limit_reached"));
+  assert.throws(()=>e.retryStep(j.id,"a",false),/owner_confirmation_required/);
+  assert.equal(e.retryStep(j.id,"a",true).status,"paused");
+});

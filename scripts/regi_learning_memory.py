@@ -116,8 +116,20 @@ def api_request(api_url: str, token: str, method: str, payload: dict | None = No
         return error.code, result
 
 
+def validate_api_base(api_url: str) -> str:
+    """Only send the owner token to a clean HTTPS API origin."""
+    if not isinstance(api_url, str) or not api_url.strip():
+        raise ValueError("owner_authenticated_https_configuration_required")
+    parsed = urlparse(api_url.strip())
+    if (parsed.scheme != "https" or not parsed.hostname or parsed.username or
+            parsed.password or parsed.query or parsed.fragment or parsed.path not in ("", "/")):
+        raise ValueError("owner_authenticated_https_configuration_required")
+    return api_url.strip().rstrip("/")
+
+
 def persist(api_url: str, token: str, incoming: list[dict]) -> dict:
-    if not api_url.startswith("https://") or not token or len(token) < 32:
+    api_url = validate_api_base(api_url)
+    if not token or len(token) < 32:
         raise RuntimeError("owner_authenticated_https_configuration_required")
     if not incoming:
         return {"written": 0, "skipped": 0, "reason": "no_new_public_evidence"}

@@ -12,9 +12,9 @@ class InternalExecutorTests(unittest.TestCase):
         operations = {item["operation"] for item in PLAN}
         self.assertEqual(
             operations,
-            {"department_audit", "content_queue_review", "registry_evidence_audit", "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit", "department_review_plan", "research_source_triage", "automated_income_screen", "education_topic_plan", "infrastructure_preflight"}
+            {"department_audit", "content_queue_review", "registry_evidence_audit", "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit", "department_review_plan", "research_source_triage", "automated_income_screen", "education_topic_plan", "infrastructure_preflight", "cross_department_coordination"}
         )
-        self.assertEqual(len(PLAN), 11)
+        self.assertEqual(len(PLAN), 12)
 
 
     def test_multi_area_agent_handlers_are_offline_and_owner_gated(self):
@@ -39,6 +39,19 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertFalse(infrastructure["secrets_read"])
         self.assertFalse(infrastructure["deployment_authorized"])
         self.assertEqual(infrastructure["budget_eur"], 0)
+
+
+    def test_cross_department_coordinator_blocks_release_until_owner_approval(self):
+        from regi_internal_executor import audit_cross_department_coordination
+        report = audit_cross_department_coordination()
+        self.assertEqual(report["tasks_total"], 4)
+        self.assertEqual(report["tasks_ready_for_internal_queue"], 3)
+        self.assertEqual(report["tasks_blocked"], 1)
+        self.assertTrue(report["blocked_release_requires_owner_approval"])
+        self.assertEqual(report["mode"], "offline_plan_validation_only")
+        self.assertEqual(report["budget_eur"], 0)
+        self.assertFalse(report["external_actions"])
+        self.assertFalse(report["publishing_authorized"])
 
     def test_skill_registry_audit_reports_only_allowlisted_primitives(self):
         from regi_internal_executor import audit_skill_registry
@@ -156,6 +169,7 @@ class InternalExecutorTests(unittest.TestCase):
                 "automated_income_screen": handler,
                 "education_topic_plan": handler,
                 "infrastructure_preflight": handler,
+                "cross_department_coordination": handler,
             }
             result_box = []
             def run():
@@ -170,7 +184,7 @@ class InternalExecutorTests(unittest.TestCase):
             thread.join(timeout=3)
             self.assertFalse(thread.is_alive())
             self.assertEqual(maximum, 3)
-            self.assertEqual(result_box[0]["tasks_completed"], 11)
+            self.assertEqual(result_box[0]["tasks_completed"], 12)
 
     def test_failure_is_recorded_and_not_retried(self):
         with tempfile.TemporaryDirectory() as tmp:

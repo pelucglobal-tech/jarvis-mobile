@@ -1,0 +1,30 @@
+name: REGI - Aula Digital Product Pack QA
+
+on:
+  pull_request:
+    paths:
+      - "products/aula-digital/**"
+      - "scripts/test_regi_digital_product_pack.py"
+      - ".github/workflows/regi-digital-product-pack-qa.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "products/aula-digital/**"
+      - "scripts/test_regi_digital_product_pack.py"
+      - ".github/workflows/regi-digital-product-pack-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  product-pack-integrity:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate three Spanish digital product packs
+        run: python -m unittest -v scripts.test_regi_digital_product_pack

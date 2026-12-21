@@ -12,9 +12,33 @@ class InternalExecutorTests(unittest.TestCase):
         operations = {item["operation"] for item in PLAN}
         self.assertEqual(
             operations,
-            {"department_audit", "content_queue_review", "registry_evidence_audit", "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit", "department_review_plan"}
+            {"department_audit", "content_queue_review", "registry_evidence_audit", "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit", "department_review_plan", "research_source_triage", "automated_income_screen", "education_topic_plan", "infrastructure_preflight"}
         )
-        self.assertEqual(len(PLAN), 7)
+        self.assertEqual(len(PLAN), 11)
+
+
+    def test_multi_area_agent_handlers_are_offline_and_owner_gated(self):
+        from regi_internal_executor import (audit_research_sources, audit_income_pipeline,
+            audit_education_pipeline, audit_infrastructure_readiness)
+        research = audit_research_sources()
+        self.assertEqual(research["fixture_records"], 3)
+        self.assertEqual(research["status_counts"]["duplicate_source"], 1)
+        self.assertEqual(research["status_counts"]["blocked_non_https"], 1)
+        self.assertFalse(research["network_access"])
+        income = audit_income_pipeline()
+        self.assertEqual(income["budget_eur"], 0)
+        self.assertFalse(income["income_guaranteed"])
+        self.assertFalse(income["external_actions"])
+        self.assertFalse(income["publishing_authorized"])
+        education = audit_education_pipeline()
+        self.assertEqual(education["language"], "es")
+        self.assertFalse(education["publishing_authorized"])
+        self.assertIsNone(education["revenue_forecast"])
+        infrastructure = audit_infrastructure_readiness()
+        self.assertEqual(infrastructure["fixture_status"], "owner_review_required")
+        self.assertFalse(infrastructure["secrets_read"])
+        self.assertFalse(infrastructure["deployment_authorized"])
+        self.assertEqual(infrastructure["budget_eur"], 0)
 
     def test_skill_registry_audit_reports_only_allowlisted_primitives(self):
         from regi_internal_executor import audit_skill_registry
@@ -128,6 +152,10 @@ class InternalExecutorTests(unittest.TestCase):
                 "risk_and_blocker_audit": handler,
                 "skill_registry_audit": handler,
                 "department_review_plan": handler,
+                "research_source_triage": handler,
+                "automated_income_screen": handler,
+                "education_topic_plan": handler,
+                "infrastructure_preflight": handler,
             }
             result_box = []
             def run():
@@ -142,7 +170,7 @@ class InternalExecutorTests(unittest.TestCase):
             thread.join(timeout=3)
             self.assertFalse(thread.is_alive())
             self.assertEqual(maximum, 3)
-            self.assertEqual(result_box[0]["tasks_completed"], 7)
+            self.assertEqual(result_box[0]["tasks_completed"], 11)
 
     def test_failure_is_recorded_and_not_retried(self):
         with tempfile.TemporaryDirectory() as tmp:

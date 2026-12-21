@@ -79,9 +79,10 @@ def audit_department_review_plan() -> dict:
     catalog_path = ROOT / "preview/v0835/regi-org-catalog-v1.json"
     catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
     departments = catalog["departments"]
-    priority_ids = ["D12", "D13", "D14"]  # Owner's initial focus: automated channels, online work, R&D.
+    priority_ids = ["D12", "D14"]  # Automated channels first, then R&D.
+    low_priority_ids = {"D13"}  # Manual online work stays last; it is not the income priority.
     ordered_rows = sorted(departments, key=lambda row: (
-        0 if row["id"] in priority_ids else 1,
+        0 if row["id"] in priority_ids else 2 if row["id"] in low_priority_ids else 1,
         priority_ids.index(row["id"]) if row["id"] in priority_ids else row["id"]
     ))
     plan = plan_work([
@@ -92,6 +93,7 @@ def audit_department_review_plan() -> dict:
         "departments_in_catalogue": audit["departments_checked"],
         "departments_in_review_plan": len(plan["tasks"]),
         "priority_departments_first": [task["id"] for task in plan["tasks"][:3]],
+        "manual_task_departments_last": [task["id"] for task in plan["tasks"] if task["id"] in low_priority_ids],
         "planner_status": plan["status"],
         "plan_execution_authorized": plan["execution_authorized"],
         "external_actions": 0,

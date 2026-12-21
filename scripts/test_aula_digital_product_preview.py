@@ -1,6 +1,7 @@
 from pathlib import Path
 import re
 import unittest
+from urllib.parse import urlparse
 
 ROOT = Path(__file__).resolve().parents[1]
 PREVIEW = ROOT / "products/aula-digital/kit-practico-ia-v1/vista-previa/index.html"
@@ -18,12 +19,16 @@ class ProductPreviewTests(unittest.TestCase):
     def test_product_links_point_to_expected_draft_sources(self):
         hrefs = re.findall(r'href="([^"]+)"', self.html)
         self.assertEqual(len(hrefs), 2)
-        self.assertEqual(set(hrefs), {
-            "../MUESTRA_GRATUITA_5_PLANTILLAS.md",
-            "../GUIA_25_PLANTILLAS.md",
-        })
+        expected = {
+            "https://github.com/pelucglobal-tech/jarvis-mobile/blob/main/products/aula-digital/kit-practico-ia-v1/MUESTRA_GRATUITA_5_PLANTILLAS.md",
+            "https://github.com/pelucglobal-tech/jarvis-mobile/blob/main/products/aula-digital/kit-practico-ia-v1/GUIA_25_PLANTILLAS.md",
+        }
+        self.assertEqual(set(hrefs), expected)
         for href in hrefs:
-            self.assertTrue((PREVIEW.parent / href).resolve().is_file())
+            parsed = urlparse(href)
+            self.assertEqual(parsed.scheme, "https")
+            self.assertEqual(parsed.netloc, "github.com")
+            self.assertIn(parsed.path, {urlparse(url).path for url in expected})
 
     def test_no_forms_tracking_or_external_scripts(self):
         lowered = self.html.lower()

@@ -130,6 +130,12 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertFalse(support["customer_data_read"])
         portfolio = audit_digital_product_portfolio()
         self.assertEqual(portfolio["products_expected"], 3)
+        self.assertEqual(portfolio["products_ready"], 3)
+        self.assertEqual(portfolio["missing_files"], {
+            "kit-practico-ia-v1": [],
+            "kit-calendario-editorial-30-dias": [],
+            "kit-procesos-pequenos-negocios": [],
+        })
         self.assertFalse(portfolio["sales_enabled"])
         self.assertFalse(portfolio["publishing_authorized"])
         policy = audit_zero_cost_policy()

@@ -72,8 +72,13 @@
     async function activeToken() {
       if (!refreshToken) throw new Error("Inicia sesión para acceder a la nube.");
       if (!session || Date.now() >= expiresAt - 60000) {
-        const renewed = await client.refreshSession(refreshToken);
-        installSession(renewed);
+        try {
+          const renewed = await client.refreshSession(refreshToken);
+          installSession(renewed);
+        } catch (error) {
+          clearSession("La sesión de este dispositivo ha caducado o no se pudo renovar. Inicia sesión de nuevo.");
+          throw error;
+        }
       }
       return session;
     }
@@ -215,9 +220,11 @@
       const saved = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || "null");
       if (saved && typeof saved.session === "string" && typeof saved.refreshToken === "string"
           && Number.isFinite(saved.expiresAt) && saved.expiresAt > Date.now()) {
-        session = saved.session;
-        refreshToken = saved.refreshToken;
-        expiresAt = saved.expiresAt;
+        installSession({
+          accessToken: saved.session,
+          refreshToken: saved.refreshToken,
+          expiresIn: Math.max(1, (saved.expiresAt - Date.now()) / 1000)
+        });
         activeToken().then(() => refresh()).catch(error => {
           clearSession("No se pudo renovar la sesión guardada: " + String(error.message || error));
         });

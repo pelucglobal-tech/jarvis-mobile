@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import unittest
 
-from regi_learning_memory import build_records, merge_knowledge, validate_api_base
+from regi_learning_memory import build_records, is_safe_evidence_url, merge_knowledge, validate_api_base
 
 
 class LearningEvidenceTests(unittest.TestCase):
@@ -34,13 +34,31 @@ class LearningEvidenceTests(unittest.TestCase):
                 "fetch_ok": False,
             },
             {
-                "title": "Unsafe URL",
-                "url": "http://example.com/unsafe",
+                "title": "Malformed HTTPS URL",
+                "url": "https://example.com:invalid/unsafe",
                 "excerpt": "Do not persist this either.",
                 "checked_at_utc": "2026-12-21 10:00:00 UTC",
                 "fetch_ok": True,
             },
         ]
+
+    def test_evidence_url_validation_rejects_malformed_or_ambiguous_urls(self):
+        self.assertTrue(is_safe_evidence_url("https://example.com/creator?lang=es"))
+        self.assertTrue(is_safe_evidence_url("https://example.com:443/creator"))
+        for value in (
+            "http://example.com/creator",
+            "https://user:pass@example.com/creator",
+            "https://example.com:invalid/creator",
+            "https://example.com:65536/creator",
+            "https://example.com:8443/creator",
+            "https://example.com/creator#fragment",
+            " https://example.com/creator",
+            "https://example.com/creator\x7fheader",
+            "https:///missing-host",
+            None,
+        ):
+            with self.subTest(value=value):
+                self.assertFalse(is_safe_evidence_url(value))
 
     def test_only_successful_https_evidence_is_collected(self):
         records = build_records(self.sources, "2026-12-21T12:00:00Z")

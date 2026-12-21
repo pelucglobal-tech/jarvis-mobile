@@ -26,6 +26,27 @@ def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
 
 
+def is_safe_evidence_url(value: object) -> bool:
+    """Accept only ordinary HTTPS URLs; reject malformed authority and fragments."""
+    if not isinstance(value, str) or not value or value != value.strip():
+        return False
+    if any(ord(char) < 33 or ord(char) == 127 for char in value):
+        return False
+    try:
+        parsed = urlparse(value)
+        port = parsed.port  # Access validates malformed and out-of-range ports.
+        return (
+            parsed.scheme == "https"
+            and bool(parsed.hostname)
+            and parsed.username is None
+            and parsed.password is None
+            and parsed.fragment == ""
+            and port in (None, 443)
+        )
+    except ValueError:
+        return False
+
+
 def build_records(sources: list[dict], recorded_at: str | None = None) -> list[dict]:
     recorded_at = recorded_at or utc_now()
     records = []
@@ -38,8 +59,7 @@ def build_records(sources: list[dict], recorded_at: str | None = None) -> list[d
         observed_at = source.get("checked_at_utc")
         if not all(isinstance(value, str) and value.strip() for value in (title, url, excerpt, observed_at)):
             continue
-        parsed = urlparse(url)
-        if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
+        if not is_safe_evidence_url(url):
             continue
         excerpt = " ".join(excerpt.split())[:650]
         if not excerpt:

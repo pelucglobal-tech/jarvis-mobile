@@ -31,10 +31,10 @@ def extract_script_section(source: str, item_id: str) -> str:
     return brief[:997] + "..." if len(brief) > 1000 else brief
 
 def extract_srt_section(source: str, item_id: str) -> str:
-    match = re.search(rf"(?ms)^##\\s+{re.escape(item_id)}\\s+—.*?(?=^##\\s+|\\Z)", source)
+    match = re.search(rf"(?ms)^##\s+{re.escape(item_id)}\s+—.*?(?=^##\s+|\Z)", source)
     if not match:
         raise ValueError(f"Script section not found for {item_id}")
-    srt = re.search(r"(?ms)^\\*\\*Subtítulos SRT\\*\\*\\s*\\n\\x60\\x60\\x60srt\\n(.*?)\\n\\x60\\x60\\x60", match.group(0))
+    srt = re.search(r"(?ms)^\*\*Subtítulos SRT\*\*\s*\n\x60\x60\x60srt\n(.*?)\n\x60\x60\x60", match.group(0))
     if not srt:
         raise ValueError(f"Timed SRT subtitles missing for {item_id}")
     value = srt.group(1).strip()

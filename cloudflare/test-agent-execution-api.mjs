@@ -106,7 +106,7 @@ test("offline agents recognize unquoted narration from source scripts", async ()
   const res = await worker.fetch(req({ jobId, agentType: "researcher" }), makeEnv(s, false));
   const body = await res.json();
   assert.equal(res.status, 200);
-  assert.match(body.draft, /MATERIAL ANALIZADO\\nUna contraseña puede filtrarse\\. Activa la verificación en dos pasos y guarda tus códigos de recuperación\\./);
+  assert.match(body.draft, /MATERIAL ANALIZADO\nUna contraseña puede filtrarse\\. Activa la verificación en dos pasos y guarda tus códigos de recuperación\\./);
   assert.doesNotMatch(body.draft, /No se ha podido identificar una locución completa/);
 });
 

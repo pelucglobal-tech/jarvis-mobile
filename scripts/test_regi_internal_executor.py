@@ -210,10 +210,10 @@ class InternalExecutorTests(unittest.TestCase):
                 "privacy_preflight": handler,
                 "localization_quality": handler,
                 "channel_metrics_readiness": handler,
-                "support_triage": handler,
-                "privacy_preflight": handler,
-                "localization_quality": handler,
-                "channel_metrics_readiness_multi_area": handler,
+                "accessibility_review": handler,
+                "rights_clearance_preflight": handler,
+                "claims_quality_review": handler,
+                "digital_product_readiness": handler,
             }
             result_box = []
             def run():

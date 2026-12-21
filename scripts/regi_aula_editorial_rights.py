@@ -22,9 +22,9 @@ BATCHES = [
 ]
 POLICY = "planning_only_owner_review_required"
 CLAIM_PATTERN = re.compile(
-    r"(?i)(\\b\\d+(?:[.,]\\d+)?\\s*(?:%|euros?|€|años?|días?|horas?|"
-    r"minutos?|segundos?|veces?)\\b|\\b(?:siempre|nunca|todos|todas|"
-    r"ninguno|garantiza|garantizado|el primero|el único)\\b)"
+    r"(?i)(\b\d+(?:[.,]\d+)?\s*(?:%|euros?|€|años?|días?|horas?|"
+    r"minutos?|segundos?|veces?)\b|\b(?:siempre|nunca|todos|todas|"
+    r"ninguno|garantiza|garantizado|el primero|el único)\b)"
 )
 
 
@@ -43,7 +43,7 @@ def audit_item(item: dict[str, Any], root: Path) -> dict[str, Any]:
     # Existing batch schemas have no structured claim-to-source evidence field.
     structured_sources = item.get("sources")
     has_sources = isinstance(structured_sources, list) and bool(structured_sources)
-    claims = CLAIM_PATTERN.findall(title + "\\n" + source_text)
+    claims = CLAIM_PATTERN.findall(title + "\n" + source_text)
     factual_status = "ready_for_human_fact_check" if has_sources else "blocked_missing_claim_sources"
     if not source_text:
         factual_status = "blocked_missing_script_source"
@@ -136,7 +136,7 @@ def main() -> int:
     report = build_report(args.root.resolve())
     target = args.root / args.output
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+    target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(
         f"REGI editorial/rights preflight: {report['itemsAudited']}/24 items; "
         f"factual blockers={report['factualBlocked']}; rights blockers={report['rightsBlocked']}; "

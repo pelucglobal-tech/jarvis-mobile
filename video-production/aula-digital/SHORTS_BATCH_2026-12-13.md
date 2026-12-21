@@ -1,7 +1,7 @@
 # Aula Digital con REGI — Lote de Shorts 01
 
 **Objetivo:** validar un formato rápido, repetible y de bajo coste antes de ampliar producción.  
-**Formato:** vertical 9:16, 1080×1920, español de España.  
+**Formato:** vertical 9:16, 720×1280 en los borradores renderizados, español de España.  
 **Duración objetivo:** 20–25 segundos por pieza.  
 **Producción:** gráficos, voz y textos originales; sin clips ajenos ni música sin licencia.  
 **Estado:** guiones listos para revisión y render; no publicados.  

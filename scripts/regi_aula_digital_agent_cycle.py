@@ -12,19 +12,19 @@ OUT = REPO_ROOT / "output/regi-aula-digital-agent-cycle.json"
 
 def extract_script_section(source: str, item_id: str) -> str:
     match = re.search(
-        rf"(?ms)^##\\s+{re.escape(item_id)}\\s+—.*?(?=^##\\s+|\\Z)", source
+        rf"(?ms)^##\s+{re.escape(item_id)}\s+—.*?(?=^##\s+|\Z)", source
     )
     if not match:
         raise ValueError(f"Script section not found for {item_id}")
     section = match.group(0)
-    narration = re.search(r"(?s)\\*\\*Locución:\\*\\*\\s*\n«(.*?)»", section)
+    narration = re.search(r"(?s)\*\*Locución:\*\*\s*\n«(.*?)»", section)
     if not narration:
         raise ValueError(f"Locution missing for {item_id}")
-    storyboard = re.search(r"(?s)\\*\\*Storyboard\\*\\*\\s*\n(.*?)(?=^\\*\\*Subtítulos|\\Z)", section)
+    storyboard = re.search(r"(?s)\*\*Storyboard\*\*\s*\n(.*?)(?=^\*\*Subtítulos|\Z)", section)
     visual_notes = storyboard.group(1).strip() if storyboard else ""
     brief = (
-        f"GUION ORIGINAL ({item_id})\\nLOCUCIÓN: {narration.group(1).strip()}\\n"
-        f"STORYBOARD: {visual_notes}\\n"
+        f"GUION ORIGINAL ({item_id})\nLOCUCIÓN: {narration.group(1).strip()}\n"
+        f"STORYBOARD: {visual_notes}\n"
         "Usa este material concreto; conserva su sentido, no añadas hechos no verificados. "
         "Propón adaptación multilingüe solo como borrador revisable."
     )
@@ -133,7 +133,7 @@ def main():
     batch_id, items = load_brief()
     report = run_cycle(os.environ.get("REGI_API_URL", API_DEFAULT).rstrip("/"), token, batch_id, items)
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\\n",encoding="utf-8")
+    OUT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
     print(f"Aula Digital cycle completed: {len(report['roles'])}/{len(items)*len(ROLES)} per-Short local roles; D1 persistence verified; no provider calls.")
     return 0
 

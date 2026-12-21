@@ -471,20 +471,20 @@ const INTERNAL_AGENT_TYPES = Object.freeze({
 
 function inspectSrtTrack(value, durationSeconds) {
   if (typeof value !== "string" || !value.trim()) return { valid: false, reason: "No se recibió un archivo SRT con tiempos." };
-  const blocks = value.trim().split(/\\n\\s*\\n/);
+  const blocks = value.trim().split(/\n\s*\n/);
   if (!blocks.length || blocks.length > 40) return { valid: false, reason: "El número de bloques SRT está fuera del límite permitido." };
   let previousEnd = -1;
   const issues = [];
   const toMs = (stamp) => {
-    const match = stamp.match(/^(\\d{2}):(\\d{2}):(\\d{2}),(\\d{3})$/);
+    const match = stamp.match(/^(\d{2}):(\d{2}):(\d{2}),(\d{3})$/);
     if (!match) return null;
     const [, hours, minutes, seconds, millis] = match;
     if (Number(minutes) > 59 || Number(seconds) > 59) return null;
     return ((Number(hours) * 60 + Number(minutes)) * 60 + Number(seconds)) * 1000 + Number(millis);
   };
   blocks.forEach((block, index) => {
-    const lines = block.split(/\\r?\\n/);
-    const timing = lines[1]?.match(/^(\\d{2}:\\d{2}:\\d{2},\\d{3})\\s+-->\\s+(\\d{2}:\\d{2}:\\d{2},\\d{3})$/);
+    const lines = block.split(/\r?\n/);
+    const timing = lines[1]?.match(/^(\d{2}:\d{2}:\d{2},\d{3})\s+-->\s+(\d{2}:\d{2}:\d{2},\d{3})$/);
     const start = timing ? toMs(timing[1]) : null;
     const end = timing ? toMs(timing[2]) : null;
     const text = lines.slice(2).join(" ").trim();

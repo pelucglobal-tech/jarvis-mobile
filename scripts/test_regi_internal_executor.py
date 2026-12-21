@@ -182,16 +182,17 @@ class InternalExecutorTests(unittest.TestCase):
 
 
 
-    def test_agent_roster_reconciliation_maps_profiles_without_activating_permissions(self):
+    def test_agent_roster_reconciliation_maps_supported_profiles_and_keeps_unmapped_inactive(self):
         from regi_internal_executor import audit_agent_roster_reconciliation
         report = audit_agent_roster_reconciliation()
         self.assertEqual(report["departments_checked"], 42)
-        self.assertEqual(report["new_profiles_expected"], 28)
-        self.assertEqual(report["new_profiles_found"], 28)
-        self.assertEqual(report["total_profiles_declared"], 33)
+        self.assertEqual(report["new_profiles_expected"], 61)
+        self.assertEqual(report["new_profiles_found"], 61)
+        self.assertEqual(report["total_profiles_declared"], 66)
         self.assertEqual(report["profiles_mapped_to_bounded_offline_handlers"], 23)
         self.assertEqual(report["profiles_blocked_for_owner_decision"], 5)
-        self.assertEqual(report["profiles_without_handler_mapping"], 0)
+        self.assertEqual(report["profiles_without_handler_mapping"], 33)
+        self.assertEqual(report["profile_status_counts"], {"registered_not_active": 61})
         self.assertEqual(report["agent_profiles_activated"], 0)
         self.assertEqual(report["permissions_changed"], 0)
         self.assertEqual(report["ai_calls"], 0)

@@ -84,6 +84,18 @@ def request_json(url, token, method="GET", payload=None):
         raise RuntimeError(f"REGI API rejected the cycle: {code}")
     return result
 
+def validate_persisted_execution(detail, job_id: str, role: str, draft: str) -> dict:
+    """Require the D1 record to match the exact completed role output."""
+    job = detail.get("job", {}) if isinstance(detail, dict) else {}
+    execution = job.get("payload", {}).get("agentExecution", {}) if isinstance(job, dict) else {}
+    if (detail.get("ok") is not True or job.get("job_id") != job_id or
+        job.get("status") != "completed" or execution.get("agentType") != role or
+        execution.get("mode") != "offline_rules" or execution.get("provider") != "local" or
+        not isinstance(execution.get("text"), str) or len(execution["text"]) < 80 or
+        execution.get("text") != draft or not isinstance(execution.get("completedAt"), str)):
+        raise RuntimeError(f"D1 persisted output does not match completed role {role}/{job_id}")
+    return execution
+
 def run_cycle(api, token, batch_id, items):
     status = request_json(api + "/api/agents/status", token)
     if status.get("executionMode") != "offline_rules" or status.get("geminiExecutionEnabled") is not False:
@@ -116,12 +128,14 @@ def run_cycle(api, token, batch_id, items):
             if result.get("mode") != "offline_rules" or result.get("provider") != "local" or result.get("job",{}).get("status") != "completed":
                 raise RuntimeError(f"Agent {item['id']}/{role} did not complete in local deterministic mode")
             detail = request_json(api + "/api/jobs/" + job_id, token)
-            execution = detail.get("job",{}).get("payload",{}).get("agentExecution",{})
-            if detail.get("job",{}).get("status") != "completed" or execution.get("mode") != "offline_rules" or execution.get("agentType") != role:
-                raise RuntimeError(f"D1 persistence check failed for {item['id']}/{role}")
+            draft = result.get("draft", "")
+            if not isinstance(draft, str) or len(draft) < 80:
+                raise RuntimeError(f"Agent {item['id']}/{role} returned an empty or invalid draft")
+            execution = validate_persisted_execution(detail, job_id, role, draft)
             completed.append({"itemId":item["id"],"title":item["title"],"role":role,"jobId":job_id,
                               "status":"completed","mode":"offline_rules","provider":"local",
-                              "draft":result.get("draft",""),"persisted":True})
+                              "draft":draft,"persisted":True,"persistedCharacters":len(execution["text"]),
+                              "completedAt":execution["completedAt"]})
     return {"schemaVersion":1,"batchId":batch_id,"cycleDayUtc":cycle_day,"executionMode":"offline_rules",
             "providerCalls":0,"externalActions":False,"publicationAuthorized":False,
             "itemsProcessed":len(items),"rolesPerItem":len(ROLES),"roles":completed}

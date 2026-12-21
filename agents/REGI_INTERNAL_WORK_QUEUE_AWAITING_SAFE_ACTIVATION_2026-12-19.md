@@ -32,3 +32,17 @@ Preparar el primer lote de Aula Digital para producción multilingüe, priorizan
 
 ## Condición de arranque en segundo plano
 Antes de activar cualquier perfil se requiere un ejecutor persistente validado, permisos mínimos explícitos, cola con trazabilidad, límite de frecuencia y consumo, mecanismo de parada y prueba de coste cero. Hasta entonces, los perfiles y esta cola son preparación documental, no trabajo autónomo.
+
+
+## Actualización verificada — 21-12-2026
+
+Esta actualización complementa el estado fechado del documento; no cambia las condiciones de activación:
+
+- El ejecutor interno acotado dispone de 28 tareas internas permitidas y sus comprobaciones posteriores a la integración han pasado.
+- Se han completado pruebas de humo en producción con persistencia D1 para cuatro tipos de trabajo: coordinador, investigador, contenido y calidad, ejecutados en modo `offline_rules`.
+- Estas pruebas no significan que los 66 perfiles estén activados, que exista ejecución autónoma continua ni que todos los agentes estén operativos. Los perfiles siguen sujetos a activación explícita y a los controles de permisos.
+- Gemini permanece separado del modo offline. La existencia de una clave configurada no acredita conectividad, cuota gratuita ni respuesta válida del proveedor.
+- Los 24 Shorts de Aula Digital continúan como borradores pendientes de revisión factual y de derechos. No están autorizados para publicación.
+- El aprendizaje recopilado de fuentes públicas queda pendiente de revisión; no se autoaplica ni modifica reglas, código o perfiles.
+
+**Criterio de comunicación:** describir por separado perfiles registrados, handlers disponibles, pruebas de humo realizadas y agentes habilitados. No usar «agentes autónomos activos» como sinónimo de cualquiera de esos estados.

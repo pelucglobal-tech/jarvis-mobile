@@ -1,4 +1,5 @@
 name: REGI Cross-Department Review Agents
+# CI coverage includes A076 research, A077 Spanish education planning and A078 infrastructure preflight.
 on:
   pull_request:
     paths:

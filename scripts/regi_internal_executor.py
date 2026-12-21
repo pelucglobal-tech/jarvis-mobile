@@ -165,6 +165,35 @@ def audit_cross_department_coordination() -> dict:
             "external_actions": report["external_actions"],
             "publishing_authorized": report["publishing_authorized"]}
 
+
+def audit_support_triage() -> dict:
+    from regi_multi_area_agents import support_triage
+    report = support_triage({"category": "content_question", "message": "¿Cómo encuentro nuestros tutoriales?", "language": "es"})
+    return {**report, "fixture_only": True}
+
+
+def audit_privacy_preflight() -> dict:
+    from regi_multi_area_agents import privacy_preflight
+    report = privacy_preflight({"purpose": "Internal support workflow", "data_minimized": True,
+        "consent_required": True, "retention_defined": False})
+    return {**report, "fixture_only": True}
+
+
+def audit_localization_quality() -> dict:
+    from regi_multi_area_agents import localization_quality_review
+    report = localization_quality_review({"source_language": "es", "title": "Seguridad digital para principiantes",
+        "script": "Este ejemplo explica medidas sencillas para proteger una cuenta y reconocer mensajes sospechosos.",
+        "has_source_citations": True})
+    return {**report, "fixture_only": True}
+
+
+def audit_channel_metrics_readiness() -> dict:
+    from regi_multi_area_agents import channel_metrics_readiness
+    report = channel_metrics_readiness({"views": 120, "watch_time_minutes": 40,
+        "subscribers_gained": 3, "source": "synthetic_fixture"})
+    return {**report, "fixture_only": True}
+
+
 HANDLERS: dict[str, Callable[[], dict]] = {
     "department_audit": audit_departments,
     "content_queue_review": review_content_queue,
@@ -178,6 +207,10 @@ HANDLERS: dict[str, Callable[[], dict]] = {
     "education_topic_plan": audit_education_pipeline,
     "infrastructure_preflight": audit_infrastructure_readiness,
     "cross_department_coordination": audit_cross_department_coordination,
+    "support_triage": audit_support_triage,
+    "privacy_preflight": audit_privacy_preflight,
+    "localization_quality": audit_localization_quality,
+    "channel_metrics_readiness": audit_channel_metrics_readiness,
 }
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
@@ -192,6 +225,10 @@ PLAN = (
     {"task_id": "REGI-INT-010", "operation": "education_topic_plan"},
     {"task_id": "REGI-INT-011", "operation": "infrastructure_preflight"},
     {"task_id": "REGI-INT-012", "operation": "cross_department_coordination"},
+    {"task_id": "REGI-INT-013", "operation": "support_triage"},
+    {"task_id": "REGI-INT-014", "operation": "privacy_preflight"},
+    {"task_id": "REGI-INT-015", "operation": "localization_quality"},
+    {"task_id": "REGI-INT-016", "operation": "channel_metrics_readiness"},
 )
 
 def utc_now() -> str:

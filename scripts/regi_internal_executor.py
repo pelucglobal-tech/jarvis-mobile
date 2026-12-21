@@ -566,7 +566,8 @@ HANDLERS: dict[str, Callable[[], dict]] = {
     "zero_cost_policy": audit_zero_cost_policy,
     "multi_area_readiness_matrix": audit_multi_area_readiness_matrix,
     "owner_decision_queue": audit_owner_decision_queue,
-    "agent_roster_reconciliation": audit_agent_roster_reconciliation,\n    "agent_handler_coverage": audit_agent_handler_coverage,
+    "agent_roster_reconciliation": audit_agent_roster_reconciliation,
+    "agent_handler_coverage": audit_agent_handler_coverage,
 }
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
@@ -595,7 +596,8 @@ PLAN = (
     {"task_id": "REGI-INT-024", "operation": "zero_cost_policy"},
     {"task_id": "REGI-INT-025", "operation": "multi_area_readiness_matrix"},
     {"task_id": "REGI-INT-026", "operation": "owner_decision_queue"},
-    {"task_id": "REGI-INT-027", "operation": "agent_roster_reconciliation"},\n    {"task_id": "REGI-INT-028", "operation": "agent_handler_coverage"},
+    {"task_id": "REGI-INT-027", "operation": "agent_roster_reconciliation"},
+    {"task_id": "REGI-INT-028", "operation": "agent_handler_coverage"},
 )
 
 def utc_now() -> str:

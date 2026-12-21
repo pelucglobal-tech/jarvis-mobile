@@ -22,18 +22,32 @@ BATCHES = [
 ]
 POLICY = "planning_only_owner_review_required"
 CLAIM_PATTERN = re.compile(
-    r"(?i)(\b\d+(?:[.,]\d+)?\s*(?:%|euros?|€|años?|días?|horas?|"
-    r"minutos?|segundos?|veces?)\b|\b(?:siempre|nunca|todos|todas|"
-    r"ninguno|garantiza|garantizado|el primero|el único)\b)"
+    r"(?i)(\\b\\d+(?:[.,]\\d+)?\\s*(?:%|euros?|€|años?|días?|horas?|"
+    r"minutos?|segundos?|veces?)\\b|\\b(?:siempre|nunca|todos|todas|"
+    r"ninguno|garantiza|garantizado|el primero|el único)\\b)"
 )
 
 
 def _source_text(item: dict[str, Any], root: Path) -> str:
+    """Read only regular files that resolve inside root; reject escaping symlinks."""
     source = item.get("source")
-    if not isinstance(source, str) or Path(source).is_absolute() or ".." in Path(source).parts:
+    if not isinstance(source, str):
         return ""
-    path = root / source
-    return path.read_text(encoding="utf-8") if path.is_file() else ""
+    relative = Path(source)
+    if relative.is_absolute() or ".." in relative.parts:
+        return ""
+
+    resolved_root = root.resolve()
+    try:
+        candidate = (resolved_root / relative).resolve(strict=True)
+        candidate.relative_to(resolved_root)
+        if not candidate.is_file():
+            return ""
+        return candidate.read_text(encoding="utf-8")
+    except (OSError, RuntimeError, ValueError):
+        # Missing files, symlink loops, permission errors, and paths outside
+        # the configured project root are all treated as unavailable evidence.
+        return ""
 
 
 def audit_item(item: dict[str, Any], root: Path) -> dict[str, Any]:
@@ -43,7 +57,7 @@ def audit_item(item: dict[str, Any], root: Path) -> dict[str, Any]:
     # Existing batch schemas have no structured claim-to-source evidence field.
     structured_sources = item.get("sources")
     has_sources = isinstance(structured_sources, list) and bool(structured_sources)
-    claims = CLAIM_PATTERN.findall(title + "\n" + source_text)
+    claims = CLAIM_PATTERN.findall(title + "\\n" + source_text)
     factual_status = "ready_for_human_fact_check" if has_sources else "blocked_missing_claim_sources"
     if not source_text:
         factual_status = "blocked_missing_script_source"
@@ -100,6 +114,9 @@ def build_report(root: Path) -> dict[str, Any]:
             errors.append(f"invalid items list: {relative}")
             continue
         for item in items:
+            if not isinstance(item, dict):
+                errors.append(f"invalid item record: {relative}")
+                continue
             if item.get("publish_authorized") is not False or item.get("external_actions") is not False:
                 errors.append(f"external-action gate not closed: {item.get('id', 'UNKNOWN')}")
                 continue
@@ -136,7 +153,7 @@ def main() -> int:
     report = build_report(args.root.resolve())
     target = args.root / args.output
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    target.write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
     print(
         f"REGI editorial/rights preflight: {report['itemsAudited']}/24 items; "
         f"factual blockers={report['factualBlocked']}; rights blockers={report['rightsBlocked']}; "

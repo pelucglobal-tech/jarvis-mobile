@@ -12,7 +12,7 @@ class InternalExecutorTests(unittest.TestCase):
         operations = {item["operation"] for item in PLAN}
         self.assertEqual(
             operations,
-            {"department_audit", "content_queue_review", "registry_evidence_audit", "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit", "department_review_plan", "research_source_triage", "automated_income_screen", "education_topic_plan", "infrastructure_preflight", "cross_department_coordination", "support_triage", "privacy_preflight", "localization_quality", "channel_metrics_readiness", "support_triage", "privacy_preflight", "localization_quality", "channel_metrics_readiness_multi_area"}
+            {"department_audit", "content_queue_review", "registry_evidence_audit", "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit", "department_review_plan", "research_source_triage", "automated_income_screen", "education_topic_plan", "infrastructure_preflight", "cross_department_coordination", "support_triage", "privacy_preflight", "localization_quality", "channel_metrics_readiness", "accessibility_review", "rights_clearance_preflight", "claims_quality_review", "digital_product_readiness"}
         )
         self.assertEqual(len(PLAN), 20)
 
@@ -97,6 +97,23 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertEqual(metrics["status"], "blocked_missing_owner_data")
         self.assertIsNone(metrics["revenue_forecast"])
         for report in (support, privacy, localization, metrics):
+            self.assertTrue(report["owner_review_required"])
+
+
+    def test_new_content_safety_agents_block_missing_evidence(self):
+        from regi_internal_executor import (audit_accessibility_review, audit_rights_clearance_preflight,
+            audit_claims_quality_review, audit_digital_product_readiness)
+        accessibility = audit_accessibility_review()
+        self.assertEqual(accessibility["status"], "blocked_accessibility_gaps")
+        rights = audit_rights_clearance_preflight()
+        self.assertEqual(rights["status"], "blocked_rights_evidence")
+        claims = audit_claims_quality_review()
+        self.assertFalse(claims["claims_independently_verified"])
+        product = audit_digital_product_readiness()
+        self.assertEqual(product["budget_eur"], 0)
+        self.assertFalse(product["sales_enabled"])
+        for report in (accessibility, rights, claims, product):
+            self.assertFalse(report["publication_authorized"] if "publication_authorized" in report else False)
             self.assertTrue(report["owner_review_required"])
 
     def test_rejects_empty_plan(self):

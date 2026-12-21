@@ -357,6 +357,81 @@ def audit_owner_decision_queue() -> dict:
     }
 
 
+
+def audit_agent_roster_reconciliation() -> dict:
+    """Reconcile declared agent counts and map profiles to existing bounded offline handlers."""
+    catalog = json.loads((ROOT / "preview/v0835/regi-org-catalog-v1.json").read_text(encoding="utf-8"))
+    departments = catalog.get("departments", [])
+    profiles = catalog.get("agents", [])
+    counts = catalog.get("counts", {})
+    if len(departments) != 42 or len({row.get("id") for row in departments}) != 42:
+        raise ValueError("department_catalog_invalid")
+    if len({row.get("id") for row in profiles}) != len(profiles):
+        raise ValueError("agent_profile_ids_not_unique")
+    if len(profiles) != counts.get("newAgentProfiles"):
+        raise ValueError("new_agent_profile_count_mismatch")
+    if counts.get("existingApprovedAgents", 0) + len(profiles) != counts.get("totalAgentProfiles"):
+        raise ValueError("total_agent_profile_count_mismatch")
+
+    handler_map = {
+        "D01": ["cross_department_coordination", "owner_decision_queue", "department_review_plan"],
+        "D02": ["education_topic_plan", "content_queue_review", "accessibility_review",
+                "rights_clearance_preflight", "claims_quality_review"],
+        "D03": [],
+        "D04": ["research_source_triage"],
+        "D05": ["channel_metrics_readiness", "digital_product_portfolio"],
+        "D07": ["infrastructure_preflight", "sync_continuity", "zero_cost_policy",
+                "skill_registry_audit"],
+    }
+    mapped = []
+    blocked = []
+    unmapped = []
+    for profile in profiles:
+        department_id = profile.get("departmentId")
+        handlers = handler_map.get(department_id)
+        if handlers is None:
+            unmapped.append(profile.get("id"))
+            continue
+        entry = {
+            "agent_id": profile["id"],
+            "department_id": department_id,
+            "profile_status": profile.get("status"),
+            "bounded_handlers": handlers,
+        }
+        if department_id == "D03":
+            entry["blocker"] = "owner_must_approve_child_audience_and_safety_criteria"
+            blocked.append(entry)
+        elif handlers:
+            mapped.append(entry)
+        else:
+            unmapped.append(profile.get("id"))
+
+    return {
+        "agent": "A093_agent_roster_reconciliation",
+        "departments_checked": len(departments),
+        "new_profiles_expected": counts.get("newAgentProfiles"),
+        "new_profiles_found": len(profiles),
+        "existing_approved_profiles_counted_separately": counts.get("existingApprovedAgents", 0),
+        "total_profiles_declared": counts.get("totalAgentProfiles"),
+        "profile_status_counts": {
+            status: sum(profile.get("status") == status for profile in profiles)
+            for status in sorted({profile.get("status") for profile in profiles})
+        },
+        "profiles_mapped_to_bounded_offline_handlers": len(mapped),
+        "profiles_blocked_for_owner_decision": len(blocked),
+        "profiles_without_handler_mapping": len(unmapped),
+        "mapped_profiles": mapped,
+        "blocked_profiles": blocked,
+        "unmapped_profile_ids": unmapped,
+        "agent_profiles_activated": 0,
+        "permissions_changed": 0,
+        "ai_calls": 0,
+        "external_actions": 0,
+        "spending_eur": 0,
+        "owner_review_required": True,
+    }
+
+
 def audit_zero_cost_policy() -> dict:
     catalog = json.loads((ROOT / "preview/v0835/regi-org-catalog-v1.json").read_text(encoding="utf-8"))
     rules = catalog.get("rules", {})
@@ -403,6 +478,7 @@ HANDLERS: dict[str, Callable[[], dict]] = {
     "zero_cost_policy": audit_zero_cost_policy,
     "multi_area_readiness_matrix": audit_multi_area_readiness_matrix,
     "owner_decision_queue": audit_owner_decision_queue,
+    "agent_roster_reconciliation": audit_agent_roster_reconciliation,
 }
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
@@ -431,6 +507,7 @@ PLAN = (
     {"task_id": "REGI-INT-024", "operation": "zero_cost_policy"},
     {"task_id": "REGI-INT-025", "operation": "multi_area_readiness_matrix"},
     {"task_id": "REGI-INT-026", "operation": "owner_decision_queue"},
+    {"task_id": "REGI-INT-027", "operation": "agent_roster_reconciliation"},
 )
 
 def utc_now() -> str:

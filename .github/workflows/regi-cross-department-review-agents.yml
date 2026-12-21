@@ -12,6 +12,8 @@ on:
       - "scripts/test_regi_privacy_preflight.py"
       - "scripts/regi_quality_gates.py"
       - "scripts/test_regi_quality_gates.py"
+      - "scripts/regi_income_opportunity_screener.py"
+      - "scripts/test_regi_income_opportunity_screener.py"
       - ".github/workflows/regi-cross-department-review-agents.yml"
   workflow_dispatch:
 permissions:
@@ -33,3 +35,5 @@ jobs:
           python -m unittest discover -s scripts -p 'test_regi_task_coordinator.py' -v
           python -m unittest discover -s scripts -p 'test_regi_privacy_preflight.py' -v
           python -m unittest discover -s scripts -p 'test_regi_quality_gates.py' -v
+          python -m py_compile scripts/regi_income_opportunity_screener.py
+          python -m unittest discover -s scripts -p 'test_regi_income_opportunity_screener.py' -v

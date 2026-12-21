@@ -313,6 +313,50 @@ def audit_multi_area_readiness_matrix() -> dict:
     }
 
 
+
+def audit_owner_decision_queue() -> dict:
+    """Build a prioritized, read-only queue of departments needing review or integration."""
+    registry = json.loads((ROOT / "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json").read_text(encoding="utf-8"))
+    rows = registry.get("departments", [])
+    if len(rows) != 42 or len({row.get("id") for row in rows}) != 42:
+        raise ValueError("department_automation_registry_invalid")
+    priorities = {
+        "blocked_owner_decision": (1, "owner_decision_required"),
+        "blocked_owner_approval": (1, "specific_owner_approval_required"),
+        "blocked_integration": (2, "integration_and_device_validation_required"),
+        "integration_pending": (2, "approved_integration_required"),
+        "manual_review": (3, "human_review_required"),
+    }
+    queue = []
+    for row in rows:
+        mode = row.get("automationMode")
+        if mode not in priorities:
+            continue
+        priority, next_step = priorities[mode]
+        queue.append({
+            "department_id": row["id"],
+            "automation_mode": mode,
+            "priority": priority,
+            "handler": row.get("handler", ""),
+            "next_step": next_step,
+        })
+    queue.sort(key=lambda item: (item["priority"], item["department_id"]))
+    return {
+        "agent": "A092_owner_decision_and_integration_queue",
+        "departments_checked": len(rows),
+        "queue_items": len(queue),
+        "priority_1_owner_decisions": sum(item["priority"] == 1 for item in queue),
+        "priority_2_integrations": sum(item["priority"] == 2 for item in queue),
+        "priority_3_manual_reviews": sum(item["priority"] == 3 for item in queue),
+        "queue": queue,
+        "agent_profiles_activated": 0,
+        "permissions_changed": 0,
+        "external_actions": 0,
+        "spending_eur": 0,
+        "owner_review_required": True,
+    }
+
+
 def audit_zero_cost_policy() -> dict:
     catalog = json.loads((ROOT / "preview/v0835/regi-org-catalog-v1.json").read_text(encoding="utf-8"))
     rules = catalog.get("rules", {})
@@ -358,6 +402,7 @@ HANDLERS: dict[str, Callable[[], dict]] = {
     "digital_product_portfolio": audit_digital_product_portfolio,
     "zero_cost_policy": audit_zero_cost_policy,
     "multi_area_readiness_matrix": audit_multi_area_readiness_matrix,
+    "owner_decision_queue": audit_owner_decision_queue,
 }
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
@@ -385,6 +430,7 @@ PLAN = (
     {"task_id": "REGI-INT-023", "operation": "digital_product_portfolio"},
     {"task_id": "REGI-INT-024", "operation": "zero_cost_policy"},
     {"task_id": "REGI-INT-025", "operation": "multi_area_readiness_matrix"},
+    {"task_id": "REGI-INT-026", "operation": "owner_decision_queue"},
 )
 
 def utc_now() -> str:

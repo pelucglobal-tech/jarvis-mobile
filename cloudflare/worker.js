@@ -506,8 +506,8 @@ function buildOfflineAgentDraft(agentType, job, payload) {
     typeof step?.title === "string" ? step.title.slice(0, 180) : ""
   ).filter(Boolean) : [];
   const plan = steps.length ? steps.map((step, index) => (index + 1) + ". " + step).join("\n") : "Definir pasos concretos antes de iniciar.";
-  const narrationMatch = description.match(/LOCUCIÓN:\s*[«"]([^»"]+)[»"]/i);
-  const narration = narrationMatch ? narrationMatch[1].trim() : "";
+  const narrationMatch = description.match(/LOCUCIÓN:\\s*(?:[«"]([^»"]+)[»"]|([\\s\\S]*?)(?=\\s+STORYBOARD:|$))/i);
+  const narration = narrationMatch ? (narrationMatch[1] || narrationMatch[2] || "").trim() : "";
   const sceneMatches = [...description.matchAll(/\|\s*(\d+\s*[–-]\s*\d+\s*s)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|/g)].slice(0, 8);
   const scenes = sceneMatches.map(match => match[1].trim() + ": " + match[2].trim() + " | Texto: " + match[3].trim());
   const captionSegments = narration

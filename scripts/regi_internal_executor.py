@@ -222,9 +222,14 @@ def audit_digital_product_readiness() -> dict:
 
 
 def audit_sync_continuity() -> dict:
+    # REGI's published app and PWA assets live under preview/v0835/.
+    # The root index.html is only a redirect to that app.
     required = [
-        "index.html", "preview/v0835/regi-cloud-sync-ui.js",
-        "manifest.webmanifest", "sw.js",
+        "index.html",
+        "preview/v0835/index.html",
+        "preview/v0835/regi-cloud-sync-ui.js",
+        "preview/v0835/manifest.webmanifest",
+        "preview/v0835/sw.js",
     ]
     present = {path: (ROOT / path).is_file() for path in required}
     return {

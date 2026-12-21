@@ -2,6 +2,22 @@
 from __future__ import annotations
 from urllib.parse import urlparse
 
+def is_safe_https_url(value):
+    """Accept ordinary HTTPS source URLs, but reject credentials and malformed hosts."""
+    if not isinstance(value, str) or not value or value != value.strip():
+        return False
+    if any(ord(char) < 33 for char in value):
+        return False
+    try:
+        parsed = urlparse(value)
+        # Accessing .port also validates malformed/out-of-range port syntax.
+        _ = parsed.port
+        return (parsed.scheme == "https" and bool(parsed.hostname)
+                and parsed.username is None and parsed.password is None
+                and not parsed.fragment)
+    except ValueError:
+        return False
+
 def research_source_triage(records):
     if not isinstance(records,list) or len(records)>1000: raise ValueError("records_invalid")
     seen=set(); results=[]
@@ -9,9 +25,11 @@ def research_source_triage(records):
         if not isinstance(row,dict): raise ValueError("record_invalid")
         url=row.get("url")
         if not isinstance(url,str): raise ValueError("url_invalid")
-        parsed=urlparse(url)
-        if parsed.scheme!="https" or not parsed.netloc:
-            status="blocked_non_https"
+        if not is_safe_https_url(url):
+            try:
+                status = "blocked_non_https" if urlparse(url).scheme != "https" else "blocked_unsafe_source_url"
+            except ValueError:
+                status = "blocked_unsafe_source_url"
         elif url in seen:
             status="duplicate_source"
         else:
@@ -31,7 +49,7 @@ def score_education_topic(topic):
     if missing:
         return {"agent":"A077_spanish_education_topic_planner","status":"blocked_incomplete_brief","missing":missing,"score":0}
     urls=topic["sourceUrls"]
-    if not isinstance(urls,list) or not urls or any(not isinstance(u,str) or not u.startswith("https://") for u in urls):
+    if not isinstance(urls,list) or not urls or any(not is_safe_https_url(u) for u in urls):
         return {"agent":"A077_spanish_education_topic_planner","status":"blocked_sources","missing":["valid_https_sources"],"score":0}
     score=0
     score+=2 if len(topic["topic"])>=12 else 0

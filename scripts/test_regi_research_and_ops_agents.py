@@ -7,6 +7,14 @@ class ResearchAndOpsTests(unittest.TestCase):
   r=research_source_triage([{"url":"https://example.org/a"},{"url":"https://example.org/a"},{"url":"http://example.org"}])
   self.assertEqual([x["status"] for x in r["results"]],["owner_review_required","duplicate_source","blocked_non_https"])
   self.assertFalse(r["networkAccess"])
+ def test_source_triage_blocks_credentials_and_malformed_https_urls(self):
+  urls=["https://user:pass@example.org/a","https://example.org@evil.example/a","https://example.org:99999/a","https:///missing-host"]
+  r=research_source_triage([{"url":url} for url in urls])
+  self.assertTrue(all(row["status"]=="blocked_unsafe_source_url" for row in r["results"]))
+  self.assertFalse(r["networkAccess"])
+ def test_topic_brief_rejects_credential_bearing_source_urls(self):
+  t={"topic":"tema","audience":"todos","learningOutcome":"resultado concreto","sourceUrls":["https://user:pass@example.org"],"originalAngle":"enfoque propio"}
+  self.assertEqual(score_education_topic(t)["status"],"blocked_sources")
  def test_source_triage_rejects_bad_record(self):
   with self.assertRaisesRegex(ValueError,"record_invalid"): research_source_triage(["bad"])
  def test_topic_brief_requires_fields(self):

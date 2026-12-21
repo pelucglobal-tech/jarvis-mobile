@@ -38,7 +38,8 @@ def load_brief(path: Path = MANIFEST):
 def request_json(url, token, method="GET", payload=None):
     body = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
     request = urllib.request.Request(url, data=body, method=method, headers={
-        "Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+        "Authorization": f"Bearer {token}", "Content-Type": "application/json",
+        "Origin": "https://pelucglobal-tech.github.io"})
     try:
         with urllib.request.urlopen(request, timeout=25) as response:
             result = json.loads(response.read(256000).decode("utf-8"))

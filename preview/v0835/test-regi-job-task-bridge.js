@@ -36,3 +36,22 @@ test("etiquetas de estado conocidas",()=>{
  assert.equal(bridge.stepLabel("completed"),"Completado");
 });
 test("rechaza una tarea inválida no objeto",()=>assert.throws(()=>bridge.toJobInput(null),/source_task_invalid/));
+
+
+test("reconoce estados completados en español e inglés también en subtareas",()=>{
+ for(const status of ["Completada","COMPLETADO","Completed","Done"]){
+  assert.equal(bridge.isCompleted({id:"x",text:"Tarea",status}),true,status);
+  assert.equal(bridge.isCompleted({id:"x",text:"Tarea",steps:[{text:"Paso",status}]}),true,status);
+ }
+ assert.equal(bridge.isCompleted({id:"x",text:"Tarea",steps:[{text:"Uno",done:true},{text:"Dos",status:"pending"}]}),false);
+});
+test("filtra tareas completadas por todos sus pasos aunque el estado principal siga pendiente",()=>{
+ const task={id:"x",text:"Tarea",status:"pending",steps:[{text:"Uno",done:true},{text:"Dos",status:"Completado"}]};
+ assert.equal(bridge.isCompleted(task),true);
+ assert.throws(()=>bridge.toJobInput(task),/source_task_already_completed/);
+});
+test("mantiene transferibles las tareas con al menos un paso pendiente",()=>{
+ const task={id:"x",text:"Tarea",status:"pending",steps:[{text:"Uno",done:true},{text:"Dos",status:"pending"}]};
+ assert.equal(bridge.isCompleted(task),false);
+ assert.equal(bridge.toJobInput(task).steps.length,1);
+});

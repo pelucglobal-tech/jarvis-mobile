@@ -53,7 +53,7 @@ class LearningEvidenceTests(unittest.TestCase):
             "https://example.com:8443/creator",
             "https://example.com/creator#fragment",
             " https://example.com/creator",
-            "https://example.com/creator\\nheader",
+            "https://example.com/creator\x7fheader",
             "https:///missing-host",
             None,
         ):

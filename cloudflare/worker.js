@@ -29,11 +29,11 @@ function buildOfflineChatReply(message) {
   const text = String(message || "").trim();
   const normalized = text.toLocaleLowerCase("es");
   const prefix = "REGI · MODO LOCAL SIN IA EXTERNA\n";
-  if (/^(hola|buenos días|buenas|hey|qué tal)/i.test(normalized)) {
-    return prefix + "Hola. Estoy disponible para conversar en modo local. Puedo ayudarte a organizar tareas, revisar el estado del proyecto y preparar borradores. En este modo no utilizo Gemini ni otros proveedores.";
-  }
   if (/(agentes?|coordinador|investigador|contenido|calidad)/.test(normalized)) {
     return prefix + "Los cuatro roles internos verificados son coordinador, investigador, contenido y calidad. Han superado una ejecución conjunta en producción y sus resultados se guardan en D1. Ahora trabajan con reglas locales deterministas; no son cuatro modelos independientes ni agentes autónomos permanentes. Puedo ayudarte a preparar la siguiente tarea para el equipo.";
+  }
+  if (/^(hola|buenos días|buenas|hey|qué tal)/i.test(normalized)) {
+    return prefix + "Hola. Estoy disponible para conversar en modo local. Puedo ayudarte a organizar tareas, revisar el estado del proyecto y preparar borradores. En este modo no utilizo Gemini ni otros proveedores.";
   }
   if (/(aprend|memoria|investigaci[oó]n|evidencia|fuentes)/.test(normalized)) {
     return prefix + "El aprendizaje disponible es supervisado: los procesos programados recogen fuentes públicas permitidas, preparan evidencias y propuestas, y las guardan para revisión. No incorporo automáticamente una evidencia pendiente como hecho aprobado ni cambio mis reglas sin autorización del propietario.";

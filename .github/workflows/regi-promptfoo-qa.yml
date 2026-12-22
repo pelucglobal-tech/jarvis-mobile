@@ -18,6 +18,7 @@ on:
 permissions:
   contents: read
 
+ # CI policy: fixture-only, deterministic, and no external inference.
 concurrency:
   group: regi-promptfoo-policy-qa
   cancel-in-progress: false

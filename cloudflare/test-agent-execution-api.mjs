@@ -250,7 +250,7 @@ test("four-role team runner rejects malformed and already completed jobs", async
   assert.equal(done.status, 409);
 });
 
-test("Gemini chat refuses provider calls until zero-cost quota is explicitly confirmed", async () => {
+test("Gemini chat falls back to local conversation until zero-cost quota is confirmed", async () => {
   const s = store();
   const originalFetch = globalThis.fetch;
   let calls = 0;
@@ -258,8 +258,10 @@ test("Gemini chat refuses provider calls until zero-cost quota is explicitly con
   try {
     const res = await worker.fetch(aiReq({provider:"gemini",message:"Hola REGI"}), makeEnv(s, false));
     const body = await res.json();
-    assert.equal(res.status, 403);
-    assert.equal(body.error, "zero_cost_quota_not_confirmed");
+    assert.equal(res.status, 200);
+    assert.equal(body.mode, "offline_rules");
+    assert.equal(body.result.provider, "local");
+    assert.match(body.result.text, /modo local/);
     assert.equal(calls, 0);
   } finally { globalThis.fetch = originalFetch; }
 });

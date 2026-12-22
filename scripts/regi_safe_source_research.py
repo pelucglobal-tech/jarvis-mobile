@@ -22,6 +22,9 @@ SOURCES = [
     ("YouTube — Monetization features and Shorts Feed Ads", "https://support.google.com/youtubecreatorstudio/answer/94522?hl=en"),
     ("Google Search — Helpful, reliable, people-first content", "https://developers.google.com/search/docs/fundamentals/creating-helpful-content"),
     ("Instagram Creators — Official creator resources", "https://creators.instagram.com/"),
+    ("European Commission — AI safety and responsible everyday use", "https://commission.europa.eu/digital-life/making-artificial-intelligence-work-people_es"),
+    ("AEPD — Principles for processing personal data", "https://www.aepd.es/preguntas-frecuentes/2-tus-obligaciones-como-responsable-del-tratamiento/4-los-principios-del-tratamiento/FAQ-0207-que-principios-debo-cumplir"),
+    ("NIST — Generative AI risk management profile", "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence"),
     ("Gumroad — Official pricing and fees", "https://gumroad.com/pricing"),
 ]
 

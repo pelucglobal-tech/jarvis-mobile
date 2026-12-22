@@ -14,6 +14,12 @@ const req = (body, auth = true) => new Request(base + "/api/agents/run", {
   body: JSON.stringify(body)
 });
 
+const aiReq = (body, auth = true) => new Request(base + "/api/ai/chat", {
+  method: "POST",
+  headers: { ...(auth ? { Authorization: "Bearer " + token } : {}), "Content-Type": "application/json" },
+  body: JSON.stringify(body)
+});
+
 const teamReq = (body, auth = true) => new Request(base + "/api/agents/team-run", {
   method: "POST",
   headers: {
@@ -242,4 +248,48 @@ test("four-role team runner rejects malformed and already completed jobs", async
   s.jobs.set(jobId, { ...s.jobs.get(jobId), status: "completed" });
   const done = await worker.fetch(teamReq({ jobId }), makeEnv(s));
   assert.equal(done.status, 409);
+});
+
+test("Gemini chat refuses provider calls until zero-cost quota is explicitly confirmed", async () => {
+  const s = store();
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; return new Response(JSON.stringify({output_text:"respuesta"}), {status:200}); };
+  try {
+    const res = await worker.fetch(aiReq({provider:"gemini",message:"Hola REGI"}), makeEnv(s, false));
+    const body = await res.json();
+    assert.equal(res.status, 403);
+    assert.equal(body.error, "zero_cost_quota_not_confirmed");
+    assert.equal(calls, 0);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("Gemini chat works only after explicit zero-cost confirmation", async () => {
+  const s = store();
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async (_url, options) => {
+    calls++;
+    const input = JSON.parse(options.body);
+    assert.equal(input.model, "gemini-3.8-flash");
+    return new Response(JSON.stringify({model:"mock-gemini",output_text:"Hola, soy REGI."}), {status:200});
+  };
+  try {
+    const res = await worker.fetch(aiReq({provider:"gemini",message:"Hola REGI"}), makeEnv(s, true));
+    const body = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(body.result.text, "Hola, soy REGI.");
+    assert.equal(calls, 1);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("Gemini status distinguishes a configured key from an explicitly confirmed free quota", async () => {
+  const s = store();
+  const request = new Request(base + "/api/ai/status", {headers:{Authorization:"Bearer "+token}});
+  const res = await worker.fetch(request, makeEnv(s, false));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.providers.gemini, true);
+  assert.equal(body.geminiZeroCostConfirmed, false);
+  assert.equal(body.geminiChatEnabled, false);
 });

@@ -75,47 +75,97 @@
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   };
 
-  function installLearningApproval() {
-    const reply = document.getElementById('reply');
-    if (!reply || !reply.parentElement || document.getElementById('regiApproveLearning')) return;
-    const button = document.createElement('button');
-    button.id = 'regiApproveLearning';
-    button.type = 'button';
-    button.className = 'secondary';
-    button.textContent = 'Guardar esta conversación como aprendizaje';
-    button.style.marginTop = '9px';
-    button.addEventListener('click', function () {
-      const answer = String(reply.textContent || '').trim();
-      const prompt = String(lastSpokenPrompt || document.getElementById('command')?.value || '').trim();
-      if (!prompt || !answer || /consultando Gemini|preparado para recibir/i.test(answer)) {
-        status('Primero completa una conversación para poder guardarla.');
-        return;
-      }
-      const item = {
-        id: Date.now(),
-        title: 'Conversación aprobada: ' + prompt.slice(0, 90),
-        body: 'Pregunta del propietario:\n' + prompt + '\n\nRespuesta de REGI:\n' + answer,
-        category: 'Aprendizaje supervisado',
-        source: 'Conversación aprobada expresamente por el propietario',
-        tags: ['conversación', 'feedback', 'aprendizaje-supervisado'],
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      };
-      const saved = typeof window.regiSaveApprovedLearning === 'function' ? window.regiSaveApprovedLearning(item) : false;
-      if (saved) {
-        button.textContent = 'Aprendizaje guardado en este dispositivo';
-        button.disabled = true;
-        if (typeof window.log === 'function') window.log('Aprendizaje supervisado guardado', item.title);
-        if (typeof window.renderKnowledge === 'function') window.renderKnowledge();
-        status('Conversación guardada en la biblioteca local. La sincronización con la nube sigue siendo un paso separado.');
+  async function copyRegiReply(reply, button) {
+    const answer = String(reply && reply.innerText || reply && reply.textContent || '').trim();
+    if (!answer) {
+      status('Todavía no hay una respuesta de REGI para copiar.');
+      return;
+    }
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(answer);
       } else {
-        status('No se pudo guardar el aprendizaje. Comprueba el almacenamiento del navegador.');
+        const field = document.createElement('textarea');
+        field.value = answer;
+        field.setAttribute('readonly', '');
+        field.style.position = 'fixed';
+        field.style.opacity = '0';
+        field.style.pointerEvents = 'none';
+        document.body.appendChild(field);
+        field.select();
+        const copied = document.execCommand('copy');
+        field.remove();
+        if (!copied) throw new Error('El navegador no permitió copiar el texto.');
       }
-    });
-    reply.parentElement.appendChild(button);
+      const previous = button.textContent;
+      button.textContent = 'Texto copiado';
+      status('Respuesta de REGI copiada. Ya puedes pegarla donde quieras.');
+      window.setTimeout(function () {
+        if (button.isConnected) button.textContent = previous;
+      }, 1800);
+    } catch (_) {
+      status('No se pudo copiar automáticamente. Mantén pulsada la respuesta y selecciona Copiar.');
+    }
   }
 
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', installLearningApproval);
-  else installLearningApproval();
-  window.addEventListener('load', installLearningApproval);
+  function installConversationTools() {
+    const reply = document.getElementById('reply');
+    if (!reply || !reply.parentElement) return;
+
+    if (!document.getElementById('regiCopyReply')) {
+      const copyButton = document.createElement('button');
+      copyButton.id = 'regiCopyReply';
+      copyButton.type = 'button';
+      copyButton.className = 'secondary';
+      copyButton.textContent = 'Copiar respuesta';
+      copyButton.setAttribute('aria-label', 'Copiar el texto completo de la respuesta de REGI');
+      copyButton.style.marginTop = '9px';
+      copyButton.addEventListener('click', function () {
+        copyRegiReply(reply, copyButton);
+      });
+      reply.parentElement.appendChild(copyButton);
+    }
+
+    if (!document.getElementById('regiApproveLearning')) {
+      const button = document.createElement('button');
+      button.id = 'regiApproveLearning';
+      button.type = 'button';
+      button.className = 'secondary';
+      button.textContent = 'Guardar esta conversación como aprendizaje';
+      button.style.marginTop = '9px';
+      button.addEventListener('click', function () {
+        const answer = String(reply.textContent || '').trim();
+        const prompt = String(lastSpokenPrompt || document.getElementById('command')?.value || '').trim();
+        if (!prompt || !answer || /consultando Gemini|preparado para recibir/i.test(answer)) {
+          status('Primero completa una conversación para poder guardarla.');
+          return;
+        }
+        const item = {
+          id: Date.now(),
+          title: 'Conversación aprobada: ' + prompt.slice(0, 90),
+          body: 'Pregunta del propietario:\n' + prompt + '\n\nRespuesta de REGI:\n' + answer,
+          category: 'Aprendizaje supervisado',
+          source: 'Conversación aprobada expresamente por el propietario',
+          tags: ['conversación', 'feedback', 'aprendizaje-supervisado'],
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+        const saved = typeof window.regiSaveApprovedLearning === 'function' ? window.regiSaveApprovedLearning(item) : false;
+        if (saved) {
+          button.textContent = 'Aprendizaje guardado en este dispositivo';
+          button.disabled = true;
+          if (typeof window.log === 'function') window.log('Aprendizaje supervisado guardado', item.title);
+          if (typeof window.renderKnowledge === 'function') window.renderKnowledge();
+          status('Conversación guardada en la biblioteca local. La sincronización con la nube sigue siendo un paso separado.');
+        } else {
+          status('No se pudo guardar el aprendizaje. Comprueba el almacenamiento del navegador.');
+        }
+      });
+      reply.parentElement.appendChild(button);
+    }
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', installConversationTools);
+  else installConversationTools();
+  window.addEventListener('load', installConversationTools);
 })();

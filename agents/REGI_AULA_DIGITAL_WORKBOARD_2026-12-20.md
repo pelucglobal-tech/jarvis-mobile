@@ -123,3 +123,13 @@ El dispatcher de GitHub Actions está programado cada seis horas (minuto 17 UTC)
 - La ejecución del ciclo de investigación supervisada para ese cambio está pendiente: [run 50993271782](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50993271782). Su pipeline persiste evidencia en memoria privada solo con `reviewStatus=pending_review`, `reviewRequired=true`, `autoApplied=false`; no convierte fuentes en reglas automáticamente.
 - Tests de cola de tareas asociados: [run 50993271868](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50993271868), pendiente de ejecución.
 - Pages para la última revisión de código: [run 50993269018](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50993269018), pendiente de despliegue. El despliegue anterior del commit `068ce46` terminó correctamente en [run 50993158136](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50993158136).
+
+## Resultado confirmado del ciclo de aprendizaje — 22/12/2026
+
+- Workflow [REGI - Supervised Cloud Worker, run 50993271782](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50993271782): **success**.
+- Monitor de fuentes: **9/9** fuentes públicas HTTPS de la lista permitida consultadas correctamente.
+- Memoria privada D1: **3 evidencias nuevas persistidas**, 6 duplicados omitidos; revisión en revisión **revision 28**. Las 3 nuevas evidencias permanecen `pending_review`, `reviewRequired=true`, `autoApplied=false`. No se aplicaron reglas automáticamente.
+- Ejecutor acotado: **28/28 tareas internas completadas**.
+- Ciclo Aula Digital supervisado: **16/16 roles locales por Short** completados; persistencia D1 verificada; 0 llamadas a proveedores de IA; 0 acciones externas.
+- Artefacto de informe temporal: [regi-background-work-50993271782](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50993271782/artifacts/17519552775), sujeto a retención de GitHub.
+- Tests de cola de tareas [run 50993271868](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50993271868): comprobaciones JS y tests de cola superados; el test offline del monitor estaba ejecutándose en el momento de la última lectura, por lo que su resultado global aún no se declara.

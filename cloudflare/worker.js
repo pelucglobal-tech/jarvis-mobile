@@ -25,6 +25,28 @@ const SYSTEM_RULES = [
   "Formato de respuesta: usa texto plano compatible con la interfaz móvil. No escribas marcadores Markdown como **, *, # ni secuencias escapadas como \\* o \\**. Usa títulos en MAYÚSCULAS, numeración simple y guiones. No dejes frases ni apartados a medias; si el informe es largo, resume y termina indicando claramente si queda una continuación."
 ].join(" ");
 
+function buildOfflineChatReply(message) {
+  const text = String(message || "").trim();
+  const normalized = text.toLocaleLowerCase("es");
+  const prefix = "REGI · MODO LOCAL SIN IA EXTERNA\n";
+  if (/^(hola|buenos días|buenas|hey|qué tal)/i.test(normalized)) {
+    return prefix + "Hola. Estoy disponible para conversar en modo local. Puedo ayudarte a organizar tareas, revisar el estado del proyecto y preparar borradores. En este modo no utilizo Gemini ni otros proveedores.";
+  }
+  if (/(agentes?|coordinador|investigador|contenido|calidad)/.test(normalized)) {
+    return prefix + "Los cuatro roles internos verificados son coordinador, investigador, contenido y calidad. Han superado una ejecución conjunta en producción y sus resultados se guardan en D1. Ahora trabajan con reglas locales deterministas; no son cuatro modelos independientes ni agentes autónomos permanentes. Puedo ayudarte a preparar la siguiente tarea para el equipo.";
+  }
+  if (/(aprend|memoria|investigaci[oó]n|evidencia|fuentes)/.test(normalized)) {
+    return prefix + "El aprendizaje disponible es supervisado: los procesos programados recogen fuentes públicas permitidas, preparan evidencias y propuestas, y las guardan para revisión. No incorporo automáticamente una evidencia pendiente como hecho aprobado ni cambio mis reglas sin autorización del propietario.";
+  }
+  if (/(estado|funciona|conectad|gemini|desplieg|versi[oó]n)/.test(normalized)) {
+    return prefix + "La API de REGI está desplegada y los cuatro roles internos han superado las pruebas de producción en modo offline. Gemini tiene la clave configurada, pero sus llamadas siguen bloqueadas hasta confirmar expresamente que la cuota es gratuita. No se realizan llamadas de IA externa en este modo.";
+  }
+  if (/(dinero|ingres|monetiz|aula digital|canal|youtube)/.test(normalized)) {
+    return prefix + "La prioridad registrada es Aula Digital: educación y tutoriales originales en español, con presupuesto de 0 €. Puedo estructurar cursos, guiones, calendarios y controles de calidad. No afirmaré ingresos ni publicaré o abriré cuentas sin autorización.";
+  }
+  return prefix + "He recibido tu mensaje: " + text.slice(0, 500) + "\nPuedo trabajar contigo en modo local preparando planes, tareas y borradores. Para respuestas generativas avanzadas, Gemini seguirá bloqueado hasta que confirmes su cuota gratuita. ¿Qué tarea interna quieres que preparemos primero?";
+}
+
 function corsHeaders(origin) {
   const headers = {
     "Vary": "Origin",
@@ -946,11 +968,15 @@ export default {
       // that the selected Gemini project is operating within its zero-cost quota.
       if (env.REGI_ZERO_COST_CONFIRMED !== "true") {
         return json({
-          ok: false,
-          error: "zero_cost_quota_not_confirmed",
-          provider,
-          message: "REGI ha bloqueado la consulta para evitar posibles cargos. Comprueba primero el límite gratuito del proyecto en Google AI Studio; después el propietario puede activar REGI_ZERO_COST_CONFIRMED=true en Cloudflare. No introduzcas datos de pago."
-        }, 403, origin);
+          ok: true,
+          mode: "offline_rules",
+          result: {
+            provider: "local",
+            model: "regi-offline-chat-v1",
+            text: buildOfflineChatReply(message)
+          },
+          note: "Respuesta local determinista. No se ha llamado a Gemini ni a otro proveedor."
+        }, 200, origin);
       }
       try {
         const result = await askGemini(env, message);

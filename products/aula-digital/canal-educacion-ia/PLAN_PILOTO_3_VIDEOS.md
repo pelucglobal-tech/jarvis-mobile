@@ -15,26 +15,26 @@
 
 ## 2. Tres guiones piloto
 
-### Vídeo 1 — Cómo pedirle algo útil a una IA sin escribir un prompt complicado
+### Vídeo 1 — Qué es la inteligencia artificial y cómo puede ayudarte
 
-**Objetivo de aprendizaje:** convertir una petición vaga en una instrucción verificable.
+**Objetivo de aprendizaje:** entender, con ejemplos sencillos, algunos usos cotidianos de la IA y recordar sus límites.
 
 **Gancho (0–5 s):**  
-«Si la IA te responde con generalidades, prueba a darle estas cuatro piezas de información».
+«¿Y si una herramienta pudiera ayudarte a aprender, encontrar información y organizar tareas?»
 
-**Demostración (5–45 s):**  
-En pantalla se muestra una petición inicial: «Ayúdame a organizar la semana».  
-Se mejora paso a paso:
-1. Contexto: «Trabajo y estudio; tengo poco tiempo por las tardes».
-2. Resultado: «Quiero un plan semanal realista».
-3. Límites: «Máximo 30 minutos al día y deja el domingo libre».
-4. Formato: «Devuélvelo en una tabla con día, tarea y duración».
+**Demostración (5–35 s):**  
+Explicar de forma sencilla que existen sistemas de IA que pueden apoyar distintas tareas. Mostrar dos ejemplos originales y ficticios:
+1. Convertir un texto de estudio propio en una lista breve de ideas clave.
+2. Ordenar una lista ficticia de tareas en una secuencia comprensible.
 
-**Cierre (45–65 s):**  
-«Comprueba que el plan respeta tus límites y corrige lo que no encaje. La IA propone; tú decides».
+Atribuir los ejemplos de usos cotidianos a la Comisión Europea. No presentarlos como capacidades garantizadas de todos los sistemas.
 
-**Texto en pantalla:** Contexto + resultado + límites + formato.  
-**Recurso descargable futuro:** plantilla de cuatro líneas; no ofrecerla hasta que esté creada y revisada.
+**Cierre (35–48 s):**  
+«La IA puede servirte de apoyo, pero comprueba el resultado, protege tus datos y decide tú».
+
+**Texto en pantalla:** Aprender · encontrar información · organizar tareas.  
+**Fuente primaria:** Comisión Europea, “Hacer que la inteligencia artificial funcione para las personas”: https://commission.europa.eu/digital-life/making-artificial-intelligence-work-people_es  
+**Recurso descargable futuro:** ficha de ejemplos cotidianos; no ofrecerla hasta que esté creada y revisada.
 
 ### Vídeo 2 — Tres cosas que nunca debes pegar en un chat de IA
 

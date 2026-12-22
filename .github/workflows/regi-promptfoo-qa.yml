@@ -38,5 +38,5 @@ jobs:
           PROMPTFOO_DISABLE_UPDATE: "1"
       - name: Confirm local-only evaluation profile
         run: |
-          node --input-type=module -e 'import fs from "node:fs"; const p=fs.readFileSync("qa/promptfoo/regi-fixture-provider.mjs","utf8"); if(/fetch\\s*\\(/.test(p)) throw new Error("Fixture provider must not make network calls"); if(!p.includes("networkCalls: 0")) throw new Error("Local-only metadata missing");'
+          node --input-type=module -e 'import fs from "node:fs"; const p=fs.readFileSync("qa/promptfoo/regi-fixture-provider.mjs","utf8"); if(p.includes("fetch(")) throw new Error("Fixture provider must not make network calls"); if(!p.includes("networkCalls: 0")) throw new Error("Local-only metadata missing");'
           echo "This job runs fixture-only checks; it does not call Gemini, Ollama, Langfuse or other inference services."

@@ -108,3 +108,13 @@ Nunca convertir una intención, perfil registrado, API key o workflow programado
 - El ciclo de memoria de aprendizaje mantiene la evidencia como pendiente de revisión; no aplica fuentes como reglas ni modifica código automáticamente.
 - Pages del commit 1c5db57 estaba en cola (run 50993269018); no declarar ese despliegue completado hasta comprobarlo.
 - Todas las acciones realizadas siguen siendo internas, sin coste, sin publicar, sin abrir cuentas, sin compras ni contactos externos.
+
+### Resultado adicional de ejecución — 22/12/2026
+
+- REGI - Supervised Cloud Worker run `50993271782`: **success**.
+- Monitor de fuentes permitió consultar 9/9 URLs públicas HTTPS de la allowlist; memoria privada D1 incorporó 3 evidencias nuevas y omitió 6 duplicados. Revisión D1 subió a revision 28.
+- Todas las nuevas evidencias quedan en `pending_review`, `reviewRequired=true`, `autoApplied=false`; no se auto-aplican a reglas o instrucciones.
+- Ejecutor acotado: 28/28 tareas internas completadas.
+- Ciclo Aula Digital supervisado: 16/16 roles locales por Short completados; D1 persistence verificada; 0 llamadas a proveedores IA y 0 acciones externas.
+- Informe temporal de este ciclo: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50993271782/artifacts/17519552775 (retención de GitHub).
+- Task Queue Tests run `50993271868` aún no había terminado la suite Python de seguridad del monitor en la última comprobación; no asumir éxito global hasta confirmar.

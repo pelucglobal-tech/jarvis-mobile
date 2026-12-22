@@ -911,7 +911,7 @@ export default {
         },
         geminiZeroCostConfirmed: env.REGI_ZERO_COST_CONFIRMED === "true",
         geminiChatEnabled: configured(env, "GEMINI_API_KEY") && env.REGI_ZERO_COST_CONFIRMED === "true",
-        note: "La clave configurada no garantiza cuota gratuita. El chat Gemini solo se habilita cuando el propietario confirma expresamente la cuota gratuita mediante REGI_ZERO_COST_CONFIRMED=true.",
+        note: "La clave configurada no garantiza cuota gratuita. geminiChatEnabled solo será true tras la confirmación expresa del propietario; mientras sea false, /api/ai/chat bloquea la petición antes de contactar con Gemini.",
       }, 200, origin);
     }
 

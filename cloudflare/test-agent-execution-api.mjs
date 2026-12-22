@@ -280,6 +280,9 @@ test("Gemini chat works only after explicit zero-cost confirmation", async () =>
     const res = await worker.fetch(aiReq({provider:"gemini",message:"Hola REGI"}), makeEnv(s, true));
     const body = await res.json();
     assert.equal(res.status, 200);
+    assert.equal(body.mode, "gemini");
+    assert.equal(body.result.provider, "gemini");
+    assert.equal(body.result.model, "mock-gemini");
     assert.equal(body.result.text, "Hola, soy REGI.");
     assert.equal(calls, 1);
   } finally { globalThis.fetch = originalFetch; }

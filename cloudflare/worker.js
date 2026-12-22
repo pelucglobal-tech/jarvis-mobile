@@ -980,12 +980,14 @@ export default {
       }
       try {
         const result = await askGemini(env, message);
-        return json({ ok: true, result }, 200, origin);
+        return json({ ok: true, mode: "gemini", result }, 200, origin);
       } catch (error) {
         return json({
           ok: false,
           error: "provider_request_failed",
+          mode: "error",
           provider,
+          model: env.GEMINI_MODEL || "gemini-3.8-flash",
           message: String(error?.message || "Error del proveedor").slice(0, 300),
         }, 502, origin);
       }

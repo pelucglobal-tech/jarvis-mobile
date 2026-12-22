@@ -1,0 +1,49 @@
+name: REGI - Development and QA Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "cloudflare/**"
+      - "preview/v0835/index.html"
+      - "docs/REGI_DEVELOPMENT_AND_QA_DEPARTMENT_2026-12-22.md"
+      - ".github/workflows/regi-development-qa.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "cloudflare/**"
+      - "preview/v0835/index.html"
+      - "docs/REGI_DEVELOPMENT_AND_QA_DEPARTMENT_2026-12-22.md"
+      - ".github/workflows/regi-development-qa.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regi-development-qa
+  cancel-in-progress: false
+
+jobs:
+  worker-regression:
+    name: Worker API, offline mode, authentication and D1 regression tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Syntax-check Worker
+        run: node --check cloudflare/worker.js
+      - name: Run all Worker tests without external provider calls
+        run: node --test cloudflare/test-*.mjs
+      - name: Verify zero-cost and external-action guardrails
+        run: |
+          node -e 'const fs=require("fs"); const s=fs.readFileSync("cloudflare/wrangler.toml","utf8"); if(!/REGI_ZERO_COST_CONFIRMED\s*=\s*"true"/.test(s)) throw new Error("Zero-cost gate missing");'
+          node -e 'const fs=require("fs"); const s=fs.readFileSync("cloudflare/worker.js","utf8"); if(!s.includes("mode: \"gemini\"") || !s.includes("mode: \"offline_rules\"")) throw new Error("Chat execution mode metadata missing");'
+          echo "No Gemini inference, deployment, external messages, publishing or spending are performed by this QA job."

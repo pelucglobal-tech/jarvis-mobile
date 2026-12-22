@@ -127,8 +127,9 @@ jobs:
             const fs = require("node:fs");
             const response = JSON.parse(fs.readFileSync("/tmp/regi-ai-status.json", "utf8"));
             if (response.ok !== true || response.ownerAuthenticationConfigured !== true ||
-                response.providers?.gemini !== true) process.exit(1);
-            console.log("Owner authentication and Gemini secret presence verified.");
+                response.providers?.gemini !== true || response.geminiZeroCostConfirmed !== true ||
+                response.geminiChatEnabled !== true) process.exit(1);
+            console.log("Owner authentication, Gemini key, and explicitly confirmed zero-cost chat gate verified; no inference request was made.");
           '
 
       - name: Verify all four production offline agents and D1 persistence (no provider calls)

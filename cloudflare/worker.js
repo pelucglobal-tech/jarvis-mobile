@@ -909,7 +909,9 @@ export default {
         providers: {
           gemini: configured(env, "GEMINI_API_KEY"),
         },
-        note: "Solo se informa del proveedor permitido; la configuración no garantiza cuota ni disponibilidad.",
+        geminiZeroCostConfirmed: env.REGI_ZERO_COST_CONFIRMED === "true",
+        geminiChatEnabled: configured(env, "GEMINI_API_KEY") && env.REGI_ZERO_COST_CONFIRMED === "true",
+        note: "La clave configurada no garantiza cuota gratuita. El chat Gemini solo se habilita cuando el propietario confirma expresamente la cuota gratuita mediante REGI_ZERO_COST_CONFIRMED=true.",
       }, 200, origin);
     }
 
@@ -939,6 +941,16 @@ export default {
       const keyName = "GEMINI_API_KEY";
       if (!configured(env, keyName)) {
         return json({ ok: false, error: "provider_not_configured", provider }, 409, origin);
+      }
+      // Never make a provider request unless the owner has explicitly confirmed
+      // that the selected Gemini project is operating within its zero-cost quota.
+      if (env.REGI_ZERO_COST_CONFIRMED !== "true") {
+        return json({
+          ok: false,
+          error: "zero_cost_quota_not_confirmed",
+          provider,
+          message: "REGI ha bloqueado la consulta para evitar posibles cargos. Comprueba primero el límite gratuito del proyecto en Google AI Studio; después el propietario puede activar REGI_ZERO_COST_CONFIRMED=true en Cloudflare. No introduzcas datos de pago."
+        }, 403, origin);
       }
       try {
         const result = await askGemini(env, message);

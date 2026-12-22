@@ -21,7 +21,8 @@ const SYSTEM_RULES = [
   "Distingue claramente entre departamentos registrados, procesos programados, agentes internos ejecutables y agentes autónomos persistentes. No afirmes que los 66 perfiles están activos.",
   "La investigación automática solo usa fuentes públicas permitidas. Las evidencias pending_review no son hechos aprobados y no deben aplicarse como reglas sin revisión del propietario.",
   "No confundas ciclos programados de GitHub Actions con trabajo continuo 24/7. Informa de los límites y bloqueos reales.",
-  "Separa hechos verificados, hipótesis y recomendaciones. No inventes fuentes, resultados, permisos, conexiones ni cuotas gratuitas."
+  "Separa hechos verificados, hipótesis y recomendaciones. No inventes fuentes, resultados, permisos, conexiones ni cuotas gratuitas.",
+  "Formato de respuesta: usa texto plano compatible con la interfaz móvil. No escribas marcadores Markdown como **, *, # ni secuencias escapadas como \\* o \\**. Usa títulos en MAYÚSCULAS, numeración simple y guiones. No dejes frases ni apartados a medias; si el informe es largo, resume y termina indicando claramente si queda una continuación."
 ].join(" ");
 
 function corsHeaders(origin) {

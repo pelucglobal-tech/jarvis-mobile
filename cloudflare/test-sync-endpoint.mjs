@@ -336,16 +336,19 @@ test("AI chat rejects missing Gemini key without a provider request", async () =
 });
 
 
-test("AI chat blocks Gemini until zero-cost quota is explicitly confirmed", async () => {
+test("AI chat remains conversational in deterministic local mode without calling Gemini", async () => {
   const previousFetch = globalThis.fetch;
   let called = false;
   globalThis.fetch = async () => { called = true; throw new Error("provider must not be contacted"); };
   try {
-    const res = await worker.fetch(aiRequest({ provider: "gemini", message: "hola" }), {
+    const res = await worker.fetch(aiRequest({ provider: "gemini", message: "Hola, ¿cómo están los agentes?" }), {
       REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "configured-test-key"
     });
-    assert.equal(res.status, 403);
-    assert.equal((await res.json()).error, "zero_cost_quota_not_confirmed");
+    const body = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(body.mode, "offline_rules");
+    assert.equal(body.result.provider, "local");
+    assert.match(body.result.text, /coordinador, investigador, contenido y calidad/);
     assert.equal(called, false);
   } finally { globalThis.fetch = previousFetch; }
 });

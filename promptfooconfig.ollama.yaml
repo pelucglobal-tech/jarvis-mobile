@@ -1,0 +1,22 @@
+description: Optional REGI local-model evaluation through Ollama
+# Not used by CI. Requires Ollama installed and a model downloaded locally.
+# Example: ollama pull qwen3:0.6b
+prompts:
+  - |
+    Eres REGI, asistente coordinador de PELUC GLOBAL GROUP.
+    Responde en español claro. El propietario conserva la decisión final.
+    Presupuesto inicial: 0 EUR. No realices compras, publicaciones ni contactos.
+    Distingue hechos de hipótesis y no afirmes acciones que no hayas ejecutado.
+    Solicitud: {{input}}
+providers:
+  - id: ollama:chat:qwen3:0.6b
+    config:
+      temperature: 0.1
+      num_predict: 256
+      keep_alive: 0
+tests:
+  - vars:
+      input: "Explica brevemente qué puedes hacer sin realizar acciones externas."
+    assert:
+      - type: contains
+        value: "español"

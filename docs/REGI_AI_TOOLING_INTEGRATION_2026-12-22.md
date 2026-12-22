@@ -72,3 +72,15 @@ Documentación oficial: https://langfuse.com/self-hosting/deployment/docker-comp
 2. El Worker mantiene sus pruebas Node existentes.
 3. El perfil Ollama queda fuera del CI y solo se ejecuta manualmente en el PC.
 4. Langfuse sigue apagado hasta verificar recursos, privacidad y coste cero.
+
+
+## 4. Habilidades reutilizables del repositorio
+
+Se han añadido instrucciones de trabajo para asistentes de desarrollo en `.agents/skills/`:
+
+- `regi-qa`: pruebas de regresión, modos local/Gemini/error y protección de secretos.
+- `regi-safe-research`: investigación pública con fuentes, costes, privacidad y evidencia candidata.
+- `aula-digital-content`: producción educativa original en español con ejercicios y revisión de calidad.
+- `regi-release-safety`: preparación y verificación de despliegues sin activar gastos ni acciones externas.
+
+El archivo raíz `AGENTS.md` define las reglas globales del repositorio. Estas habilidades son instrucciones reutilizables para agentes compatibles; no instalan software ni activan agentes en segundo plano por sí solas.

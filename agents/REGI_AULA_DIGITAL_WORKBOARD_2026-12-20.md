@@ -106,3 +106,11 @@ El dispatcher de GitHub Actions está programado cada seis horas (minuto 17 UTC)
 - El plan operativo mantiene D13 (microtareas manuales) excluido de priorización; D12 y D14 son prioridad.
 - Los tres vídeos piloto son los temas: introducción práctica a IA, privacidad de datos y verificación de respuestas. Las hojas de producción continúan en preproducción; los renders silenciosos de QA no sustituyen locución, revisión humana, licencias ni aprobación editorial.
 - Continúan bloqueados la publicación, apertura/conexión de cuentas, gasto, contratación y acciones externas. Coste previsto del flujo actual: 0 EUR.
+
+## Investigación editorial paralela — 22/12/2026
+
+- Se añadió `research/REGI_AULA_DIGITAL_PILOT_SOURCE_DOSSIER_2026-12-22.md` con fuentes primarias y claims delimitados para los pilotos: Comisión Europea (usos y límites cotidianos de IA), AEPD (minimización y datos personales) y NIST AI 600-1 (confabulación y riesgo de respuestas/citas erróneas).
+- Se alineó el guion 01 de `PLAN_PILOTO_3_VIDEOS.md` con la hoja audiovisual maestra AULA-PILOTO-01 (“Qué es la inteligencia artificial”), resolviendo la discrepancia anterior con el borrador de prompt de cuatro piezas.
+- El piloto 02 mantiene privacidad de datos; el piloto 03 mantiene verificación de respuestas. La fuente y el alcance de cada afirmación están documentados; el montaje final y la locución todavía requieren revisión.
+- Revisión inicial de tres productos digitales: kit de 25 plantillas de IA, calendario editorial de 30 días y kit de 20 procesos para pequeños negocios. Los tres tienen fichas internas, hipótesis de utilidad y controles; ninguno tiene precio aprobado, tienda, ventas o ingresos. Próxima mejora: probarlos con casos ficticios y corregir ambigüedades, sin distribución ni contacto externo.
+- Puertas de aceptación sin cambios: coste 0 EUR, no abrir cuentas, no publicar, no contactar ni cobrar sin aprobación expresa.

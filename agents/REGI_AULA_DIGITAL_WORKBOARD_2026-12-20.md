@@ -94,3 +94,15 @@ El dispatcher de GitHub Actions está programado cada seis horas (minuto 17 UTC)
 7. No publicar ni abrir cuentas sin aprobación expresa del propietario.
 
 **Estado comercial:** no hay canal publicado, tienda, ventas ni ingresos confirmados. El objetivo inmediato es producir un primer recurso útil, original y verificable, no simular monetización.
+
+## Ciclo posterior y despliegue confirmado — 22/12/2026
+
+- PR #131 integrado en `main`: [PR #131](https://github.com/pelucglobal-tech/jarvis-mobile/pull/131), merge commit `89cacd770997f0a9b1dbed884f58764aee28f4ef`.
+- CI del PR: [run 50918239313](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50918239313) **success**; 38 pruebas superadas y ejecutor interno 28/28.
+- Despliegue de Pages del commit integrado: [run 50918305388](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50918305388) **success**.
+- Dispatcher de 42 departamentos: [run 50918307788](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50918307788) **success**.
+- Worker supervisado: [run 50918307770](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50918307770) **success**.
+- Los tres workflows anteriores terminaron correctamente sobre el mismo commit `89cacd770997f0a9b1dbed884f58764aee28f4ef`. Esto confirma integración y ejecución de workflows, no operación 24/7 ni activación de agentes LLM.
+- El plan operativo mantiene D13 (microtareas manuales) excluido de priorización; D12 y D14 son prioridad.
+- Los tres vídeos piloto son los temas: introducción práctica a IA, privacidad de datos y verificación de respuestas. Las hojas de producción continúan en preproducción; los renders silenciosos de QA no sustituyen locución, revisión humana, licencias ni aprobación editorial.
+- Continúan bloqueados la publicación, apertura/conexión de cuentas, gasto, contratación y acciones externas. Coste previsto del flujo actual: 0 EUR.

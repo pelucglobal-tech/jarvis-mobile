@@ -97,3 +97,14 @@ Antes de modificar el proyecto, consultar este documento y el estado actual de G
 - **Pendiente de integración**
 - **Bloqueado por revisión o autorización**
 Nunca convertir una intención, perfil registrado, API key o workflow programado en una afirmación de autonomía real.
+
+## Actualización verificada — 22/12/2026
+
+- Nuevo dossier de fuentes primarias de Aula Digital: `research/REGI_AULA_DIGITAL_PILOT_SOURCE_DOSSIER_2026-12-22.md`. Usa Comisión Europea, AEPD y NIST para delimitar afirmaciones de los tres vídeos.
+- Guion del piloto 01 alineado con su hoja audiovisual maestra (“Qué es la inteligencia artificial”); pilotos 02 y 03 siguen privacidad y verificación de respuestas.
+- QA de los tres productos digitales: workflow 50993147878 success; 5/5 pruebas; se generó ZIP de revisión temporal de 16.493 bytes, sin precio, tienda, ventas o publicación.
+- Dispatcher workflow 50993147055 success: worker de borradores, ejecutor de 28 tareas y auditoría de 42 departamentos completados.
+- Se añadieron fuentes HTML oficiales de Comisión Europea, AEPD y NIST a la lista permitida del monitor de fuentes públicas. Workflow supervisado 50993271782 y tests de cola 50993271868 pendientes al cierre de esta actualización.
+- El ciclo de memoria de aprendizaje mantiene la evidencia como pendiente de revisión; no aplica fuentes como reglas ni modifica código automáticamente.
+- Pages del commit 1c5db57 estaba en cola (run 50993269018); no declarar ese despliegue completado hasta comprobarlo.
+- Todas las acciones realizadas siguen siendo internas, sin coste, sin publicar, sin abrir cuentas, sin compras ni contactos externos.

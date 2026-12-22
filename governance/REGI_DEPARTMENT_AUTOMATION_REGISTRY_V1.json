@@ -96,10 +96,10 @@
     },
     {
       "id": "D13",
-      "automationMode": "existing_pipeline",
-      "trigger": "every 6 hours",
-      "handler": "safe_public_source_research",
-      "scope": "Monitoriza fuentes oficiales de monetización y contenido educativo; conserva evidencia pendiente de revisión."
+      "automationMode": "manual_review",
+      "trigger": "disabled_by_owner_priority",
+      "handler": "excluded_manual_microtasks",
+      "scope": "Excluido de la prioridad operativa por decisión expresa del propietario: no ejecutar microtareas manuales, solicitudes, asignaciones productivas ni activar agentes de este departamento. El departamento permanece visible en el catálogo; la investigación general sobre monetización automatizada corresponde a D04/D12/D14."
     },
     {
       "id": "D14",

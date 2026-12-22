@@ -118,3 +118,70 @@ Nunca convertir una intención, perfil registrado, API key o workflow programado
 - Ciclo Aula Digital supervisado: 16/16 roles locales por Short completados; D1 persistence verificada; 0 llamadas a proveedores IA y 0 acciones externas.
 - Informe temporal de este ciclo: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50993271782/artifacts/17519552775 (retención de GitHub).
 - Task Queue Tests run `50993271868` aún no había terminado la suite Python de seguridad del monitor en la última comprobación; no asumir éxito global hasta confirmar.
+
+
+## Recuerdo consolidado de conversaciones y decisiones — 22/12/2026
+
+Este bloque reúne los acuerdos que deben conservarse entre conversaciones. No es una transcripción literal de todos los chats; es una memoria operativa de decisiones, hitos y pendientes contrastados.
+
+### Origen y evolución
+- 02/12/2026: se definió JARVIS v1.0 como asistente integral para Android, con arquitectura Personal/Business, PELUC CORE, NEXUS, gestor de tareas, memoria, proyectos, informes y módulo de autorizaciones. El propietario aceptó que el asistente hiciera el trabajo técnico, con 0 € iniciales y sin gastos ni publicaciones sin autorización.
+- 03/12/2026: se confirmó el prototipo JARVIS v0.2 como local, con tareas y comandos básicos, pero sin IA, Drive, sincronización multidispositivo ni coordinación real. Se guardó la tarea de preparar los planes de Canales Automatizados y Trabajos Online con 0 € y sin publicaciones ni gastos.
+- Evolución posterior: JARVIS pasó a llamarse REGI. Se desarrolló la interfaz REGI v0.8.x, con Hablar, Resultados, Conexiones, Mi acceso, Gobierno, Evolución, Diagnóstico y Conocimiento. El usuario instaló ChatGPT Desktop y confirmó acceso desde PC además del móvil; REGI sigue siendo una aplicación/repositorio separado del historial de ChatGPT.
+- Infraestructura que se ha ido preparando: GitHub `pelucglobal-tech/jarvis-mobile`, GitHub Pages, Cloudflare Worker `regi-api`, D1 y proyecto Google Cloud `REGI-PELUC-GLOBAL-GROUP`. La presencia de un proyecto o clave no demuestra cuota gratuita, conexión autenticada ni sincronización completa.
+
+### Objetivo empresarial y prioridades
+- PELUC GLOBAL GROUP tiene un catálogo de 42 departamentos; PELUC KIDS permanece en preparación y bloqueado hasta definir público, concepto y criterios de seguridad.
+- Prioridad del propietario: empezar a generar ingresos con sistemas digitales automatizados, sin inversión inicial, no depender de microtareas que exijan trabajo manual del propietario.
+- Primer canal elegido: Canales automatizados → Aula Digital / Educación y tutoriales, con contenido original en español.
+- D12 Canales automatizados y D14 Investigación y Desarrollo son las prioridades estratégicas inmediatas. D04 apoya investigación de fuentes públicas verificables.
+- D13 Trabajos online/microtareas manuales queda excluido de la prioridad productiva y no debe recibir agentes activos, tareas ni ciclos de microtrabajo. Su registro se conserva solo para no perder la estructura histórica.
+- Alcance de oportunidades: internacional, pero debe distinguirse la disponibilidad real para residentes en España. El propietario habla español; los flujos destinados a él deben estar en español.
+
+### Gobierno y autorizaciones permanentes
+- El propietario conserva la decisión final. Presupuesto inicial: 0 €.
+- No gastar, comprar, contratar, abrir cuentas, solicitar trabajos, publicar, contactar a terceros, enviar mensajes externos, aceptar compromisos ni compartir datos externamente sin aprobación específica.
+- No habilitar facturación, tarjetas, servicios de pago o cuotas inciertas. No pedir ni pegar claves/API tokens en el chat; los secretos permanecen en sus gestores.
+- La autorización actual para activar departamentos y agentes se interpreta como permiso para preparar y ejecutar únicamente trabajo interno, acotado, verificable y sin coste. No elimina las puertas separadas de aprobación para IA externa, edición de datos, cuentas, publicación, contacto, contratación, gasto o compromisos.
+- No marcar un perfil como agente autónomo por aparecer en un catálogo o tener un handler. Diferenciar perfil registrado, handler implementado, pipeline programado, agente realmente ejecutado y servicio persistente.
+- Aprendizaje: guardar evidencia fechada como `pending_review`; no autoaplicar reglas, autoentrenar ni modificar código de forma autónoma sin revisión.
+
+### Departamentos, agentes y automatización
+- Catálogo actual: 42 departamentos y 66 perfiles (61 nuevos y 5 perfiles históricos). Los perfiles del catálogo siguen declarados `registered_not_active`; no son 66 agentes autónomos activos.
+- La cobertura histórica de handlers identificó aproximadamente 55 perfiles con funciones internas acotadas y 6 que requieren decisión del propietario. Algunos departamentos requieren integración, revisión humana o definición adicional; otros están bloqueados por seguridad o aprobación.
+- El dispatcher `.github/workflows/regi-42-department-dispatcher.yml` se ejecuta cada seis horas (minuto 17 UTC), además de push/manual/PR. Ejecuta auditoría de 42 departamentos, worker supervisado de borradores y ejecutor interno de 28 tareas permitidas. Son jobs finitos de GitHub Actions, no un servicio persistente 24/7.
+- Cuatro roles internos (coordinator, researcher, content y quality) han superado pruebas en modo `offline_rules`. El ejecutor acotado usa lista permitida, concurrencia máxima 3, journal y controles fail-closed.
+- La activación segura debe ser por capacidades: auditoría, investigación pública permitida, preparación de borradores y QA interno primero; revisión humana y aprobación para cualquier acción externa. Los departamentos con integraciones ausentes, seguridad infantil, cuentas externas o dependencias no resueltas no deben fingir estar activos.
+- D13 se ha cambiado en el registro de automatización a `manual_review` con trigger `disabled_by_owner_priority`, handler `excluded_manual_microtasks` y exclusión explícita de microtrabajos manuales. La investigación general de monetización automatizada permanece en D04/D12/D14.
+
+### Aula Digital y productos
+- Primer hito editorial: tres vídeos piloto distintos y demostrativos antes de ampliar el lote de 24 Shorts.
+- Piloto 01: qué es la inteligencia artificial; piloto 02: privacidad y datos; piloto 03: verificación de respuestas de IA.
+- Requisitos antes de publicar: fuentes primarias y fecha por afirmación, revisión factual, locución española, subtítulos revisados por hablante competente, reproducción completa del MP4 en móvil, audio/legibilidad, licencias y aprobación específica del propietario.
+- Los renders y subtítulos generados hasta ahora son borradores/QA técnico; no equivalen a revisión humana, licencia comprobada ni contenido listo para publicar.
+- Tres productos digitales revisados internamente: kit de 25 plantillas IA, calendario editorial de 30 días y kit de 20 procesos para pequeños negocios. No tienen precio aprobado, tienda, cobros, ventas ni distribución pública.
+
+### Aprendizaje y estado técnico verificado a 22/12/2026
+- Dossier de fuentes primarias creado en `research/REGI_AULA_DIGITAL_PILOT_SOURCE_DOSSIER_2026-12-22.md`, con Comisión Europea, AEPD y NIST.
+- Lista de fuentes públicas permitidas ampliada en `scripts/regi_safe_source_research.py`; HTTPS, lista fija, extractos breves, sin login ni llamadas a IA.
+- Ciclo supervisado GitHub Actions run 50993271782: success; 9/9 fuentes consultadas, 3 evidencias nuevas persistidas en D1, 6 duplicados omitidos, revisión requerida, autoaplicación false, 0 llamadas a proveedores IA y 0 acciones externas. D1 revision 28.
+- Ejecutor acotado: 28/28 tareas internas completadas; ciclo Aula Digital: 16/16 roles locales por Short; persistencia D1 verificada.
+- QA de productos digitales run 50993147878: success, 5/5 pruebas; paquete temporal de borradores, no publicado.
+- Dispatcher run 50993147055: success; worker de borradores, ejecutor acotado y auditoría de departamentos completados.
+- Tests de cola run 50993271868: success.
+- GitHub Pages para commit `54e9a561d2b9bc9ce71bc3e5f0343d0c3859ca68`: run 50993388148 success. La versión correspondiente quedó desplegada.
+- Gemini: modelo configurado `gemini-3.8-flash` con fallback `gemini-3.5-flash-lite`; no activar ejecución hasta verificar cuota gratuita real en AI Studio. No habilitar billing. Si no está verificado, mantener `offline_rules`.
+- Pendiente técnico: escritura autenticada de memoria desde interfaz y sincronización real PC/móvil deben probarse antes de declararlas completadas.
+
+### Pendientes de mayor prioridad
+1. Implementar una matriz de activación interna por departamento/perfil que distinga `internal_only`, `manual_review`, `integration_pending` y `owner_blocked`, con pruebas y exclusión explícita D13.
+2. Ejecutar solo handlers internos existentes y probados; resolver los seis perfiles/dependencias que requieren decisión o integración sin conceder permisos externos.
+3. Completar revisión humana de los tres pilotos: fuentes, derechos, voz, audio, vídeo y subtítulos; después preparar un primer producto/activo descargable de Aula Digital para revisión, sin tienda ni publicación.
+4. Verificar cuota gratuita de Gemini en AI Studio sin activar facturación; conservar modo offline mientras no esté acreditada.
+5. Probar escritura autenticada de memoria y sincronización PC/móvil.
+6. Completar el inventario de permisos de perfiles históricos con esquemas incompletos.
+7. Mantener el dispatcher de seis horas y revisar logs/artefactos; no describirlo como trabajo 24/7 persistente.
+8. WhatsApp, oficina 3D, conexiones sociales, métricas externas y publicación quedan para fases posteriores con integración y autorización específicas.
+
+### Regla de continuidad
+Al empezar una nueva sesión, leer esta memoria maestra, el registro de automatización y el estado actual de GitHub. Presentar al propietario únicamente hechos verificados, tareas terminadas, bloqueos y el siguiente resultado concreto. No pedirle repetir decisiones ya registradas.

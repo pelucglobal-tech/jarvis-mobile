@@ -335,6 +335,21 @@ test("AI chat rejects missing Gemini key without a provider request", async () =
   }
 });
 
+
+test("AI chat blocks Gemini until zero-cost quota is explicitly confirmed", async () => {
+  const previousFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; throw new Error("provider must not be contacted"); };
+  try {
+    const res = await worker.fetch(aiRequest({ provider: "gemini", message: "hola" }), {
+      REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "configured-test-key"
+    });
+    assert.equal(res.status, 403);
+    assert.equal((await res.json()).error, "zero_cost_quota_not_confirmed");
+    assert.equal(called, false);
+  } finally { globalThis.fetch = previousFetch; }
+});
+
 test("AI chat sends an authenticated Gemini request and returns mocked output", async () => {
   const previousFetch = globalThis.fetch;
   let captured;
@@ -347,7 +362,7 @@ test("AI chat sends an authenticated Gemini request and returns mocked output", 
   };
   try {
     const res = await worker.fetch(aiRequest({ provider: "gemini", message: "  prepara un resumen  " }), {
-      REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key"
+      REGI_OWNER_TOKEN: token, GEMINI_API_KEY: "mock-only-key", REGI_ZERO_COST_CONFIRMED: "true"
     });
     const body = await res.json();
     assert.equal(res.status, 200);
@@ -400,7 +415,8 @@ test("temporary owner session can read AI status without the permanent owner tok
   });
   const statusResponse = await worker.fetch(statusRequest, {
     REGI_OWNER_TOKEN: token,
-    GEMINI_API_KEY: "mock-only-key"
+    GEMINI_API_KEY: "mock-only-key",
+    REGI_ZERO_COST_CONFIRMED: "true"
   });
   const statusBody = await statusResponse.json();
   assert.equal(statusResponse.status, 200);
@@ -437,7 +453,8 @@ test("temporary owner session can use the mocked Gemini chat gateway", async () 
     });
     const response = await worker.fetch(chat, {
       REGI_OWNER_TOKEN: token,
-      GEMINI_API_KEY: "mock-only-key"
+      GEMINI_API_KEY: "mock-only-key",
+      REGI_ZERO_COST_CONFIRMED: "true"
     });
     const body = await response.json();
     assert.equal(response.status, 200);

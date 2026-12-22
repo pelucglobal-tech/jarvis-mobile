@@ -185,3 +185,12 @@ Este bloque reúne los acuerdos que deben conservarse entre conversaciones. No e
 
 ### Regla de continuidad
 Al empezar una nueva sesión, leer esta memoria maestra, el registro de automatización y el estado actual de GitHub. Presentar al propietario únicamente hechos verificados, tareas terminadas, bloqueos y el siguiente resultado concreto. No pedirle repetir decisiones ya registradas.
+
+
+### Ejecución posterior a la exclusión D13 — 22/12/2026 06:48 UTC
+- Se actualizó el registro `governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json`: D13 queda en `manual_review`, trigger `disabled_by_owner_priority`, handler `excluded_manual_microtasks`; no se asignan microtareas ni agentes productivos a ese departamento. Commit: `9c99ce7787da09e5585ca8c4438b49004cc31b18`.
+- El push inició los workflows 50993721446 (dispatcher) y 50993721682 (supervised worker); ambos terminaron con todos sus jobs principales en **success**.
+- Dispatcher: auditoría de 42 departamentos y ejecución interna acotada; el ejecutor confirmó **28/28 tareas internas completadas**. Pruebas incluyeron rechazo explícito de microtareas (`test_microtasks_rejected`) y enrutamiento de Aula Digital a revisión del propietario.
+- Worker supervisado: 7/9 fuentes consultadas; 7 evidencias candidatas, 0 nuevas persistidas y 7 duplicados omitidos; D1 revision 28; `reviewRequired=true`, `autoApplied=false`, 0 llamadas a proveedores IA y 0 acciones externas. Aula Digital completó 16/16 roles locales por Short.
+- Artefactos temporales del dispatcher disponibles: informe de 42 departamentos (run 50993721446), resumen de ejecución interna y reporte del worker; retención de 7/14 días según artefacto.
+- Esta ejecución demuestra auditoría y procesos internos supervisados, no activación de 66 agentes autónomos ni trabajo persistente 24/7. Los perfiles permanecen `registered_not_active` hasta que exista una matriz de capacidades internas, handlers comprobados y controles por perfil.

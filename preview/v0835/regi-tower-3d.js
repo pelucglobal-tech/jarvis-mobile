@@ -249,13 +249,14 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     const a=i/16*Math.PI*2, x=Math.sin(a)*8.1, z=Math.cos(a)*8.1;
     const pendant=make(new THREE.CylinderGeometry(.035,.035,1.15,8),brushedMetal,x,11.65,z);
     const lamp=make(new THREE.SphereGeometry(.16,12,10),warmLight,x,11.05,z);
-    const glow=new THREE.PointLight(0xffc77d,.85,5,2);glow.position.set(x,10.95,z);scene.add(glow);
+    if(i%4===0){const glow=new THREE.PointLight(0xffc77d,.9,6,2);glow.position.set(x,10.95,z);scene.add(glow);}
   }
   // Premium executive seating clusters: curved lounge tables, armchairs and warm floor lamps.
   const upholstery=new THREE.MeshStandardMaterial({color:0x263b50,roughness:.82});
   const leather=new THREE.MeshStandardMaterial({color:0x8b684b,roughness:.62});
-  for(let i=0;i<8;i++){
-    const a=i/8*Math.PI*2, x=Math.sin(a)*17.2, z=Math.cos(a)*17.2;
+  const loungeCount=window.innerWidth<620?4:7;
+  for(let i=0;i<loungeCount;i++){
+    const a=i/loungeCount*Math.PI*2, x=Math.sin(a)*17.2, z=Math.cos(a)*17.2;
     const table=cylinder(.82,.92,.16,marble,x,.72,z,40);
     torus(.78,.025,mats.gold,x,.82,z);
     for(let n=0;n<3;n++){
@@ -271,11 +272,13 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   }
   // Living greenery with visible stems and leaves, replacing primitive column-like plants.
   const foliage=new THREE.MeshStandardMaterial({color:0x315e50,roughness:.86});
-  for(let i=0;i<10;i++){
-    const a=i/10*Math.PI*2,x=Math.sin(a)*22.1,z=Math.cos(a)*22.1;
+  const planterCount=window.innerWidth<620?4:7;
+  const leavesPerPlanter=window.innerWidth<620?4:6;
+  for(let i=0;i<planterCount;i++){
+    const a=i/planterCount*Math.PI*2,x=Math.sin(a)*22.1,z=Math.cos(a)*22.1;
     cylinder(.48,.58,.72,marble,x,.48,z,24);
-    for(let leaf=0;leaf<7;leaf++){
-      const b=leaf/7*Math.PI*2;
+    for(let leaf=0;leaf<leavesPerPlanter;leaf++){
+      const b=leaf/leavesPerPlanter*Math.PI*2;
       const stem=make(new THREE.CylinderGeometry(.018,.035,1.5,6),foliage,x,1.35,z);
       stem.rotation.z=Math.cos(b)*.48;stem.rotation.x=Math.sin(b)*.48;stem.rotation.y=b;
       const blade=make(new THREE.SphereGeometry(.16,8,6),foliage,x+Math.sin(b)*.62,1.95+Math.sin(leaf)*.18,z+Math.cos(b)*.62);
@@ -362,7 +365,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     renderer.physicallyCorrectLights=true;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.28;
-    renderer.setClearColor(0x071226,1);
     renderer.setClearColor(0x071226,1);
     controls=new OrbitControls(camera,canvas);
     controls.target.set(0,3.2,0);

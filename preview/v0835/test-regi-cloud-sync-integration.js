@@ -110,6 +110,15 @@ test("service worker removes only caches owned by REGI", () => {
     "cache cleanup must not delete every cache outside REGI's namespace");
 });
 
+test("owner can download a selected local backup without cloud writes or automatic restore", () => {
+  assert.match(ui, /regiCloudSyncBackup/);
+  assert.match(ui, /Descargar copia local seleccionada/);
+  assert.match(ui, /preparePreview\(\s*localStorage, selected, root\.REGI_CLOUD_SYNC_SNAPSHOT/);
+  assert.match(ui, /new Blob\(\[JSON\.stringify\(backup, null, 2\)\]/);
+  assert.match(ui, /No se ha enviado nada a la nube ni se ha modificado el dispositivo/);
+  assert.match(ui, /Copia local para revisión\. No restaura ni modifica datos automáticamente/);
+});
+
 test("revision conflicts tell the owner to refresh and compare without automatic retry", () => {
   assert.match(ui, /error && error\.status === 409/);
   assert.match(ui, /Conflicto de revisión/);

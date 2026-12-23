@@ -1053,40 +1053,7 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
 <button type="button" data-view="diagnostico" onclick="showView('diagnostico')">Diagnóstico</button><button type="button" data-view="conocimiento" onclick="showView('conocimiento')">Conocimiento</button><button type="button" data-view="tallerprompts" onclick="showView('tallerprompts')">Taller de instrucciones</button><button type="button" data-view="coordia" onclick="showView('coordia')">Coordinación de IA</button><button type="button" data-view="produccion" onclick="showView('produccion')">Producción</button><button type="button" data-view="investigacion" onclick="showView('investigacion')">Investigación</button><button type="button" data-view="finanzas" onclick="showView('finanzas')">Finanzas</button></nav>
 <main>
 <section id="inicio" class="view active">
-<section class="regi-grand-atrium" aria-label="Sede central inmersiva de PELUC GLOBAL GROUP">
- <canvas id="regi-tower-3d" class="regi-tower-3d" aria-label="Modelo tridimensional interactivo de la sede REGI"></canvas>
- <div class="atrium-skyline" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
- <div class="atrium-ceiling" aria-hidden="true"></div>
- <div class="atrium-orbit orbit-one" aria-hidden="true"></div><div class="atrium-orbit orbit-two" aria-hidden="true"></div>
- <div class="atrium-3d-hint">ARRASTRA PARA EXPLORAR · RUEDA PARA ACERCAR</div>
 
- <div class="regi-floor-console" role="group" aria-label="Navegación por la sede">
-  <div class="regi-floor-console-head"><span>EXPLORACIÓN VERTICAL</span><i></i></div>
-  <button type="button" class="regi-floor-button is-active" data-regi-floor="overview"><b>⌖</b><span><strong>VISTA GENERAL</strong><small>La sede completa</small></span><em>01</em></button>
-  <button type="button" class="regi-floor-button" data-regi-floor="ground"><b>Ⅰ</b><span><strong>PLANTA PRINCIPAL</strong><small>Centro de mando y equipos</small></span><em>02</em></button>
-  <button type="button" class="regi-floor-button" data-regi-floor="mezzanine"><b>Ⅱ</b><span><strong>MEZZANINE</strong><small>Galería de coordinación</small></span><em>03</em></button>
-  <button type="button" class="regi-floor-button" data-regi-floor="crown"><b>Ⅲ</b><span><strong>CORONA SUPERIOR</strong><small>Anillo arquitectónico</small></span><em>04</em></button>
-  <button type="button" class="regi-floor-button" data-regi-floor="research"><b>⌕</b><span><strong>INVESTIGACIÓN</strong><small>Estudio superior</small></span><em>05</em></button>
-  <button type="button" class="regi-floor-button" data-regi-floor="strategy"><b>◎</b><span><strong>ESTRATEGIA</strong><small>Planificación y análisis</small></span><em>06</em></button>
-  <button type="button" class="regi-floor-button" data-regi-floor="production"><b>▶</b><span><strong>PRODUCCIÓN</strong><small>Estudio de creación</small></span><em>07</em></button>
-  <button type="button" class="regi-floor-button" data-regi-floor="innovation"><b>✧</b><span><strong>INNOVACIÓN</strong><small>Laboratorio de ideas</small></span><em>08</em></button>
-  <div class="regi-floor-console-foot">CÁMARA CINEMÁTICA · 3D</div>
- </div>
-
- <div class="atrium-topline"><span>PELUC GLOBAL GROUP</span><span class="atrium-live"><b class="atrium-3d-status" id="regi3dStatus">3D · CARGANDO</b><i></i> SEDE CENTRAL · VISTA GENERAL</span></div>
- <div class="atrium-main">
-  <div class="atrium-side side-left"><span class="atrium-side-label">INVESTIGACIÓN · DESARROLLO</span><div class="atrium-workpods"><i></i><i></i><i></i></div><div class="atrium-screen"><b>R+D</b><small>LABORATORIO</small><span></span></div><button type="button" onclick="showView('investigacion')">Explorar laboratorio ↗</button></div>
-  <div class="atrium-core"><div class="core-halo"></div><div class="core-ring ring-a"></div><div class="core-ring ring-b"></div><div class="core-ring ring-c"></div><div class="core-platform"><div class="core-light"></div><div class="core-logo">R</div><strong>REGI</strong><small>CORE INTELLIGENCE</small><em>PELUC GLOBAL GROUP</em></div><div class="core-beam"></div><div class="core-label">NÚCLEO DE COORDINACIÓN</div></div>
-  <div class="atrium-side side-right"><span class="atrium-side-label">OPERACIONES · AGENTES</span><div class="atrium-workpods"><i></i><i></i><i></i></div><div class="atrium-screen"><b>42</b><small>DEPARTAMENTOS</small><span></span></div><button type="button" onclick="showView('agentes')">Centro de agentes ↗</button></div>
- </div>
- <div class="atrium-balcony"><span>01 · DIRECCIÓN</span><span>02 · INVESTIGACIÓN</span><span>03 · OPERACIONES</span><span>04 · PRODUCCIÓN</span></div>
- <div class="atrium-floor" aria-hidden="true"><div class="floor-reflection"></div><div class="floor-stairs"></div><div class="floor-rail rail-left"></div><div class="floor-rail rail-right"></div></div>
- <div class="atrium-bottom">
-  <div><small>ESTADO DE LA SEDE</small><strong>Centro de operaciones REGI</strong><span>Una sede. 42 departamentos. Coordinación bajo supervisión del propietario.</span></div>
-  <div class="atrium-actions"><button type="button" onclick="showView('departamentos')">Departamentos</button><button type="button" onclick="showView('resultados')">Resultados</button><button type="button" class="atrium-primary" onclick="showView('hablar')">Hablar con REGI <b>↗</b></button></div>
- </div>
- <div class="atrium-corner">REGI TOWER <b>·</b> CENTRAL COMMAND <b>·</b> 2026</div>
-</section>
 \n<div class="card"><h2>Centro de mando</h2><p class="muted">REGI organiza la información y prepara trabajo. Las funciones de IA real, nube y ejecución autónoma todavía no están conectadas.</p><p><button class="primary" onclick="showView('resultados')">Abrir panel Resultados</button></p><div class="grid">
 <div class="stat"><strong id="sTasks">0</strong><span>Tareas guardadas</span></div><div class="stat"><strong id="sPending">0</strong><span>Pendientes</span></div><div class="stat"><strong id="sDepts">0</strong><span>Departamentos</span></div><div class="stat"><strong id="sAgents">0</strong><span>Agentes registrados</span></div><div class="stat"><strong id="sIdeas">0</strong><span>Ideas guardadas</span></div><div class="stat"><strong>0 €</strong><span>Presupuesto inicial</span></div>
 </div></div>
@@ -1288,6 +1255,41 @@ npx hyperframes check</code></pre>
 </section>
 <section id="finanzas" class="view"><div class="card"><h2>Control financiero supervisado</h2><p class="muted">Registro local. No está conectado a PayPal ni al banco y no mueve dinero.</p><div class="grid"><div class="stat"><strong id="financeGross">0,00 €</strong><span>Ingresos confirmados</span></div><div class="stat"><strong id="financeFees">0,00 €</strong><span>Comisiones</span></div><div class="stat"><strong id="financeExpenses">0,00 €</strong><span>Gastos autorizados</span></div><div class="stat"><strong id="financeNet">0,00 €</strong><span>Neto registrado</span></div></div><p id="financePending" class="small">Movimientos pendientes: 0</p></div><div class="card"><h2>Registrar movimiento</h2><label>Tipo</label><select id="financeType"><option value="ingreso">Ingreso</option><option value="comision">Comisión</option><option value="gasto">Gasto autorizado</option><option value="devolucion">Devolución</option></select><label>Proyecto</label><select id="financeProject"><option>PELUC KIDS</option><option>Aula Digital con REGI</option><option>PELUC GLOBAL GROUP · General</option></select><label>Descripción</label><input id="financeDescription" placeholder="Descripción del movimiento"><div class="row"><div><label>Importe (€)</label><input id="financeAmount" type="number" min="0" step="0.01" placeholder="0,00"></div><div><label>Fuente</label><select id="financeSource"><option>PayPal</option><option>Banco</option><option>Plataforma</option><option>Otra</option></select></div></div><label>Verificación</label><select id="financeStatus"><option value="pendiente">Pendiente de verificar</option><option value="confirmado">Confirmado por el propietario</option></select><p class="small">Confirma solo después de comprobar el movimiento en tu cuenta. No introduzcas datos bancarios ni credenciales.</p><button class="primary" onclick="addFinanceEntry()">Guardar movimiento</button></div><div class="card"><h2>Libro de movimientos</h2><div id="financeList"></div></div><div class="notice">Saldo inicial: 0,00 €. Los pendientes no cuentan como dinero disponible. REGI no inicia pagos ni transferencias.</div></section>
 <section id="sede3d" class="view">
+<section class="regi-grand-atrium" aria-label="Sede central inmersiva de PELUC GLOBAL GROUP">
+ <canvas id="regi-tower-3d" class="regi-tower-3d" aria-label="Modelo tridimensional interactivo de la sede REGI"></canvas>
+ <div class="atrium-skyline" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+ <div class="atrium-ceiling" aria-hidden="true"></div>
+ <div class="atrium-orbit orbit-one" aria-hidden="true"></div><div class="atrium-orbit orbit-two" aria-hidden="true"></div>
+ <div class="atrium-3d-hint">ARRASTRA PARA EXPLORAR · RUEDA PARA ACERCAR</div>
+
+ <div class="regi-floor-console" role="group" aria-label="Navegación por la sede">
+  <div class="regi-floor-console-head"><span>EXPLORACIÓN VERTICAL</span><i></i></div>
+  <button type="button" class="regi-floor-button is-active" data-regi-floor="overview"><b>⌖</b><span><strong>VISTA GENERAL</strong><small>La sede completa</small></span><em>01</em></button>
+  <button type="button" class="regi-floor-button" data-regi-floor="ground"><b>Ⅰ</b><span><strong>PLANTA PRINCIPAL</strong><small>Centro de mando y equipos</small></span><em>02</em></button>
+  <button type="button" class="regi-floor-button" data-regi-floor="mezzanine"><b>Ⅱ</b><span><strong>MEZZANINE</strong><small>Galería de coordinación</small></span><em>03</em></button>
+  <button type="button" class="regi-floor-button" data-regi-floor="crown"><b>Ⅲ</b><span><strong>CORONA SUPERIOR</strong><small>Anillo arquitectónico</small></span><em>04</em></button>
+  <button type="button" class="regi-floor-button" data-regi-floor="research"><b>⌕</b><span><strong>INVESTIGACIÓN</strong><small>Estudio superior</small></span><em>05</em></button>
+  <button type="button" class="regi-floor-button" data-regi-floor="strategy"><b>◎</b><span><strong>ESTRATEGIA</strong><small>Planificación y análisis</small></span><em>06</em></button>
+  <button type="button" class="regi-floor-button" data-regi-floor="production"><b>▶</b><span><strong>PRODUCCIÓN</strong><small>Estudio de creación</small></span><em>07</em></button>
+  <button type="button" class="regi-floor-button" data-regi-floor="innovation"><b>✧</b><span><strong>INNOVACIÓN</strong><small>Laboratorio de ideas</small></span><em>08</em></button>
+  <div class="regi-floor-console-foot">CÁMARA CINEMÁTICA · 3D</div>
+ </div>
+
+ <div class="atrium-topline"><span>PELUC GLOBAL GROUP</span><span class="atrium-live"><b class="atrium-3d-status" id="regi3dStatus">3D · CARGANDO</b><i></i> SEDE CENTRAL · VISTA GENERAL</span></div>
+ <div class="atrium-main">
+  <div class="atrium-side side-left"><span class="atrium-side-label">INVESTIGACIÓN · DESARROLLO</span><div class="atrium-workpods"><i></i><i></i><i></i></div><div class="atrium-screen"><b>R+D</b><small>LABORATORIO</small><span></span></div><button type="button" onclick="showView('investigacion')">Explorar laboratorio ↗</button></div>
+  <div class="atrium-core"><div class="core-halo"></div><div class="core-ring ring-a"></div><div class="core-ring ring-b"></div><div class="core-ring ring-c"></div><div class="core-platform"><div class="core-light"></div><div class="core-logo">R</div><strong>REGI</strong><small>CORE INTELLIGENCE</small><em>PELUC GLOBAL GROUP</em></div><div class="core-beam"></div><div class="core-label">NÚCLEO DE COORDINACIÓN</div></div>
+  <div class="atrium-side side-right"><span class="atrium-side-label">OPERACIONES · AGENTES</span><div class="atrium-workpods"><i></i><i></i><i></i></div><div class="atrium-screen"><b>42</b><small>DEPARTAMENTOS</small><span></span></div><button type="button" onclick="showView('agentes')">Centro de agentes ↗</button></div>
+ </div>
+ <div class="atrium-balcony"><span>01 · DIRECCIÓN</span><span>02 · INVESTIGACIÓN</span><span>03 · OPERACIONES</span><span>04 · PRODUCCIÓN</span></div>
+ <div class="atrium-floor" aria-hidden="true"><div class="floor-reflection"></div><div class="floor-stairs"></div><div class="floor-rail rail-left"></div><div class="floor-rail rail-right"></div></div>
+ <div class="atrium-bottom">
+  <div><small>ESTADO DE LA SEDE</small><strong>Centro de operaciones REGI</strong><span>Una sede. 42 departamentos. Coordinación bajo supervisión del propietario.</span></div>
+  <div class="atrium-actions"><button type="button" onclick="showView('departamentos')">Departamentos</button><button type="button" onclick="showView('resultados')">Resultados</button><button type="button" class="atrium-primary" onclick="showView('hablar')">Hablar con REGI <b>↗</b></button></div>
+ </div>
+ <div class="atrium-corner">REGI TOWER <b>·</b> CENTRAL COMMAND <b>·</b> 2026</div>
+</section>
+
 <style>
 #sede3d{--cyan:#6cecff;--blue:#6c9dff;--gold:#e7c987;--ink:#07101f;color:#eaf7ff}
 #sede3d .rt-shell{position:relative;isolation:isolate;overflow:hidden;min-height:780px;padding:clamp(14px,2.4vw,28px);border:1px solid rgba(111,210,255,.32);border-radius:26px;background:radial-gradient(ellipse at 50% 34%,rgba(22,104,151,.27),transparent 38%),radial-gradient(ellipse at 12% 0%,rgba(99,68,181,.24),transparent 32%),linear-gradient(145deg,#071323 0%,#091a2d 48%,#050b17 100%);box-shadow:0 28px 80px #0008,inset 0 0 65px #2aa6d11c}

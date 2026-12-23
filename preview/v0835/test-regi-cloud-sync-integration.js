@@ -126,8 +126,8 @@ test("REGI Tower materials are declared before first use and wake when Sede 3D o
   }
   assert.match(tower3d, /regi:sede-visible/);
   assert.match(html, /window\.dispatchEvent\(new Event\('regi:sede-visible'\)\)/);
-  assert.match(html, /<section id="sede3d" class="view">[\\s\\S]*?class="regi-grand-atrium"/);
-  assert.doesNotMatch(html.match(/<section id="inicio" class="view active">([\\s\\S]*?)<section id="sede3d"/)?.[1] || "", /regi-grand-atrium/);
+  assert.match(html, /<section id="sede3d" class="view">[\s\S]*?class="regi-grand-atrium"/);
+  assert.doesNotMatch(html.match(/<section id="inicio" class="view active">([\s\S]*?)<section id="sede3d"/)?.[1] || "", /regi-grand-atrium/);
 });
 
 test("service worker removes only caches owned by REGI", () => {

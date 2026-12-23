@@ -101,6 +101,14 @@ test("service worker removes only caches owned by REGI", () => {
     "cache cleanup must not delete every cache outside REGI's namespace");
 });
 
+test("revision conflicts tell the owner to refresh and compare without automatic retry", () => {
+  assert.match(ui, /error && error\.status === 409/);
+  assert.match(ui, /Conflicto de revisión/);
+  assert.match(ui, /No se ha repetido la subida/);
+  assert.match(ui, /Actualizar nube/);
+  assert.match(ui, /compara de nuevo las categorías/);
+});
+
 test("cloud-synced knowledge stays pending review unless explicitly owner-approved", () => {
   assert.match(ui, /reviewStatus: explicitlyApproved \? "approved" : "pending_review"/);
   assert.match(ui, /reviewRequired: !explicitlyApproved/);

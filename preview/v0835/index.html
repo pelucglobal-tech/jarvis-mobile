@@ -1092,60 +1092,103 @@ npx hyperframes check</code></pre>
 <section id="finanzas" class="view"><div class="card"><h2>Control financiero supervisado</h2><p class="muted">Registro local. No está conectado a PayPal ni al banco y no mueve dinero.</p><div class="grid"><div class="stat"><strong id="financeGross">0,00 €</strong><span>Ingresos confirmados</span></div><div class="stat"><strong id="financeFees">0,00 €</strong><span>Comisiones</span></div><div class="stat"><strong id="financeExpenses">0,00 €</strong><span>Gastos autorizados</span></div><div class="stat"><strong id="financeNet">0,00 €</strong><span>Neto registrado</span></div></div><p id="financePending" class="small">Movimientos pendientes: 0</p></div><div class="card"><h2>Registrar movimiento</h2><label>Tipo</label><select id="financeType"><option value="ingreso">Ingreso</option><option value="comision">Comisión</option><option value="gasto">Gasto autorizado</option><option value="devolucion">Devolución</option></select><label>Proyecto</label><select id="financeProject"><option>PELUC KIDS</option><option>Aula Digital con REGI</option><option>PELUC GLOBAL GROUP · General</option></select><label>Descripción</label><input id="financeDescription" placeholder="Descripción del movimiento"><div class="row"><div><label>Importe (€)</label><input id="financeAmount" type="number" min="0" step="0.01" placeholder="0,00"></div><div><label>Fuente</label><select id="financeSource"><option>PayPal</option><option>Banco</option><option>Plataforma</option><option>Otra</option></select></div></div><label>Verificación</label><select id="financeStatus"><option value="pendiente">Pendiente de verificar</option><option value="confirmado">Confirmado por el propietario</option></select><p class="small">Confirma solo después de comprobar el movimiento en tu cuenta. No introduzcas datos bancarios ni credenciales.</p><button class="primary" onclick="addFinanceEntry()">Guardar movimiento</button></div><div class="card"><h2>Libro de movimientos</h2><div id="financeList"></div></div><div class="notice">Saldo inicial: 0,00 €. Los pendientes no cuentan como dinero disponible. REGI no inicia pagos ni transferencias.</div></section>
 <section id="sede3d" class="view">
 <style>
-#sede3d .hq{background:radial-gradient(ellipse at 50% 5%,#24466b,#0b1728 65%);border:1px solid #426080;border-radius:22px;padding:18px;overflow:hidden}
-#sede3d .eyebrow{color:#e4c77e;font-size:10px;font-weight:800;letter-spacing:.18em}
-#sede3d h2{font-size:25px;margin:6px 0;color:#f3f7ff}
-#sede3d .intro{color:#a9bfd5;font-size:13px}
-#sede3d .scene{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;min-height:450px}
-#sede3d .tower-wrap{perspective:900px;display:grid;place-items:center;min-height:430px}
-#sede3d .tower{width:min(90%,340px);transform:rotateY(-22deg) rotateX(5deg);filter:drop-shadow(18px 22px 18px #0009)}
-#sede3d .roof{height:28px;background:linear-gradient(90deg,#9c7b3e,#f2dfaa,#9c7b3e);clip-path:polygon(8% 0,92% 0,100% 100%,0 100%)}
-#sede3d .floor{width:100%;height:39px;margin:2px 0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border:1px solid #6192b4;border-left:4px solid #d6b86e;border-radius:3px;background:linear-gradient(90deg,#1d4568,#102b45 75%,#3b6987);color:#eff8ff;font-size:10px;font-weight:800;cursor:pointer}
-#sede3d .floor:nth-child(even){background:linear-gradient(90deg,#173752,#10263d 75%,#315a76)}
-#sede3d .floor:after{content:"";width:48px;height:17px;background:repeating-linear-gradient(90deg,#8bc8e8 0 3px,transparent 3px 9px);opacity:.65}
-#sede3d .floor:hover{outline:2px solid #e8cd86;transform:translateZ(10px) scale(1.02)}
-#sede3d .base{height:22px;background:linear-gradient(90deg,#283f5b,#927b50,#1d344e);border-bottom:4px solid #d0ad60}
-#sede3d .modules{display:grid;gap:9px}
-#sede3d .module{display:flex;align-items:center;gap:10px;text-align:left;padding:12px;border-radius:13px;border:1px solid #35516f;background:#142941;color:#eaf5ff;min-height:58px;cursor:pointer}
-#sede3d .module:hover{border-color:#e1c47c;background:#1b3d5d}
-#sede3d .module b{display:block;font-size:12px}.module small{display:block;color:#a8bfd5;font-size:10px;margin-top:3px}
-#sede3d .mi{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;background:#244565;color:#f0d99c;font-size:17px}
-#sede3d .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
-#sede3d .stat{background:#0d2034;border:1px solid #34516e;border-radius:11px;padding:10px}
-#sede3d .stat strong{display:block;color:#f0d99c;font-size:19px}#sede3d .stat span{color:#a9bfd5;font-size:10px}
-#sede3d .note{color:#9db2ca;font-size:11px;margin-top:12px}
-@media(max-width:650px){#sede3d .scene{grid-template-columns:1fr;gap:0}#sede3d .tower-wrap{min-height:390px}#sede3d .tower{width:82%}#sede3d .modules{grid-template-columns:1fr 1fr}#sede3d .module{padding:9px;min-height:70px}#sede3d .stats{grid-template-columns:repeat(3,1fr)}}
-@media(prefers-reduced-motion:no-preference){#sede3d .tower{animation:floatHQ 7s ease-in-out infinite}@keyframes floatHQ{50%{transform:rotateY(-22deg) rotateX(5deg) translateY(-5px)}}}
+#sede3d{--cyan:#6cecff;--blue:#6c9dff;--gold:#e7c987;--ink:#07101f;color:#eaf7ff}
+#sede3d .rt-shell{position:relative;isolation:isolate;overflow:hidden;min-height:780px;padding:clamp(14px,2.4vw,28px);border:1px solid rgba(111,210,255,.32);border-radius:26px;background:radial-gradient(ellipse at 50% 34%,rgba(22,104,151,.27),transparent 38%),radial-gradient(ellipse at 12% 0%,rgba(99,68,181,.24),transparent 32%),linear-gradient(145deg,#071323 0%,#091a2d 48%,#050b17 100%);box-shadow:0 28px 80px #0008,inset 0 0 65px #2aa6d11c}
+#sede3d .rt-shell:before{content:"";position:absolute;inset:0;z-index:-1;background-image:linear-gradient(rgba(88,190,230,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(88,190,230,.08) 1px,transparent 1px);background-size:42px 42px;transform:perspective(700px) rotateX(58deg) scale(1.7);transform-origin:50% 75%;mask-image:linear-gradient(transparent 8%,#000 55%,#000)}
+#sede3d .rt-stars{position:absolute;inset:0;z-index:-1;opacity:.5;background-image:radial-gradient(2px 2px at 10% 18%,#b5f7ff 60%,transparent),radial-gradient(1px 1px at 70% 12%,#fff 60%,transparent),radial-gradient(2px 2px at 84% 38%,#72dfff 60%,transparent),radial-gradient(1px 1px at 35% 58%,#fff 60%,transparent),radial-gradient(1px 1px at 92% 78%,#fff 60%,transparent)}
+#sede3d .rt-top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;position:relative;z-index:2}
+#sede3d .rt-brand{display:flex;align-items:center;gap:10px}
+#sede3d .rt-emblem{width:42px;height:42px;display:grid;place-items:center;border:1px solid #6cecff88;border-radius:13px;background:linear-gradient(145deg,#143e5a,#101c39);box-shadow:0 0 24px #48dfff38;color:#b9f8ff;font-size:21px}
+#sede3d .rt-kicker{font-size:9px;letter-spacing:.24em;font-weight:900;color:#9befff}
+#sede3d .rt-title{font-size:clamp(25px,4vw,42px);line-height:1;margin:5px 0 7px;letter-spacing:.08em;font-weight:900;background:linear-gradient(90deg,#fff,#a9f3ff 48%,#c9b5ff);background-clip:text;color:transparent;text-shadow:0 0 30px #50dfff32}
+#sede3d .rt-sub{color:#9cb7ce;font-size:12px;max-width:620px}
+#sede3d .rt-status{display:flex;gap:7px;align-items:center;padding:8px 11px;border:1px solid #4bd8b36b;border-radius:99px;background:#082a2a;color:#9cf4d7;font-size:9px;letter-spacing:.1em;white-space:nowrap}
+#sede3d .rt-dot{width:7px;height:7px;border-radius:50%;background:#65f0bd;box-shadow:0 0 12px #65f0bd}
+#sede3d .rt-command{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:18px 0;position:relative;z-index:2}
+#sede3d .rt-kpi{padding:10px 12px;border:1px solid #5b8ca64d;border-radius:13px;background:linear-gradient(135deg,#102b42cc,#0a1729cc);backdrop-filter:blur(12px)}
+#sede3d .rt-kpi b{display:block;color:#e7faff;font-size:17px;letter-spacing:.03em}
+#sede3d .rt-kpi span{font-size:9px;color:#8daec5;letter-spacing:.09em;text-transform:uppercase}
+#sede3d .rt-main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(250px,.65fr);gap:16px;position:relative;z-index:1}
+#sede3d .rt-viewport{position:relative;min-height:530px;border:1px solid #5ac9e84a;border-radius:20px;overflow:hidden;background:radial-gradient(ellipse at 50% 63%,#164e6b88,transparent 42%),linear-gradient(180deg,#0b2037aa,#07111fdd)}
+#sede3d .rt-viewport:before{content:"";position:absolute;left:8%;right:8%;bottom:8%;height:100px;border:1px solid #56d9ff55;border-radius:50%;transform:perspective(300px) rotateX(68deg);box-shadow:0 0 25px #3acaff22,0 0 70px #3acaff14}
+#sede3d .rt-scan{position:absolute;inset:0;background:linear-gradient(transparent 49%,#65eaff0b 50%,transparent 51%);background-size:100% 8px;pointer-events:none;opacity:.35}
+#sede3d .rt-city{position:absolute;inset:auto 0 0;height:150px;display:flex;align-items:flex-end;justify-content:space-around;opacity:.52;pointer-events:none}
+#sede3d .rt-city i{display:block;width:8%;border:1px solid #3c9fbe66;border-bottom:0;background:linear-gradient(180deg,#17466b,#0b1c31);box-shadow:0 0 18px #3bcbff18}
+#sede3d .rt-city i:nth-child(1){height:44%}#sede3d .rt-city i:nth-child(2){height:68%}#sede3d .rt-city i:nth-child(3){height:52%}#sede3d .rt-city i:nth-child(4){height:82%}#sede3d .rt-city i:nth-child(5){height:48%}#sede3d .rt-city i:nth-child(6){height:61%}#sede3d .rt-city i:nth-child(7){height:38%}#sede3d .rt-city i:nth-child(8){height:70%}#sede3d .rt-city i:nth-child(9){height:46%}
+#sede3d .rt-building-wrap{position:absolute;inset:30px 0 18px;display:grid;place-items:center;perspective:1100px}
+#sede3d .rt-building{position:relative;width:min(62%,360px);height:450px;transform-style:preserve-3d;transform:rotateY(-24deg) rotateX(4deg);filter:drop-shadow(20px 24px 24px #000b);animation:rtHover 8s ease-in-out infinite}
+#sede3d .rt-building:before{content:"";position:absolute;top:0;right:-54px;width:54px;height:100%;transform:skewY(-27deg);transform-origin:left top;background:repeating-linear-gradient(180deg,#12344e 0 47px,#31718c 48px 49px);border-right:2px solid #72eaff;box-shadow:inset -12px 0 20px #0008}
+#sede3d .rt-building:after{content:"";position:absolute;left:8%;right:-18%;bottom:-27px;height:36px;transform:rotateX(65deg);border:1px solid #55dfff99;border-radius:50%;box-shadow:0 0 35px #43dfff55}
+#sede3d .rt-spire{height:48px;width:8px;margin:auto;background:linear-gradient(#fff,#61eaff 65%,transparent);box-shadow:0 0 20px #4de8ff}
+#sede3d .rt-crown{height:38px;clip-path:polygon(15% 0,85% 0,100% 100%,0 100%);background:linear-gradient(90deg,#143d5b,#7deaff,#1c5274);border-top:2px solid #e8fbff;box-shadow:0 0 30px #62eaff}
+#sede3d .rt-level{height:40px;margin:2px 0;position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 12px;border:1px solid #6bdfff9c;border-left:3px solid #e4c57c;background:linear-gradient(90deg,#102e49f5,#164a69f2 70%,#2c7d9a);color:#eafaff;font-size:9px;font-weight:900;letter-spacing:.07em;text-shadow:0 1px 4px #001;cursor:pointer;box-shadow:inset 0 1px #ffffff20,0 0 12px #39c9f01a;transition:.2s}
+#sede3d .rt-level:nth-of-type(even){background:linear-gradient(90deg,#101f3bf5,#1d3d66f2 70%,#315b89)}
+#sede3d .rt-level:after{content:"";width:44px;height:18px;border:1px solid #b1f5ff88;background:repeating-linear-gradient(90deg,#a1f3ff99 0 3px,#163a56 3px 8px);box-shadow:0 0 12px #4ce6ff55}
+#sede3d .rt-level:hover,#sede3d .rt-level:focus-visible{outline:2px solid #f1d78f;transform:translateZ(14px) scale(1.035);box-shadow:0 0 28px #56eaff77}
+#sede3d .rt-podium{height:30px;background:linear-gradient(90deg,#132b42,#d2b66f,#14324d);clip-path:polygon(4% 0,96% 0,100% 100%,0 100%);border-bottom:3px solid #e6d39b}
+#sede3d .rt-caption{position:absolute;left:15px;top:14px;color:#8ebbd2;font-size:9px;letter-spacing:.18em}
+#sede3d .rt-corner{position:absolute;right:15px;top:14px;color:#6beaff;font-size:9px;letter-spacing:.12em;text-align:right}
+#sede3d .rt-side{display:flex;flex-direction:column;gap:10px}
+#sede3d .rt-panel{border:1px solid #5ab9d94f;border-radius:17px;background:linear-gradient(145deg,#102b43d9,#09182adf);box-shadow:inset 0 1px #ffffff0b,0 14px 30px #0003;backdrop-filter:blur(14px);padding:14px}
+#sede3d .rt-panel-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:11px;color:#bdefff;font-size:10px;letter-spacing:.14em;font-weight:900}
+#sede3d .rt-panel-head small{font-size:8px;color:#779db7;letter-spacing:.08em}
+#sede3d .rt-link{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:10px;border:1px solid #46718b66;border-radius:12px;background:#102840a8;color:#eaf8ff;cursor:pointer;margin:7px 0;transition:.18s}
+#sede3d .rt-link:hover,#sede3d .rt-link:focus-visible{border-color:#69e8ff;background:#173d59;transform:translateX(3px);outline:none;box-shadow:0 0 18px #40d8ff22}
+#sede3d .rt-link em{font-style:normal;width:30px;height:30px;display:grid;place-items:center;border-radius:9px;background:linear-gradient(145deg,#245a77,#182a4b);color:#a7f4ff;font-size:15px}
+#sede3d .rt-link b{display:block;font-size:10px}#sede3d .rt-link small{display:block;color:#83a6bf;font-size:8px;margin-top:3px}
+#sede3d .rt-foot{margin-top:14px;display:flex;justify-content:space-between;gap:10px;align-items:center;color:#789ab1;font-size:9px}
+#sede3d .rt-foot strong{color:#a8eefa;font-weight:700}
+@keyframes rtHover{0%,100%{transform:rotateY(-24deg) rotateX(4deg) translateY(0)}50%{transform:rotateY(-24deg) rotateX(4deg) translateY(-8px)}}
+@media(max-width:760px){#sede3d .rt-shell{min-height:0;padding:13px;border-radius:18px}#sede3d .rt-top{align-items:flex-start}#sede3d .rt-status{font-size:0;padding:8px}#sede3d .rt-status .rt-dot{width:8px;height:8px}#sede3d .rt-command{grid-template-columns:repeat(2,1fr);margin:13px 0}#sede3d .rt-main{grid-template-columns:1fr}#sede3d .rt-viewport{min-height:490px}#sede3d .rt-building{width:58%;height:390px}#sede3d .rt-level{height:34px;font-size:8px;padding:0 8px}#sede3d .rt-level:after{width:30px;height:14px}#sede3d .rt-crown{height:30px}#sede3d .rt-spire{height:35px}#sede3d .rt-side{display:grid;grid-template-columns:1fr 1fr}#sede3d .rt-side .rt-panel:first-child{grid-column:1/-1}}
+@media(max-width:390px){#sede3d .rt-building{width:65%;height:365px}#sede3d .rt-level{font-size:7px}#sede3d .rt-side{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){#sede3d .rt-building{animation:none}}
 </style>
-<div class="hq">
- <span class="eyebrow">PELUC GLOBAL GROUP · SEDE CENTRAL</span>
- <h2>REGI TOWER</h2>
- <p class="intro">La sede virtual de la organización. Selecciona una planta o un área para abrir su espacio de trabajo.</p>
- <div class="scene">
-  <div class="tower-wrap"><div class="tower" aria-label="Rascacielos virtual REGI Tower">
-   <div class="roof"></div>
-   <button class="floor" onclick="showView('gobierno')">PLANTA 09 · DIRECCIÓN</button>
-   <button class="floor" onclick="showView('agentes')">PLANTA 08 · COORDINACIÓN IA</button>
-   <button class="floor" onclick="showView('investigacion')">PLANTA 07 · I+D E INVESTIGACIÓN</button>
-   <button class="floor" onclick="showView('produccion')">PLANTA 06 · AULA DIGITAL</button>
-   <button class="floor" onclick="showView('ideas')">PLANTA 05 · INNOVACIÓN</button>
-   <button class="floor" onclick="showView('departamentos')">PLANTA 04 · DEPARTAMENTOS</button>
-   <button class="floor" onclick="showView('tareas')">PLANTA 03 · OPERACIONES</button>
-   <button class="floor" onclick="showView('memoria')">PLANTA 02 · BIBLIOTECA</button>
-   <button class="floor" onclick="showView('finanzas')">PLANTA 01 · FINANZAS</button>
-   <div class="base"></div>
-  </div></div>
-  <div class="modules">
-   <button class="module" onclick="showView('hablar')"><span class="mi">◉</span><span><b>REGI · Asistente central</b><small>Conversación y coordinación</small></span></button>
-   <button class="module" onclick="showView('agentes')"><span class="mi">⌘</span><span><b>Equipo de agentes</b><small>Perfiles y estado de ejecución</small></span></button>
-   <button class="module" onclick="showView('investigacion')"><span class="mi">⌕</span><span><b>Investigación y desarrollo</b><small>Estudios y mejoras</small></span></button>
-   <button class="module" onclick="showView('produccion')"><span class="mi">▶</span><span><b>Aula Digital</b><small>Contenido y revisión editorial</small></span></button>
-   <button class="module" onclick="showView('departamentos')"><span class="mi">⬡</span><span><b>42 departamentos</b><small>Catálogo organizativo</small></span></button>
-   <button class="module" onclick="showView('memoria')"><span class="mi">▤</span><span><b>Biblioteca central</b><small>Conocimiento y memoria</small></span></button>
-  </div>
+<div class="rt-shell">
+ <div class="rt-stars"></div>
+ <header class="rt-top">
+  <div><div class="rt-brand"><span class="rt-emblem">✧</span><div><div class="rt-kicker">PELUC GLOBAL GROUP · DIGITAL TWIN</div><div class="rt-title">REGI TOWER</div></div></div><div class="rt-sub">Sede central inteligente · Un universo de trabajo conectado bajo la coordinación de REGI.</div></div>
+  <div class="rt-status"><i class="rt-dot"></i> SEDE DIGITAL · INTERFAZ ACTIVA</div>
+ </header>
+ <div class="rt-command">
+  <div class="rt-kpi"><b>42</b><span>Departamentos del grupo</span></div>
+  <div class="rt-kpi"><b>4</b><span>Roles runtime limitados</span></div>
+  <div class="rt-kpi"><b>0 €</b><span>Gasto autorizado</span></div>
+  <div class="rt-kpi"><b>24/7*</b><span>Objetivo operativo · no activo</span></div>
  </div>
- <div class="stats"><div class="stat"><strong>42</strong><span>Departamentos previstos</span></div><div class="stat"><strong>0 €</strong><span>Presupuesto autorizado</span></div><div class="stat"><strong>09</strong><span>Plantas visuales</span></div></div>
- <p class="note">Las plantas son una representación visual y accesos a módulos existentes; no crean agentes ni activan departamentos. La actividad real se consulta en cada módulo y sus registros.</p>
+ <div class="rt-main">
+  <div class="rt-viewport">
+   <div class="rt-caption">HOLOGRAPHIC HQ / BUILDING MODEL 01</div><div class="rt-corner">N 40° · PGG<br>SECURE ZONE</div>
+   <div class="rt-building-wrap"><div class="rt-building" aria-label="Rascacielos futurista interactivo REGI Tower">
+    <div class="rt-spire"></div><div class="rt-crown"></div>
+    <button class="rt-level" onclick="showView('gobierno')">09 · DIRECCIÓN EJECUTIVA</button>
+    <button class="rt-level" onclick="showView('agentes')">08 · CENTRO DE AGENTES IA</button>
+    <button class="rt-level" onclick="showView('investigacion')">07 · LABORATORIO I+D</button>
+    <button class="rt-level" onclick="showView('produccion')">06 · AULA DIGITAL</button>
+    <button class="rt-level" onclick="showView('ideas')">05 · INNOVACIÓN</button>
+    <button class="rt-level" onclick="showView('departamentos')">04 · RED DE DEPARTAMENTOS</button>
+    <button class="rt-level" onclick="showView('tareas')">03 · OPERACIONES</button>
+    <button class="rt-level" onclick="showView('memoria')">02 · ARCHIVO NEURONAL</button>
+    <button class="rt-level" onclick="showView('finanzas')">01 · FINANZAS</button>
+    <div class="rt-podium"></div>
+   </div></div>
+   <div class="rt-city"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="rt-scan"></div>
+  </div>
+  <aside class="rt-side">
+   <div class="rt-panel"><div class="rt-panel-head">COMMAND DECK <small>QUICK ACCESS</small></div>
+    <button class="rt-link" onclick="showView('hablar')"><em>◉</em><span><b>REGI · Núcleo central</b><small>Hablar, consultar y coordinar</small></span></button>
+    <button class="rt-link" onclick="showView('agentes')"><em>⌘</em><span><b>Equipo de agentes</b><small>Roles, cola y resultados</small></span></button>
+    <button class="rt-link" onclick="showView('investigacion')"><em>⌕</em><span><b>Investigación y desarrollo</b><small>Laboratorio de mejoras</small></span></button>
+    <button class="rt-link" onclick="showView('produccion')"><em>▶</em><span><b>Aula Digital</b><small>Productos y revisión editorial</small></span></button>
+    <button class="rt-link" onclick="showView('departamentos')"><em>⬡</em><span><b>42 departamentos</b><small>Mapa organizativo</small></span></button>
+    <button class="rt-link" onclick="showView('memoria')"><em>▤</em><span><b>Biblioteca central</b><small>Conocimiento aprobado</small></span></button>
+   </div>
+   <div class="rt-panel"><div class="rt-panel-head">SYSTEM PRINCIPLES <small>OWNER CONTROL</small></div>
+    <button class="rt-link" onclick="showView('gobierno')"><em>◈</em><span><b>Gobierno y permisos</b><small>El propietario conserva la decisión final</small></span></button>
+    <button class="rt-link" onclick="showView('tareas')"><em>⟲</em><span><b>Actividad y tareas</b><small>Ejecuciones registradas y verificables</small></span></button>
+   </div>
+  </aside>
+ </div>
+ <div class="rt-foot"><span><strong>REGI TOWER</strong> · Diseño holográfico adaptable</span><span>*Los procesos continuos son un objetivo, no una capacidad que esta pantalla active.</span></div>
 </div>
 </section>
 </main><footer>REGI MOBILE v0.8.38 · API Gemini y nube desplegadas · validación desde el móvil pendiente</footer>

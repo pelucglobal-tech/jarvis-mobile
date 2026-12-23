@@ -26,13 +26,17 @@ const SYSTEM_RULES = [
 ].join(" ");
 
 function buildOfflineChatReply(message) {
-  const text = String(message || "").trim();
+  const raw = String(message || "").trim();
+  // In local mode, answer the latest owner turn rather than echoing the mobile context wrapper.
+  const currentTurnMarker = "\nMENSAJE ACTUAL DEL PROPIETARIO:\n";
+  const markerIndex = raw.lastIndexOf(currentTurnMarker);
+  const text = (markerIndex >= 0 ? raw.slice(markerIndex + currentTurnMarker.length) : raw).trim().slice(0, 2000);
   const normalized = text.toLocaleLowerCase("es");
   const prefix = "REGI · MODO LOCAL SIN IA EXTERNA\n";
   if (/(agentes?|coordinador|investigador|contenido|calidad)/.test(normalized)) {
     return prefix + "Los cuatro roles internos verificados son coordinador, investigador, contenido y calidad. Han superado una ejecución conjunta en producción y sus resultados se guardan en D1. Ahora trabajan con reglas locales deterministas; no son cuatro modelos independientes ni agentes autónomos permanentes. Puedo ayudarte a preparar la siguiente tarea para el equipo.";
   }
-  if (/^(hola|buenos días|buenas|hey|qué tal)/i.test(normalized)) {
+  if (/^(hola|buenos días|buenas|hey|qué tal|cómo estás|como estas)/i.test(normalized)) {
     return prefix + "Hola. Estoy disponible para conversar en modo local. Puedo ayudarte a organizar tareas, revisar el estado del proyecto y preparar borradores. En este modo no utilizo Gemini ni otros proveedores.";
   }
   if (/(aprend|memoria|investigaci[oó]n|evidencia|fuentes)/.test(normalized)) {

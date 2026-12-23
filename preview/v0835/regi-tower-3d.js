@@ -194,6 +194,53 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     holo.push(ring);
   }
 
+
+  // Cinematic architectural layer: illuminated ribs, suspended bridges and a crown canopy.
+  const crown = new THREE.Group();
+  scene.add(crown);
+  for(let i=0;i<32;i++){
+    const a=i/32*Math.PI*2;
+    const x=Math.sin(a)*24.9,z=Math.cos(a)*24.9;
+    const rib=box(.22,1.05,.42,mats.gold,x,13.95,z);
+    rib.rotation.y=a;
+    const beacon=cylinder(.12,.12,.08,mats.cyan,x,14.52,z,12);
+    const beaconGlow=new THREE.PointLight(0x36cfff,1.6,4,2);
+    beaconGlow.position.set(x,14.6,z);scene.add(beaconGlow);
+  }
+  torus(23.8,.12,mats.gold,0,14.05,0);
+  torus(22.9,.045,mats.cyan,0,14.16,0);
+  // Four monumental light pylons frame the command atrium.
+  for(let i=0;i<4;i++){
+    const a=i*Math.PI/2+Math.PI/4;
+    const x=Math.sin(a)*9.1,z=Math.cos(a)*9.1;
+    const pylon=box(.42,9.2,.42,mats.frame,x,5.1,z);
+    pylon.rotation.y=-a;
+    box(.11,8.5,.1,mats.cyan,x,5.1,z);
+    cylinder(.65,.65,.16,mats.gold,x,.35,z,32);
+    cylinder(.48,.48,.12,mats.cyan,x,9.78,z,32);
+  }
+  // Floating orbital navigation arcs and suspended light bridges.
+  for(let i=0;i<3;i++){
+    const arc=make(new THREE.TorusGeometry(11.5+i*2.6,.035,10,160,Math.PI*1.35),i===1?mats.violet:mats.cyan,0,7.6+i*.55,0);
+    arc.rotation.set(Math.PI/2,0,i*Math.PI/3);
+  }
+  for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2;
+    const x=Math.sin(a)*15.2,z=Math.cos(a)*15.2;
+    const bridge=box(3.2,.16,.48,mats.frame,x,8.05,z);
+    bridge.rotation.y=-a;
+    box(2.8,.035,.08,mats.cyan,x,8.16,z);
+  }
+  // Micro-drones orbit the core as subtle animated points of activity.
+  const drones=[];
+  for(let i=0;i<6;i++){
+    const g=new THREE.Group();
+    const body=make(new THREE.SphereGeometry(.16,16,12),mats.white,0,0,0,g);
+    const halo=torus(.28,.025,mats.cyan,0,0,0,Math.PI/2,g);
+    const lamp=new THREE.PointLight(0x45dfff,2,5,2);g.add(lamp);
+    scene.add(g);drones.push({group:g,phase:i*Math.PI/3,radius:8.6+(i%2)*1.5,height:7.2+(i%3)*.65});
+  }
+
   let width=0,height=0;
   function resize(){
     const rect=host.getBoundingClientRect();
@@ -221,12 +268,49 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     controls.autoRotate=!reducedMotion;
     controls.autoRotateSpeed=.22;
     controls.update();
+
+    // Cinematic floor presets with eased camera travel; OrbitControls remains user-operable.
+    const floorViews={
+      overview:{position:new THREE.Vector3(31,22,38),target:new THREE.Vector3(0,5.5,0),distance:50},
+      ground:{position:new THREE.Vector3(17,9,22),target:new THREE.Vector3(0,3.2,0),distance:28},
+      mezzanine:{position:new THREE.Vector3(24,16,29),target:new THREE.Vector3(0,8.1,0),distance:38},
+      crown:{position:new THREE.Vector3(18,23,24),target:new THREE.Vector3(0,13.2,0),distance:35}
+    };
+    let cameraFlight=null;
+    const selectFloor=(name)=>{
+      const preset=floorViews[name];if(!preset)return;
+      cameraFlight={from:camera.position.clone(),to:preset.position.clone(),targetFrom:controls.target.clone(),targetTo:preset.target.clone(),started:performance.now(),duration:1250};
+      controls.autoRotate=false;
+      document.querySelectorAll('[data-regi-floor]').forEach(button=>{
+        const active=button.dataset.regiFloor===name;
+        button.classList.toggle('is-active',active);
+        button.setAttribute('aria-pressed',String(active));
+      });
+    };
+    document.querySelectorAll('[data-regi-floor]').forEach(button=>{
+      button.addEventListener('click',()=>selectFloor(button.dataset.regiFloor));
+    });
+    selectFloor('overview');
+
     resize();
     const resizeObserver=new ResizeObserver(resize);
     resizeObserver.observe(host);
     const render=()=>{
       if(disposed||!frameActive)return;
       controls.update();
+
+      if(cameraFlight){
+        const raw=Math.min(1,(performance.now()-cameraFlight.started)/cameraFlight.duration);
+        const eased=raw<.5?4*raw*raw*raw:1-Math.pow(-2*raw+2,3)/2;
+        camera.position.lerpVectors(cameraFlight.from,cameraFlight.to,eased);
+        controls.target.lerpVectors(cameraFlight.targetFrom,cameraFlight.targetTo,eased);
+        if(raw>=1)cameraFlight=null;
+      }
+      drones.forEach((drone,i)=>{
+        const t=performance.now()*.00042+drone.phase;
+        drone.group.position.set(Math.sin(t)*drone.radius,drone.height+Math.sin(t*2)*.35,Math.cos(t)*drone.radius);
+        drone.group.rotation.y=t;
+      });
       if(!reducedMotion){
         const t=performance.now()*.00035;
         core.rotation.y=t; coreWire.rotation.y=-t*.8; coreWire.rotation.x=t*.55;

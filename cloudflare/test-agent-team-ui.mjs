@@ -1,0 +1,29 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+
+const ui = await readFile(new URL("../preview/v0835/regi-agent-team-client.js", import.meta.url), "utf8");
+const index = await readFile(new URL("../preview/v0835/index.html", import.meta.url), "utf8");
+
+test("REGI exposes an authenticated internal team runner in the agents view", () => {
+  assert.match(index, /regi-agent-team-client\.js/);
+  assert.match(ui, /regiInternalTeamPanel/);
+  assert.match(ui, /getRegiAiSession/);
+  assert.match(ui, /\/api\/jobs/);
+  assert.match(ui, /\/api\/agents\/team-run/);
+});
+
+test("internal team runner cannot request external scope or paid AI", () => {
+  assert.match(ui, /scope:\s*"internal"/);
+  assert.match(ui, /executionPolicy:\s*"offline_internal_only"/);
+  assert.match(ui, /execution\.mode\s*!==\s*"offline_rules"/);
+  assert.match(ui, /execution\.providerCalls\s*!==\s*0/);
+  assert.match(ui, /execution\.externalActions\s*!==\s*false/);
+  assert.doesNotMatch(ui, /\/api\/ai\/chat/);
+  assert.doesNotMatch(ui, /GEMINI_API_KEY|REGI_OWNER_TOKEN\s*=/);
+});
+
+test("agent results are inserted as text, not interpreted as HTML", () => {
+  assert.match(ui, /body\.textContent\s*=\s*String\(result\.text/);
+  assert.doesNotMatch(ui, /innerHTML\s*=\s*String\(result\.text/);
+});

@@ -60,6 +60,8 @@ jobs:
           }
           console.log("Preview executable JavaScript syntax: " + scripts.length + " script(s) passed; import maps parsed");
           NODE
+      - name: Check REGI Tower module syntax
+        run: node --check preview/v0835/regi-tower-3d.js
       - name: Check task planner syntax
         run: node --check preview/v0835/regi-task-planner.js
       - name: Run task planner tests

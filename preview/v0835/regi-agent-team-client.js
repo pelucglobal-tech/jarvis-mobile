@@ -432,6 +432,18 @@
     byId("regiRestoreInternalTeam").addEventListener("click", restoreLastMission);
     byId("regiCheckAgentRuntimeStatus").addEventListener("click", checkAgentRuntimeStatus);
     byId("regiRefreshAgentQueue").addEventListener("click", refreshAgentQueue);
+    // Authenticated read-only monitoring; never enqueues or executes work.
+    const refreshReadOnlyStatus = () => {
+      if (document.visibilityState !== "visible") return;
+      if (typeof window.getRegiAiSession !== "function") return;
+      checkAgentRuntimeStatus();
+      refreshAgentQueue();
+    };
+    window.setTimeout(refreshReadOnlyStatus, 1200);
+    window.setInterval(refreshReadOnlyStatus, 60000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") refreshReadOnlyStatus();
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once: true });

@@ -121,9 +121,8 @@ test("PWA precaches the internal agent panel and advances its owned cache versio
 test("REGI Tower materials are declared before first use and wake when Sede 3D opens", () => {
   for (const material of ["brushedMetal", "warmLight", "upholstery", "leather"]) {
     const declaration = tower3d.indexOf("const " + material);
-    const firstUse = tower3d.indexOf(material);
-    assert.ok(declaration >= 0 && declaration <= firstUse,
-      material + " must be declared before its first use");
+    assert.ok(declaration >= 0 && tower3d.lastIndexOf(material, declaration - 1) === -1,
+      material + " must be declared before any use");
   }
   assert.match(tower3d, /regi:sede-visible/);
   assert.match(html, /window\.dispatchEvent\(new Event\('regi:sede-visible'\)\)/);

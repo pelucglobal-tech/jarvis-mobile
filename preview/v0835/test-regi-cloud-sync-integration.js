@@ -10,6 +10,7 @@ const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const ui = fs.readFileSync(path.join(__dirname, "regi-cloud-sync-ui.js"), "utf8");
 const voiceConversation = fs.readFileSync(path.join(__dirname, "regi-voice-conversation.js"), "utf8");
 const serviceWorker = fs.readFileSync(path.join(__dirname, "sw.js"), "utf8");
+const orgCatalogScript = fs.readFileSync(path.join(__dirname, "regi-org-catalog.js"), "utf8");
 const entryPage = fs.readFileSync(path.join(__dirname, "..", "..", "index.html"), "utf8");
 
 test("public entry page identifies the deployed v0.8.38 app without stale labels", () => {
@@ -103,10 +104,17 @@ test("published cloud page registers its own versioned service worker", () => {
   assert.match(html, /REGI MOBILE v0.8.38/);
 });
 
+test("organizational catalog validates the approved 61 new agent profiles", () => {
+  assert.match(orgCatalogScript, /catalog\.agents\.length!==61/);
+  assert.doesNotMatch(orgCatalogScript, /catalog\.agents\.length!==28/);
+});
+
 test("PWA precaches the internal agent panel and advances its owned cache version", () => {
   assert.match(html, /src="\.\/regi-agent-team-client\.js"/);
-  assert.match(serviceWorker, /regi-mobile-v0\.8\.49/);
+  assert.match(serviceWorker, /regi-mobile-v0\.8\.50/);
   assert.match(serviceWorker, /"\.\/regi-agent-team-client\.js"/);
+  assert.match(html, /regi-department-command-center\.js/);
+  assert.match(serviceWorker, /"\.\/regi-department-command-center\.js"/);
 });
 
 test("service worker removes only caches owned by REGI", () => {

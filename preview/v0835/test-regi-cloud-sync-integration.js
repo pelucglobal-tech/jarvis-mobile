@@ -81,6 +81,14 @@ test("cloud save button announces progress and always clears its busy state", ()
   assert.match(ui, /finally\s*\{[\s\S]*uploadButton\.disabled = false/);
 });
 
+test("cloud sync guidance accurately explains per-device sessions and seven-day refresh", () => {
+  assert.match(html, /inicia sesión por separado en cada dispositivo/);
+  assert.match(html, /token temporal rotatorio de hasta 7 días/);
+  assert.match(html, /almacenamiento de sesión de esta pestaña/);
+  assert.match(html, /uso real desde cada dispositivo pendiente de validación/);
+  assert.doesNotMatch(html, /La sesión temporal permanece únicamente en memoria/);
+});
+
 test("owner sessions survive reload in tab storage and renew without the permanent key", () => {
   assert.match(ui, /SESSION_STORAGE_KEY/);
   assert.match(ui, /sessionStorage\.setItem/);

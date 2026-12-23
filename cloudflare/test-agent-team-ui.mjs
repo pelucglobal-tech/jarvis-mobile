@@ -39,3 +39,13 @@ test("agent results are inserted as text, not interpreted as HTML", () => {
   assert.match(ui, /body\.textContent\s*=\s*String\(result\.text/);
   assert.doesNotMatch(ui, /innerHTML\s*=\s*String\(result\.text/);
 });
+
+
+test("REGI exposes an owner-authenticated enqueue path for the scheduled internal worker", () => {
+  assert.match(ui, /regiQueueInternalTeam/);
+  assert.match(ui, /async function enqueueTeam/);
+  assert.match(ui, /scheduledExecutionRequested: true/);
+  assert.match(ui, /Añadir a cola automática/);
+  assert.match(ui, /cada 15 minutos/);
+  assert.match(ui, /scheduledQueueWorker/);
+});

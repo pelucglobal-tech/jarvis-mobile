@@ -217,7 +217,7 @@
       const mode = String(data.executionMode || "unknown");
       const geminiEnabled = data.geminiExecutionEnabled === true;
       if (mode === "offline_rules" && !geminiEnabled) {
-        if (status) status.textContent = "Servidor disponible · modo offline_rules · IA externa desactivada. Los cuatro roles internos solo se ejecutan cuando se solicita una misión; no son procesos permanentes 24/7.";
+        if (status) { const queue = data.scheduledQueueWorker || {}; status.textContent = "Servidor disponible · modo offline_rules · IA externa desactivada. Cola programada: " + (queue.enabled === true ? "activa cada " + String(queue.intervalMinutes || 15) + " minutos, máximo " + String(queue.maxJobsPerRun || 2) + " tareas por ciclo." : "no confirmada activa.") + " Solo procesa tareas internas ya guardadas; no es un sistema cognitivo continuo 24/7."; }
         showMessage("Estado del motor comprobado: ejecución local segura, sin llamadas a proveedores.", "success");
       } else if (mode === "gemini" && geminiEnabled) {
         if (status) status.textContent = "El servidor informa de ejecución Gemini habilitada. No se ha enviado ninguna solicitud de IA en esta comprobación.";
@@ -231,6 +231,42 @@
       showMessage("No se pudo comprobar el estado del motor de agentes.", "error");
     } finally {
       if (button) { button.disabled = false; button.textContent = "Comprobar estado del motor"; }
+    }
+  }
+
+
+  async function enqueueTeam() {
+    const button = byId("regiQueueInternalTeam");
+    const title = String(byId("regiAgentTeamTitle")?.value || "").trim();
+    const description = String(byId("regiAgentTeamDescription")?.value || "").trim();
+    if (!title || !description) {
+      showMessage("Escribe un título y una descripción para la tarea interna.", "warning");
+      return;
+    }
+    if (typeof window.getRegiAiSession !== "function") {
+      showMessage("No está disponible la sesión autenticada. Abre Conexiones y verifica la clave del propietario.", "error");
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Añadiendo a la cola…";
+    try {
+      const token = await window.getRegiAiSession();
+      const created = await api("/api/jobs", token, {
+        title,
+        description,
+        scope: "internal",
+        steps: [{ id: "scheduled_team_review", title: "Ejecución automática supervisada por el equipo interno" }],
+        metadata: { source: "regi-owner-ui-scheduled-queue", executionPolicy: "offline_internal_only", scheduledExecutionRequested: true }
+      });
+      const jobId = created.job?.id;
+      if (typeof jobId !== "string" || !jobId) throw new Error("El servidor no devolvió el identificador de la tarea.");
+      window.regiLastQueuedAgentJob = jobId;
+      showMessage("Tarea guardada en D1 · ID " + jobId + ". El trabajador programado la recogerá en el siguiente ciclo (cada 15 minutos, máximo dos tareas por ciclo). Los cuatro roles trabajarán en modo local y el resultado quedará pendiente de revisión.", "success");
+    } catch (error) {
+      showMessage("No se pudo añadir la tarea a la cola: " + String(error?.message || error).slice(0, 180), "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Añadir a cola automática";
     }
   }
 
@@ -295,6 +331,7 @@
       '<label for="regiAgentTeamDescription">Qué deben hacer los agentes</label>' +
       '<textarea id="regiAgentTeamDescription" rows="4" maxlength="1000" placeholder="Describe el análisis o trabajo interno que quieres que realicen. No incluyas claves ni datos sensibles."></textarea>' +
       '<button type="button" class="primary" id="regiRunInternalTeam">Ejecutar equipo interno</button>' +
+      '<button type="button" id="regiQueueInternalTeam">Añadir a cola automática</button>' +
       '<button type="button" id="regiRestoreInternalTeam">Recuperar última misión</button>' +
       '<button type="button" id="regiCheckAgentRuntimeStatus">Comprobar estado del motor</button>' +
       '<p id="regiAgentRuntimeStatus" class="small" aria-live="polite">Estado del Worker sin verificar en esta sesión. La consulta es de solo lectura y requiere autenticación.</p>' +
@@ -307,6 +344,7 @@
     const status = byId("regiAgentTeamStatus");
     if (status) status.textContent = "Primera misión preparada: paquete del Short AULA-001-S. Requiere sesión del propietario. Los cuatro roles trabajan en modo local; sin IA externa, gastos ni publicación.";
     byId("regiRunInternalTeam").addEventListener("click", runTeam);
+    byId("regiQueueInternalTeam").addEventListener("click", enqueueTeam);
     byId("regiRestoreInternalTeam").addEventListener("click", restoreLastMission);
     byId("regiCheckAgentRuntimeStatus").addEventListener("click", checkAgentRuntimeStatus);
   }

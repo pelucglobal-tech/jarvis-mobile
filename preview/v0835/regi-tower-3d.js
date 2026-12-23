@@ -155,6 +155,36 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     }
   }
 
+
+  // Four dedicated upper-level studios: visible rooms, glass partitions and workstations.
+  // These are architectural spaces, not claims that the corresponding departments are staffed.
+  const upperStudios = [
+    {name:'INVESTIGACIÓN',color:0x55dff2,angle:Math.PI/4},
+    {name:'ESTRATEGIA',color:0xb18aff,angle:3*Math.PI/4},
+    {name:'PRODUCCIÓN',color:0x69e4b7,angle:5*Math.PI/4},
+    {name:'INNOVACIÓN',color:0xffc978,angle:7*Math.PI/4}
+  ];
+  upperStudios.forEach((studio,index)=>{
+    const a=studio.angle, radius=13.7, x=Math.sin(a)*radius, z=Math.cos(a)*radius;
+    const room=new THREE.Group(); room.position.set(x,8.35,z); room.rotation.y=-a; scene.add(room);
+    const accent=new THREE.MeshStandardMaterial({color:studio.color,emissive:studio.color,emissiveIntensity:1.15,metalness:.25,roughness:.3});
+    box(6.2,.12,5.1,mats.dark,0,.12,0,room);
+    box(5.9,.035,4.8,accent,0,.205,0,room);
+    // Three glazed sides keep the atrium visually open while clearly defining each studio.
+    box(6.0,2.25,.09,mats.glass,0,1.35,-2.48,room);
+    box(.09,2.25,4.9,mats.glass,-2.98,1.35,0,room);
+    box(.09,2.25,4.9,mats.glass,2.98,1.35,0,room);
+    box(2.6,.18,1.05,mats.frame,0,.55,-.25,room);
+    box(2.35,.07,.82,mats.screen,0,.68,-.25,room);
+    for(let n=0;n<2;n++){
+      box(.72,.72,.07,mats.screen,-.8+n*1.6,1.45,-1.7,room);
+      box(.76,.035,.08,accent,-.8+n*1.6,1.84,-1.7,room);
+    }
+    const sign=box(2.45,.42,.08,mats.dark,0,2.25,-2.35,room);
+    box(1.7,.045,.025,accent,0,2.26,-2.29,room);
+    const beacon=new THREE.PointLight(studio.color,3.2,8,2);beacon.position.set(0,2.5,0);room.add(beacon);
+  });
+
   // Tall architectural columns around the ring and suspended information panels.
   for(let i=0;i<16;i++){
     const a=i/16*Math.PI*2;
@@ -274,7 +304,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
       overview:{position:new THREE.Vector3(31,22,38),target:new THREE.Vector3(0,5.5,0),distance:50},
       ground:{position:new THREE.Vector3(17,9,22),target:new THREE.Vector3(0,3.2,0),distance:28},
       mezzanine:{position:new THREE.Vector3(24,16,29),target:new THREE.Vector3(0,8.1,0),distance:38},
-      crown:{position:new THREE.Vector3(18,23,24),target:new THREE.Vector3(0,13.2,0),distance:35}
+      crown:{position:new THREE.Vector3(18,23,24),target:new THREE.Vector3(0,13.2,0),distance:35},
+      research:{position:new THREE.Vector3(19,13,16),target:new THREE.Vector3(9.7,9.3,9.7),distance:22},
+      strategy:{position:new THREE.Vector3(16,13,-19),target:new THREE.Vector3(9.7,9.3,-9.7),distance:22},
+      production:{position:new THREE.Vector3(-19,13,-16),target:new THREE.Vector3(-9.7,9.3,-9.7),distance:22},
+      innovation:{position:new THREE.Vector3(-16,13,19),target:new THREE.Vector3(-9.7,9.3,9.7),distance:22}
     };
     let cameraFlight=null;
     const selectFloor=(name)=>{

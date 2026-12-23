@@ -73,7 +73,7 @@ function store(scope = "internal") {
           if (sql.startsWith("UPDATE regi_jobs SET status = 'failed'")) {
             const [updated_at, id, revision] = values;
             const row = jobs.get(id);
-            if (!row || row.status !== "running" || row.revision !== revision) return { success: true, meta: { changes: 0 } };
+            if (!row || !["running", "queued"].includes(row.status) || row.revision !== revision) return { success: true, meta: { changes: 0 } };
             jobs.set(id, { ...row, status: "failed", revision: revision + 1, updated_at });
             return { success: true, meta: { changes: 1 } };
           }
@@ -374,4 +374,18 @@ test("scheduled queue worker ignores external jobs and stays disabled unless exp
   const enabled = await worker.scheduled({ cron: "*/15 * * * *" }, { ...makeEnv(externalStore, true), REGI_SCHEDULED_QUEUE_ENABLED: "true" }, { waitUntil() {} });
   assert.equal(enabled.processed, 0);
   assert.equal(externalStore.jobs.get(jobId).status, "queued");
+});
+
+
+test("scheduled queue worker marks malformed internal jobs failed rather than retrying them forever", async () => {
+  const s = store();
+  s.jobs.set(jobId, { ...s.jobs.get(jobId), payload_json: "{broken-json" });
+  const result = await worker.scheduled(
+    { cron: "*/15 * * * *" },
+    { ...makeEnv(s, false), REGI_SCHEDULED_QUEUE_ENABLED: "true" },
+    { waitUntil() {} }
+  );
+  assert.equal(result.failed, 1);
+  assert.equal(s.jobs.get(jobId).status, "failed");
+  assert.equal(s.events.at(-1).event_type, "agent_team_failed");
 });

@@ -1,5 +1,10 @@
 name: REGI - Aula Digital Animated Visual Pilot
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/regi_aula_visual_video_pilot.py"
+      - ".github/workflows/regi-aula-visual-video-pilot.yml"
   push:
     branches: [main]
     paths:

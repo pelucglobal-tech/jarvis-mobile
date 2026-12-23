@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "scripts/regi_aula_visual_video_pilot.py"
+      - "scripts/regi_aula_editorial_preflight.py"
       - ".github/workflows/regi-aula-visual-video-pilot.yml"
   push:
     branches: [main]
@@ -28,8 +29,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Syntax-check renderer
-        run: python -m py_compile scripts/regi_aula_visual_video_pilot.py
+      - name: Syntax-check renderer and editorial preflight
+        run: python -m py_compile scripts/regi_aula_visual_video_pilot.py scripts/regi_aula_editorial_preflight.py
       - name: Install FFmpeg and eSpeak NG
         run: |
           sudo apt-get update
@@ -74,6 +75,8 @@ jobs:
                   assert len(parts)>=3 and " --> " in parts[1]
           print("PASS: 4 animated 720x1280 videos, audio headroom, four timed SRT captions each; publication disabled.")
           PY
+      - name: Generate owner-review technical preflight report
+        run: python scripts/regi_aula_editorial_preflight.py
       - name: Upload animated pilot drafts
         uses: actions/upload-artifact@v4
         with:

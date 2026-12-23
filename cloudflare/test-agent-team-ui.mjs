@@ -49,3 +49,15 @@ test("REGI exposes an owner-authenticated enqueue path for the scheduled interna
   assert.match(ui, /cada 15 minutos/);
   assert.match(ui, /scheduledQueueWorker/);
 });
+
+test("owner can inspect internal queue read-only and recover completed results", () => {
+  assert.match(ui, /async function refreshAgentQueue/);
+  assert.match(ui, /regiRefreshAgentQueue/);
+  assert.match(ui, /Actualizar cola y resultados/);
+  assert.match(ui, /apiGet\("\/api\/jobs", token\)/);
+  assert.match(ui, /scope === "internal"/);
+  assert.match(ui, /status === "completed"/);
+  assert.match(ui, /Ver resultados/);
+  assert.match(ui, /La consulta es de solo lectura y no ejecuta tareas/);
+  assert.doesNotMatch(ui, /setInterval\(/);
+});

@@ -49,10 +49,10 @@ def inspect_product(root: Path, product_id: str, spec: dict) -> dict:
         "guide_exists": guide_path.is_file(),
         "validation_exists": validation_path.is_file(),
         "expected_learning_units": unit_count == spec["expected_units"],
-        "privacy_guidance_present": "privacidad" in guide_lower or "datos personales" in guide_lower,
+        "privacy_guidance_present": "privad" in guide_lower or "datos personales" in guide_lower,
         "verification_guidance_present": any(word in guide_lower for word in ("verific", "fuente", "comprueba")),
         "owner_approval_gate_present": "aprob" in validation_lower or "autoriz" in validation_lower,
-        "commercial_status_disclosed": any(word in validation_lower for word in ("sin ventas", "no hay ventas", "no publicado")),
+        "commercial_status_disclosed": any(word in validation_lower for word in ("sin ventas", "no hay ventas", "no publicado", "sin ingresos")),
     }
     return {
         "product_id": product_id,

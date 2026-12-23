@@ -21,7 +21,7 @@ class EditorialPreflightTests(unittest.TestCase):
             guide = root / spec["guide"]
             validation = root / spec["validation"]
             guide.parent.mkdir(parents=True)
-            validation.parent.mkdir(parents=True)
+            validation.parent.mkdir(parents=True, exist_ok=True)
             guide.write_text("# Test\n" + "\n".join(f"### {i}. Item" for i in range(1, 25)) + "\nPrivacidad y fuentes.", encoding="utf-8")
             validation.write_text("Borrador. Autorización pendiente. No hay ventas.", encoding="utf-8")
             result = inspect_product(root, "kit_practico_ia", spec)

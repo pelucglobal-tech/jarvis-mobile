@@ -955,6 +955,32 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
 .atrium-3d-hint{position:absolute;z-index:8;top:58px;right:22px;padding:7px 10px;border:1px solid rgba(115,210,255,.25);border-radius:9px;background:rgba(5,15,32,.65);color:#b9e8ff;font-size:9px;letter-spacing:.06em;pointer-events:none;backdrop-filter:blur(8px)}
 @media(max-width:620px){.regi-grand-atrium{min-height:740px}.atrium-3d-hint{top:43px;right:10px;font-size:7px;padding:5px 7px}.regi-grand-atrium.regi-3d-ready .atrium-core{opacity:.68;transform:scale(.78)}}
 @media(prefers-reduced-motion:reduce){.regi-tower-3d{transition:none}}
+
+/* REGI Tower Cinematic Experience — architectural console */
+.regi-grand-atrium{min-height:880px;border-radius:30px;border-color:rgba(125,202,255,.52);background:radial-gradient(ellipse at 50% 42%,rgba(16,111,190,.22),transparent 48%),linear-gradient(145deg,#050b18,#101d39 48%,#050916);box-shadow:0 32px 100px rgba(0,0,0,.58),0 0 0 1px rgba(143,205,255,.08),inset 0 1px rgba(255,255,255,.16)}
+.regi-grand-atrium:before{opacity:.42;background:linear-gradient(90deg,transparent 49.8%,rgba(103,206,255,.16) 50%,transparent 50.2%),repeating-linear-gradient(0deg,transparent 0 54px,rgba(103,206,255,.045) 55px,transparent 56px)}
+.regi-tower-3d{filter:saturate(1.18) contrast(1.06)}
+.atrium-topline{top:22px;left:28px;right:28px;text-shadow:0 0 16px rgba(93,201,255,.4)}
+.atrium-3d-hint{top:61px;right:28px;border-color:rgba(126,211,255,.38);box-shadow:0 8px 28px rgba(0,0,0,.25)}
+.regi-floor-console{position:absolute;z-index:9;left:22px;top:104px;width:225px;padding:13px;border:1px solid rgba(126,206,255,.34);border-radius:18px;background:linear-gradient(155deg,rgba(6,19,40,.91),rgba(12,28,53,.77));box-shadow:0 18px 50px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.12);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.regi-floor-console-head{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 11px;color:#8edfff;font-size:8px;font-weight:900;letter-spacing:.18em}
+.regi-floor-console-head i{width:7px;height:7px;border-radius:50%;background:#76f6cb;box-shadow:0 0 12px #76f6cb}
+.regi-floor-button{display:flex;align-items:center;gap:10px;width:100%;margin:4px 0;padding:10px 9px;border:1px solid rgba(130,190,235,.12);border-radius:12px;background:rgba(7,22,44,.54);color:#eaf7ff;text-align:left;cursor:pointer;transition:transform .22s,border-color .22s,background .22s,box-shadow .22s}
+.regi-floor-button:hover{transform:translateX(3px);border-color:rgba(113,220,255,.6);background:rgba(23,74,112,.58)}
+.regi-floor-button.is-active{border-color:rgba(104,224,255,.72);background:linear-gradient(100deg,rgba(27,139,184,.34),rgba(85,77,159,.28));box-shadow:inset 0 0 20px rgba(58,181,255,.12),0 0 18px rgba(54,168,255,.12)}
+.regi-floor-button>b{display:grid;place-items:center;flex:0 0 30px;height:30px;border-radius:9px;background:rgba(102,198,255,.13);color:#9deaff;font-size:15px}
+.regi-floor-button>span{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.regi-floor-button strong{font-size:8px;letter-spacing:.08em}
+.regi-floor-button small{font-size:8px;color:#9eb8d3}
+.regi-floor-button em{font-size:8px;font-style:normal;color:#6285a9}
+.regi-floor-console-foot{padding:10px 4px 2px;color:#6488aa;font-size:7px;letter-spacing:.18em;text-align:center}
+.regi-grand-atrium .atrium-bottom{background:linear-gradient(90deg,rgba(3,10,23,.94),rgba(7,18,37,.82));border-top-color:rgba(110,203,255,.32)}
+.regi-grand-atrium .atrium-actions .atrium-primary{background:linear-gradient(120deg,#1c9cc8,#6954bc 58%,#b17b51);box-shadow:0 0 25px rgba(64,171,255,.3)}
+@media(min-width:900px){.regi-grand-atrium{min-height:880px}.regi-floor-console{left:28px;top:112px;width:238px}.atrium-main{min-height:520px}}
+@media(max-width:700px){.regi-grand-atrium{min-height:930px;border-radius:20px}.regi-floor-console{left:10px;right:10px;top:auto;bottom:180px;width:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;padding:9px}.regi-floor-console-head,.regi-floor-console-foot{grid-column:1/-1}.regi-floor-button{margin:0;padding:8px 6px;gap:6px}.regi-floor-button>b{flex-basis:25px;height:25px}.regi-floor-button strong{font-size:7px}.regi-floor-button small{font-size:7px}.atrium-3d-hint{top:48px;left:10px;right:auto;font-size:7px}.regi-grand-atrium .atrium-bottom{padding-top:14px}.regi-grand-atrium .atrium-corner{display:none}}
+@media(max-width:380px){.regi-grand-atrium{min-height:960px}.regi-floor-console{bottom:188px}.regi-floor-button{padding:7px 4px}.regi-floor-button small{font-size:6px}}
+@media(prefers-reduced-motion:reduce){.regi-floor-button{transition:none}}
+
 </style>
 </head>
 <body>
@@ -970,6 +996,16 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
  <div class="atrium-ceiling" aria-hidden="true"></div>
  <div class="atrium-orbit orbit-one" aria-hidden="true"></div><div class="atrium-orbit orbit-two" aria-hidden="true"></div>
  <div class="atrium-3d-hint">ARRASTRA PARA EXPLORAR · RUEDA PARA ACERCAR</div>
+
+ <div class="regi-floor-console" role="group" aria-label="Navegación por la sede">
+  <div class="regi-floor-console-head"><span>EXPLORACIÓN VERTICAL</span><i></i></div>
+  <button type="button" class="regi-floor-button is-active" data-regi-floor="overview"><b>⌖</b><span><strong>VISTA GENERAL</strong><small>La sede completa</small></span><em>01</em></button>
+  <button type="button" class="regi-floor-button" data-regi-floor="ground"><b>Ⅰ</b><span><strong>PLANTA PRINCIPAL</strong><small>Centro de mando y equipos</small></span><em>02</em></button>
+  <button type="button" class="regi-floor-button" data-regi-floor="mezzanine"><b>Ⅱ</b><span><strong>MEZZANINE</strong><small>Galería de coordinación</small></span><em>03</em></button>
+  <button type="button" class="regi-floor-button" data-regi-floor="crown"><b>Ⅲ</b><span><strong>CORONA SUPERIOR</strong><small>Anillo arquitectónico</small></span><em>04</em></button>
+  <div class="regi-floor-console-foot">CÁMARA CINEMÁTICA · 3D</div>
+ </div>
+
  <div class="atrium-topline"><span>PELUC GLOBAL GROUP</span><span class="atrium-live"><b class="atrium-3d-status" id="regi3dStatus">3D · CARGANDO</b><i></i> SEDE CENTRAL · VISTA GENERAL</span></div>
  <div class="atrium-main">
   <div class="atrium-side side-left"><span class="atrium-side-label">INVESTIGACIÓN · DESARROLLO</span><div class="atrium-workpods"><i></i><i></i><i></i></div><div class="atrium-screen"><b>R+D</b><small>LABORATORIO</small><span></span></div><button type="button" onclick="showView('investigacion')">Explorar laboratorio ↗</button></div>

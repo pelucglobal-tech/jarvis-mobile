@@ -1,5 +1,10 @@
 name: REGI - Aula Digital Animated Visual Pilot
 on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/regi_aula_visual_video_pilot.py"
+      - ".github/workflows/regi-aula-visual-video-pilot.yml"
   push:
     branches: [main]
     paths:
@@ -23,6 +28,8 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Syntax-check renderer
+        run: python -m py_compile scripts/regi_aula_visual_video_pilot.py
       - name: Install FFmpeg and eSpeak NG
         run: |
           sudo apt-get update
@@ -39,6 +46,9 @@ jobs:
           out=Path("output/aula-visual-video-pilot")
           m=json.loads((out/"manifest.json").read_text(encoding="utf-8"))
           assert m["publishing_authorized"] is False and m["external_actions"] is False
+          assert m["sales_enabled"] is False and m["spending_eur"] == 0
+          assert m["editorial_approved"] is False and m["commercially_validated"] is False
+          assert m["owner_review_required"] is True
           assert len(m["items"]) == 4
           for item in m["items"]:
               p=out/item["file"]

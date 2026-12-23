@@ -44,15 +44,21 @@ def inspect_product(root: Path, product_id: str, spec: dict) -> dict:
     guide = guide_path.read_text(encoding="utf-8") if guide_path.is_file() else ""
     validation = validation_path.read_text(encoding="utf-8") if validation_path.is_file() else ""
     unit_lines = guide.splitlines()
+    learning_section_present = True
     if product_id == "procesos_pequenos_negocios":
-        start = next((i for i, line in enumerate(unit_lines) if line.strip() == "## 20 procesos editables"), 0)
-        end = next((i for i in range(start + 1, len(unit_lines)) if unit_lines[i].startswith("## ")), len(unit_lines))
-        unit_lines = unit_lines[start + 1:end]
+        start = next((i for i, line in enumerate(unit_lines) if line.strip() == "## 20 procesos editables"), None)
+        learning_section_present = start is not None
+        if start is None:
+            unit_lines = []
+        else:
+            end = next((i for i in range(start + 1, len(unit_lines)) if unit_lines[i].startswith("## ")), len(unit_lines))
+            unit_lines = unit_lines[start + 1:end]
     unit_count = sum(bool(re.match(spec["unit_pattern"], line.strip())) for line in unit_lines)
     guide_lower, validation_lower = guide.lower(), validation.lower()
     signals = {
         "guide_exists": guide_path.is_file(),
         "validation_exists": validation_path.is_file(),
+        "learning_section_present": learning_section_present,
         "expected_learning_units": unit_count == spec["expected_units"],
         "privacy_guidance_present": any(term in guide_lower for term in ("privad", "datos personales", "datos que no deben recopilarse", "datos bancarios", "contraseñas")),
         "verification_guidance_present": any(word in guide_lower for word in ("verific", "fuente", "comprueba")),

@@ -64,7 +64,7 @@ def project_status(root: Path = ROOT, out_dir: Path | None = None) -> dict:
         {"id":"M1","name":"Catálogo y gobierno de 42 departamentos","status":"present"},
         {"id":"M2","name":"Auditorías internas y cola de borradores","status":"present"},
         {"id":"M3","name":"Memoria cloud multi-dispositivo","status":"backend_read_write_test_passed_cross_device_validation_pending"},
-        {"id":"M4","name":"IA conversacional real","status":"backend_gemini_smoke_test_passed_mobile_validation_pending"},
+        {"id":"M4","name":"IA conversacional real","status":"provider_disabled_until_zero_cost_quota_verified_mobile_validation_pending"},
         {"id":"M5","name":"Agentes autónomos activos","status":"blocked_until_separate_authorization"},
         {"id":"M6","name":"Publicación/contacto y monetización","status":"blocked_until_explicit_owner_approval"}
       ],
@@ -97,7 +97,7 @@ def risk_audit(root: Path = ROOT, out_dir: Path | None = None) -> dict:
     add("COST-001","high","Presupuesto inicial: 0 €","No hay autorización para contratar servicios ni usar alternativas de pago.","Mantener herramientas gratuitas y revisar costes antes de cualquier cambio.")
     add("AGENTS-001","high","Agentes registrados pero inactivos",f"{len(catalog.get('agents',[]))+len(catalog.get('existingAgentProfiles',[]))} perfiles declarados; no se activan automáticamente.","Activar solo perfiles concretos con permisos mínimos y autorización.")
     add("SYNC-001","high","Recuperación multi-dispositivo no validada","La lectura autenticada y una escritura/lectura temporal de D1 fueron comprobadas; se restauró la instantánea original. Falta validar dos dispositivos y recuperación local.","Probar dos dispositivos reales, conflicto de revisión y restauración local con copia de seguridad antes de declarar sincronización.")
-    add("AI-001","medium","IA conversacional pendiente de validación móvil","La prueba real de Gemini desde el backend terminó correctamente; falta comprobar la experiencia desde el móvil del propietario. Las llamadas pueden consumir cuota.","Validar desde el móvil y vigilar la cuota gratuita; no activar llamadas autónomas sin reglas y límites aprobados.")
+    add("AI-001","medium","IA conversacional pendiente de validación móvil","Las llamadas al proveedor están desactivadas por la protección de coste cero. Una prueba histórica del backend no demuestra disponibilidad actual ni cuota gratuita; falta verificar el servicio y la experiencia móvil sin activar llamadas no autorizadas.","Mantener el proveedor desactivado hasta verificar explícitamente una cuota gratuita real y validar desde el móvil; no activar llamadas autónomas sin reglas y límites aprobados.")
     add("EXT-001","high","Acciones externas bloqueadas por política","Publicación, contacto, contratación, solicitudes y compras requieren aprobación específica.","Mantener bloqueos por defecto.")
     add("EVIDENCE-001","medium","Evidencia de repositorio no equivale a éxito operativo","Los archivos y disparadores no prueban ejecución correcta de cada proceso.","Consultar ejecuciones y artefactos de CI por proceso.")
     report = {"worker":"REGI_RISK_AND_BLOCKER_AUDIT","generated_at_utc":datetime.now(timezone.utc).isoformat(),"mode":"read_only_policy_and_registry_audit","risks":risks,"counts":{level:sum(r["severity"]==level for r in risks) for level in ("high","medium","low")},"external_actions":0,"ai_calls":0,"spending_eur":0,"secrets_read":False}

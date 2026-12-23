@@ -115,24 +115,40 @@
 
   async function restoreLastMission() {
     const button = byId("regiRestoreInternalTeam");
-    const jobId = (() => { try { return localStorage.getItem(LAST_JOB_KEY) || ""; } catch { return ""; } })();
-    if (!jobId) {
-      showMessage("Este dispositivo todavía no tiene una misión guardada para recuperar.", "info");
-      return;
-    }
     if (typeof window.getRegiAiSession !== "function") {
       showMessage("Abre Conexiones y verifica la sesión del propietario para recuperar la misión privada.", "error");
       return;
     }
     button.disabled = true;
-    button.textContent = "Recuperando…";
+    button.textContent = "Buscando misión…";
     try {
       const token = await window.getRegiAiSession();
-      const data = await apiGet("/api/jobs/" + encodeURIComponent(jobId), token);
+      let jobId = "";
+      try { jobId = localStorage.getItem(LAST_JOB_KEY) || ""; } catch { /* use server history */ }
+      let data = null;
+      if (jobId) {
+        try { data = await apiGet("/api/jobs/" + encodeURIComponent(jobId), token); }
+        catch { jobId = ""; }
+      }
+      if (!jobId) {
+        const history = await apiGet("/api/jobs", token);
+        const candidates = Array.isArray(history.jobs) ? history.jobs : [];
+        const match = candidates.find(item =>
+          item?.scope === "internal" &&
+          item?.status === "completed" &&
+          item?.title === FIRST_MISSION_TITLE
+        );
+        if (!match?.job_id) {
+          throw new Error("No aparece una misión completada de Aula Digital en las últimas 100 tareas privadas.");
+        }
+        jobId = match.job_id;
+        data = await apiGet("/api/jobs/" + encodeURIComponent(jobId), token);
+      }
       const job = data.job;
       const executions = job?.payload?.agentExecutions;
-      if (job?.scope !== "internal" || job?.status !== "completed" || !Array.isArray(executions) || executions.length !== 4) {
-        throw new Error("La tarea existe, pero no contiene los cuatro resultados completos esperados.");
+      if (job?.scope !== "internal" || job?.status !== "completed" || job?.title !== FIRST_MISSION_TITLE ||
+          !Array.isArray(executions) || executions.length !== 4) {
+        throw new Error("La tarea existe, pero no contiene los cuatro resultados completos esperados de Aula Digital.");
       }
       const profiles = executions.map(item => ({
         id: item.profileId,
@@ -140,7 +156,7 @@
         permissions: item.permissions
       }));
       showResults(executions, jobId, profiles);
-      showMessage("Misión recuperada desde la cola privada D1. No se ha vuelto a ejecutar ni se han realizado acciones externas.", "success");
+      showMessage("Misión recuperada desde el historial privado D1. No se ha vuelto a ejecutar ni se han realizado acciones externas.", "success");
       window.regiLastAgentTeamJob = jobId;
       try { localStorage.setItem(LAST_JOB_KEY, jobId); } catch { /* recovery remains available for this page session */ }
     } catch (error) {

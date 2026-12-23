@@ -11,7 +11,8 @@ const CORE = [
   "./regi-cloud-sync-workflow.js",
   "./regi-cloud-sync-preview.js",
   "./regi-cloud-sync-ui.js",
-  "./regi-agent-team-client.js"
+  "./regi-agent-team-client.js",
+  "./regi-tower-3d.js"
 ];
 
 self.addEventListener("install", event => {

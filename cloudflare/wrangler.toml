@@ -7,5 +7,9 @@ binding = "REGI_DB"
 database_name = "regi-memory"
 database_id = "eec33b57-dc9a-4dab-9fd5-8f24d8fb52e5"
 
+[triggers]
+crons = ["*/15 * * * *"]
+
 [vars]
 REGI_ZERO_COST_CONFIRMED = "false"
+REGI_SCHEDULED_QUEUE_ENABLED = "true"

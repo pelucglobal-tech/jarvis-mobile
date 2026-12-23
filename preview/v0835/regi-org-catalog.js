@@ -1,5 +1,5 @@
 /* REGI Organizational Catalog v1
- * Registers the owner's approved 42-department structure and 28 specialist profiles.
+ * Registers the owner's approved 42-department structure and 61 specialist profiles.
  * Idempotent local registration only. No agent is activated and no permission is granted.
  */
 (async function(){
@@ -10,7 +10,7 @@
   const response=await fetch('./regi-org-catalog-v1.json',{cache:'no-store'});
   if(!response.ok)throw new Error('Catálogo no disponible ('+response.status+').');
   const catalog=await response.json();
-  if(!catalog||catalog.schemaVersion!==1||!Array.isArray(catalog.departments)||catalog.departments.length!==42||!Array.isArray(catalog.agents)||catalog.agents.length!==28)throw new Error('El catálogo no supera la validación de estructura.');
+  if(!catalog||catalog.schemaVersion!==1||!Array.isArray(catalog.departments)||catalog.departments.length!==42||!Array.isArray(catalog.agents)||catalog.agents.length!==61)throw new Error('El catálogo no supera la validación de estructura.');
   const norm=value=>String(value||'').trim().toLocaleLowerCase('es');
   const existingDept=new Set(departments.map(d=>norm(d.name||d.nombre)));
   const newDepartments=catalog.departments.filter(d=>!existingDept.has(norm(d.name))).map(d=>({

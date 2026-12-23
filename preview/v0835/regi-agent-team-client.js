@@ -4,6 +4,7 @@
   const API = "https://regi-api.pelucglobal.workers.dev";
   const byId = (id) => document.getElementById(id);
   const FIRST_MISSION_TITLE = "Aula Digital · preparar el primer Short para revisión";
+  const LAST_JOB_KEY = "regi.lastInternalAgentTeamJob";
   const FIRST_MISSION_DESCRIPTION = 'Prioridad: preparar un paquete de producción revisable para el primer Short de Aula Digital. Presupuesto 0 EUR. No publicar, contactar, comprar ni contratar.\nLOCUCIÓN: «¿La IA piensa como tú? No exactamente. Es tecnología que aprende patrones a partir de muchos ejemplos y los usa para generar respuestas, imágenes o ayudar con tareas. Puede ser muy útil, pero también se equivoca. Comprueba siempre lo importante.»\nSTORYBOARD:\n| 0–2 s | Pregunta grande, corte rápido | ¿La IA piensa? |\n| 2–7 s | Patrones conectándose | Aprende patrones |\n| 7–13 s | Respuesta y tareas cotidianas | Genera y ayuda |\n| 13–20 s | Señal de verificación | Puede equivocarse |\nEntrega: coordinación del trabajo, revisión de afirmaciones pendientes de fuentes oficiales, paquete de contenido con subtítulos orientativos y control de calidad. Distingue claramente lo que puede hacerse en modo local de lo que necesita verificación externa. Excluye D13/microtareas. Todo queda como borrador pendiente de revisión del propietario.';
 
   function showMessage(message, kind = "info") {
@@ -94,6 +95,78 @@
     return data;
   }
 
+
+  async function apiGet(path, token) {
+    const response = await fetch(API + path, {
+      method: "GET",
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/json" },
+      cache: "no-store",
+      credentials: "omit",
+      redirect: "error"
+    });
+    let data;
+    try { data = await response.json(); }
+    catch { throw new Error("Respuesta no válida del servidor (HTTP " + response.status + ")."); }
+    if (!response.ok || data?.ok !== true) {
+      throw new Error(String(data?.message || data?.error || "Error HTTP " + response.status).slice(0, 180));
+    }
+    return data;
+  }
+
+  async function restoreLastMission() {
+    const button = byId("regiRestoreInternalTeam");
+    if (typeof window.getRegiAiSession !== "function") {
+      showMessage("Abre Conexiones y verifica la sesión del propietario para recuperar la misión privada.", "error");
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Buscando misión…";
+    try {
+      const token = await window.getRegiAiSession();
+      let jobId = "";
+      try { jobId = localStorage.getItem(LAST_JOB_KEY) || ""; } catch { /* use server history */ }
+      let data = null;
+      if (jobId) {
+        try { data = await apiGet("/api/jobs/" + encodeURIComponent(jobId), token); }
+        catch { jobId = ""; }
+      }
+      if (!jobId) {
+        const history = await apiGet("/api/jobs", token);
+        const candidates = Array.isArray(history.jobs) ? history.jobs : [];
+        const match = candidates.find(item =>
+          item?.scope === "internal" &&
+          item?.status === "completed" &&
+          item?.title === FIRST_MISSION_TITLE
+        );
+        if (!match?.job_id) {
+          throw new Error("No aparece una misión completada de Aula Digital en las últimas 100 tareas privadas.");
+        }
+        jobId = match.job_id;
+        data = await apiGet("/api/jobs/" + encodeURIComponent(jobId), token);
+      }
+      const job = data.job;
+      const executions = job?.payload?.agentExecutions;
+      if (job?.scope !== "internal" || job?.status !== "completed" || job?.title !== FIRST_MISSION_TITLE ||
+          !Array.isArray(executions) || executions.length !== 4) {
+        throw new Error("La tarea existe, pero no contiene los cuatro resultados completos esperados de Aula Digital.");
+      }
+      const profiles = executions.map(item => ({
+        id: item.profileId,
+        status: item.profileStatus,
+        permissions: item.permissions
+      }));
+      showResults(executions, jobId, profiles);
+      showMessage("Misión recuperada desde el historial privado D1. No se ha vuelto a ejecutar ni se han realizado acciones externas.", "success");
+      window.regiLastAgentTeamJob = jobId;
+      try { localStorage.setItem(LAST_JOB_KEY, jobId); } catch { /* recovery remains available for this page session */ }
+    } catch (error) {
+      showMessage("No se pudo recuperar la misión: " + String(error?.message || error).slice(0, 200), "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Recuperar última misión";
+    }
+  }
+
   async function runTeam() {
     const button = byId("regiRunInternalTeam");
     const title = String(byId("regiAgentTeamTitle")?.value || "").trim();
@@ -131,6 +204,7 @@
       );
       showMessage("Completado: coordinador, investigador, contenido y calidad han trabajado en modo local. Resultado guardado en la cola privada D1. Requiere revisión del propietario.", "success");
       window.regiLastAgentTeamJob = jobId;
+      try { localStorage.setItem(LAST_JOB_KEY, jobId); } catch { /* recovery remains available for this page session */ }
     } catch (error) {
       showMessage("No se pudo completar el equipo interno: " + String(error?.message || error).slice(0, 200) + ". Si la tarea se creó, revisa su estado antes de repetirla.", "error");
     } finally {
@@ -154,6 +228,7 @@
       '<label for="regiAgentTeamDescription">Qué deben hacer los agentes</label>' +
       '<textarea id="regiAgentTeamDescription" rows="4" maxlength="1000" placeholder="Describe el análisis o trabajo interno que quieres que realicen. No incluyas claves ni datos sensibles."></textarea>' +
       '<button type="button" class="primary" id="regiRunInternalTeam">Ejecutar equipo interno</button>' +
+      '<button type="button" id="regiRestoreInternalTeam">Recuperar última misión</button>' +
       '<p id="regiAgentTeamStatus" class="small" aria-live="polite">Requiere la clave privada del propietario en Conexiones. Solo modo local; sin Gemini, gastos, publicaciones ni contactos externos.</p>' +
       '<div id="regiAgentTeamResults" aria-live="polite"></div>';
     notice.parentNode.insertBefore(panel, notice);
@@ -163,6 +238,7 @@
     const status = byId("regiAgentTeamStatus");
     if (status) status.textContent = "Primera misión preparada: paquete del Short AULA-001-S. Requiere sesión del propietario. Los cuatro roles trabajan en modo local; sin IA externa, gastos ni publicación.";
     byId("regiRunInternalTeam").addEventListener("click", runTeam);
+    byId("regiRestoreInternalTeam").addEventListener("click", restoreLastMission);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once: true });

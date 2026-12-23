@@ -188,6 +188,7 @@
       );
       showMessage("Completado: coordinador, investigador, contenido y calidad han trabajado en modo local. Resultado guardado en la cola privada D1. Requiere revisión del propietario.", "success");
       window.regiLastAgentTeamJob = jobId;
+      try { localStorage.setItem(LAST_JOB_KEY, jobId); } catch { /* recovery remains available for this page session */ }
     } catch (error) {
       showMessage("No se pudo completar el equipo interno: " + String(error?.message || error).slice(0, 200) + ". Si la tarea se creó, revisa su estado antes de repetirla.", "error");
     } finally {

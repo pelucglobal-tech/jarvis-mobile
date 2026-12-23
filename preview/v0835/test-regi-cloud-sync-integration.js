@@ -10,6 +10,7 @@ const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const ui = fs.readFileSync(path.join(__dirname, "regi-cloud-sync-ui.js"), "utf8");
 const voiceConversation = fs.readFileSync(path.join(__dirname, "regi-voice-conversation.js"), "utf8");
 const serviceWorker = fs.readFileSync(path.join(__dirname, "sw.js"), "utf8");
+const tower3d = fs.readFileSync(path.join(__dirname, "regi-tower-3d.js"), "utf8");
 const orgCatalogScript = fs.readFileSync(path.join(__dirname, "regi-org-catalog.js"), "utf8");
 const entryPage = fs.readFileSync(path.join(__dirname, "..", "..", "index.html"), "utf8");
 
@@ -111,10 +112,22 @@ test("organizational catalog validates the approved 61 new agent profiles", () =
 
 test("PWA precaches the internal agent panel and advances its owned cache version", () => {
   assert.match(html, /src="\.\/regi-agent-team-client\.js"/);
-  assert.match(serviceWorker, /regi-mobile-v0\.8\.52/);
+  assert.match(serviceWorker, /regi-mobile-v0\\.8\\.53/);
   assert.match(serviceWorker, /"\.\/regi-agent-team-client\.js"/);
   assert.match(html, /regi-department-command-center\.js/);
   assert.match(serviceWorker, /"\.\/regi-department-command-center\.js"/);
+});
+
+test("REGI Tower materials are declared before first use and wake when Sede 3D opens", () => {
+  for (const material of ["brushedMetal", "warmLight", "upholstery", "leather"]) {
+    const declaration = tower3d.indexOf("const " + material);
+    assert.ok(declaration >= 0 && tower3d.lastIndexOf(material, declaration - 1) === -1,
+      material + " must be declared before any use");
+  }
+  assert.match(tower3d, /regi:sede-visible/);
+  assert.match(html, /window\.dispatchEvent\(new Event\('regi:sede-visible'\)\)/);
+  assert.match(html, /<section id="sede3d" class="view">[\s\S]*?class="regi-grand-atrium"/);
+  assert.doesNotMatch(html.match(/<section id="inicio" class="view active">([\s\S]*?)<section id="sede3d"/)?.[1] || "", /regi-grand-atrium/);
 });
 
 test("service worker removes only caches owned by REGI", () => {

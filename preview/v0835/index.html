@@ -938,6 +938,24 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
 @media(max-width:370px){.atrium-main{padding-left:6px;padding-right:6px}.atrium-actions{gap:4px}.atrium-actions button{font-size:7px;padding:8px 4px}.atrium-balcony{font-size:5px}}
 @media(prefers-reduced-motion:reduce){.core-halo{animation:none}}
 </style>
+
+<style id="regi-tower-3d-css">
+.regi-grand-atrium{min-height:760px;background:#050b18}
+.regi-tower-3d{position:absolute;z-index:1;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .8s ease;touch-action:pan-y;outline:none}
+.regi-grand-atrium.regi-3d-ready .regi-tower-3d{opacity:1}
+.regi-grand-atrium.regi-3d-ready .atrium-skyline{opacity:.13}
+.regi-grand-atrium.regi-3d-ready .atrium-ceiling{opacity:.22}
+.regi-grand-atrium.regi-3d-ready .atrium-orbit{opacity:.18}
+.regi-grand-atrium.regi-3d-ready .atrium-main{pointer-events:none}
+.regi-grand-atrium.regi-3d-ready .atrium-main button{pointer-events:auto}
+.regi-grand-atrium.regi-3d-ready .atrium-core{opacity:.72;transform:scale(.88)}
+.regi-grand-atrium.regi-3d-ready .atrium-side{background:linear-gradient(145deg,rgba(8,24,49,.55),rgba(8,14,34,.5))}
+.regi-grand-atrium.regi-3d-ready .atrium-balcony{background:rgba(7,20,39,.32)}
+.regi-3d-status{display:inline-block;margin-right:8px;padding:4px 7px;border:1px solid rgba(105,232,255,.35);border-radius:5px;color:#8ef3ff;font-size:8px;letter-spacing:.1em}
+.atrium-3d-hint{position:absolute;z-index:8;top:58px;right:22px;padding:7px 10px;border:1px solid rgba(115,210,255,.25);border-radius:9px;background:rgba(5,15,32,.65);color:#b9e8ff;font-size:9px;letter-spacing:.06em;pointer-events:none;backdrop-filter:blur(8px)}
+@media(max-width:620px){.regi-grand-atrium{min-height:740px}.atrium-3d-hint{top:43px;right:10px;font-size:7px;padding:5px 7px}.regi-grand-atrium.regi-3d-ready .atrium-core{opacity:.68;transform:scale(.78)}}
+@media(prefers-reduced-motion:reduce){.regi-tower-3d{transition:none}}
+</style>
 </head>
 <body>
 <header class="regi-header"><div class="regi-mark regi-r-mark regi-peluc-lockup" aria-label="REGI y PELUC GLOBAL GROUP"><img class="peluc-original-emblem" alt="" loading="eager"><span class="regi-letter-r">R</span><i></i></div><div class="regi-brand"><div class="regi-eyebrow">PELUC GLOBAL GROUP <span>•</span> CENTRO DE OPERACIONES</div><h1>REGI <span class="regi-mobile">MOBILE</span></h1><p>Inteligencia y coordinación · <span>v0.8.38</span></p></div><div class="regi-status"><span class="regi-status-dot"></span> API DISPONIBLE · VALIDACIÓN MÓVIL PENDIENTE</div></header>
@@ -947,10 +965,12 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
 <main>
 <section id="inicio" class="view active">
 <section class="regi-grand-atrium" aria-label="Sede central inmersiva de PELUC GLOBAL GROUP">
+ <canvas id="regi-tower-3d" class="regi-tower-3d" aria-label="Modelo tridimensional interactivo de la sede REGI"></canvas>
  <div class="atrium-skyline" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
  <div class="atrium-ceiling" aria-hidden="true"></div>
  <div class="atrium-orbit orbit-one" aria-hidden="true"></div><div class="atrium-orbit orbit-two" aria-hidden="true"></div>
- <div class="atrium-topline"><span>PELUC GLOBAL GROUP</span><span class="atrium-live"><i></i> SEDE CENTRAL · VISTA GENERAL</span></div>
+ <div class="atrium-3d-hint">ARRASTRA PARA EXPLORAR · RUEDA PARA ACERCAR</div>
+ <div class="atrium-topline"><span>PELUC GLOBAL GROUP</span><span class="atrium-live"><b class="atrium-3d-status" id="regi3dStatus">3D · CARGANDO</b><i></i> SEDE CENTRAL · VISTA GENERAL</span></div>
  <div class="atrium-main">
   <div class="atrium-side side-left"><span class="atrium-side-label">INVESTIGACIÓN · DESARROLLO</span><div class="atrium-workpods"><i></i><i></i><i></i></div><div class="atrium-screen"><b>R+D</b><small>LABORATORIO</small><span></span></div><button type="button" onclick="showView('investigacion')">Explorar laboratorio ↗</button></div>
   <div class="atrium-core"><div class="core-halo"></div><div class="core-ring ring-a"></div><div class="core-ring ring-b"></div><div class="core-ring ring-c"></div><div class="core-platform"><div class="core-light"></div><div class="core-logo">R</div><strong>REGI</strong><small>CORE INTELLIGENCE</small><em>PELUC GLOBAL GROUP</em></div><div class="core-beam"></div><div class="core-label">NÚCLEO DE COORDINACIÓN</div></div>
@@ -2731,4 +2751,8 @@ window.regiSaveApprovedLearning = function(item){
 </script>
 <script src="./regi-voice-conversation.js"></script>
 <script src="./regi-agent-team-client.js"></script>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}
+</script>
+<script type="module" src="./regi-tower-3d.js"></script>
 </body></html>

@@ -57,6 +57,134 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     return mesh;
   };
 
+  // Procedural stone surface: generated locally, with no external texture service.
+  const stoneCanvas=document.createElement('canvas');
+  stoneCanvas.width=256;stoneCanvas.height=256;
+  const stoneCtx=stoneCanvas.getContext('2d');
+  const stonePixels=stoneCtx.createImageData(256,256);
+  for(let y=0;y<256;y++)for(let x=0;x<256;x++){
+    const vein=Math.pow(Math.max(0,Math.sin(x*.038+Math.sin(y*.025)*2.1+Math.sin((x+y)*.012)*1.3)),18);
+    const grain=(Math.sin(x*12.7+y*5.3)+Math.sin(y*17.1-x*3.7))*3.2;
+    const n=118+grain-vein*42;
+    const k=(y*256+x)*4;
+    stonePixels.data[k]=Math.max(0,Math.min(255,n*.91));
+    stonePixels.data[k+1]=Math.max(0,Math.min(255,n*.98));
+    stonePixels.data[k+2]=Math.max(0,Math.min(255,n*1.08));
+    stonePixels.data[k+3]=255;
+  }
+  stoneCtx.putImageData(stonePixels,0,0);
+  const stoneTexture=new THREE.CanvasTexture(stoneCanvas);
+  stoneTexture.wrapS=stoneTexture.wrapT=THREE.RepeatWrapping;
+  stoneTexture.repeat.set(5,5);
+  stoneTexture.colorSpace=THREE.SRGBColorSpace;
+  mats.floor.map=stoneTexture;mats.floor.bumpMap=stoneTexture;mats.floor.bumpScale=.055;
+  mats.floor.roughness=.34;mats.floor.needsUpdate=true;
+
+  const premiumStone=new THREE.MeshStandardMaterial({map:stoneTexture,bumpMap:stoneTexture,bumpScale:.035,color:0xffffff,metalness:.18,roughness:.31});
+  const darkGlass=new THREE.MeshPhysicalMaterial({color:0x17334b,metalness:.32,roughness:.12,transparent:true,opacity:.22,transmission:.22,thickness:.35,side:THREE.DoubleSide,depthWrite:false});
+  const walnut=new THREE.MeshStandardMaterial({color:0x573c2b,metalness:.12,roughness:.46});
+  const warmIvory=new THREE.MeshStandardMaterial({color:0xd9d0bd,metalness:.08,roughness:.62});
+  const officeScreen=new THREE.MeshStandardMaterial({color:0x0b263c,emissive:0x0d6a9c,emissiveIntensity:1.05,metalness:.35,roughness:.18});
+  const brass=new THREE.MeshStandardMaterial({color:0xb78a52,metalness:.92,roughness:.22});
+  const makeRingDeck=(outer,inner,y)=>{
+    const shape=new THREE.Shape();
+    shape.absarc(0,0,outer,0,Math.PI*2,false);
+    const hole=new THREE.Path();
+    hole.absarc(0,0,inner,0,Math.PI*2,true);
+    shape.holes.push(hole);
+    const mesh=make(new THREE.ExtrudeGeometry(shape,{depth:.28,bevelEnabled:true,bevelSegments:2,steps:1,bevelSize:.09,bevelThickness:.06}),premiumStone,0,y,0);
+    mesh.rotation.x=-Math.PI/2;
+    return mesh;
+  };
+  const makeTube=(points,radius,material)=>{
+    const curve=new THREE.CatmullRomCurve3(points);
+    return make(new THREE.TubeGeometry(curve,Math.max(48,points.length*3),radius,8,false),material);
+  };
+  // Two real annular galleries preserve the dramatic open atrium void.
+  makeRingDeck(25.15,17.4,4.35);
+  makeRingDeck(25.15,17.4,10.05);
+  [4.78,10.48].forEach(y=>{
+    torus(24.65,.075,brass,0,y,0);
+    torus(17.65,.045,mats.cyan,0,y+.04,0);
+    for(let i=0;i<64;i++){
+      const a=i/64*Math.PI*2,x=Math.sin(a)*24.6,z=Math.cos(a)*24.6;
+      const post=box(.075,1.08,.075,brushedMetal,x,y+.55,z);post.rotation.y=-a;
+      const glassPanel=box(2.35,.86,.045,darkGlass,x,y+.56,z);glassPanel.rotation.y=-a;
+    }
+  });
+  // Executive offices and research suites, furnished with desks, task chairs and live display walls.
+  const addSuite=(a,y,variant)=>{
+    const group=new THREE.Group();
+    const radius=21.15;
+    group.position.set(Math.sin(a)*radius,y,Math.cos(a)*radius);
+    group.rotation.y=-a;
+    scene.add(group);
+    const floor=box(5.15,.12,4.35,variant%2?walnut:premiumStone,0,.2,0,group);
+    const rear=box(5.1,2.65,.12,mats.frame,0,1.52,-2.08,group);
+    box(4.35,1.72,.055,darkGlass,0,1.55,-1.98,group);
+    box(1.75,1.05,.08,officeScreen,0,1.8,-1.91,group);
+    box(5.1,.12,.12,brass,0,2.88,-2.08,group);
+    box(.12,2.5,4.15,brushedMetal,-2.52,1.45,0,group);
+    box(.12,2.5,4.15,brushedMetal,2.52,1.45,0,group);
+    box(2.45,.16,1.1,walnut,0,1.05,.1,group);
+    box(2.25,.075,.94,brass,0,1.17,.1,group);
+    box(1.45,.06,.65,mats.dark,0,1.27,.1,group);
+    box(.12,.72,.12,brushedMetal,-.95,.68,-.18,group);
+    box(.12,.72,.12,brushedMetal,.95,.68,-.18,group);
+    const chair=make(new THREE.CylinderGeometry(.42,.48,.16,24),brass,0,.55,1.28,group);
+    box(.78,.75,.2,upholstery,0,.98,1.48,group);
+    box(.12,.72,.12,brushedMetal,-.31,.56,1.28,group);
+    box(.12,.72,.12,brushedMetal,.31,.56,1.28,group);
+    for(let n=0;n<3;n++){
+      const lamp=make(new THREE.SphereGeometry(.07,10,8),warmLight,-1.85+n*1.85,2.7,-1.95,group);
+    }
+    const pendant=make(new THREE.CylinderGeometry(.08,.2,.08,20),warmLight,0,2.72,.1,group);
+    return group;
+  };
+  const suiteCount=window.innerWidth<620?4:8;
+  for(let level=0;level<2;level++){
+    const y=level===0?4.55:10.25;
+    for(let i=0;i<suiteCount;i++)addSuite(i*Math.PI*2/suiteCount+Math.PI/8,y,i+level*suiteCount);
+  }
+  // Twin sculptural staircases wind between the lower gallery and mezzanine.
+  for(let side=0;side<2;side++){
+    const phase=side*Math.PI;
+    const railA=[],railB=[];
+    const stairSteps=window.innerWidth<620?24:38;
+    for(let step=0;step<stairSteps;step++){
+      const t=step/(stairSteps-1),a=phase+t*Math.PI*1.42,r=13.2;
+      const x=Math.sin(a)*r,z=Math.cos(a)*r,y=.55+t*3.75;
+      const tread=box(1.45,.13,.72,premiumStone,x,y,z);
+      tread.rotation.y=-a;
+      const brassNose=box(1.42,.035,.07,brass,x,y+.08,z+.29);
+      brassNose.rotation.y=-a;
+      railA.push(new THREE.Vector3(Math.sin(a)*(r-.82),y+.92,Math.cos(a)*(r-.82)));
+      railB.push(new THREE.Vector3(Math.sin(a)*(r+.82),y+.92,Math.cos(a)*(r+.82)));
+    }
+    makeTube(railA,.055,brass);makeTube(railB,.055,brass);
+  }
+  // Panoramic city beyond the curtain wall: layered towers, illuminated windows and distant skyline.
+  const cityMaterials=[
+    new THREE.MeshStandardMaterial({color:0x243b54,metalness:.55,roughness:.35,emissive:0x081b31,emissiveIntensity:.45}),
+    new THREE.MeshStandardMaterial({color:0x3a4659,metalness:.48,roughness:.32,emissive:0x101a2b,emissiveIntensity:.42}),
+    new THREE.MeshStandardMaterial({color:0x192f48,metalness:.64,roughness:.28,emissive:0x0b2740,emissiveIntensity:.62})
+  ];
+  const cityWindowMats=[new THREE.MeshBasicMaterial({color:0xffd69a}),new THREE.MeshBasicMaterial({color:0x6ecdf4}),new THREE.MeshBasicMaterial({color:0x9bafff})];
+  const skylineCount=window.innerWidth<620?16:34;
+  for(let i=0;i<skylineCount;i++){
+    const a=i/skylineCount*Math.PI*2+(i%3)*.035;
+    const radius=48+(i%6)*3.1,height=10+(i*17%22),width=2.2+(i%4)*.7,depth=2+(i%3)*.55;
+    const x=Math.sin(a)*radius,z=Math.cos(a)*radius;
+    const tower=box(width,height,depth,cityMaterials[i%3],x,height/2-1.5,z);
+    tower.rotation.y=-a;
+    for(let floor=0;floor<Math.floor(height/2.1);floor++){
+      const windowStrip=box(width*.7,.055,.035,cityWindowMats[(i+floor)%3],x,floor*2.1+1,z);
+      windowStrip.rotation.y=-a;
+    }
+    const crownLine=box(width*1.12,.12,depth*1.12,brass,x,height-1.5,z);
+    crownLine.rotation.y=-a;
+  }
+
   // Grand circular atrium floor and concentric architectural inlays.
   cylinder(25,25,.5,mats.floor,0,-.28,0,96);
   cylinder(23.8,23.8,.08,mats.dark,0,.02,0,96);

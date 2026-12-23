@@ -33,3 +33,10 @@ test('approved learning cloud sync requires explicit owner confirmation and uplo
   assert.match(syncUi, /client\.push\(current, latest\.revision, mergedSnapshot\)/);
   assert.match(syncUi, /categories:\s*\{[\s\S]*knowledge:/);
 });
+
+
+test('approved learning sync preserves existing cloud pending evidence while excluding pending local records', () => {
+  assert.match(syncUi, /for \(const item of cloudItems\)[\s\S]*mergedItems\.set\(recordKey\(item\), item\)/);
+  assert.match(syncUi, /for \(const item of localItems\)[\s\S]*if \(isApproved\(item\)\) mergedItems\.set/);
+  assert.match(syncUi, /const count = localItems\.filter\(isApproved\)\.length/);
+});

@@ -201,6 +201,88 @@
     }
   }
 
+  async function refreshAgentQueue() {
+    const button = byId("regiRefreshAgentQueue");
+    const host = byId("regiAgentQueueMonitor");
+    if (!host) return;
+    if (typeof window.getRegiAiSession !== "function") {
+      showMessage("Abre Conexiones e inicia la sesión del propietario para consultar la cola privada.", "error");
+      return;
+    }
+    if (button) { button.disabled = true; button.textContent = "Actualizando…"; }
+    host.replaceChildren();
+    const loading = document.createElement("p");
+    loading.className = "small";
+    loading.textContent = "Consultando las últimas 100 tareas privadas…";
+    host.appendChild(loading);
+    try {
+      const token = await window.getRegiAiSession();
+      const data = await apiGet("/api/jobs", token);
+      const jobs = Array.isArray(data.jobs) ? data.jobs : [];
+      const internal = jobs.filter(job => job?.scope === "internal");
+      const counts = { queued: 0, running: 0, completed: 0, failed: 0, other: 0 };
+      for (const job of internal) counts[Object.prototype.hasOwnProperty.call(counts, job.status) ? job.status : "other"]++;
+      host.replaceChildren();
+      const summary = document.createElement("p");
+      summary.className = "small";
+      summary.textContent = "Tareas internas en las últimas 100 · En cola: " + counts.queued + " · En ejecución: " + counts.running + " · Completadas: " + counts.completed + " · Fallidas: " + counts.failed + " · Otros estados: " + counts.other;
+      host.appendChild(summary);
+      if (!internal.length) {
+        const empty = document.createElement("p");
+        empty.className = "small";
+        empty.textContent = "No hay tareas internas en el historial consultado.";
+        host.appendChild(empty);
+      }
+      for (const job of internal) {
+        const card = document.createElement("div");
+        card.className = "item";
+        const title = document.createElement("strong");
+        title.textContent = String(job.title || "Tarea sin título");
+        const meta = document.createElement("p");
+        meta.className = "small";
+        meta.textContent = "Estado: " + String(job.status || "desconocido") + " · Actualizada: " + String(job.updated_at || "sin fecha") + " · ID: " + String(job.job_id || "");
+        card.append(title, meta);
+        if (job.status === "completed") {
+          const recover = document.createElement("button");
+          recover.type = "button";
+          recover.className = "secondary";
+          recover.textContent = "Ver resultados";
+          recover.addEventListener("click", async () => {
+            recover.disabled = true;
+            recover.textContent = "Recuperando…";
+            try {
+              const detail = await apiGet("/api/jobs/" + encodeURIComponent(String(job.job_id)), token);
+              const task = detail.job;
+              const executions = task?.payload?.agentExecutions;
+              if (task?.scope !== "internal" || task?.status !== "completed" || !Array.isArray(executions) || executions.length !== 4) {
+                throw new Error("La tarea no contiene los cuatro resultados esperados.");
+              }
+              showResults(executions, task.job_id, executions.map(item => ({ id: item.profileId, status: item.profileStatus, permissions: item.permissions })));
+              showMessage("Resultados recuperados de la cola privada. No se ha repetido la ejecución.", "success");
+            } catch (error) {
+              showMessage("No se pudieron recuperar los resultados: " + String(error?.message || error).slice(0, 180), "error");
+            } finally {
+              recover.disabled = false;
+              recover.textContent = "Ver resultados";
+            }
+          });
+          card.appendChild(recover);
+        }
+        host.appendChild(card);
+      }
+      showMessage("Cola actualizada desde D1. La consulta es de solo lectura y no ejecuta tareas.", "success");
+    } catch (error) {
+      host.replaceChildren();
+      const failure = document.createElement("p");
+      failure.className = "small";
+      failure.textContent = "No se pudo consultar la cola: " + String(error?.message || error).slice(0, 180);
+      host.appendChild(failure);
+      showMessage("No se pudo actualizar la cola privada.", "error");
+    } finally {
+      if (button) { button.disabled = false; button.textContent = "Actualizar cola y resultados"; }
+    }
+  }
+
   async function checkAgentRuntimeStatus() {
     const button = byId("regiCheckAgentRuntimeStatus");
     const status = byId("regiAgentRuntimeStatus");
@@ -334,6 +416,8 @@
       '<button type="button" id="regiQueueInternalTeam">Añadir a cola automática</button>' +
       '<button type="button" id="regiRestoreInternalTeam">Recuperar última misión</button>' +
       '<button type="button" id="regiCheckAgentRuntimeStatus">Comprobar estado del motor</button>' +
+      '<button type="button" class="secondary" id="regiRefreshAgentQueue">Actualizar cola y resultados</button>' +
+      '<div id="regiAgentQueueMonitor" aria-live="polite"><p class="small">Consulta manual de las tareas internas guardadas en D1.</p></div>' +
       '<p id="regiAgentRuntimeStatus" class="small" aria-live="polite">Estado del Worker sin verificar en esta sesión. La consulta es de solo lectura y requiere autenticación.</p>' +
       '<p id="regiAgentTeamStatus" class="small" aria-live="polite">Requiere la clave privada del propietario en Conexiones. Solo modo local; sin Gemini, gastos, publicaciones ni contactos externos.</p>' +
       '<div id="regiAgentTeamResults" aria-live="polite"></div>';
@@ -347,6 +431,7 @@
     byId("regiQueueInternalTeam").addEventListener("click", enqueueTeam);
     byId("regiRestoreInternalTeam").addEventListener("click", restoreLastMission);
     byId("regiCheckAgentRuntimeStatus").addEventListener("click", checkAgentRuntimeStatus);
+    byId("regiRefreshAgentQueue").addEventListener("click", refreshAgentQueue);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once: true });

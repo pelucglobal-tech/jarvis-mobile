@@ -1,0 +1,128 @@
+/* REGI supervised internal agent team UI. No external actions or provider calls. */
+(() => {
+  "use strict";
+  const API = "https://regi-api.pelucglobal.workers.dev";
+  const byId = (id) => document.getElementById(id);
+
+  function showMessage(message, kind = "info") {
+    const status = byId("regiAgentTeamStatus");
+    if (status) {
+      status.textContent = message;
+      status.dataset.kind = kind;
+    }
+  }
+
+  function showResults(results, jobId) {
+    const host = byId("regiAgentTeamResults");
+    if (!host) return;
+    host.replaceChildren();
+    const heading = document.createElement("p");
+    heading.className = "small";
+    heading.textContent = "Trabajo interno completado · ID " + jobId + " · modo local sin IA externa.";
+    host.appendChild(heading);
+    for (const result of results) {
+      const card = document.createElement("div");
+      card.className = "item";
+      const title = document.createElement("strong");
+      title.textContent = ({
+        coordinator: "Coordinador",
+        researcher: "Investigador",
+        content: "Contenido",
+        quality: "Calidad"
+      })[result.agentType] || result.agentType || "Agente";
+      const body = document.createElement("p");
+      body.className = "small";
+      body.style.whiteSpace = "pre-wrap";
+      body.textContent = String(result.text || "Sin resultado textual.");
+      card.append(title, body);
+      host.appendChild(card);
+    }
+  }
+
+  async function api(path, token, body) {
+    const response = await fetch(API + path, {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + token,
+        "Content-Type": "application/json",
+        "Accept": "application/json"
+      },
+      cache: "no-store",
+      credentials: "omit",
+      redirect: "error",
+      body: JSON.stringify(body)
+    });
+    let data;
+    try { data = await response.json(); }
+    catch { throw new Error("Respuesta no válida del servidor (HTTP " + response.status + ")."); }
+    if (!response.ok || data?.ok !== true) {
+      throw new Error(String(data?.message || data?.error || "Error HTTP " + response.status).slice(0, 180));
+    }
+    return data;
+  }
+
+  async function runTeam() {
+    const button = byId("regiRunInternalTeam");
+    const title = String(byId("regiAgentTeamTitle")?.value || "").trim();
+    const description = String(byId("regiAgentTeamDescription")?.value || "").trim();
+    if (!title || !description) {
+      showMessage("Escribe un título y una descripción para la tarea interna.", "warning");
+      return;
+    }
+    if (typeof window.getRegiAiSession !== "function") {
+      showMessage("No está disponible la sesión autenticada de REGI. Abre Conexiones y verifica la clave del propietario.", "error");
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Ejecutando equipo…";
+    showMessage("REGI está creando una tarea interna y coordinando los cuatro roles. No se llamará a Gemini ni se realizarán acciones externas.");
+    try {
+      const token = await window.getRegiAiSession();
+      const created = await api("/api/jobs", token, {
+        title,
+        description,
+        scope: "internal",
+        steps: [{ id: "team_review", title: "Análisis coordinado y revisión interna" }],
+        metadata: { source: "regi-owner-ui", executionPolicy: "offline_internal_only" }
+      });
+      const jobId = created.job?.id;
+      if (typeof jobId !== "string" || !jobId) throw new Error("El servidor no devolvió el identificador de la tarea.");
+      const execution = await api("/api/agents/team-run", token, { jobId });
+      if (execution.mode !== "offline_rules" || execution.providerCalls !== 0 || execution.externalActions !== false) {
+        throw new Error("La respuesta no cumple el modo local seguro esperado. Revisa el estado de la tarea " + jobId + ".");
+      }
+      showResults(Array.isArray(execution.results) ? execution.results : [], jobId);
+      showMessage("Completado: coordinador, investigador, contenido y calidad han trabajado en modo local. Resultado guardado en la cola privada D1. Requiere revisión del propietario.", "success");
+      window.regiLastAgentTeamJob = jobId;
+    } catch (error) {
+      showMessage("No se pudo completar el equipo interno: " + String(error?.message || error).slice(0, 200) + ". Si la tarea se creó, revisa su estado antes de repetirla.", "error");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Ejecutar equipo interno";
+    }
+  }
+
+  function mount() {
+    const section = byId("agentes");
+    if (!section || byId("regiInternalTeamPanel")) return;
+    const notice = section.querySelector(".notice");
+    if (!notice) return;
+    const panel = document.createElement("div");
+    panel.className = "card";
+    panel.id = "regiInternalTeamPanel";
+    panel.innerHTML = '<h2>Equipo interno ejecutable de REGI</h2>' +
+      '<p class="muted">Ejecuta una tarea interna con cuatro roles coordinados: coordinador, investigador, contenido y calidad. El trabajo se guarda en la cola privada D1.</p>' +
+      '<label for="regiAgentTeamTitle">Título de la tarea</label>' +
+      '<input id="regiAgentTeamTitle" maxlength="140" placeholder="Ej.: Revisar el siguiente avance de REGI">' +
+      '<label for="regiAgentTeamDescription">Qué deben hacer los agentes</label>' +
+      '<textarea id="regiAgentTeamDescription" rows="4" maxlength="1000" placeholder="Describe el análisis o trabajo interno que quieres que realicen. No incluyas claves ni datos sensibles."></textarea>' +
+      '<button type="button" class="primary" id="regiRunInternalTeam">Ejecutar equipo interno</button>' +
+      '<p id="regiAgentTeamStatus" class="small" aria-live="polite">Requiere la clave privada del propietario en Conexiones. Solo modo local; sin Gemini, gastos, publicaciones ni contactos externos.</p>' +
+      '<div id="regiAgentTeamResults" aria-live="polite"></div>';
+    notice.parentNode.insertBefore(panel, notice);
+    byId("regiRunInternalTeam").addEventListener("click", runTeam);
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once: true });
+  else mount();
+})();

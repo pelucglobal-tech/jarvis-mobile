@@ -44,6 +44,6 @@ jobs:
         run: node --test cloudflare/test-*.mjs
       - name: Verify zero-cost and external-action guardrails
         run: |
-          node -e 'const fs=require("fs"); const s=fs.readFileSync("cloudflare/wrangler.toml","utf8"); if(!/REGI_ZERO_COST_CONFIRMED\s*=\s*"true"/.test(s)) throw new Error("Zero-cost gate missing");'
+          node -e 'const fs=require("fs"); const s=fs.readFileSync("cloudflare/wrangler.toml","utf8"); if(!/REGI_ZERO_COST_CONFIRMED\s*=\s*"false"/.test(s)) throw new Error("Zero-cost confirmation must remain disabled until verified");'
           node -e 'const fs=require("fs"); const s=fs.readFileSync("cloudflare/worker.js","utf8"); if(!s.includes("mode: \"gemini\"") || !s.includes("mode: \"offline_rules\"")) throw new Error("Chat execution mode metadata missing");'
-          echo "No Gemini inference, deployment, external messages, publishing or spending are performed by this QA job."
+          echo "Gemini remains disabled until the owner verifies a genuinely zero-cost quota; this QA job makes no inference requests or external actions."

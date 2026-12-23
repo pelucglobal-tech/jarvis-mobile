@@ -8,6 +8,7 @@ const snapshot = require("./regi-cloud-sync-snapshot.js");
 
 const html = fs.readFileSync(path.join(__dirname, "index.html"), "utf8");
 const ui = fs.readFileSync(path.join(__dirname, "regi-cloud-sync-ui.js"), "utf8");
+const voiceConversation = fs.readFileSync(path.join(__dirname, "regi-voice-conversation.js"), "utf8");
 const serviceWorker = fs.readFileSync(path.join(__dirname, "sw.js"), "utf8");
 const entryPage = fs.readFileSync(path.join(__dirname, "..", "..", "index.html"), "utf8");
 
@@ -107,6 +108,13 @@ test("revision conflicts tell the owner to refresh and compare without automatic
   assert.match(ui, /No se ha repetido la subida/);
   assert.match(ui, /Actualizar nube/);
   assert.match(ui, /compara de nuevo las categorías/);
+});
+
+test("approved-learning sync explains revision conflicts without retrying", () => {
+  assert.match(voiceConversation, /error && error\.status === 409/);
+  assert.match(voiceConversation, /Conflicto de revisión/);
+  assert.match(voiceConversation, /No se ha repetido la subida/);
+  assert.match(voiceConversation, /Actualiza la nube, compara los datos/);
 });
 
 test("cloud-synced knowledge stays pending review unless explicitly owner-approved", () => {

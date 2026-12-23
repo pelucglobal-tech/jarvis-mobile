@@ -213,7 +213,11 @@
         } catch (error) {
           cloudButton.disabled = false;
           cloudButton.textContent = 'Sincronizar aprendizaje aprobado con la nube';
-          status('No se pudo sincronizar: ' + String(error?.message || error).slice(0, 180) + '. Inicia sesión en Memoria privada en la nube e inténtalo de nuevo.');
+          if (error && error.status === 409) {
+            status('Conflicto de revisión: otro dispositivo ha guardado cambios. No se ha repetido la subida. Actualiza la nube, compara los datos y vuelve a intentarlo.');
+          } else {
+            status('No se pudo sincronizar: ' + String(error?.message || error).slice(0, 180) + '. Inicia sesión en Memoria privada en la nube e inténtalo de nuevo.');
+          }
         }
       });
       reply.parentElement.appendChild(cloudButton);

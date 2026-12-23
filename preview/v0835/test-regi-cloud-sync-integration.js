@@ -104,7 +104,7 @@ test("published cloud page registers its own versioned service worker", () => {
 });
 
 test("PWA precaches the internal agent panel and advances its owned cache version", () => {
-  assert.match(index, /src="\.\/regi-agent-team-client\.js"/);
+  assert.match(html, /src="\.\/regi-agent-team-client\.js"/);
   assert.match(serviceWorker, /regi-mobile-v0\.8\.40/);
   assert.match(serviceWorker, /"\.\/regi-agent-team-client\.js"/);
 });

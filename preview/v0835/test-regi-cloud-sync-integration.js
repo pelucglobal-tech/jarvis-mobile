@@ -111,7 +111,7 @@ test("organizational catalog validates the approved 61 new agent profiles", () =
 
 test("PWA precaches the internal agent panel and advances its owned cache version", () => {
   assert.match(html, /src="\.\/regi-agent-team-client\.js"/);
-  assert.match(serviceWorker, /regi-mobile-v0\.8\.50/);
+  assert.match(serviceWorker, /regi-mobile-v0\.8\.51/);
   assert.match(serviceWorker, /"\.\/regi-agent-team-client\.js"/);
   assert.match(html, /regi-department-command-center\.js/);
   assert.match(serviceWorker, /"\.\/regi-department-command-center\.js"/);

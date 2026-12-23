@@ -110,6 +110,16 @@ test("service worker removes only caches owned by REGI", () => {
     "cache cleanup must not delete every cache outside REGI's namespace");
 });
 
+test("local backup import is validated in read-only mode and never applied", () => {
+  assert.match(ui, /regiCloudSyncBackupFile/);
+  assert.match(ui, /regiCloudSyncInspectBackup/);
+  assert.match(ui, /parsed\.format !== "regi-local-backup"/);
+  assert.match(ui, /validateSnapshot\(parsed\.snapshot\)/);
+  assert.match(ui, /file\.size > 5 \* 1024 \* 1024/);
+  assert.match(ui, /No se ha restaurado, subido ni modificado ningún dato/);
+  assert.doesNotMatch(ui, /localStorage\.setItem\([^\n]*parsed\.snapshot/);
+});
+
 test("owner can download a selected local backup without cloud writes or automatic restore", () => {
   assert.match(ui, /regiCloudSyncBackup/);
   assert.match(ui, /Descargar copia local seleccionada/);

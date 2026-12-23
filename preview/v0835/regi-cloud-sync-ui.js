@@ -193,6 +193,68 @@
     const actionRow = refreshButton && refreshButton.parentElement;
     if (actionRow) actionRow.insertAdjacentElement("afterend", compareButton);
     if (actionRow) compareButton.insertAdjacentElement("afterend", compareOutput);
+    // Inspect a previously downloaded backup without applying it.
+    const backupFileInput = document.createElement("input");
+    backupFileInput.type = "file";
+    backupFileInput.accept = "application/json,.json";
+    backupFileInput.id = "regiCloudSyncBackupFile";
+    backupFileInput.setAttribute("aria-label", "Seleccionar copia de seguridad REGI");
+    const inspectBackupButton = document.createElement("button");
+    inspectBackupButton.type = "button";
+    inspectBackupButton.className = "secondary";
+    inspectBackupButton.id = "regiCloudSyncInspectBackup";
+    inspectBackupButton.textContent = "Verificar copia seleccionada";
+    const inspectBackupOutput = document.createElement("pre");
+    inspectBackupOutput.id = "regiCloudSyncInspectBackupResult";
+    inspectBackupOutput.className = "small";
+    inspectBackupOutput.style.whiteSpace = "pre-wrap";
+    inspectBackupOutput.setAttribute("aria-live", "polite");
+    if (actionRow) backupButtonPlaceholder();
+    function backupButtonPlaceholder() {
+      compareOutput.insertAdjacentElement("afterend", backupFileInput);
+      backupFileInput.insertAdjacentElement("afterend", inspectBackupButton);
+      inspectBackupButton.insertAdjacentElement("afterend", inspectBackupOutput);
+    }
+    inspectBackupButton.addEventListener("click", async function () {
+      inspectBackupButton.disabled = true;
+      inspectBackupOutput.textContent = "";
+      try {
+        const file = backupFileInput.files && backupFileInput.files[0];
+        if (!file) throw new Error("Selecciona primero un archivo JSON de copia REGI.");
+        if (file.size > 5 * 1024 * 1024) throw new Error("La copia supera el límite de 5 MB.");
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || parsed.format !== "regi-local-backup" || parsed.schemaVersion !== 1
+          || !Array.isArray(parsed.categories) || !parsed.snapshot || typeof parsed.snapshot !== "object") {
+          throw new Error("El archivo no tiene el formato de copia REGI reconocido.");
+        }
+        const unique = new Set(parsed.categories);
+        if (unique.size !== parsed.categories.length || !parsed.categories.length) {
+          throw new Error("La lista de categorías de la copia no es válida.");
+        }
+        const allowed = root.REGI_CLOUD_SYNC_SNAPSHOT.CATEGORY_KEYS || {};
+        if (parsed.categories.some(name => typeof name !== "string" || !Object.prototype.hasOwnProperty.call(allowed, name))) {
+          throw new Error("La copia contiene una categoría no permitida.");
+        }
+        const snapshotKeys = Object.keys(parsed.snapshot.categories || {});
+        if (snapshotKeys.length !== parsed.categories.length
+          || snapshotKeys.some(name => !unique.has(name))) {
+          throw new Error("Las categorías declaradas no coinciden con el contenido de la copia.");
+        }
+        root.REGI_CLOUD_SYNC_SNAPSHOT.validateSnapshot(parsed.snapshot);
+        const summary = parsed.categories.map(name => {
+          const value = parsed.snapshot.categories[name];
+          return name + ": " + (Array.isArray(value) ? value.length + " elementos" : "dato estructurado");
+        });
+        inspectBackupOutput.textContent = "Copia válida · " + (parsed.createdAt || "fecha no indicada")
+          + "\n" + summary.join("\n")
+          + "\n\nSolo se ha leído y validado el archivo. No se ha restaurado, subido ni modificado ningún dato.";
+        setStatus("Copia verificada en modo de solo lectura. No se ha aplicado al dispositivo.");
+      } catch (error) {
+        inspectBackupOutput.textContent = "No se ha podido validar la copia: " + String(error.message || error);
+        setStatus("Verificación de copia finalizada sin cambios.");
+      } finally { inspectBackupButton.disabled = false; }
+    });
+
     // Export an owner-selected local backup before any future restore workflow.
     // This is a local-only download: it never uploads or applies cloud data.
     const backupButton = document.createElement("button");

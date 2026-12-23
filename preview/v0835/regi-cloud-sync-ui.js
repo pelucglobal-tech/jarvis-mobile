@@ -123,10 +123,14 @@
       const isApproved = item => item && item.reviewStatus === "approved"
         && item.reviewRequired === false && item.autoApplied !== true;
       const mergedItems = new Map();
-      for (const item of [...cloudItems, ...localItems]) {
-        if (!isApproved(item)) continue;
-        const key = [item.id ?? "", item.createdAt ?? "", item.title ?? ""].join("|");
-        mergedItems.set(key, item);
+      const recordKey = item => [item.id ?? "", item.createdAt ?? "", item.title ?? ""].join("|");
+      // Preserve every existing cloud record, including pending evidence.
+      for (const item of cloudItems) {
+        if (item && typeof item === "object") mergedItems.set(recordKey(item), item);
+      }
+      // Only add local records that the owner explicitly approved.
+      for (const item of localItems) {
+        if (isApproved(item)) mergedItems.set(recordKey(item), item);
       }
       const mergedSnapshot = {
         schemaVersion: 1,

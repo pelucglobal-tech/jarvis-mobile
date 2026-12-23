@@ -141,16 +141,18 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     const pendant=make(new THREE.CylinderGeometry(.08,.2,.08,20),warmLight,0,2.72,.1,group);
     return group;
   };
+  const suiteCount=window.innerWidth<620?4:8;
   for(let level=0;level<2;level++){
     const y=level===0?4.55:10.25;
-    for(let i=0;i<8;i++)addSuite(i*Math.PI/4+Math.PI/8,y,i+level*8);
+    for(let i=0;i<suiteCount;i++)addSuite(i*Math.PI*2/suiteCount+Math.PI/8,y,i+level*suiteCount);
   }
   // Twin sculptural staircases wind between the lower gallery and mezzanine.
   for(let side=0;side<2;side++){
     const phase=side*Math.PI;
     const railA=[],railB=[];
-    for(let step=0;step<38;step++){
-      const t=step/37,a=phase+t*Math.PI*1.42,r=13.2;
+    const stairSteps=window.innerWidth<620?24:38;
+    for(let step=0;step<stairSteps;step++){
+      const t=step/(stairSteps-1),a=phase+t*Math.PI*1.42,r=13.2;
       const x=Math.sin(a)*r,z=Math.cos(a)*r,y=.55+t*3.75;
       const tread=box(1.45,.13,.72,premiumStone,x,y,z);
       tread.rotation.y=-a;
@@ -168,8 +170,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     new THREE.MeshStandardMaterial({color:0x192f48,metalness:.64,roughness:.28,emissive:0x0b2740,emissiveIntensity:.62})
   ];
   const cityWindowMats=[new THREE.MeshBasicMaterial({color:0xffd69a}),new THREE.MeshBasicMaterial({color:0x6ecdf4}),new THREE.MeshBasicMaterial({color:0x9bafff})];
-  for(let i=0;i<34;i++){
-    const a=i/34*Math.PI*2+(i%3)*.035;
+  const skylineCount=window.innerWidth<620?16:34;
+  for(let i=0;i<skylineCount;i++){
+    const a=i/skylineCount*Math.PI*2+(i%3)*.035;
     const radius=48+(i%6)*3.1,height=10+(i*17%22),width=2.2+(i%4)*.7,depth=2+(i%3)*.55;
     const x=Math.sin(a)*radius,z=Math.cos(a)*radius;
     const tower=box(width,height,depth,cityMaterials[i%3],x,height/2-1.5,z);

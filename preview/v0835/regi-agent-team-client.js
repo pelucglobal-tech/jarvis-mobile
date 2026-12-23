@@ -3,6 +3,8 @@
   "use strict";
   const API = "https://regi-api.pelucglobal.workers.dev";
   const byId = (id) => document.getElementById(id);
+  const FIRST_MISSION_TITLE = "Aula Digital · preparar el primer Short para revisión";
+  const FIRST_MISSION_DESCRIPTION = 'Prioridad: preparar un paquete de producción revisable para el primer Short de Aula Digital. Presupuesto 0 EUR. No publicar, contactar, comprar ni contratar.\nLOCUCIÓN: «¿La IA piensa como tú? No exactamente. Es tecnología que aprende patrones a partir de muchos ejemplos y los usa para generar respuestas, imágenes o ayudar con tareas. Puede ser muy útil, pero también se equivoca. Comprueba siempre lo importante.»\nSTORYBOARD:\n| 0–2 s | Pregunta grande, corte rápido | ¿La IA piensa? |\n| 2–7 s | Patrones conectándose | Aprende patrones |\n| 7–13 s | Respuesta y tareas cotidianas | Genera y ayuda |\n| 13–20 s | Señal de verificación | Puede equivocarse |\nEntrega: coordinación del trabajo, revisión de afirmaciones pendientes de fuentes oficiales, paquete de contenido con subtítulos orientativos y control de calidad. Distingue claramente lo que puede hacerse en modo local de lo que necesita verificación externa. Excluye D13/microtareas. Todo queda como borrador pendiente de revisión del propietario.';
 
   function showMessage(message, kind = "info") {
     const status = byId("regiAgentTeamStatus");
@@ -120,6 +122,11 @@
       '<p id="regiAgentTeamStatus" class="small" aria-live="polite">Requiere la clave privada del propietario en Conexiones. Solo modo local; sin Gemini, gastos, publicaciones ni contactos externos.</p>' +
       '<div id="regiAgentTeamResults" aria-live="polite"></div>';
     notice.parentNode.insertBefore(panel, notice);
+    byId("regiAgentTeamTitle").value = FIRST_MISSION_TITLE;
+    byId("regiAgentTeamDescription").value = FIRST_MISSION_DESCRIPTION;
+    byId("regiRunInternalTeam").textContent = "Ejecutar primera misión de los agentes";
+    const status = byId("regiAgentTeamStatus");
+    if (status) status.textContent = "Primera misión preparada: paquete del Short AULA-001-S. Requiere sesión del propietario. Los cuatro roles trabajan en modo local; sin IA externa, gastos ni publicación.";
     byId("regiRunInternalTeam").addEventListener("click", runTeam);
   }
 

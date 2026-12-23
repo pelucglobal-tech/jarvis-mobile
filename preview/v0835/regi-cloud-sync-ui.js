@@ -262,7 +262,11 @@
         setStatus("Guardado confirmado por el servidor. Verificando la nueva revisión…");
         await refresh();
       } catch (error) {
-        setStatus("No se pudo subir la copia: " + String(error.message || error));
+        if (error && error.status === 409) {
+          setStatus("Conflicto de revisión: otro dispositivo ha guardado cambios antes. No se ha repetido la subida. Pulsa «Actualizar nube», compara de nuevo las categorías y revisa los datos antes de volver a guardar.");
+        } else {
+          setStatus("No se pudo subir la copia: " + String(error.message || error));
+        }
       } finally {
         uploadButton.disabled = false;
         uploadButton.removeAttribute("aria-busy");

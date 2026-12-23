@@ -136,7 +136,9 @@ jobs:
         run: python scripts/regi_background_worker.py
       - name: Audit Aula Digital product files for owner review
         run: python scripts/regi_aula_digital_product_audit.py
-      - name: Run Aula Digital editorial preflight\n        run: python scripts/regi_aula_digital_editorial_preflight.py\n      - name: Save worker report
+      - name: Run Aula Digital editorial preflight
+        run: python scripts/regi_aula_digital_editorial_preflight.py
+      - name: Save worker report
         uses: actions/upload-artifact@v4
         with:
           name: regi-supervised-worker-report-${{ github.run_id }}

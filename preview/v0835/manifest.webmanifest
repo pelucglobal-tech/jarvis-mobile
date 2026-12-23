@@ -1,11 +1,24 @@
 {
-  "name": "REGI Mobile",
+  "name": "REGI · PELUC GLOBAL GROUP",
   "short_name": "REGI",
   "lang": "es",
-  "start_url": "./index.html",
+  "description": "Centro de coordinación de PELUC GLOBAL GROUP",
+  "start_url": "./index.html?source=pwa",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "orientation": "any",
   "background_color": "#0b1220",
   "theme_color": "#101827",
-  "description": "Centro de coordinación de PELUC GLOBAL GROUP"
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }

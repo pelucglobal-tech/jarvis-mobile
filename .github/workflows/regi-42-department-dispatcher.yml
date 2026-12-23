@@ -122,12 +122,14 @@ jobs:
           python-version: '3.12'
       - name: Run worker safety tests
         run: |
-          python -m py_compile scripts/regi_background_worker.py
+          python -m py_compile scripts/regi_background_worker.py scripts/regi_aula_digital_product_audit.py
           cd scripts
-          python -m unittest -v test_regi_background_worker.py
+          python -m unittest -v test_regi_background_worker.py test_regi_aula_digital_product_audit.py
           cd ..
       - name: Process internal drafts and public-source records
         run: python scripts/regi_background_worker.py
+      - name: Audit Aula Digital product files for owner review
+        run: python scripts/regi_aula_digital_product_audit.py
       - name: Save worker report
         uses: actions/upload-artifact@v4
         with:
@@ -135,6 +137,8 @@ jobs:
           path: |
             output/regi-background-worker.md
             output/regi-background-worker.json
+            output/regi-aula-digital-product-audit.md
+            output/regi-aula-digital-product-audit.json
           retention-days: 7
           if-no-files-found: error
 

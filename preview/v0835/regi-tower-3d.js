@@ -23,6 +23,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   scene.add(ambient);
   const key = new THREE.DirectionalLight(0xffd5a0, 2.2);
   key.position.set(-12, 22, 10);
+  key.castShadow = true;
   scene.add(key);
   const cyanLight = new THREE.PointLight(0x19bfff, 95, 48, 2);
   cyanLight.position.set(0, 6, 0);
@@ -216,6 +217,79 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     plant.rotation.x=.08;
   }
 
+  // Architectural realism pass: layered materials, real spatial hierarchy and furnished scale.
+  const marble = new THREE.MeshStandardMaterial({color:0x26364b,metalness:.24,roughness:.22});
+  const paleStone = new THREE.MeshStandardMaterial({color:0x9caebe,metalness:.12,roughness:.3});
+  const brushedMetal = new THREE.MeshStandardMaterial({color:0x65788c,metalness:.92,roughness:.2});
+  const warmLight = new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffa94d,emissiveIntensity:1.35,roughness:.22});
+  const glassEdge = new THREE.MeshStandardMaterial({color:0x8ddfff,metalness:.55,roughness:.12,emissive:0x1d8fc4,emissiveIntensity:.42});
+  // Large stone floor inlays break the toy-like single-surface appearance.
+  for(let ring=0;ring<3;ring++){
+    const radius=11.2+ring*3.1;
+    torus(radius,.018,ring===1?mats.gold:brushedMetal,0,.17+ring*.012,0);
+  }
+  for(let i=0;i<32;i++){
+    const a=i/32*Math.PI*2, r=15.3;
+    const tile=box(2.65,.035,.075,i%4===0?mats.gold:brushedMetal,Math.sin(a)*r,.16,Math.cos(a)*r);
+    tile.rotation.y=-a;
+  }
+  // Double-height window mullions, warm architectural reveals and fine ceiling ribs.
+  for(let i=0;i<24;i++){
+    const a=i/24*Math.PI*2, x=Math.sin(a)*26.72, z=Math.cos(a)*26.72;
+    const rib=box(.34,12.7,.34,brushedMetal,x,7,z); rib.rotation.y=a;
+    const reveal=box(.045,11.9,.05,glassEdge,x,7,z); reveal.rotation.y=a;
+    const sill=box(1.7,.11,.34,paleStone,x,.8,z); sill.rotation.y=a;
+  }
+  // Sculpted ceiling coffers and suspended ring chandelier above REGI's core.
+  torus(10.2,.18,brushedMetal,0,12.25,0);
+  torus(9.55,.055,warmLight,0,12.42,0);
+  torus(6.7,.12,brushedMetal,0,12.7,0);
+  torus(6.25,.045,mats.cyan,0,12.83,0);
+  for(let i=0;i<16;i++){
+    const a=i/16*Math.PI*2, x=Math.sin(a)*8.1, z=Math.cos(a)*8.1;
+    const pendant=make(new THREE.CylinderGeometry(.035,.035,1.15,8),brushedMetal,x,11.65,z);
+    const lamp=make(new THREE.SphereGeometry(.16,12,10),warmLight,x,11.05,z);
+    const glow=new THREE.PointLight(0xffc77d,.85,5,2);glow.position.set(x,10.95,z);scene.add(glow);
+  }
+  // Premium executive seating clusters: curved lounge tables, armchairs and warm floor lamps.
+  const upholstery=new THREE.MeshStandardMaterial({color:0x263b50,roughness:.82});
+  const leather=new THREE.MeshStandardMaterial({color:0x8b684b,roughness:.62});
+  for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2, x=Math.sin(a)*17.2, z=Math.cos(a)*17.2;
+    const table=cylinder(.82,.92,.16,marble,x,.72,z,40);
+    torus(.78,.025,mats.gold,x,.82,z);
+    for(let n=0;n<3;n++){
+      const b=a+n*2.094, sx=x+Math.sin(b)*1.65, sz=z+Math.cos(b)*1.65;
+      const chair=new THREE.Group();chair.position.set(sx,.48,sz);chair.rotation.y=-b;scene.add(chair);
+      box(1.05,.22,.92,leather,0,0,0,chair);
+      box(1.05,.72,.16,upholstery,0,.42,-.39,chair);
+      box(.12,.52,.78,brushedMetal,-.43,.22,0,chair);
+      box(.12,.52,.78,brushedMetal,.43,.22,0,chair);
+    }
+    const lampPole=make(new THREE.CylinderGeometry(.035,.055,2.4,10),brushedMetal,x+2.7,1.2,z);
+    const lampShade=make(new THREE.CylinderGeometry(.25,.42,.3,24),warmLight,x+2.7,2.42,z);
+  }
+  // Living greenery with visible stems and leaves, replacing primitive column-like plants.
+  const foliage=new THREE.MeshStandardMaterial({color:0x315e50,roughness:.86});
+  for(let i=0;i<10;i++){
+    const a=i/10*Math.PI*2,x=Math.sin(a)*22.1,z=Math.cos(a)*22.1;
+    cylinder(.48,.58,.72,marble,x,.48,z,24);
+    for(let leaf=0;leaf<7;leaf++){
+      const b=leaf/7*Math.PI*2;
+      const stem=make(new THREE.CylinderGeometry(.018,.035,1.5,6),foliage,x,1.35,z);
+      stem.rotation.z=Math.cos(b)*.48;stem.rotation.x=Math.sin(b)*.48;stem.rotation.y=b;
+      const blade=make(new THREE.SphereGeometry(.16,8,6),foliage,x+Math.sin(b)*.62,1.95+Math.sin(leaf)*.18,z+Math.cos(b)*.62);
+      blade.scale.set(.55,1.8,.38);blade.rotation.y=b;
+    }
+  }
+  // Fine architectural signage and inset screens make the workspaces feel inhabited.
+  const signage=[['RESEARCH',Math.PI/4],['STRATEGY',3*Math.PI/4],['STUDIO',5*Math.PI/4],['INNOVATION',7*Math.PI/4]];
+  signage.forEach(([label,a])=>{
+    const x=Math.sin(a)*13.7,z=Math.cos(a)*13.7;
+    const plaque=box(2.7,.52,.1,mats.dark,x,10.85,z);plaque.rotation.y=-a;
+    const line=box(2.25,.035,.035,mats.cyan,x,10.88,z);line.rotation.y=-a;
+  });
+
   // Floating holographic route rings.
   const holo=[];
   for(let i=0;i<5;i++){
@@ -283,8 +357,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   try{
     renderer=new THREE.WebGLRenderer({canvas,antialias:window.innerWidth>700,alpha:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false});
     renderer.outputColorSpace=THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled=true;
+    renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    renderer.physicallyCorrectLights=true;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure=1.15;
+    renderer.toneMappingExposure=1.28;
+    renderer.setClearColor(0x071226,1);
     renderer.setClearColor(0x071226,1);
     controls=new OrbitControls(camera,canvas);
     controls.target.set(0,3.2,0);

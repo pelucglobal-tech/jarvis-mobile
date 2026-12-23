@@ -226,6 +226,9 @@ test("four-role team runner completes one internal job with local-only drafts an
     const saved = JSON.parse(s.jobs.get(jobId).payload_json).agentExecutions;
     assert.equal(saved.length, 4);
     assert.deepEqual(saved.map(item => item.agentType), body.agents);
+    assert.deepEqual(saved.map(item => item.profileStatus), ["active_limited", "active_limited", "active_limited", "active_limited"]);
+    assert.deepEqual(saved.map(item => item.profileId), ["REGI-RUNTIME-COORDINATOR", "REGI-RUNTIME-RESEARCHER", "REGI-RUNTIME-CONTENT", "REGI-RUNTIME-QUALITY"]);
+    assert.ok(saved.every(item => item.permissions.useAI === false && item.permissions.externalContact === false && item.permissions.publish === false && item.permissions.spend === false && item.permissions.hire === false && item.permissions.commit === false && item.permissions.shareExternally === false));
     assert.ok(saved.every(item => item.provider === "local" && item.mode === "offline_rules" && item.text.length > 0));
     assert.equal(s.events.at(-1).event_type, "agent_team_completed");
   } finally { globalThis.fetch = originalFetch; }

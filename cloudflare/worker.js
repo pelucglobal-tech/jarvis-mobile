@@ -503,6 +503,14 @@ async function askGemini(env, message) {
 }
 
 
+// Four runtime-linked profiles are active only in a tightly limited, owner-triggered mode.
+// This is separate from the 66 organizational directory profiles; it does not activate them.
+const INTERNAL_AGENT_PROFILES = Object.freeze({
+  coordinator: Object.freeze({ id: "REGI-RUNTIME-COORDINATOR", status: "active_limited", permissions: Object.freeze({ readTasks: true, editTasks: true, useAI: false, externalContact: false, publish: false, spend: false, hire: false, commit: false, shareExternally: false }) }),
+  researcher: Object.freeze({ id: "REGI-RUNTIME-RESEARCHER", status: "active_limited", permissions: Object.freeze({ readTasks: true, editTasks: false, useAI: false, externalContact: false, publish: false, spend: false, hire: false, commit: false, shareExternally: false }) }),
+  content: Object.freeze({ id: "REGI-RUNTIME-CONTENT", status: "active_limited", permissions: Object.freeze({ readTasks: true, editTasks: true, useAI: false, externalContact: false, publish: false, spend: false, hire: false, commit: false, shareExternally: false }) }),
+  quality: Object.freeze({ id: "REGI-RUNTIME-QUALITY", status: "active_limited", permissions: Object.freeze({ readTasks: true, editTasks: true, useAI: false, externalContact: false, publish: false, spend: false, hire: false, commit: false, shareExternally: false }) })
+});
 const INTERNAL_AGENT_TYPES = Object.freeze({
   coordinator: "Coordina el trabajo interno: resume el objetivo, ordena los pasos y señala dependencias y bloqueos.",
   researcher: "Analiza exclusivamente el material y las fuentes incluidos en la tarea. Distingue hechos, inferencias y datos ausentes; no inventes fuentes.",
@@ -760,6 +768,9 @@ async function handleAgentTeamRun(request, env, origin) {
   try {
     const executions = Object.keys(INTERNAL_AGENT_TYPES).map(agentType => ({
       agentType,
+      profileId: INTERNAL_AGENT_PROFILES[agentType].id,
+      profileStatus: INTERNAL_AGENT_PROFILES[agentType].status,
+      permissions: { ...INTERNAL_AGENT_PROFILES[agentType].permissions },
       provider: "local",
       model: "regi-offline-rules-v1",
       mode: "offline_rules",
@@ -770,6 +781,7 @@ async function handleAgentTeamRun(request, env, origin) {
     const nextPayload = { ...payload, agentExecutions: executions };
     const details = JSON.stringify({
       agents: executions.map(item => item.agentType),
+      runtimeProfiles: executions.map(item => ({ id: item.profileId, status: item.profileStatus, permissions: item.permissions })),
       provider: "local",
       mode: "offline_rules",
       externalActions: false,
@@ -790,6 +802,7 @@ async function handleAgentTeamRun(request, env, origin) {
       ok: true,
       job: { id: body.jobId, status: "completed", revision: row.revision + 2 },
       agents: executions.map(item => item.agentType),
+      runtimeProfiles: executions.map(item => ({ id: item.profileId, status: item.profileStatus, permissions: item.permissions })),
       provider: "local",
       mode: "offline_rules",
       providerCalls: 0,

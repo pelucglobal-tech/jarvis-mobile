@@ -49,6 +49,12 @@ function store(scope = "internal") {
           }
           return null;
         },
+        async all() {
+          if (sql.includes("FROM regi_jobs WHERE scope = 'internal'")) {
+            return { results: [...jobs.values()].filter(row => row.scope === "internal" && row.status === "queued" && row.approval === "not_required").slice(0, values[0] || 2).map(row => ({ ...row })) };
+          }
+          return { results: [] };
+        },
         async run() {
           if (sql.startsWith("UPDATE regi_jobs SET status = 'running'")) {
             const [updated_at, id, revision] = values;
@@ -333,4 +339,39 @@ test("offline chat fallback only echoes the current user message, not the full c
   assert.equal(res.status, 200);
   assert.match(body.result.text, /He recibido tu mensaje: Prepara una lista de tres tareas para hoy\./);
   assert.doesNotMatch(body.result.text, /CONTEXTO DE APOYO|conversaciones anteriores/);
+});
+
+
+test("scheduled queue worker processes internal jobs with four local roles and zero provider calls", async () => {
+  const s = store();
+  const originalFetch = globalThis.fetch;
+  let calls = 0;
+  globalThis.fetch = async () => { calls++; throw new Error("scheduled worker must never call providers"); };
+  try {
+    const env = { ...makeEnv(s, true), REGI_SCHEDULED_QUEUE_ENABLED: "true" };
+    let waited = null;
+    const result = await worker.scheduled({ cron: "*/15 * * * *" }, env, { waitUntil(promise) { waited = promise; } });
+    assert.ok(waited);
+    await waited;
+    assert.equal(result.processed, 1);
+    assert.equal(result.failed, 0);
+    assert.equal(result.providerCalls, 0);
+    assert.equal(result.externalActions, false);
+    assert.equal(calls, 0);
+    assert.equal(s.jobs.get(jobId).status, "completed");
+    const saved = JSON.parse(s.jobs.get(jobId).payload_json);
+    assert.equal(saved.scheduledExecution, true);
+    assert.deepEqual(saved.agentExecutions.map(item => item.agentType), ["coordinator", "researcher", "content", "quality"]);
+    assert.equal(s.events.at(-1).event_type, "agent_team_completed");
+    assert.equal(JSON.parse(s.events.at(-1).details_json).scheduled, true);
+  } finally { globalThis.fetch = originalFetch; }
+});
+
+test("scheduled queue worker ignores external jobs and stays disabled unless explicitly enabled", async () => {
+  const externalStore = store("external");
+  const disabled = await worker.scheduled({ cron: "*/15 * * * *" }, makeEnv(externalStore, true), { waitUntil() {} });
+  assert.equal(disabled.enabled, false);
+  const enabled = await worker.scheduled({ cron: "*/15 * * * *" }, { ...makeEnv(externalStore, true), REGI_SCHEDULED_QUEUE_ENABLED: "true" }, { waitUntil() {} });
+  assert.equal(enabled.processed, 0);
+  assert.equal(externalStore.jobs.get(jobId).status, "queued");
 });

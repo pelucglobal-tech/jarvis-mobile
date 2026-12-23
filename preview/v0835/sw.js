@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "regi-mobile-v0.8.39";
+const CACHE_NAME = "regi-mobile-v0.8.40";
 const CACHE_PREFIX = "regi-mobile-";
 const CORE = [
   "./",
@@ -10,7 +10,8 @@ const CORE = [
   "./regi-cloud-sync-client.js",
   "./regi-cloud-sync-workflow.js",
   "./regi-cloud-sync-preview.js",
-  "./regi-cloud-sync-ui.js"
+  "./regi-cloud-sync-ui.js",
+  "./regi-agent-team-client.js"
 ];
 
 self.addEventListener("install", event => {

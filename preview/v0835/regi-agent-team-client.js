@@ -54,6 +54,40 @@
     }
     host.appendChild(profileList);
 
+    const exportButton = document.createElement("button");
+    exportButton.type = "button";
+    exportButton.className = "secondary";
+    exportButton.id = "regiExportAgentMissionReport";
+    exportButton.textContent = "Descargar informe de la misión";
+    exportButton.addEventListener("click", function () {
+      const report = {
+        format: "regi-internal-agent-mission-report",
+        schemaVersion: 1,
+        exportedAt: new Date().toISOString(),
+        jobId: String(jobId),
+        executionMode: "offline_rules",
+        externalActions: false,
+        providerCalls: 0,
+        runtimeProfiles: Array.isArray(runtimeProfiles) ? runtimeProfiles : [],
+        results: (Array.isArray(results) ? results : []).map(result => ({
+          agentType: String(result.agentType || ""),
+          text: String(result.text || "")
+        })),
+        warning: "Informe interno para revisión. No acredita validación factual ni aprobación editorial."
+      };
+      const blob = new Blob([JSON.stringify(report, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "regi-mision-" + String(jobId).replace(/[^a-zA-Z0-9_-]/g, "") + ".json";
+      link.hidden = true;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    });
+    host.appendChild(exportButton);
+
     for (const result of results) {
       const card = document.createElement("div");
       card.className = "item";

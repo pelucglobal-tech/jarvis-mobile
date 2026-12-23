@@ -23,6 +23,18 @@ test("internal team runner cannot request external scope or paid AI", () => {
   assert.doesNotMatch(ui, /GEMINI_API_KEY|REGI_OWNER_TOKEN\s*=/);
 });
 
+test("mission report export is local JSON and retains offline safety metadata", () => {
+  assert.match(ui, /regiExportAgentMissionReport/);
+  assert.match(ui, /format: "regi-internal-agent-mission-report"/);
+  assert.match(ui, /executionMode: "offline_rules"/);
+  assert.match(ui, /externalActions: false/);
+  assert.match(ui, /providerCalls: 0/);
+  assert.match(ui, /runtimeProfiles:/);
+  assert.match(ui, /results: \(Array\.isArray\(results\)/);
+  assert.match(ui, /No acredita validación factual ni aprobación editorial/);
+  assert.match(ui, /URL\.createObjectURL\(blob\)/);
+});
+
 test("agent results are inserted as text, not interpreted as HTML", () => {
   assert.match(ui, /body\.textContent\s*=\s*String\(result\.text/);
   assert.doesNotMatch(ui, /innerHTML\s*=\s*String\(result\.text/);

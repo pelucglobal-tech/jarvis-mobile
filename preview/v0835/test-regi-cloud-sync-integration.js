@@ -103,6 +103,12 @@ test("published cloud page registers its own versioned service worker", () => {
   assert.match(html, /REGI MOBILE v0.8.38/);
 });
 
+test("PWA precaches the internal agent panel and advances its owned cache version", () => {
+  assert.match(html, /src="\.\/regi-agent-team-client\.js"/);
+  assert.match(serviceWorker, /regi-mobile-v0\.8\.40/);
+  assert.match(serviceWorker, /"\.\/regi-agent-team-client\.js"/);
+});
+
 test("service worker removes only caches owned by REGI", () => {
   assert.ok(serviceWorker.includes('const CACHE_PREFIX = "regi-mobile-"'));
   assert.ok(serviceWorker.includes("key.startsWith(CACHE_PREFIX) && key !== CACHE_NAME"));

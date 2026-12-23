@@ -824,7 +824,68 @@ async function handleAgentTeamRun(request, env, origin) {
   }
 }
 
+
+const SCHEDULED_INTERNAL_QUEUE_LIMIT = 2;
+
+async function runScheduledInternalQueue(env) {
+  if (env.REGI_SCHEDULED_QUEUE_ENABLED !== "true") return { enabled: false, processed: 0, failed: 0, skipped: 0 };
+  if (!env.REGI_DB || typeof env.REGI_DB.prepare !== "function") return { enabled: true, processed: 0, failed: 0, skipped: 0, error: "job_storage_not_configured" };
+  const queued = await env.REGI_DB.prepare(
+    "SELECT job_id, title, scope, status, approval, payload_json, revision FROM regi_jobs WHERE scope = 'internal' AND status = 'queued' AND approval = 'not_required' ORDER BY created_at ASC LIMIT ?"
+  ).bind(SCHEDULED_INTERNAL_QUEUE_LIMIT).all();
+  const summary = { enabled: true, processed: 0, failed: 0, skipped: 0, mode: "offline_rules", providerCalls: 0, externalActions: false };
+  for (const row of (queued?.results || [])) {
+    let payload;
+    try { payload = JSON.parse(row.payload_json); } catch { summary.failed++; continue; }
+    const startedAt = new Date().toISOString();
+    const claimed = await env.REGI_DB.prepare(
+      "UPDATE regi_jobs SET status = 'running', revision = revision + 1, updated_at = ? WHERE job_id = ? AND scope = 'internal' AND status = 'queued' AND approval = 'not_required' AND revision = ?"
+    ).bind(startedAt, row.job_id, row.revision).run();
+    if (!claimed?.success || claimed.meta?.changes !== 1) { summary.skipped++; continue; }
+    try {
+      // Scheduled work is deliberately local-only, even if a provider flag changes.
+      const executions = Object.keys(INTERNAL_AGENT_TYPES).map(agentType => ({
+        agentType,
+        profileId: INTERNAL_AGENT_PROFILES[agentType].id,
+        profileStatus: INTERNAL_AGENT_PROFILES[agentType].status,
+        permissions: { ...INTERNAL_AGENT_PROFILES[agentType].permissions },
+        provider: "local",
+        model: "regi-offline-rules-v1",
+        mode: "offline_rules",
+        text: String(buildOfflineAgentDraft(agentType, row, payload)).slice(0, 12000),
+        completedAt: new Date().toISOString()
+      }));
+      const completedAt = new Date().toISOString();
+      const nextPayload = { ...payload, agentExecutions: executions, scheduledExecution: true };
+      const details = JSON.stringify({
+        agents: executions.map(item => item.agentType),
+        runtimeProfiles: executions.map(item => ({ id: item.profileId, status: item.profileStatus, permissions: item.permissions })),
+        provider: "local", mode: "offline_rules", scheduled: true, externalActions: false, providerCalls: 0
+      });
+      const saved = await env.REGI_DB.batch([
+        env.REGI_DB.prepare("UPDATE regi_jobs SET status = 'completed', payload_json = ?, revision = revision + 1, updated_at = ? WHERE job_id = ? AND status = 'running' AND revision = ?").bind(JSON.stringify(nextPayload), completedAt, row.job_id, row.revision + 1),
+        env.REGI_DB.prepare("INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?, 'agent_team_completed', ?, ?)").bind(crypto.randomUUID(), row.job_id, details, completedAt)
+      ]);
+      if (!saved?.[0]?.success || saved[0].meta?.changes !== 1) summary.failed++;
+      else summary.processed++;
+    } catch (error) {
+      const failedAt = new Date().toISOString();
+      await env.REGI_DB.batch([
+        env.REGI_DB.prepare("UPDATE regi_jobs SET status = 'failed', revision = revision + 1, updated_at = ? WHERE job_id = ? AND status = 'running' AND revision = ?").bind(failedAt, row.job_id, row.revision + 1),
+        env.REGI_DB.prepare("INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?, 'agent_team_failed', ?, ?)").bind(crypto.randomUUID(), row.job_id, JSON.stringify({ scheduled: true, error: String(error?.message || "scheduled_agent_team_failed").slice(0, 200) }), failedAt)
+      ]);
+      summary.failed++;
+    }
+  }
+  return summary;
+}
+
 export default {
+  async scheduled(controller, env, ctx) {
+    const execution = runScheduledInternalQueue(env);
+    ctx.waitUntil(execution);
+    return execution;
+  },
   async fetch(request, env) {
     const url = new URL(request.url);
     const origin = request.headers.get("Origin") || "";
@@ -905,6 +966,7 @@ export default {
         ok: true,
         executionMode: geminiEnabled ? "gemini" : "offline_rules",
         geminiExecutionEnabled: geminiEnabled,
+        scheduledQueueWorker: { enabled: env.REGI_SCHEDULED_QUEUE_ENABLED === "true", intervalMinutes: 15, maxJobsPerRun: SCHEDULED_INTERNAL_QUEUE_LIMIT, scope: "internal", mode: "offline_rules" },
         note: geminiEnabled
           ? "Gemini habilitado por configuración explícita del propietario."
           : "Solo ejecución local determinista; no se realizan llamadas a proveedores."

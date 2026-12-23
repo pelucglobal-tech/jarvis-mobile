@@ -836,7 +836,15 @@ async function runScheduledInternalQueue(env) {
   const summary = { enabled: true, processed: 0, failed: 0, skipped: 0, mode: "offline_rules", providerCalls: 0, externalActions: false };
   for (const row of (queued?.results || [])) {
     let payload;
-    try { payload = JSON.parse(row.payload_json); } catch { summary.failed++; continue; }
+    try { payload = JSON.parse(row.payload_json); } catch {
+      const failedAt = new Date().toISOString();
+      await env.REGI_DB.batch([
+        env.REGI_DB.prepare("UPDATE regi_jobs SET status = 'failed', revision = revision + 1, updated_at = ? WHERE job_id = ? AND scope = 'internal' AND status = 'queued' AND approval = 'not_required' AND revision = ?").bind(failedAt, row.job_id, row.revision),
+        env.REGI_DB.prepare("INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?, 'agent_team_failed', ?, ?)").bind(crypto.randomUUID(), row.job_id, JSON.stringify({ scheduled: true, error: "job_record_corrupt" }), failedAt)
+      ]);
+      summary.failed++;
+      continue;
+    }
     const startedAt = new Date().toISOString();
     const claimed = await env.REGI_DB.prepare(
       "UPDATE regi_jobs SET status = 'running', revision = revision + 1, updated_at = ? WHERE job_id = ? AND scope = 'internal' AND status = 'queued' AND approval = 'not_required' AND revision = ?"

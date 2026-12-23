@@ -13,6 +13,8 @@ class ProjectAndRiskTests(unittest.TestCase):
             self.assertEqual(report["ai_calls"],0)
             self.assertEqual(report["spending_eur"],0)
             self.assertFalse(report["runtime_success_claimed"])
+            milestone = next(item for item in report["milestones"] if item["id"] == "M4")
+            self.assertIn("provider_disabled_until_zero_cost_quota_verified", milestone["status"])
             self.assertTrue((Path(tmp)/"regi-project-status-digest.md").is_file())
     def test_risk_audit_flags_integrations_and_owner_gates_without_secrets(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -20,6 +22,9 @@ class ProjectAndRiskTests(unittest.TestCase):
             titles=" ".join(item["title"] for item in report["risks"])
             self.assertIn("Integración pendiente",titles)
             self.assertIn("Acciones externas bloqueadas",titles)
+            ai_risk = next(item for item in report["risks"] if item["id"] == "AI-001")
+            self.assertIn("desactivadas", ai_risk["detail"])
+            self.assertIn("Mantener el proveedor desactivado", ai_risk["required_action"])
             self.assertFalse(report["secrets_read"])
             self.assertEqual(report["external_actions"],0)
             self.assertEqual(report["spending_eur"],0)

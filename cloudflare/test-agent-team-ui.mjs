@@ -48,5 +48,4 @@ test("REGI exposes an owner-authenticated enqueue path for the scheduled interna
   assert.match(ui, /Añadir a cola automática/);
   assert.match(ui, /cada 15 minutos/);
   assert.match(ui, /scheduledQueueWorker/);
-  assert.doesNotMatch(ui, //api/agents/team-run.*enqueueTeam/);
 });

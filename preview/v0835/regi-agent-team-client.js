@@ -14,7 +14,7 @@
     }
   }
 
-  function showResults(results, jobId) {
+  function showResults(results, jobId, runtimeProfiles) {
     const host = byId("regiAgentTeamResults");
     if (!host) return;
     host.replaceChildren();
@@ -22,6 +22,37 @@
     heading.className = "small";
     heading.textContent = "Trabajo interno completado · ID " + jobId + " · modo local sin IA externa.";
     host.appendChild(heading);
+
+    const profilesHeading = document.createElement("h3");
+    profilesHeading.textContent = "Perfiles runtime y permisos efectivos";
+    host.appendChild(profilesHeading);
+    const profileList = document.createElement("ul");
+    profileList.className = "small";
+    const permissionLabels = [
+      ["useAI", "IA externa"],
+      ["externalContact", "Contactos externos"],
+      ["publish", "Publicación"],
+      ["spend", "Gastos"],
+      ["hire", "Contratación"],
+      ["commit", "Compromisos"],
+      ["shareExternally", "Compartir fuera"]
+    ];
+    for (const profile of (Array.isArray(runtimeProfiles) ? runtimeProfiles : [])) {
+      const item = document.createElement("li");
+      const blocked = permissionLabels
+        .filter(([key]) => profile.permissions?.[key] === false)
+        .map(([, label]) => label);
+      const identity = String(profile.id || "Perfil sin ID") + " · " + String(profile.status || "estado no informado");
+      item.textContent = identity + " · Bloqueado: " + (blocked.length ? blocked.join(", ") : "permisos no confirmados");
+      profileList.appendChild(item);
+    }
+    if (!profileList.children.length) {
+      const item = document.createElement("li");
+      item.textContent = "El servidor no devolvió el detalle de perfiles; no se presume ningún permiso.";
+      profileList.appendChild(item);
+    }
+    host.appendChild(profileList);
+
     for (const result of results) {
       const card = document.createElement("div");
       card.className = "item";
@@ -93,7 +124,11 @@
       if (execution.mode !== "offline_rules" || execution.providerCalls !== 0 || execution.externalActions !== false) {
         throw new Error("La respuesta no cumple el modo local seguro esperado. Revisa el estado de la tarea " + jobId + ".");
       }
-      showResults(Array.isArray(execution.results) ? execution.results : [], jobId);
+      showResults(
+        Array.isArray(execution.results) ? execution.results : [],
+        jobId,
+        Array.isArray(execution.runtimeProfiles) ? execution.runtimeProfiles : []
+      );
       showMessage("Completado: coordinador, investigador, contenido y calidad han trabajado en modo local. Resultado guardado en la cola privada D1. Requiere revisión del propietario.", "success");
       window.regiLastAgentTeamJob = jobId;
     } catch (error) {

@@ -1,0 +1,264 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+(() => {
+  const host = document.querySelector('.regi-grand-atrium');
+  const canvas = document.getElementById('regi-tower-3d');
+  const status = document.getElementById('regi3dStatus');
+  if (!host || !canvas || !window.WebGLRenderingContext) {
+    if (status) status.textContent = 'VISTA ARQUITECTÓNICA';
+    return;
+  }
+
+  let renderer, controls, frameActive = false, disposed = false;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x071226);
+  scene.fog = new THREE.FogExp2(0x071226, 0.012);
+  const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 180);
+  camera.position.set(19, 13.5, 25);
+  camera.lookAt(0, 3.2, 0);
+
+  const ambient = new THREE.HemisphereLight(0x9bdcff, 0x11172e, 2.0);
+  scene.add(ambient);
+  const key = new THREE.DirectionalLight(0xffd5a0, 2.2);
+  key.position.set(-12, 22, 10);
+  scene.add(key);
+  const cyanLight = new THREE.PointLight(0x19bfff, 95, 48, 2);
+  cyanLight.position.set(0, 6, 0);
+  scene.add(cyanLight);
+  const violetLight = new THREE.PointLight(0x8c55ff, 65, 36, 2);
+  violetLight.position.set(-13, 5, -8);
+  scene.add(violetLight);
+
+  const mats = {
+    floor: new THREE.MeshStandardMaterial({color:0x101c32,metalness:.78,roughness:.28}),
+    dark: new THREE.MeshStandardMaterial({color:0x091426,metalness:.7,roughness:.3}),
+    glass: new THREE.MeshPhysicalMaterial({color:0x4caeff,metalness:.15,roughness:.12,transparent:true,opacity:.105,side:THREE.DoubleSide,depthWrite:false}),
+    frame: new THREE.MeshStandardMaterial({color:0x243b59,metalness:.88,roughness:.24}),
+    gold: new THREE.MeshStandardMaterial({color:0xc38a43,metalness:.82,roughness:.22,emissive:0x4a2608,emissiveIntensity:.35}),
+    cyan: new THREE.MeshStandardMaterial({color:0x4deaff,metalness:.38,roughness:.2,emissive:0x078acb,emissiveIntensity:2.2}),
+    violet: new THREE.MeshStandardMaterial({color:0xa27bff,metalness:.35,roughness:.22,emissive:0x4820ad,emissiveIntensity:1.6}),
+    screen: new THREE.MeshStandardMaterial({color:0x0b3453,metalness:.35,roughness:.16,emissive:0x0877c9,emissiveIntensity:1.4}),
+    white: new THREE.MeshStandardMaterial({color:0xd9eaff,metalness:.35,roughness:.35})
+  };
+  const make = (geometry, material, x=0, y=0, z=0, parent=scene) => {
+    const mesh = new THREE.Mesh(geometry, material);
+    mesh.position.set(x,y,z);
+    parent.add(mesh);
+    return mesh;
+  };
+  const box = (w,h,d,mat,x,y,z,parent=scene) => make(new THREE.BoxGeometry(w,h,d),mat,x,y,z,parent);
+  const cylinder = (r1,r2,h,mat,x,y,z,segments=64,parent=scene) => make(new THREE.CylinderGeometry(r1,r2,h,segments),mat,x,y,z,parent);
+  const torus = (r,t,mat,x,y,z,rx=0,parent=scene) => {
+    const mesh=make(new THREE.TorusGeometry(r,t,12,120),mat,x,y,z,parent);
+    mesh.rotation.x=rx;
+    return mesh;
+  };
+
+  // Grand circular atrium floor and concentric architectural inlays.
+  cylinder(25,25,.5,mats.floor,0,-.28,0,96);
+  cylinder(23.8,23.8,.08,mats.dark,0,.02,0,96);
+  torus(22.8,.055,mats.cyan,0,.1,0);
+  torus(18.5,.045,mats.violet,0,.13,0);
+  for(let i=0;i<48;i++){
+    const a=i/48*Math.PI*2;
+    const mark=box(.08,.025,1.3,mats.frame,Math.cos(a)*20,.1,Math.sin(a)*20);
+    mark.rotation.y=-a;
+  }
+
+  // Panoramic curved glass curtain wall, structural mullions and skyline.
+  const windowWall=make(new THREE.CylinderGeometry(27,27,13,96,1,true,0,Math.PI*2),mats.glass,0,7,0);
+  windowWall.material.side=THREE.DoubleSide;
+  cylinder(27.15,27.15,.22,mats.frame,0,13.55,0,96);
+  cylinder(27.15,27.15,.18,mats.frame,0,.55,0,96);
+  for(let i=0;i<48;i++){
+    const a=i/48*Math.PI*2;
+    const x=Math.sin(a)*26.95, z=Math.cos(a)*26.95;
+    const mullion=box(.16,13,.22,mats.frame,x,7,z);
+    mullion.rotation.y=a;
+  }
+  for(let i=0;i<40;i++){
+    const a=i/40*Math.PI*2;
+    const radius=34+(i%3)*1.8;
+    const height=4+(i*7%11);
+    const width=1.3+(i%4)*.42;
+    const building=box(width,height,width*.8,new THREE.MeshStandardMaterial({
+      color:i%4===0?0x29466c:0x122844,metalness:.55,roughness:.38,
+      emissive:i%5===0?0x0a3672:0x071326,emissiveIntensity:.55
+    }),Math.sin(a)*radius,height/2-1,Math.cos(a)*radius);
+    building.rotation.y=-a;
+    for(let w=0;w<3;w++){
+      const strip=box(width*.7,.045,.025,mats.cyan,building.position.x,height*(w+1)/4-1,building.position.z);
+      strip.rotation.y=-a;
+    }
+  }
+
+  // Suspended ceiling ring, mezzanine balconies and glass railings.
+  torus(25.5,.32,mats.frame,0,13.4,0);
+  torus(24.7,.045,mats.cyan,0,13.48,0);
+  cylinder(20,20,.32,mats.dark,0,8.2,0,96);
+  torus(20,.09,mats.gold,0,8.38,0);
+  torus(19.2,.045,mats.cyan,0,8.42,0);
+  for(let i=0;i<32;i++){
+    const a=i/32*Math.PI*2;
+    const x=Math.sin(a)*19.8,z=Math.cos(a)*19.8;
+    cylinder(.07,.07,1.25,mats.glass,x,8.85,z,8);
+  }
+
+  // Central command dais: stepped black stone, luminous brass rim and glass core.
+  cylinder(8.1,8.7,.65,mats.dark,0,.55,0,96);
+  cylinder(7.7,8.1,.18,mats.gold,0,.94,0,96);
+  cylinder(6.7,7.1,.42,mats.floor,0,1.2,0,96);
+  torus(7.2,.11,mats.gold,0,1.39,0);
+  torus(6.3,.07,mats.cyan,0,1.46,0);
+  cylinder(4.8,5.5,2.4,mats.glass,0,2.65,0,64);
+  cylinder(3.9,4.6,.18,mats.cyan,0,3.9,0,64);
+  cylinder(2.4,2.8,.7,mats.dark,0,4.32,0,64);
+  torus(4.6,.065,mats.violet,0,4.0,0);
+  torus(3.5,.055,mats.cyan,0,4.62,0);
+  const core=make(new THREE.IcosahedronGeometry(1.35,2),new THREE.MeshPhysicalMaterial({
+    color:0x65eaff,metalness:.22,roughness:.12,transparent:true,opacity:.78,
+    emissive:0x0879d6,emissiveIntensity:2.4,transmission:.25,thickness:1
+  }),0,5.6,0);
+  const coreWire=make(new THREE.IcosahedronGeometry(1.75,1),new THREE.MeshBasicMaterial({color:0x76efff,wireframe:true,transparent:true,opacity:.42}),0,5.6,0);
+  const coreGroup=new THREE.Group();
+  scene.add(coreGroup);
+  for(let i=0;i<3;i++){
+    const ring=torus(2.1+i*.7,.025,i===1?mats.violet:mats.cyan,0,5.6+i*.24,0,Math.PI/2+i*.34,coreGroup);
+    ring.rotation.z=i*.6;
+  }
+
+  // Four spokes, radial collaboration desks, console banks and chairs.
+  const deskGroup=new THREE.Group();
+  scene.add(deskGroup);
+  for(let sector=0;sector<4;sector++){
+    const angle=sector*Math.PI/2+Math.PI/4;
+    const cx=Math.sin(angle)*13.2, cz=Math.cos(angle)*13.2;
+    const group=new THREE.Group();
+    group.position.set(cx,0,cz);
+    group.rotation.y=-angle;
+    deskGroup.add(group);
+    box(6.2,.24,2.3,mats.dark,0,1.15,0,group);
+    box(5.8,.08,1.95,mats.frame,0,1.31,0,group);
+    for(let k=0;k<3;k++){
+      const mx=-1.85+k*1.85;
+      box(1.45,.95,.1,mats.screen,mx,2.0,-.65,group);
+      box(1.5,.07,.12,mats.cyan,mx,2.49,-.65,group);
+      box(.09,.5,.1,mats.frame,mx,1.55,-.65,group);
+      box(.7,.06,.42,mats.frame,mx,1.46,-.15,group);
+    }
+    for(let k=0;k<4;k++){
+      const sx=-2.2+(k%2)*4.4, sz=k<2?1.65:-1.55;
+      cylinder(.42,.42,.18,mats.dark,sx,.68,sz,16,group);
+      cylinder(.12,.12,.58,mats.frame,sx,.37,sz,12,group);
+    }
+  }
+
+  // Tall architectural columns around the ring and suspended information panels.
+  for(let i=0;i<16;i++){
+    const a=i/16*Math.PI*2;
+    const x=Math.sin(a)*21.5,z=Math.cos(a)*21.5;
+    cylinder(.22,.32,13,mats.frame,x,6.7,z,12);
+    cylinder(.27,.27,.12,mats.cyan,x,12.95,z,16);
+  }
+  const panels=[];
+  for(let i=0;i<8;i++){
+    const a=i/8*Math.PI*2;
+    const panel=new THREE.Group();
+    panel.position.set(Math.sin(a)*10.1,5.8,Math.cos(a)*10.1);
+    panel.rotation.y=-a;
+    scene.add(panel);
+    box(2.5,1.35,.09,mats.dark,0,0,0,panel);
+    box(2.25,1.08,.035,mats.screen,0,.02,.065,panel);
+    for(let j=0;j<4;j++) box(1.55,.035,.02,j===0?mats.violet:mats.cyan,-.1,.34-j*.22,.09,panel);
+    panels.push(panel);
+  }
+
+  // Interior lounge, sculptural seating and planted accents on the lower level.
+  for(let i=0;i<6;i++){
+    const a=i/6*Math.PI*2, x=Math.sin(a)*16.8,z=Math.cos(a)*16.8;
+    box(2.6,.45,1.05,mats.white,x,.58,z);
+    box(2.4,.15,.88,mats.cyan,x,.87,z);
+    cylinder(.52,.52,.5,mats.dark,x-1.6,.28,z,20);
+    cylinder(.52,.52,.5,mats.dark,x+1.6,.28,z,20);
+    const plant=cylinder(.34,.48,.9,new THREE.MeshStandardMaterial({color:0x163b39,roughness:.8}),x,.72,z,12);
+    plant.rotation.x=.08;
+  }
+
+  // Floating holographic route rings.
+  const holo=[];
+  for(let i=0;i<5;i++){
+    const r=5.8+i*1.55;
+    const ring=torus(r,.018,i%2?mats.violet:mats.cyan,0,6.8+i*.25,0,Math.PI/2);
+    holo.push(ring);
+  }
+
+  let width=0,height=0;
+  function resize(){
+    const rect=host.getBoundingClientRect();
+    width=Math.max(1,rect.width); height=Math.max(1,rect.height);
+    camera.aspect=width/height; camera.updateProjectionMatrix();
+    const dpr=Math.min(window.devicePixelRatio||1,width<620?1.15:1.35);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(width,height,false);
+  }
+  try{
+    renderer=new THREE.WebGLRenderer({canvas,antialias:window.innerWidth>700,alpha:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false});
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure=1.15;
+    renderer.setClearColor(0x071226,1);
+    controls=new OrbitControls(camera,canvas);
+    controls.target.set(0,3.2,0);
+    controls.enableDamping=true;
+    controls.dampingFactor=.055;
+    controls.enablePan=false;
+    controls.minDistance=18;
+    controls.maxDistance=42;
+    controls.minPolarAngle=.48;
+    controls.maxPolarAngle=1.38;
+    controls.autoRotate=!reducedMotion;
+    controls.autoRotateSpeed=.22;
+    controls.update();
+    resize();
+    const resizeObserver=new ResizeObserver(resize);
+    resizeObserver.observe(host);
+    const render=()=>{
+      if(disposed||!frameActive)return;
+      controls.update();
+      if(!reducedMotion){
+        const t=performance.now()*.00035;
+        core.rotation.y=t; coreWire.rotation.y=-t*.8; coreWire.rotation.x=t*.55;
+        coreGroup.rotation.y=-t*.4;
+        holo.forEach((r,i)=>{r.rotation.z=t*(i%2?-.12:.12);});
+        panels.forEach((p,i)=>{p.position.y=5.8+Math.sin(t*2+i)*.12;});
+      }
+      renderer.render(scene,camera);
+    };
+    const observer=new IntersectionObserver(entries=>{
+      frameActive=entries.some(e=>e.isIntersecting)&&!document.hidden;
+      if(frameActive)renderer.setAnimationLoop(render);else renderer.setAnimationLoop(null);
+    },{threshold:.04});
+    observer.observe(host);
+    document.addEventListener('visibilitychange',()=>{
+      frameActive=!document.hidden&&host.getBoundingClientRect().bottom>0&&host.getBoundingClientRect().top<window.innerHeight;
+      renderer.setAnimationLoop(frameActive?render:null);
+    });
+    host.classList.add('regi-3d-ready');
+    if(status)status.textContent='3D INTERACTIVO · ACTIVO';
+    canvas.addEventListener('webglcontextlost',event=>{
+      event.preventDefault();frameActive=false;renderer.setAnimationLoop(null);
+      if(status)status.textContent='3D · RECUPERANDO GPU';
+    },false);
+    canvas.addEventListener('webglcontextrestored',()=>{
+      if(status)status.textContent='3D INTERACTIVO · ACTIVO';
+      frameActive=true;renderer.setAnimationLoop(render);
+    },false);
+  }catch(error){
+    console.warn('REGI Tower 3D no disponible; se mantiene la vista arquitectónica alternativa.',error);
+    if(status)status.textContent='VISTA ARQUITECTÓNICA';
+    if(renderer){renderer.dispose();}
+    canvas.style.display='none';
+  }
+})();

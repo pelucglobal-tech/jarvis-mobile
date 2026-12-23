@@ -6,6 +6,27 @@
   let activeRecognition = null;
   let lastSpokenPrompt = '';
 
+  // Capture both typed and spoken turns before the existing chat handler clears the input.
+  // This only prepares a candidate learning record; saving still requires an explicit owner click.
+  const originalRunCommand = window.runCommand;
+  if (typeof originalRunCommand === 'function' && !window.regiLearningCaptureInstalled) {
+    window.regiLearningCaptureInstalled = true;
+    window.runCommand = async function (...args) {
+      const command = document.getElementById('command');
+      const prompt = String(command && command.value || '').trim();
+      if (prompt) {
+        lastSpokenPrompt = prompt;
+        window.regiLastConversationPrompt = prompt;
+        const approve = document.getElementById('regiApproveLearning');
+        if (approve) {
+          approve.disabled = false;
+          approve.textContent = 'Guardar esta conversación como aprendizaje';
+        }
+      }
+      return originalRunCommand.apply(this, args);
+    };
+  }
+
   function status(message) {
     if (typeof window.setVoiceStatus === 'function') window.setVoiceStatus(message);
     else {
@@ -135,7 +156,7 @@
       button.style.marginTop = '9px';
       button.addEventListener('click', function () {
         const answer = String(reply.textContent || '').trim();
-        const prompt = String(lastSpokenPrompt || document.getElementById('command')?.value || '').trim();
+        const prompt = String(window.regiLastConversationPrompt || lastSpokenPrompt || document.getElementById('command')?.value || '').trim();
         if (!prompt || !answer || /consultando Gemini|preparado para recibir/i.test(answer)) {
           status('Primero completa una conversación para poder guardarla.');
           return;

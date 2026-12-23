@@ -1,7 +1,10 @@
 import tempfile
 import unittest
 from pathlib import Path
-from scripts.regi_aula_draft_packager import build_packages
+try:
+    from scripts.regi_aula_draft_packager import build_packages
+except ModuleNotFoundError:
+    from regi_aula_draft_packager import build_packages
 
 class AulaDigitalDraftPackagerTests(unittest.TestCase):
     def test_builds_three_deterministic_owner_review_archives(self):

@@ -48,10 +48,17 @@ jobs:
           const fs = require("node:fs");
           const vm = require("node:vm");
           const html = fs.readFileSync("preview/v0835/index.html", "utf8");
-          const scripts = html.split("<script").slice(1).map(part => part.slice(part.indexOf(">") + 1).split("</script>")[0].trim()).filter(Boolean);
-          if (!scripts.length) throw new Error("No inline scripts found in preview HTML");
+          const blocks = [...html.matchAll(/<script\\b([^>]*)>([\\s\\S]*?)<\\/script>/gi)];
+          const scripts = blocks
+            .filter(([, attrs]) => !/\\btype\\s*=\\s*["'](?:importmap|application\\/json)["']/i.test(attrs))
+            .map(([, , source]) => source.trim())
+            .filter(Boolean);
+          if (!scripts.length) throw new Error("No executable scripts found in preview HTML");
           scripts.forEach((source, index) => new vm.Script(source, { filename: "preview-inline-" + (index + 1) + ".js" }));
-          console.log("Preview inline JavaScript syntax: " + scripts.length + " script(s) passed");
+          for (const [, attrs, source] of blocks) {
+            if (/\\btype\\s*=\\s*["']importmap["']/i.test(attrs)) JSON.parse(source);
+          }
+          console.log("Preview executable JavaScript syntax: " + scripts.length + " script(s) passed; import maps parsed");
           NODE
       - name: Check task planner syntax
         run: node --check preview/v0835/regi-task-planner.js

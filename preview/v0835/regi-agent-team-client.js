@@ -167,6 +167,39 @@
     }
   }
 
+  async function checkAgentRuntimeStatus() {
+    const button = byId("regiCheckAgentRuntimeStatus");
+    const status = byId("regiAgentRuntimeStatus");
+    if (typeof window.getRegiAiSession !== "function") {
+      if (status) status.textContent = "Necesitas iniciar la sesión del propietario en Conexiones para consultar el servidor.";
+      showMessage("La consulta del estado requiere autenticación del propietario.", "warning");
+      return;
+    }
+    if (button) { button.disabled = true; button.textContent = "Comprobando…"; }
+    if (status) status.textContent = "Consultando el estado autenticado del Worker…";
+    try {
+      const token = await window.getRegiAiSession();
+      const data = await apiGet("/api/agents/status", token);
+      const mode = String(data.executionMode || "unknown");
+      const geminiEnabled = data.geminiExecutionEnabled === true;
+      if (mode === "offline_rules" && !geminiEnabled) {
+        if (status) status.textContent = "Servidor disponible · modo offline_rules · IA externa desactivada. Los cuatro roles internos solo se ejecutan cuando se solicita una misión; no son procesos permanentes 24/7.";
+        showMessage("Estado del motor comprobado: ejecución local segura, sin llamadas a proveedores.", "success");
+      } else if (mode === "gemini" && geminiEnabled) {
+        if (status) status.textContent = "El servidor informa de ejecución Gemini habilitada. No se ha enviado ninguna solicitud de IA en esta comprobación.";
+        showMessage("Configuración Gemini detectada; esta consulta no ha consumido cuota.", "warning");
+      } else {
+        if (status) status.textContent = "El servidor respondió, pero devolvió una combinación de estado no reconocida. No se presume que los agentes estén operativos.";
+        showMessage("Estado del motor no concluyente.", "warning");
+      }
+    } catch (error) {
+      if (status) status.textContent = "No se pudo verificar el servidor: " + String(error?.message || error).slice(0, 180);
+      showMessage("No se pudo comprobar el estado del motor de agentes.", "error");
+    } finally {
+      if (button) { button.disabled = false; button.textContent = "Comprobar estado del motor"; }
+    }
+  }
+
   async function runTeam() {
     const button = byId("regiRunInternalTeam");
     const title = String(byId("regiAgentTeamTitle")?.value || "").trim();
@@ -229,6 +262,8 @@
       '<textarea id="regiAgentTeamDescription" rows="4" maxlength="1000" placeholder="Describe el análisis o trabajo interno que quieres que realicen. No incluyas claves ni datos sensibles."></textarea>' +
       '<button type="button" class="primary" id="regiRunInternalTeam">Ejecutar equipo interno</button>' +
       '<button type="button" id="regiRestoreInternalTeam">Recuperar última misión</button>' +
+      '<button type="button" id="regiCheckAgentRuntimeStatus">Comprobar estado del motor</button>' +
+      '<p id="regiAgentRuntimeStatus" class="small" aria-live="polite">Estado del Worker sin verificar en esta sesión. La consulta es de solo lectura y requiere autenticación.</p>' +
       '<p id="regiAgentTeamStatus" class="small" aria-live="polite">Requiere la clave privada del propietario en Conexiones. Solo modo local; sin Gemini, gastos, publicaciones ni contactos externos.</p>' +
       '<div id="regiAgentTeamResults" aria-live="polite"></div>';
     notice.parentNode.insertBefore(panel, notice);
@@ -239,6 +274,7 @@
     if (status) status.textContent = "Primera misión preparada: paquete del Short AULA-001-S. Requiere sesión del propietario. Los cuatro roles trabajan en modo local; sin IA externa, gastos ni publicación.";
     byId("regiRunInternalTeam").addEventListener("click", runTeam);
     byId("regiRestoreInternalTeam").addEventListener("click", restoreLastMission);
+    byId("regiCheckAgentRuntimeStatus").addEventListener("click", checkAgentRuntimeStatus);
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once: true });

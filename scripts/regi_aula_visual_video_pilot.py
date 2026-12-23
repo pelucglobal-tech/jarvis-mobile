@@ -162,7 +162,7 @@ def main():
    vs=[s for s in probe["streams"] if s["codec_type"]=="video"]; aus=[s for s in probe["streams"] if s["codec_type"]=="audio"]
    if not vs or not aus or (vs[0]["width"],vs[0]["height"])!=(720,1280): raise RuntimeError(f"Invalid output streams or dimensions: {dest}")
    records.append({"id":item["id"],"file":dest.name,"subtitle_file":srt_path.name,"subtitle_cues":len(srt_cues),"duration_seconds":round(float(probe["format"]["duration"]),2),"resolution":"720x1280","video":True,"audio":True,"owner_review_required":True})
- manifest={"pilot":"Aula Digital animated visual pilot v4","publishing_authorized":False,"external_actions":False,"synthetic_voice":"eSpeak NG Spanish; subjective listening review still required","items":records}
+ manifest={"pilot":"Aula Digital animated visual pilot v4","publishing_authorized":False,"external_actions":False,"sales_enabled":False,"spending_eur":0,"editorial_approved":False,"commercially_validated":False,"owner_review_required":True,"synthetic_voice":"eSpeak NG Spanish; subjective listening review still required","limitations":["Synthetic narration requires human listening review for pronunciation, pacing and naturalness.","Educational claims require source verification and editorial review.","No rights clearance, commercial validation or publication approval is implied."],"items":records}
  (OUT/"manifest.json").write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
  print(f"PASS: rendered {len(records)} animated vertical drafts with synthetic Spanish narration; publication gates closed.")
 

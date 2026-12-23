@@ -13,6 +13,7 @@ on:
       - "preview/v0835/test-regi-task-planner.js"
       - "preview/v0835/test-regi-task-queue.js"
       - "preview/v0835/index.html"
+      - "preview/v0835/test-regi-cloud-sync-integration.js"
       - "scripts/regi_safe_source_research.py"
       - "scripts/test_regi_safe_source_research.py"
       - ".github/workflows/regi-task-queue-tests.yml"

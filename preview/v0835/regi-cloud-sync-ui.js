@@ -193,6 +193,58 @@
     const actionRow = refreshButton && refreshButton.parentElement;
     if (actionRow) actionRow.insertAdjacentElement("afterend", compareButton);
     if (actionRow) compareButton.insertAdjacentElement("afterend", compareOutput);
+    // Export an owner-selected local backup before any future restore workflow.
+    // This is a local-only download: it never uploads or applies cloud data.
+    const backupButton = document.createElement("button");
+    backupButton.type = "button";
+    backupButton.className = "secondary";
+    backupButton.id = "regiCloudSyncBackup";
+    backupButton.textContent = "Descargar copia local seleccionada";
+    const backupOutput = document.createElement("pre");
+    backupOutput.id = "regiCloudSyncBackupResult";
+    backupOutput.className = "small";
+    backupOutput.style.whiteSpace = "pre-wrap";
+    backupOutput.setAttribute("aria-live", "polite");
+    if (actionRow) compareOutput.insertAdjacentElement("afterend", backupButton);
+    if (actionRow) backupButton.insertAdjacentElement("afterend", backupOutput);
+    backupButton.addEventListener("click", function () {
+      try {
+        backupButton.disabled = true;
+        const selected = selectedCategories();
+        if (!selected.length) throw new Error("Selecciona al menos una categoría para crear la copia.");
+        const preview = root.REGI_CLOUD_SYNC_PREVIEW.preparePreview(
+          localStorage, selected, root.REGI_CLOUD_SYNC_SNAPSHOT
+        );
+        const backup = {
+          format: "regi-local-backup",
+          schemaVersion: 1,
+          createdAt: new Date().toISOString(),
+          source: "this-device-local-storage",
+          categories: selected,
+          warning: "Copia local para revisión. No restaura ni modifica datos automáticamente.",
+          snapshot: preview.snapshot
+        };
+        const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "regi-backup-local-" + new Date().toISOString().replace(/[:.]/g, "-") + ".json";
+        link.hidden = true;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        backupOutput.textContent = "Copia local preparada y descargada: " + selected.join(", ")
+          + ". No se ha enviado nada a la nube ni se ha modificado el dispositivo.";
+        setStatus("Copia de seguridad local descargada. Guárdala en un lugar privado; puede contener información personal.");
+      } catch (error) {
+        backupOutput.textContent = "";
+        setStatus("No se pudo crear la copia local: " + String(error.message || error));
+      } finally {
+        backupButton.disabled = false;
+      }
+    });
+
     compareButton.addEventListener("click", async function () {
       try {
         compareButton.disabled = true;

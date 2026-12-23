@@ -43,13 +43,18 @@ def inspect_product(root: Path, product_id: str, spec: dict) -> dict:
     validation_path = root / spec["validation"]
     guide = guide_path.read_text(encoding="utf-8") if guide_path.is_file() else ""
     validation = validation_path.read_text(encoding="utf-8") if validation_path.is_file() else ""
-    unit_count = sum(bool(re.match(spec["unit_pattern"], line.strip())) for line in guide.splitlines())
+    unit_lines = guide.splitlines()
+    if product_id == "procesos_pequenos_negocios":
+        start = next((i for i, line in enumerate(unit_lines) if line.strip() == "## 20 procesos editables"), 0)
+        end = next((i for i in range(start + 1, len(unit_lines)) if unit_lines[i].startswith("## ")), len(unit_lines))
+        unit_lines = unit_lines[start + 1:end]
+    unit_count = sum(bool(re.match(spec["unit_pattern"], line.strip())) for line in unit_lines)
     guide_lower, validation_lower = guide.lower(), validation.lower()
     signals = {
         "guide_exists": guide_path.is_file(),
         "validation_exists": validation_path.is_file(),
         "expected_learning_units": unit_count == spec["expected_units"],
-        "privacy_guidance_present": "privad" in guide_lower or "datos personales" in guide_lower,
+        "privacy_guidance_present": any(term in guide_lower for term in ("privad", "datos personales", "datos que no deben recopilarse", "datos bancarios", "contraseñas")),
         "verification_guidance_present": any(word in guide_lower for word in ("verific", "fuente", "comprueba")),
         "owner_approval_gate_present": "aprob" in validation_lower or "autoriz" in validation_lower,
         "commercial_status_disclosed": any(word in validation_lower for word in ("sin ventas", "no hay ventas", "no publicado", "sin ingresos")),

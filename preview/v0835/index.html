@@ -1000,6 +1000,51 @@ input:focus,select:focus,textarea:focus{border-color:rgba(215,180,95,.72)!import
 .regi-dept-state.blocked_owner_decision,.regi-dept-state.blocked_owner_approval,.regi-dept-state.blocked_integration{border-color:#9c7940;color:#ffe0a0}
 @media(max-width:560px){.regi-dept-controls{grid-template-columns:1fr}.regi-department-map{grid-template-columns:1fr}.regi-command-heading button{width:100%}}
 </style>
+<style id="regi-tower-visual-overhaul">
+/* Full architectural presentation: let the 3D atrium, not the old mock-up layers, lead. */
+.regi-grand-atrium{
+  min-height:980px;
+  border:1px solid rgba(168,211,239,.42);
+  border-radius:32px;
+  background:
+    radial-gradient(ellipse at 50% 8%,rgba(180,211,238,.16),transparent 36%),
+    radial-gradient(ellipse at 50% 55%,rgba(27,107,153,.22),transparent 58%),
+    linear-gradient(155deg,#08111d 0%,#111f31 46%,#050a12 100%);
+  box-shadow:0 36px 110px rgba(0,0,0,.62),inset 0 1px rgba(255,255,255,.22);
+}
+.regi-grand-atrium:before{opacity:.18;background:repeating-linear-gradient(90deg,transparent 0 11.8%,rgba(195,222,239,.09) 11.9% 12%,transparent 12.1% 24%)}
+.regi-grand-atrium:after{background:linear-gradient(180deg,rgba(5,12,22,.04),transparent 48%,rgba(3,8,15,.56));}
+.regi-grand-atrium.regi-3d-ready .atrium-main,
+.regi-grand-atrium.regi-3d-ready .atrium-balcony,
+.regi-grand-atrium.regi-3d-ready .atrium-floor{opacity:0;visibility:hidden}
+.regi-grand-atrium.regi-3d-ready .atrium-skyline{opacity:.035}
+.regi-grand-atrium.regi-3d-ready .atrium-ceiling{opacity:.08}
+.regi-tower-3d{filter:saturate(1.08) contrast(1.08);touch-action:pan-y}
+.regi-floor-console{
+  width:250px;left:28px;top:118px;padding:16px;
+  border:1px solid rgba(191,220,239,.34);border-radius:20px;
+  background:linear-gradient(145deg,rgba(7,18,31,.88),rgba(17,35,54,.68));
+  box-shadow:0 24px 65px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.16);
+  backdrop-filter:blur(22px) saturate(1.25);-webkit-backdrop-filter:blur(22px) saturate(1.25);
+}
+.regi-floor-console-head{font-size:9px;color:#c5e5f4;letter-spacing:.2em}
+.regi-floor-button{border-color:rgba(188,216,233,.13);background:rgba(20,39,57,.48);padding:11px 10px}
+.regi-floor-button:hover{transform:translateX(4px);border-color:rgba(183,225,245,.62);background:rgba(53,91,117,.5)}
+.regi-floor-button.is-active{border-color:rgba(178,224,246,.7);background:linear-gradient(100deg,rgba(67,132,165,.36),rgba(87,91,133,.25));box-shadow:inset 0 0 22px rgba(117,192,218,.12),0 0 20px rgba(107,174,205,.14)}
+.regi-floor-button>b{background:rgba(164,210,231,.12);color:#d0effb}
+.regi-floor-button small{color:#b4c8d6}
+.atrium-topline{z-index:10;text-shadow:0 2px 18px rgba(0,0,0,.8)}
+.atrium-3d-hint{z-index:10;border-color:rgba(195,223,239,.3);background:rgba(8,19,30,.7);color:#d4e8f2;backdrop-filter:blur(12px)}
+.regi-grand-atrium .atrium-bottom{z-index:10;background:linear-gradient(90deg,rgba(4,11,19,.94),rgba(11,24,37,.84));border-top:1px solid rgba(181,215,235,.22);backdrop-filter:blur(18px)}
+.regi-grand-atrium .atrium-actions .atrium-primary{background:linear-gradient(120deg,#427f9e,#596b91 58%,#a07c58);box-shadow:0 8px 26px rgba(54,116,150,.22)}
+@media(max-width:700px){
+ .regi-grand-atrium{min-height:920px;border-radius:22px}
+ .regi-floor-console{left:10px;right:10px;top:auto;bottom:178px;width:auto;padding:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .regi-floor-console-head,.regi-floor-console-foot{grid-column:1/-1}
+ .regi-floor-button{padding:9px 7px}
+}
+@media(prefers-reduced-motion:reduce){.regi-floor-button{transition:none}}
+</style>
 </head>
 <body>
 <header class="regi-header"><div class="regi-mark regi-r-mark regi-peluc-lockup" aria-label="REGI y PELUC GLOBAL GROUP"><img class="peluc-original-emblem" alt="" loading="eager"><span class="regi-letter-r">R</span><i></i></div><div class="regi-brand"><div class="regi-eyebrow">PELUC GLOBAL GROUP <span>•</span> CENTRO DE OPERACIONES</div><h1>REGI <span class="regi-mobile">MOBILE</span></h1><p>Inteligencia y coordinación · <span>v0.8.38</span></p></div><div class="regi-status"><span class="regi-status-dot"></span> API DISPONIBLE · VALIDACIÓN MÓVIL PENDIENTE</div></header>

@@ -7,6 +7,7 @@ on:
       - "preview/v0835/index.html"
       - "preview/v0835/regi-agent-team-client.js"
       - "preview/v0835/regi-voice-conversation.js"
+      - "preview/v0835/regi-cloud-sync-ui.js"
       - "cloudflare/test-regi-approved-learning.mjs"
       - "cloudflare/test-free-only-default.mjs"
       - "cloudflare/test-agent-team-ui.mjs"
@@ -41,6 +42,7 @@ jobs:
         run: |
           node --check preview/v0835/regi-agent-team-client.js
           node --check preview/v0835/regi-voice-conversation.js
+          node --check preview/v0835/regi-cloud-sync-ui.js
           node --test cloudflare/test-sync-endpoint.mjs cloudflare/test-job-queue-api.mjs cloudflare/test-agent-execution-api.mjs cloudflare/test-agent-team-ui.mjs cloudflare/test-regi-approved-learning.mjs cloudflare/test-free-only-default.mjs
       - name: Test REGI Gemini connection status
         run: node --test scripts/test_regi_gemini_connection_status.js

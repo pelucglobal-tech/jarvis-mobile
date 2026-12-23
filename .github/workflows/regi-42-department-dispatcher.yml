@@ -12,6 +12,8 @@ on:
       - "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json"
       - "preview/v0835/regi-org-catalog-v1.json"
       - "scripts/regi_department_dispatcher.py"
+      - "scripts/regi_project_status_digest.py"
+      - "scripts/test_regi_project_status_digest.py"
       - "scripts/test_regi_department_dispatcher.py"
       - "scripts/regi_background_worker.py"
       - "scripts/regi_aula_digital_product_audit.py"
@@ -48,6 +50,8 @@ on:
       - "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json"
       - "preview/v0835/regi-org-catalog-v1.json"
       - "scripts/regi_department_dispatcher.py"
+      - "scripts/regi_project_status_digest.py"
+      - "scripts/test_regi_project_status_digest.py"
       - "scripts/test_regi_department_dispatcher.py"
       - "scripts/regi_background_worker.py"
       - "scripts/regi_aula_digital_product_audit.py"
@@ -168,6 +172,8 @@ jobs:
           python -m py_compile scripts/regi_internal_executor.py scripts/regi_multi_area_agents.py scripts/regi_content_safety_agents.py scripts/test_regi_content_safety_agents.py
           cd scripts
           python -m unittest -v test_regi_multi_area_agents.py test_regi_internal_executor.py test_regi_content_safety_agents.py
+          python -m py_compile regi_project_status_digest.py
+          python -m unittest -v test_regi_project_status_digest.py
           cd ..
       - name: Execute internal tasks only
         run: python scripts/regi_internal_executor.py

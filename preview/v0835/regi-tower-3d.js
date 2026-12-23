@@ -49,6 +49,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   const brushedMetal = new THREE.MeshStandardMaterial({color:0x65788c,metalness:.92,roughness:.2});
   const warmLight = new THREE.MeshStandardMaterial({color:0xffd9a0,emissive:0xffa94d,emissiveIntensity:1.35,roughness:.22});
   const glassEdge = new THREE.MeshStandardMaterial({color:0x8ddfff,metalness:.55,roughness:.12,emissive:0x1d8fc4,emissiveIntensity:.42});
+  const upholstery=new THREE.MeshStandardMaterial({color:0x263b50,roughness:.82});
+  const leather=new THREE.MeshStandardMaterial({color:0x8b684b,roughness:.62});
   const make = (geometry, material, x=0, y=0, z=0, parent=scene) => {
     const mesh = new THREE.Mesh(geometry, material);
     mesh.position.set(x,y,z);
@@ -380,8 +382,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     const lamp=make(new THREE.SphereGeometry(.16,12,10),warmLight,x,11.05,z);
     if(i%4===0){const glow=new THREE.PointLight(0xffc77d,.9,6,2);glow.position.set(x,10.95,z);scene.add(glow);}
   }
-  const upholstery=new THREE.MeshStandardMaterial({color:0x263b50,roughness:.82});
-  const leather=new THREE.MeshStandardMaterial({color:0x8b684b,roughness:.62});
   // Premium executive seating clusters: curved lounge tables, armchairs and warm floor lamps.
   const loungeCount=window.innerWidth<620?4:7;
   for(let i=0;i<loungeCount;i++){

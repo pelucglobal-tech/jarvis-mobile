@@ -7,6 +7,7 @@ on:
     paths:
       - "cloudflare/**"
       - "preview/v0835/index.html"
+      - "preview/v0835/regi-agent-team-client.js"
       - "docs/REGI_DEVELOPMENT_AND_QA_DEPARTMENT_2026-12-22.md"
       - ".github/workflows/regi-development-qa.yml"
   push:
@@ -15,6 +16,7 @@ on:
     paths:
       - "cloudflare/**"
       - "preview/v0835/index.html"
+      - "preview/v0835/regi-agent-team-client.js"
       - "docs/REGI_DEVELOPMENT_AND_QA_DEPARTMENT_2026-12-22.md"
       - ".github/workflows/regi-development-qa.yml"
   workflow_dispatch:
@@ -38,8 +40,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Syntax-check Worker
-        run: node --check cloudflare/worker.js
+      - name: Syntax-check Worker and REGI agent UI
+        run: |
+          node --check cloudflare/worker.js
+          node --check preview/v0835/regi-agent-team-client.js
       - name: Run all Worker tests without external provider calls
         run: node --test cloudflare/test-*.mjs
       - name: Verify zero-cost and external-action guardrails

@@ -201,12 +201,12 @@
     }
   }
 
-  async function refreshAgentQueue() {
+  async function refreshAgentQueue(silent = false) {
     const button = byId("regiRefreshAgentQueue");
     const host = byId("regiAgentQueueMonitor");
     if (!host) return;
     if (typeof window.getRegiAiSession !== "function") {
-      showMessage("Abre Conexiones e inicia la sesión del propietario para consultar la cola privada.", "error");
+      if (!silent) showMessage("Abre Conexiones e inicia la sesión del propietario para consultar la cola privada.", "error");
       return;
     }
     if (button) { button.disabled = true; button.textContent = "Actualizando…"; }
@@ -270,25 +270,25 @@
         }
         host.appendChild(card);
       }
-      showMessage("Cola actualizada desde D1. La consulta es de solo lectura y no ejecuta tareas.", "success");
+      if (!silent) showMessage("Cola actualizada desde D1. La consulta es de solo lectura y no ejecuta tareas.", "success");
     } catch (error) {
       host.replaceChildren();
       const failure = document.createElement("p");
       failure.className = "small";
       failure.textContent = "No se pudo consultar la cola: " + String(error?.message || error).slice(0, 180);
       host.appendChild(failure);
-      showMessage("No se pudo actualizar la cola privada.", "error");
+      if (!silent) showMessage("No se pudo actualizar la cola privada.", "error");
     } finally {
       if (button) { button.disabled = false; button.textContent = "Actualizar cola y resultados"; }
     }
   }
 
-  async function checkAgentRuntimeStatus() {
+  async function checkAgentRuntimeStatus(silent = false) {
     const button = byId("regiCheckAgentRuntimeStatus");
     const status = byId("regiAgentRuntimeStatus");
     if (typeof window.getRegiAiSession !== "function") {
       if (status) status.textContent = "Necesitas iniciar la sesión del propietario en Conexiones para consultar el servidor.";
-      showMessage("La consulta del estado requiere autenticación del propietario.", "warning");
+      if (!silent) showMessage("La consulta del estado requiere autenticación del propietario.", "warning");
       return;
     }
     if (button) { button.disabled = true; button.textContent = "Comprobando…"; }
@@ -300,17 +300,17 @@
       const geminiEnabled = data.geminiExecutionEnabled === true;
       if (mode === "offline_rules" && !geminiEnabled) {
         if (status) { const queue = data.scheduledQueueWorker || {}; status.textContent = "Servidor disponible · modo offline_rules · IA externa desactivada. Cola programada: " + (queue.enabled === true ? "activa cada " + String(queue.intervalMinutes || 15) + " minutos, máximo " + String(queue.maxJobsPerRun || 2) + " tareas por ciclo." : "no confirmada activa.") + " Solo procesa tareas internas ya guardadas; no es un sistema cognitivo continuo 24/7."; }
-        showMessage("Estado del motor comprobado: ejecución local segura, sin llamadas a proveedores.", "success");
+        if (!silent) showMessage("Estado del motor comprobado: ejecución local segura, sin llamadas a proveedores.", "success");
       } else if (mode === "gemini" && geminiEnabled) {
         if (status) status.textContent = "El servidor informa de ejecución Gemini habilitada. No se ha enviado ninguna solicitud de IA en esta comprobación.";
-        showMessage("Configuración Gemini detectada; esta consulta no ha consumido cuota.", "warning");
+        if (!silent) showMessage("Configuración Gemini detectada; esta consulta no ha consumido cuota.", "warning");
       } else {
         if (status) status.textContent = "El servidor respondió, pero devolvió una combinación de estado no reconocida. No se presume que los agentes estén operativos.";
-        showMessage("Estado del motor no concluyente.", "warning");
+        if (!silent) showMessage("Estado del motor no concluyente.", "warning");
       }
     } catch (error) {
       if (status) status.textContent = "No se pudo verificar el servidor: " + String(error?.message || error).slice(0, 180);
-      showMessage("No se pudo comprobar el estado del motor de agentes.", "error");
+      if (!silent) showMessage("No se pudo comprobar el estado del motor de agentes.", "error");
     } finally {
       if (button) { button.disabled = false; button.textContent = "Comprobar estado del motor"; }
     }
@@ -432,6 +432,35 @@
     byId("regiRestoreInternalTeam").addEventListener("click", restoreLastMission);
     byId("regiCheckAgentRuntimeStatus").addEventListener("click", checkAgentRuntimeStatus);
     byId("regiRefreshAgentQueue").addEventListener("click", refreshAgentQueue);
+    // Authenticated read-only monitoring; never enqueues or executes work.
+    let monitorRefreshInFlight = false;
+    let monitorTimer = null;
+    const refreshReadOnlyStatus = async () => {
+      if (document.visibilityState !== "visible" || monitorRefreshInFlight) return;
+      if (typeof window.getRegiAiSession !== "function") return;
+      monitorRefreshInFlight = true;
+      try {
+        await Promise.all([
+          checkAgentRuntimeStatus(true),
+          refreshAgentQueue(true)
+        ]);
+      } finally {
+        monitorRefreshInFlight = false;
+        if (document.visibilityState === "visible") {
+          monitorTimer = window.setTimeout(refreshReadOnlyStatus, 60000);
+        }
+      }
+    };
+    monitorTimer = window.setTimeout(refreshReadOnlyStatus, 1200);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        if (monitorTimer) window.clearTimeout(monitorTimer);
+        refreshReadOnlyStatus();
+      } else if (monitorTimer) {
+        window.clearTimeout(monitorTimer);
+        monitorTimer = null;
+      }
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount, { once: true });

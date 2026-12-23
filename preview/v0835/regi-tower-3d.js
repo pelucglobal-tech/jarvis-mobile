@@ -568,6 +568,14 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
       if(frameActive)renderer.setAnimationLoop(render);else renderer.setAnimationLoop(null);
     },{threshold:.04});
     observer.observe(host);
+    // The tower lives in a tab hidden with display:none until the owner opens Sede 3D.
+    // Re-measure and resume the render loop explicitly after that tab becomes visible.
+    window.addEventListener('regi:sede-visible',()=>{
+      if(disposed||document.hidden)return;
+      resize();
+      frameActive=true;
+      renderer.setAnimationLoop(render);
+    });
     document.addEventListener('visibilitychange',()=>{
       frameActive=!document.hidden&&host.getBoundingClientRect().bottom>0&&host.getBoundingClientRect().top<window.innerHeight;
       renderer.setAnimationLoop(frameActive?render:null);

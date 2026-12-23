@@ -110,6 +110,44 @@
       return result;
     }
 
+    // A separate, owner-clicked path syncs only explicitly approved learning.
+    // Pending evidence and every other local category remain untouched.
+    root.regiPushApprovedLearning = async function () {
+      const current = await activeToken();
+      const latest = await workflow.download(current);
+      const localSelection = workflow.prepareUpload(localStorage, ["knowledge"]);
+      const localItems = Array.isArray(localSelection.categories.knowledge)
+        ? localSelection.categories.knowledge : [];
+      const cloudItems = Array.isArray(latest.data.categories.knowledge)
+        ? latest.data.categories.knowledge : [];
+      const isApproved = item => item && item.reviewStatus === "approved"
+        && item.reviewRequired === false && item.autoApplied !== true;
+      const mergedItems = new Map();
+      for (const item of [...cloudItems, ...localItems]) {
+        if (!isApproved(item)) continue;
+        const key = [item.id ?? "", item.createdAt ?? "", item.title ?? ""].join("|");
+        mergedItems.set(key, item);
+      }
+      const mergedSnapshot = {
+        schemaVersion: 1,
+        categories: {
+          ...latest.data.categories,
+          knowledge: Array.from(mergedItems.values()).slice(-500)
+        }
+      };
+      const count = localItems.filter(isApproved).length;
+      if (!count) throw new Error("No hay aprendizaje aprobado local para sincronizar.");
+      if (typeof root.confirm !== "function" || !root.confirm(
+        "Vas a sincronizar " + count + " aprendizaje(s) aprobado(s) con la nube. "
+        + "Solo se incluirán registros aprobados expresamente; las evidencias pendientes no se enviarán. ¿Confirmas?"
+      )) throw new Error("Sincronización cancelada por el propietario.");
+      const result = await client.push(current, latest.revision, mergedSnapshot);
+      if (!result || result.revision !== latest.revision + 1) throw new Error("invalid_upload_revision");
+      revision = result.revision;
+      await refresh();
+      return { revision: result.revision, updatedAt: result.updatedAt, count };
+    };
+
     loginButton.addEventListener("click", async function () {
       const ownerToken = tokenInput.value;
       tokenInput.value = "";

@@ -167,22 +167,56 @@
           body: 'Pregunta del propietario:\n' + prompt + '\n\nRespuesta de REGI:\n' + answer,
           category: 'Aprendizaje supervisado',
           source: 'Conversación aprobada expresamente por el propietario',
+          reviewStatus: 'approved',
+          reviewRequired: false,
+          autoApplied: false,
           tags: ['conversación', 'feedback', 'aprendizaje-supervisado'],
           createdAt: new Date().toISOString(),
           updatedAt: new Date().toISOString()
         };
         const saved = typeof window.regiSaveApprovedLearning === 'function' ? window.regiSaveApprovedLearning(item) : false;
         if (saved) {
+          window.regiLastApprovedLearning = item;
           button.textContent = 'Aprendizaje guardado en este dispositivo';
           button.disabled = true;
+          const cloudButton = document.getElementById('regiSyncApprovedLearning');
+          if (cloudButton) cloudButton.disabled = false;
           if (typeof window.log === 'function') window.log('Aprendizaje supervisado guardado', item.title);
           if (typeof window.renderKnowledge === 'function') window.renderKnowledge();
-          status('Conversación guardada en la biblioteca local. La sincronización con la nube sigue siendo un paso separado.');
+          status('Conversación guardada localmente. Puedes sincronizar este aprendizaje aprobado con la nube mediante el botón separado.');
         } else {
           status('No se pudo guardar el aprendizaje. Comprueba el almacenamiento del navegador.');
         }
       });
       reply.parentElement.appendChild(button);
+    }
+
+    if (!document.getElementById('regiSyncApprovedLearning')) {
+      const cloudButton = document.createElement('button');
+      cloudButton.id = 'regiSyncApprovedLearning';
+      cloudButton.type = 'button';
+      cloudButton.className = 'secondary';
+      cloudButton.textContent = 'Sincronizar aprendizaje aprobado con la nube';
+      cloudButton.disabled = true;
+      cloudButton.style.marginTop = '9px';
+      cloudButton.addEventListener('click', async function () {
+        if (typeof window.regiPushApprovedLearning !== 'function') {
+          status('Abre Conexiones y entra en Memoria privada en la nube para iniciar sesión. Actualiza REGI si el botón de sincronización no está disponible.');
+          return;
+        }
+        cloudButton.disabled = true;
+        cloudButton.textContent = 'Sincronizando aprendizaje…';
+        try {
+          const result = await window.regiPushApprovedLearning();
+          cloudButton.textContent = 'Aprendizaje aprobado sincronizado';
+          status('Aprendizaje aprobado guardado en la nube. Revisión ' + result.revision + '.');
+        } catch (error) {
+          cloudButton.disabled = false;
+          cloudButton.textContent = 'Sincronizar aprendizaje aprobado con la nube';
+          status('No se pudo sincronizar: ' + String(error?.message || error).slice(0, 180) + '. Inicia sesión en Memoria privada en la nube e inténtalo de nuevo.');
+        }
+      });
+      reply.parentElement.appendChild(cloudButton);
     }
   }
 

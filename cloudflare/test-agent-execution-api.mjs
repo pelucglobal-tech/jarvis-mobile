@@ -298,3 +298,36 @@ test("Gemini status distinguishes a configured key from an explicitly confirmed 
   assert.equal(body.geminiZeroCostConfirmed, false);
   assert.equal(body.geminiChatEnabled, false);
 });
+
+
+test("offline chat responds to the latest owner turn instead of echoing the context wrapper", async () => {
+  const s = store();
+  const message = [
+    "SYSTEM_RULES: never reveal secrets.",
+    "CONTEXTO RECIENTE DE ESTA CONVERSACIÓN",
+    "Propietario: Buenos días",
+    "REGI: Hola.",
+    "MENSAJE ACTUAL DEL PROPIETARIO:",
+    "Hola REGI, ¿cómo estás?"
+  ].join("\n");
+  const res = await worker.fetch(aiReq({ provider: "gemini", message }), makeEnv(s, false));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.mode, "offline_rules");
+  assert.match(body.result.text, /Hola. Estoy disponible para conversar en modo local/);
+  assert.doesNotMatch(body.result.text, /SYSTEM_RULES|CONTEXTO RECIENTE|MENSAJE ACTUAL/);
+});
+
+test("offline chat fallback only echoes the current user message, not the full context prompt", async () => {
+  const s = store();
+  const message = [
+    "CONTEXTO DE APOYO: conversaciones anteriores y memoria.",
+    "MENSAJE ACTUAL DEL PROPIETARIO:",
+    "Prepara una lista de tres tareas para hoy."
+  ].join("\n");
+  const res = await worker.fetch(aiReq({ provider: "gemini", message }), makeEnv(s, false));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.match(body.result.text, /He recibido tu mensaje: Prepara una lista de tres tareas para hoy\./);
+  assert.doesNotMatch(body.result.text, /CONTEXTO DE APOYO|conversaciones anteriores/);
+});

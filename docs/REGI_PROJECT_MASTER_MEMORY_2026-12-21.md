@@ -89,6 +89,15 @@
 7. Terminar diagnóstico de voz, conexión Gemini y disponibilidad real de REGI desde móvil/PC.
 8. Después: integración de WhatsApp, oficina 3D y nuevas fuentes, siempre bajo aprobación y sin coste no autorizado.
 
+## 11. Hitos técnicos añadidos (24-12-2026)
+
+- La torre 3D se ha trasladado desde Inicio a la vista independiente **Sede 3D**, para que la experiencia arquitectónica pertenezca a la sede y no a la portada.
+- Se corrigió el renderizado en blanco de REGI Tower: orden de inicialización de materiales, refresco del renderer al abrir Sede 3D y reanudación del bucle de render al hacerse visible la pestaña.
+- La torre incorpora controles de cámara por zonas (vista general, planta principal, mezzanine, corona, investigación, estrategia, producción e innovación), además de controles Orbit para explorar el modelo.
+- El modelo arquitectónico usa materiales y texturas generados localmente y reduce densidad de elementos en pantallas móviles; no requiere un servicio de texturas de pago.
+- Se añadió comprobación de sintaxis del módulo 3D y una prueba de regresión de arranque e integración de torre/sincronización. En el commit de CI más reciente inspeccionado (201b7dbd905463f7eafc064c4fe0b377cf39d2a2), las pruebas **REGI Task Queue Tests** y **REGI - Cloud Sync Client Safety Tests** finalizaron correctamente.
+- La corrección del renderizado está integrada en el repositorio. La confirmación de un despliegue de producción específico de esa corrección debe comprobarse por separado antes de afirmarlo.
+
 ## 11. Regla para futuras conversaciones
 Antes de modificar el proyecto, consultar este documento y el estado actual de GitHub/Cloudflare. Separar siempre:
 - **Implementado y probado**

@@ -25,6 +25,21 @@ class InternalExecutorTests(unittest.TestCase):
             "coordinator": 9, "researcher": 6, "content": 6, "quality": 7
         })
 
+    def test_executor_issues_bounded_work_orders_to_all_four_roles(self):
+        from regi_internal_executor import build_agent_orders
+        orders = build_agent_orders([(item["task_id"], item["operation"]) for item in PLAN])
+        self.assertEqual([order["role"] for order in orders], list(ROLE_NAMES))
+        self.assertEqual([len(order["assigned_tasks"]) for order in orders], [9, 6, 6, 7])
+        self.assertTrue(all(order["instruction"] for order in orders))
+        self.assertTrue(all(order["execution_scope"] == "fixed_offline_read_only_handlers" for order in orders))
+        self.assertTrue(all(order["llm_inference_used"] is False for order in orders))
+        self.assertTrue(all(order["external_actions"] == 0 for order in orders))
+        self.assertTrue(all(order["spending_eur"] == 0 for order in orders))
+        self.assertTrue(all(order["owner_review_required"] for order in orders))
+        assigned = [task["task_id"] for order in orders for task in order["assigned_tasks"]]
+        self.assertEqual(set(assigned), {item["task_id"] for item in PLAN})
+        self.assertEqual(len(assigned), len(set(assigned)))
+
     def test_multi_area_agent_handlers_are_offline_and_owner_gated(self):
         from regi_internal_executor import (audit_research_sources, audit_income_pipeline,
             audit_education_pipeline, audit_infrastructure_readiness)

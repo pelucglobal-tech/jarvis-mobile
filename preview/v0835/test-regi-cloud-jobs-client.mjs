@@ -84,3 +84,20 @@ test("rejects malformed team jobs before network access",async()=>{
  const client=createClient({getToken:async()=>token,fetch:async()=>{throw new Error("must_not_fetch");}});
  await assert.rejects(client.runAgentTeam("not-a-job"),/invalid_agent_team_request/);
 });
+
+
+test("recovers a stale job only through the authenticated owner recovery endpoint",async()=>{
+ let seen;
+ const client=createClient({getToken:async()=>token,fetch:async(url,init)=>{seen={url,init};return response({ok:true,status:"paused",automaticRetry:false});}});
+ const result=await client.recover("00000000-0000-4000-8000-000000000001");
+ assert.equal(result.automaticRetry,false);
+ assert.match(seen.url,/\/00000000-0000-4000-8000-000000000001\/recover$/);
+ assert.equal(seen.init.method,"POST");
+ assert.equal(seen.init.headers.Authorization,"Bearer "+token);
+ assert.deepEqual(JSON.parse(seen.init.body),{});
+});
+
+test("rejects malformed recovery job identifiers before network access",()=>{
+ const client=createClient({getToken:async()=>token,fetch:async()=>{throw new Error("must_not_fetch");}});
+ assert.throws(()=>client.recover("not-a-job"),/invalid_job_id/);
+});

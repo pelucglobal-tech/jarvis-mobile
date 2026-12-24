@@ -1,45 +1,41 @@
 # REGI API — Cloudflare Worker
 
-## Estado verificado (20 de diciembre de 2026)
+## Estado verificado (24 de diciembre de 2026)
 
-El Worker desplegado incluye autenticación del propietario, sincronización D1 protegida y un ejecutor interno de cuatro roles en modo local determinista. La interfaz incluye inicio de sesión con sesión temporal y sincronización manual supervisada. **No es todavía un sistema multiagente autónomo: no hay agentes LLM independientes trabajando por iniciativa propia ni sincronización automática entre dispositivos verificada.**
+El despliegue más reciente del Worker y GitHub Pages terminó correctamente. La ejecución de API `51674734432` y los gates de agentes, desarrollo/QA y Wrangler del commit `d395971` finalizaron en SUCCESS.
 
-Infraestructura verificada:
-- Base D1 `regi-memory` creada por el propietario en Cloudflare, región Western Europe.
-- Tabla `regi_sync_state` y registro inicial creados; consulta `SELECT *` confirmó revision 0 y estado `{}`.
-- `cloudflare/wrangler.toml` declara el binding `REGI_DB` con el ID de la base D1.
-- Último despliegue del Worker completado correctamente: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50687011219
-- Último despliegue de GitHub Pages completado correctamente: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/50687009892
-- El workflow comprobó `GET /api/health` (HTTP 200), que `GET /api/sync/state` sin token devuelve HTTP 401 `owner_authentication_required` y una lectura autenticada real de `GET /api/sync/state` contra D1 (HTTP 200), validando revisión y esquema versionado sin escribir datos.
-- Las pruebas automatizadas cubren lectura/escritura simulada, autenticación, conflicto de revisión, límites de tamaño, validación estricta de `schemaVersion: 1`, lista permitida de 14 categorías y rechazo de campos sensibles.
-- La tabla D1 tiene un registro inicial en `id = 1`, revisión 0 y estado `{}`; el Worker lo expone como una copia vacía versionada.
+Verificaciones reales de producción realizadas por el workflow:
+- `GET /api/health`: HTTP 200.
+- Ruta de sincronización protegida: petición sin autorización rechazada.
+- Lectura autenticada de D1 `regi-memory`: correcta, revisión 30, sin modificar datos.
+- Migración aditiva de la cola persistente: correcta.
+- Estado de Gemini: OFF; no se hizo ninguna inferencia.
+- Estado de agentes y binding de Workers AI: comprobados sin consumir cuota.
+- Confirmación de que el despliegue no ejecutó inferencias ni acciones externas.
 
-Pendiente de verificación:
-- La lectura autenticada real de D1 está verificada desde GitHub Actions usando el secreto del propietario; la prueba no imprimió ni expuso el secreto ni modificó datos.
-- La escritura autenticada real (PUT) desde la interfaz, con una categoría no sensible autorizada, sigue pendiente.
-- La interfaz puede consultar la nube sin aplicar datos localmente y permite seleccionar categorías para una subida manual con combinación y control de revisión. No afirmar que la memoria se sincroniza entre dispositivos hasta completar una prueba real en dos dispositivos.
-- No se ha comprobado desde un navegador del propietario que el endpoint de salud responda; el smoke test de GitHub sí lo comprobó durante el despliegue.
+Infraestructura:
+- D1 `regi-memory`, binding `REGI_DB`.
+- Binding `AI` declarado en Wrangler.
+- Worker `regi-api` desplegado.
+- GitHub Pages desplegado desde el commit `d395971`.
 
-Trabajo programado supervisado (verificado):
-- Workflow `REGI - Supervised Cloud Worker`: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/49376696105
-- El ciclo programado del 14-12-2026 terminó correctamente; revisó 6 lotes internos con 24 borradores de Aula Digital y consultó 9 fuentes públicas permitidas, de las que 6 respondieron.
-- El resultado se guardó como artefacto temporal de GitHub Actions (retención de 7 días): `regi-background-work-49376696105`.
-- El proceso valida y prepara informes; no renderiza vídeos, no publica, no solicita trabajos, no crea cuentas y no genera ingresos. Las fuentes fallidas quedan señaladas para revisión.
+Límites y pendientes:
+- La lectura D1 autenticada está verificada; la escritura real desde la interfaz y la sincronización entre dos dispositivos siguen pendientes.
+- El endpoint de estado confirma configuración y permisos, no garantiza cuota gratuita disponible ni éxito de una inferencia de Workers AI.
+- Los cuatro roles (`coordinator`, `researcher`, `content`, `quality`) tienen cobertura de pruebas y ejecución interna supervisada. No son cuatro modelos autónomos trabajando continuamente.
+- La cola programada corre cada 15 minutos, máximo dos tareas por ciclo, y usa `offline_rules`; no realiza inferencias de IA en el ciclo programado.
+- No se ha verificado autonomía persistente 24/7 ni sincronización automática entre dispositivos.
+- Los borradores de Aula Digital requieren revisión editorial y autorización antes de publicar.
 
-## Ejecutor interno de agentes (v0.5.0)
-
-- `GET /api/agents/status` requiere autenticación del propietario e informa si el modo activo es `offline_rules` o `gemini`, sin invocar proveedores.
-- `POST /api/agents/run` recibe `jobId` y un tipo permitido (`coordinator`, `researcher`, `content` o `quality`).
-- Solo acepta tareas internas en estado `queued`, las reclama con control de revisión, ejecuta el modo local o Gemini según los indicadores explícitos y guarda el borrador y un evento en D1.
-- No dispone de herramientas, navegador ni permisos para publicar, contactar, comprar o modificar sistemas externos.
-- El modo local determinista está disponible sin proveedor ni coste: genera planes, plantillas educativas, análisis de material aportado y revisiones preliminares. El resultado queda identificado como `offline_rules`; no debe confundirse con una respuesta de IA.
-- El modo Gemini permanece desactivado por defecto. Solo se activa si el propietario configura manualmente ambos indicadores del Worker: `REGI_AGENT_EXECUTION_ENABLED=true` y `REGI_ZERO_COST_CONFIRMED=true`. El endpoint autenticado `GET /api/agents/status` informa del modo activo sin llamar a ningún proveedor.
-- El despliegue de 20-12-2026 confirmó en producción el modo `offline_rules`, ejecutó el agente de contenido y verificó que el resultado quedó persistido en D1. No realizó inferencias de Gemini. El workflow siguiente amplía la prueba a los cuatro roles (coordinator, researcher, content y quality).
+Trabajo programado y agentes:
+- Los ciclos supervisados pueden preparar borradores, revisar fuentes permitidas y guardar resultados en D1.
+- Las pruebas con proveedores simulados no se presentan como inferencias reales.
+- No se publican vídeos, no se contacta con terceros, no se crean cuentas ni se incurre en gastos.
 
 ## Endpoints
 
 - `GET /api/health`: comprueba que el Worker responde.
-- `GET /api/ai/status`: requiere token del propietario e informa de si Gemini está configurado; no garantiza cuota ni disponibilidad.
+- `GET /api/ai/status`: requiere token del propietario e informa del estado de Gemini y de Workers AI; no garantiza cuota ni disponibilidad.
 - `POST /api/ai/chat`: requiere token del propietario y acepta `provider: "gemini"` o `provider: "cloudflare_workers_ai"`; cada proveedor exige su propia confirmación explícita de coste cero y, si no está habilitado, responde en modo local sin inferencia.
 - `POST /api/auth/session`: intercambia `REGI_OWNER_TOKEN` por una sesión HMAC temporal de 15 minutos. El token temporal se entrega una sola vez y debe mantenerse solo en memoria del navegador; no guardarlo en `localStorage`, archivos ni URL. La clave de firma se deriva del secreto del propietario y deja de validar si este se rota.\n- `GET /api/sync/state` y `PUT /api/sync/state`: aceptan el token de propietario para operaciones de mantenimiento o una sesión temporal y requieren binding D1 `REGI_DB`.
 - `GET /api/google/status`: informa que Drive y Sheets no están conectados.
@@ -72,7 +68,7 @@ No afirmar que la memoria está sincronizada entre dispositivos hasta completar 
 
 - El propietario conserva la decisión final.
 - Sin autorización específica no se compra, gasta, publica, contacta, contrata, acepta compromisos ni comparte información externamente.
-- Los perfiles de agentes permanecen inactivos hasta recibir permisos concretos.
+- Los cuatro roles internos pueden ejecutar tareas acotadas con permisos mínimos; los ciclos programados usan reglas locales. Las acciones externas permanecen bloqueadas.
 - El Worker no realiza acciones externas por cuenta propia.
 - Google Drive/Sheets OAuth, publicación, sincronización automática desde la app y orquestación multiagente siguen pendientes de integración y verificación.
 

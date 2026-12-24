@@ -1,19 +1,39 @@
 # REGI — Panel de trabajo y continuidad
-**Actualizado:** 2026-12-13  
-**Propósito:** mantener el foco en REGI como prioridad de infraestructura, sin perder las dos líneas de contenido.
+**Actualizado:** 2026-12-24  
+**Propósito:** mantener el desarrollo de REGI como prioridad, avanzar Aula Digital y dejar Trabajos Online/microtareas fuera del foco.
 
-## Prioridad 1 — REGI debe poder trabajar de forma segura
-| Tarea | Estado | Siguiente paso |
+## Estado operativo verificado — 2026-12-24
+
+| Área | Estado real | Siguiente paso |
 |---|---|---|
-| Definir autonomía por fases y límites | DOCUMENTADO | Revisar el plan con el propietario |
-| Definir catálogo de tareas internas permitidas | DOCUMENTADO | Convertirlo en cola ejecutable cuando exista planificador |
-| Política de memoria y continuidad | DOCUMENTADO | Probar copia/restauración en la vista previa |
-| Ciclo Gemini | MANUAL, NO EJECUTADO | No ejecutar hasta confirmar coste cero y autorización |
-| Investigación de metadatos de vídeo | MANUAL, NO EJECUTADA | Ejecutar workflow manual y revisar artefacto |
-| Recopilación de fuentes públicas sin IA | ACTIVA; 7 EJECUCIONES PROGRAMADAS CORRECTAS | Revisar el contenido de los artefactos generados |
-| QA de Aula Digital | QA REFORZADO; WORKFLOW MANUAL, NO EJECUTADO | Ejecutar QA manual y revisar resultado |
-| Sincronización entre dispositivos | PARCIAL | D1 `regi-memory` vinculada; lectura autenticada real verificada; falta escritura desde la interfaz y prueba entre dos dispositivos |
-| Agentes autónomos persistentes | NO IMPLEMENTADOS | Diseñar cola, asignación, aislamiento y auditoría |
+| API Cloudflare | DESPLEGADA; ejecución 51674734432 completada correctamente | Mantener regresiones y vigilar cambios |
+| GitHub Pages | DESPLEGADO; ejecución 51674732322 correcta | Comprobar interfaz desde Android y PC |
+| API y seguridad | Health, rutas protegidas y autenticación owner: PASS | Mantener pruebas de no exposición |
+| D1 regi-memory | Lectura autenticada real PASS; revisión 30 | Probar escritura desde interfaz y reconciliación entre dos dispositivos |
+| Cola persistente | Esquema SQLite/D1 y migración PASS; ejecución programada cada 15 min, máximo 2 trabajos | Verificar resultados y reintentos; ciclo programado permanece en offline_rules |
+| Equipo de agentes | Cuatro roles y endpoints cubiertos por pruebas automatizadas | Verificar una ejecución manual controlada y registrar modo real; no llamar autónomos a los perfiles |
+| Workers AI | Binding y configuración confirmados por status; Gemini OFF | Verificar cuota gratuita efectiva antes de consumir inferencia; detener si existe riesgo de coste |
+| Autonomía continua | PARCIAL; no es un proceso persistente 24/7 | Completar observabilidad, reintentos, cancelación y recuperación |
+| Sede 3D | Optimizada para móvil; pruebas de pausa, recuperación WebGL y movimiento reducido | Prueba visual real en Android y PC; corregir cualquier pantalla vacía o bloqueo |
+| Aula Digital | Paquete audiovisual piloto generado; borradores sin aprobación editorial | Revisar voz, guion, subtítulos y render antes de publicar |
+| Microtareas / Trabajos Online | FUERA DE PRIORIDAD | No invertir ciclos de desarrollo en esta área |
+
+## Prioridades activas
+
+1. REGI: fiabilidad, conversación, autenticación, memoria y sincronización móvil/PC.
+2. Agentes: ejecución interna supervisada, cola persistente, auditoría y límites de permisos.
+3. Sede 3D: rendimiento y acabado visual profesional, especialmente en Android.
+4. Aula Digital: completar y revisar el primer lote de contenido original en español, coste 0 €.
+5. Seguridad y continuidad: pruebas de restauración, control de revisiones y recuperación.
+
+## Límites operativos
+
+- Presupuesto 0 €: no activar facturación, tarjetas, suscripciones ni overage.
+- Gemini permanece desactivado; no inferir que Workers AI está disponible solo porque exista un binding.
+- Los ciclos programados siguen en reglas locales y no equivalen a agentes LLM trabajando 24/7.
+- No publicar, enviar mensajes, contactar, contratar, comprar, compartir datos ni aceptar compromisos sin aprobación expresa.
+- Los borradores de Aula Digital no están aprobados ni publicados.
+- No presentar pruebas simuladas como inferencias reales ni configuraciones como cuota gratuita verificada.
 
 ## Mejoras técnicas recientes
 - [x] Documentar pruebas de recuperación de memoria sin tocar datos reales ni incluir secretos.

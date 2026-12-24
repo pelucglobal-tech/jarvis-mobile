@@ -11,7 +11,7 @@ class ManifestTests(unittest.TestCase):
         self.assertTrue(batch.startswith("AULA-DIGITAL"))
         self.assertEqual(len(items),4)
         self.assertEqual([item["id"] for item in items],["AULA-025-S","AULA-026-S","AULA-027-S","AULA-028-S"])
-        self.assertIn("Pide una comparación útil a la IA",items[0]["description"])
+        self.assertIn("qué opción es mejor",items[0]["description"])
         self.assertIn("LOCUCIÓN:",items[0]["description"])
         self.assertIn("STORYBOARD:",items[0]["description"])
         self.assertLessEqual(max(len(item["description"]) for item in items),1000)

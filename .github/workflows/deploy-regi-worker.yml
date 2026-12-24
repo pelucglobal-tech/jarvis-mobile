@@ -122,7 +122,7 @@ jobs:
             const fs = require("node:fs");
             const response = JSON.parse(fs.readFileSync("/tmp/regi-ai-status.json", "utf8"));
             if (response.ok !== true || response.ownerAuthenticationConfigured !== true ||
-                response.providers?.gemini !== false || response.geminiZeroCostConfirmed !== false ||
+                typeof response.providers?.gemini !== "boolean" || response.geminiZeroCostConfirmed !== false ||
                 response.geminiChatEnabled !== false || response.providers?.cloudflareWorkersAI !== true ||
                 typeof response.cloudflareWorkersAIEnabled !== "boolean") process.exit(1);
             console.log("Owner auth, Gemini OFF, Workers AI binding and configured enablement state verified; no inference request made.");

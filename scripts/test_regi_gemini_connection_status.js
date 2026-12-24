@@ -30,26 +30,35 @@ async function runTap(result) {
   return { value, elements, button };
 }
 
-test("reports configured Gemini only when providers.gemini is true", async () => {
-  const { value, elements, button } = await runTap({ providers: { gemini: true } });
+test("reports Cloudflare Workers AI active only when the backend enables it", async () => {
+  const { value, elements, button } = await runTap({
+    providers: { cloudflareWorkersAI: true, gemini: false },
+    cloudflareWorkersAIEnabled: true,
+    geminiChatEnabled: false
+  });
   assert.equal(value, true);
-  assert.equal(elements.geminiConnectionBadge.textContent, "Clave Gemini configurada");
-  assert.match(elements.geminiConnectionInfo.textContent, /NO prueba que Gemini responda/);
+  assert.equal(elements.geminiConnectionBadge.textContent, "Cloudflare AI activo");
+  assert.match(elements.geminiConnectionInfo.textContent, /límite Workers Free/);
+  assert.match(elements.geminiConnectionInfo.textContent, /no se ha habilitado facturación/);
   assert.equal(button.disabled, false);
 });
 
-test("does not claim Gemini is configured when its key is missing", async () => {
-  const { value, elements, button } = await runTap({ providers: { gemini: false } });
+test("keeps REGI in local mode when no provider is enabled", async () => {
+  const { value, elements, button } = await runTap({
+    providers: { cloudflareWorkersAI: true, gemini: false },
+    cloudflareWorkersAIEnabled: false,
+    geminiChatEnabled: false
+  });
   assert.equal(value, false);
-  assert.equal(elements.geminiConnectionBadge.textContent, "Falta Gemini");
-  assert.match(elements.geminiConnectionInfo.textContent, /falta configurar GEMINI_API_KEY/);
+  assert.equal(elements.geminiConnectionBadge.textContent, "Modo local seguro");
+  assert.match(elements.geminiConnectionInfo.textContent, /no habilita ahora ningún proveedor generativo/);
   assert.equal(button.disabled, false);
 });
 
-test("keeps authentication failures distinct from a missing Gemini key", async () => {
+test("does not claim a provider is active when private status cannot be verified", async () => {
   const { value, elements, button } = await runTap(null);
   assert.equal(value, false);
-  assert.notEqual(elements.geminiConnectionBadge.textContent, "Conexión autenticada");
-  assert.match(elements.geminiConnectionInfo.textContent, /falló la verificación privada/);
+  assert.notEqual(elements.geminiConnectionBadge.textContent, "Cloudflare AI activo");
+  assert.notEqual(elements.geminiConnectionBadge.textContent, "Gemini activo");
   assert.equal(button.disabled, false);
 });

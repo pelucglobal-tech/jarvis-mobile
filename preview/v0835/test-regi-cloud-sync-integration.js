@@ -190,3 +190,10 @@ test("cloud-synced knowledge stays pending review unless explicitly owner-approv
   assert.match(ui, /item\.reviewRequired === false/);
   assert.match(ui, /item\.autoApplied !== true/);
 });
+
+
+test("cloud upload warns that selected categories are replaced as complete snapshots", () => {
+  assert.match(ui, /cada categoría seleccionada se reemplazará completa/);
+  assert.match(ui, /Si otro dispositivo tiene cambios distintos dentro de esas mismas categorías/);
+  assert.match(ui, /Compara primero si no estás seguro/);
+});

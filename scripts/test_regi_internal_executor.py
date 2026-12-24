@@ -58,6 +58,37 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertTrue(all(item["owner_review_required"] for item in queue))
         self.assertTrue(all(item["external_actions"] == 0 and item["spending_eur"] == 0 for item in queue))
 
+    def test_handoff_audit_accepts_complete_safe_queue(self):
+        from regi_internal_executor import build_handoff_queue, audit_handoff_queue
+        events = [
+            {"task_id": "r1", "operation": "research_source_triage", "agent_role": "researcher", "status": "completed"},
+            {"task_id": "c1", "operation": "education_topic_plan", "agent_role": "content", "status": "completed"},
+            {"task_id": "q1", "operation": "privacy_preflight", "agent_role": "quality", "status": "completed"},
+        ]
+        queue = build_handoff_queue(events)
+        audit = audit_handoff_queue(events, queue)
+        self.assertEqual(audit["status"], "handoff_queue_validated")
+        self.assertEqual(audit["completed_tasks"], 3)
+        self.assertEqual(audit["handoffs_checked"], 3)
+        self.assertEqual(audit["errors"], [])
+        self.assertFalse(audit["receiving_roles_executed"])
+        self.assertTrue(audit["owner_review_required"])
+
+    def test_handoff_audit_blocks_missing_duplicate_or_executed_handoffs(self):
+        from regi_internal_executor import build_handoff_queue, audit_handoff_queue
+        events = [
+            {"task_id": "r1", "operation": "research_source_triage", "agent_role": "researcher", "status": "completed"},
+            {"task_id": "c1", "operation": "education_topic_plan", "agent_role": "content", "status": "completed"},
+        ]
+        queue = build_handoff_queue(events)
+        tampered = [dict(queue[0]), dict(queue[0])]
+        tampered[0]["status"] = "executed"
+        audit = audit_handoff_queue(events, tampered)
+        self.assertEqual(audit["status"], "handoff_queue_blocked")
+        self.assertIn("duplicate_handoff_task", audit["errors"])
+        self.assertIn("handoff_coverage_mismatch", audit["errors"])
+        self.assertIn("handoff_must_not_auto_execute", audit["errors"])
+
     def test_multi_area_agent_handlers_are_offline_and_owner_gated(self):
         from regi_internal_executor import (audit_research_sources, audit_income_pipeline,
             audit_education_pipeline, audit_infrastructure_readiness)

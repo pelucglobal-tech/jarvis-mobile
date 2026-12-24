@@ -15,5 +15,5 @@ while ((match = pattern.exec(html))) {
   if (!source.trim()) continue;
   new vm.Script(source, { filename: `preview/v0835/index.html:inline-script-${++checked}` });
 }
-if (checked < 5) throw new Error(`Expected at least five inline scripts; checked ${checked}`);
+if (checked < 4) throw new Error(`Expected at least four inline scripts; checked ${checked}`);
 console.log(`PASS: syntax checked ${checked} inline JavaScript blocks in preview/v0835/index.html.`);

@@ -549,3 +549,17 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Tests positivos y negativos para asignación de revisores, señales inseguras y alteración de resultados.
 - [ ] Validación CI pendiente para los cambios finales: dispatcher run `51685069448` y supervised worker run `51685069382` (en cola al actualizar este registro).
 - [ ] La revisión cruzada automática actual es un control de seguridad determinista, no una revisión semántica de calidad por IA. La revisión IA seguirá limitada a ejecución manual autorizada mientras no exista una puerta fiable de cuota gratuita y supervisión.
+
+
+## Resultado confirmado de revisión cruzada — run 51685069448
+
+- [x] Dispatcher `51685069448` completed / success; los cuatro jobs del dispatcher terminaron success.
+- [x] Supervised Cloud Worker `51685069382` completed / success.
+- [x] Suite final del ejecutor superó los tests de revisión cruzada e integridad antes de ejecutar el lote.
+- [x] 28/28 operaciones completadas; coordinator 9/9, researcher 6/6, content 6/6 y quality 7/7; 0 fallos.
+- [x] Revisión cruzada: 28/28 resultados revisados por un rol distinto del autor; 28 `peer_review_passed`, 0 hallazgos, 0 errores de integridad.
+- [x] Handoffs: 28/28 comprobados, sin duplicados ni destinos incorrectos.
+- [x] El ciclo usó 0 llamadas IA, 0 acciones externas y 0 €; la revisión fue determinista/offline.
+- [x] Informe descargable conservado como artefacto `regi-internal-agent-execution-51685069448`.
+- [x] Aula Digital: 3 productos con comprobaciones estructurales completas (kit práctico de IA, calendario editorial de 30 días y procesos para pequeños negocios); siguen sin aprobación editorial/comercial y sin ventas.
+- [ ] Próximo paso: revisión semántica IA en ejecución manual explícita, con puerta de cuota Workers AI y salida de borradores; no habilitar inferencia IA programada hasta demostrar límites gratuitos y pausa automática ante cuota agotada.

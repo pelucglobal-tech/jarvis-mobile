@@ -488,3 +488,19 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Tests nuevos verifican los cuatro roles, reparto 9/6/6/7, cobertura de las 28 tareas sin duplicados y límites de seguridad.
 - [ ] CI pendiente en el momento de esta actualización: dispatcher run `51684490777`, supervised worker run `51684490805`; Pages run `51684488927`. No declarar las nuevas órdenes validadas hasta que el ejecutor complete su suite.
 - [ ] Las órdenes actuales son metadatos de asignación para handlers offline deterministas; todavía no son instrucciones LLM ejecutadas automáticamente ni agentes autónomos persistentes.
+
+
+## Resultado confirmado de las órdenes internas — run 51684490777
+
+- [x] Dispatcher completo: run `51684490777` terminó `success`; sus cuatro jobs terminaron `success`.
+- [x] Pruebas del ejecutor, coordinación y skills portables superadas antes de ejecutar el lote.
+- [x] Las cuatro órdenes se generaron y se registraron en el artefacto `regi-internal-agent-execution-51684490777`.
+- [x] Resultado: 28/28 tareas completadas; coordinator 9/9, researcher 6/6, content 6/6 y quality 7/7; 0 fallos, 0 llamadas IA, 0 acciones externas y 0 €.
+- [x] Auditoría organizativa: 42 departamentos revisados y 66 perfiles registrados; 0 perfiles activos. La auditoría fue de solo lectura y no concedió permisos.
+- [x] Aula Digital: 6 lotes y 24 guiones completos estructuralmente; 3 kits descargables pasaron la comprobación estructural y se empaquetaron como borradores para revisión.
+- [x] Preflight editorial: 3 productos requieren revisión del propietario; 0 aprobados editorialmente, 0 validados comercialmente, 0 ventas y 0 €.
+- [x] No se renderizaron vídeos nuevos ni se publicó contenido en este ciclo.
+- [x] Riesgos del proyecto en el snapshot: 11 altos y 2 medios. La revisión de calidad debe priorizar estos bloqueos y no rebajar su severidad sin evidencia.
+- [x] Artefactos del ciclo conservados en GitHub Actions: informe de departamentos, informe del trabajador supervisado y diario/resumen de órdenes por rol (retención 7–14 días).
+- [ ] Siguiente fase: mejorar el paso de resultados entre roles y añadir una revisión cruzada automática de entregables, siempre en modo offline y sin conceder herramientas externas.
+- [ ] La autonomía IA programada sigue pendiente: este ciclo fue ejecutado por handlers offline deterministas, no por inferencia LLM.

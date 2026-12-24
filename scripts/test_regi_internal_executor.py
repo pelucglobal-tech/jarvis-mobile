@@ -22,7 +22,7 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertEqual(set(ROLE_OWNERSHIP.values()), set(ROLE_NAMES))
         self.assertEqual(len(ROLE_OWNERSHIP), 28)
         self.assertEqual({role: list(ROLE_OWNERSHIP.values()).count(role) for role in ROLE_NAMES}, {
-            "coordinator": 10, "researcher": 5, "content": 5, "quality": 8
+            "coordinator": 9, "researcher": 6, "content": 6, "quality": 7
         })
 
     def test_multi_area_agent_handlers_are_offline_and_owner_gated(self):

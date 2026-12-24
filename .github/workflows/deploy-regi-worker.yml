@@ -159,9 +159,9 @@ jobs:
           set +x
           test -n "$REGI_OWNER_TOKEN"
           jobs=$(curl -fsS -H "Authorization: Bearer $REGI_OWNER_TOKEN" https://regi-api.pelucglobal.workers.dev/api/jobs)
-          ids=$(node -e 'const x=JSON.parse(process.argv[1]); const a=(x.jobs||[]).filter(j=>j.title==="REGI: primer análisis coordinado de Aula Digital").slice(0,5); process.stdout.write(a.map(j=>j.job_id).join("\\n"))' "$jobs")
+          ids=$(node -e 'const x=JSON.parse(process.argv[1]); const a=(x.jobs||[]).filter(j=>j.title==="REGI: primer análisis coordinado de Aula Digital").slice(0,5); process.stdout.write(a.map(j=>j.job_id).join(" "))' "$jobs")
           if [ -z "$ids" ]; then echo "No prior coordinated diagnostic job found."; exit 0; fi
-          while IFS= read -r job_id; do
+          for job_id in $ids; do
             [ -n "$job_id" ] || continue
             detail=$(curl -fsS -H "Authorization: Bearer $REGI_OWNER_TOKEN" "https://regi-api.pelucglobal.workers.dev/api/jobs/$job_id")
             node -e '
@@ -171,7 +171,7 @@ jobs:
               let details={}; try{details=JSON.parse(failed?.details_json||"{}")}catch{}
               console.log("Prior team-run record:", JSON.stringify({jobId:x.job?.job_id,status:x.job?.status,error:details.error||"not_recorded"}));
             ' "$detail"
-          done <<< "$ids"
+          done
       - name: Confirm deployment performs no live AI inference or external actions
         run: |
           echo "Routine deployment and smoke tests make no Gemini or Workers AI inference calls."

@@ -26,7 +26,7 @@ Tema, audiencia prevista, objetivo de aprendizaje, formato, duración y fuentes 
 Herramientas locales de texto, recursos propios o con licencia clara y generación gratuita autorizada.
 
 # Prohibiciones
-No publicar, programar, monetizar, vender, usar material sin derechos ni generar compromisos comerciales.
+No publicar, programar, monetizar, vender, usar material sin derechos ni generar compromisos comerciales. No comprar, publicar, contactar ni desplegar recursos o cambios externos sin aprobación expresa del propietario.
 
 # Criterios de calidad
 - Objetivo de aprendizaje comprobable.

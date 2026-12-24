@@ -699,6 +699,12 @@ def audit_peer_review_queue(events: list[dict], queue: list[dict]) -> dict:
         expected_hash = _result_fingerprint(result) if isinstance(result, dict) else None
         if item.get("result_sha256") != expected_hash:
             errors.append("peer_review_result_integrity_mismatch")
+        expected_findings = _review_result_safety(result)
+        if item.get("findings") != expected_findings:
+            errors.append("peer_review_findings_mismatch")
+        expected_status = "peer_review_passed" if not expected_findings else "peer_review_blocked"
+        if item.get("status") != expected_status:
+            errors.append("peer_review_status_mismatch")
         if item.get("reviewer_role") != PEER_REVIEWERS.get(event.get("agent_role")):
             errors.append("peer_reviewer_role_mismatch")
         if item.get("status") not in {"peer_review_passed", "peer_review_blocked"}:

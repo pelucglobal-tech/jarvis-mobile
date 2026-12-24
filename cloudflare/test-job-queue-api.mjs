@@ -239,3 +239,48 @@ test("copying the same local source task twice reuses the existing cloud job", a
   assert.equal(store.jobs.size, 1);
   assert.equal(store.events.length, 1);
 });
+
+
+test("sourceTaskId must be a non-empty bounded string", async () => {
+  for (const sourceTaskId of [42, "", "bad value with spaces", "x".repeat(121)]) {
+    const store = jobsDb();
+    const res = await worker.fetch(req("/api/jobs", "POST", {
+      ...task(), metadata: { sourceTaskId }
+    }), env(store));
+    assert.equal(res.status, 400);
+    assert.equal((await res.json()).error, "invalid_source_task_id");
+    assert.equal(store.jobs.size, 0);
+  }
+});
+
+test("concurrent duplicate insert race returns the winner instead of a server error", async () => {
+  const store = jobsDb();
+  const originalBatch = store.db.batch;
+  store.db.batch = async statements => {
+    const [insertJob] = statements;
+    const values = insertJob._values;
+    // Simulate another device winning the unique sourceTaskId insert after
+    // this request's initial lookup but before its D1 batch commits.
+    const sourceTaskId = "shared-device-task-9";
+    const jobId = "00000000-0000-4000-8000-000000000009";
+    const timestamp = "2026-12-24T22:30:00.000Z";
+    store.jobs.set(jobId, {
+      job_id: jobId, title: "Ganador de la otra sesión", scope: "internal",
+      status: "queued", approval: "not_required",
+      payload_json: JSON.stringify({ metadata: { sourceTaskId }, steps: [] }),
+      revision: 1, created_at: timestamp, updated_at: timestamp
+    });
+    store.events.push({ event_id: "event-race", job_id: jobId, event_type: "created",
+      details_json: "{}", created_at: timestamp });
+    throw new Error("UNIQUE constraint failed: idx_regi_jobs_source_task_id");
+  };
+  const res = await worker.fetch(req("/api/jobs", "POST", {
+    ...task(), metadata: { sourceTaskId: "shared-device-task-9" }
+  }), env(store));
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.duplicate, true);
+  assert.equal(body.job.id, "00000000-0000-4000-8000-000000000009");
+  assert.equal(store.jobs.size, 1);
+  store.db.batch = originalBatch;
+});

@@ -40,6 +40,24 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertEqual(set(assigned), {item["task_id"] for item in PLAN})
         self.assertEqual(len(assigned), len(set(assigned)))
 
+    def test_handoff_queue_routes_results_without_executing_receiving_roles(self):
+        from regi_internal_executor import build_handoff_queue
+        events = [
+            {"task_id": "r1", "operation": "research_source_triage", "agent_role": "researcher", "status": "completed"},
+            {"task_id": "c1", "operation": "education_topic_plan", "agent_role": "content", "status": "completed"},
+            {"task_id": "q1", "operation": "privacy_preflight", "agent_role": "quality", "status": "completed"},
+            {"task_id": "x1", "operation": "risk_and_blocker_audit", "agent_role": "quality", "status": "failed"},
+        ]
+        queue = build_handoff_queue(events)
+        self.assertEqual(len(queue), 3)
+        self.assertEqual([(item["from_role"], item["to_role"]) for item in queue], [
+            ("researcher", "coordinator"), ("content", "quality"), ("quality", "owner_review")
+        ])
+        self.assertTrue(all(item["status"] == "prepared_not_executed" for item in queue))
+        self.assertTrue(all(item["result_attached"] for item in queue))
+        self.assertTrue(all(item["owner_review_required"] for item in queue))
+        self.assertTrue(all(item["external_actions"] == 0 and item["spending_eur"] == 0 for item in queue))
+
     def test_multi_area_agent_handlers_are_offline_and_owner_gated(self):
         from regi_internal_executor import (audit_research_sources, audit_income_pipeline,
             audit_education_pipeline, audit_infrastructure_readiness)

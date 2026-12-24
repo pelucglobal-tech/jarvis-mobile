@@ -128,10 +128,34 @@ class AgentCycleTests(unittest.TestCase):
         self.assertEqual(AGENT_CONCURRENCY, 3)
         self.assertLessEqual(AGENT_CONCURRENCY, len(ROLES))
 
-    def test_gemini_mode_stops_before_job_creation(self):
-        with patch("regi_aula_digital_agent_cycle.request_json",return_value={
-            "ok":True,"executionMode":"gemini","geminiExecutionEnabled":True}) as request:
-            with self.assertRaises(RuntimeError): run_cycle("https://example.invalid","x"*40,"test-batch",[])
+    def test_generative_provider_modes_skip_scheduled_agent_inference(self):
+        statuses = [
+            {"ok":True,"executionMode":"gemini","geminiExecutionEnabled":True,
+             "cloudflareWorkersAIExecutionEnabled":False,
+             "scheduledQueueWorker":{"mode":"offline_rules"}},
+            {"ok":True,"executionMode":"cloudflare_workers_ai","geminiExecutionEnabled":False,
+             "cloudflareWorkersAIExecutionEnabled":True,
+             "scheduledQueueWorker":{"mode":"offline_rules"}}
+        ]
+        for status in statuses:
+            with self.subTest(mode=status["executionMode"]), \
+                 patch("regi_aula_digital_agent_cycle.request_json",return_value=status) as request:
+                report=run_cycle("https://example.invalid","x"*40,"test-batch",[])
+                self.assertEqual(report["status"],"skipped")
+                self.assertEqual(report["skipReason"],"manual_only_provider_enabled")
+                self.assertEqual(report["providerCalls"],0)
+                self.assertFalse(report["externalActions"])
+                self.assertEqual(request.call_count,1)
+
+    def test_unconfirmed_scheduled_queue_mode_skips_without_creating_jobs(self):
+        status={"ok":True,"executionMode":"offline_rules","geminiExecutionEnabled":False,
+                "cloudflareWorkersAIExecutionEnabled":False,
+                "scheduledQueueWorker":{"mode":"unknown"}}
+        with patch("regi_aula_digital_agent_cycle.request_json",return_value=status) as request:
+            report=run_cycle("https://example.invalid","x"*40,"test-batch",[])
+            self.assertEqual(report["status"],"skipped")
+            self.assertEqual(report["skipReason"],"scheduled_queue_not_confirmed_offline")
+            self.assertEqual(report["providerCalls"],0)
             self.assertEqual(request.call_count,1)
 
     def test_completed_cycle_is_idempotent_for_each_item_and_role(self):

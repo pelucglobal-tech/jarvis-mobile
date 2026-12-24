@@ -337,3 +337,30 @@ test("stale job recovery requires owner authentication", async () => {
   const recovered = await worker.fetch(req("/api/jobs/00000000-0000-4000-8000-000000000001/recover", "POST", {}, false), env(store));
   assert.equal(recovered.status, 401);
 });
+
+
+test("queue API computes stale-running state using server time and only for internal jobs", async () => {
+  const store = jobsDb();
+  const old = "00000000-0000-4000-8000-000000000101";
+  const recent = "00000000-0000-4000-8000-000000000102";
+  const external = "00000000-0000-4000-8000-000000000103";
+  const invalidDate = "00000000-0000-4000-8000-000000000104";
+  store.jobs.set(old, { job_id: old, title: "Antigua", scope: "internal", status: "running",
+    approval: "not_required", revision: 1, created_at: "2020-01-01T00:00:00.000Z",
+    updated_at: "2020-01-01T00:00:00.000Z", payload_json: "{}" });
+  store.jobs.set(recent, { job_id: recent, title: "Reciente", scope: "internal", status: "running",
+    approval: "not_required", revision: 1, created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(), payload_json: "{}" });
+  store.jobs.set(external, { job_id: external, title: "Externa", scope: "external", status: "running",
+    approval: "pending", revision: 1, created_at: "2020-01-01T00:00:00.000Z",
+    updated_at: "2020-01-01T00:00:00.000Z", payload_json: "{}" });
+  store.jobs.set(invalidDate, { job_id: invalidDate, title: "Fecha inválida", scope: "internal", status: "running",
+    approval: "not_required", revision: 1, created_at: "invalid", updated_at: "invalid", payload_json: "{}" });
+  const response = await worker.fetch(req("/api/jobs"), env(store));
+  assert.equal(response.status, 200);
+  const jobs = (await response.json()).jobs;
+  assert.equal(jobs.find(job => job.job_id === old).staleRunning, true);
+  assert.equal(jobs.find(job => job.job_id === recent).staleRunning, false);
+  assert.equal(jobs.find(job => job.job_id === external).staleRunning, false);
+  assert.equal(jobs.find(job => job.job_id === invalidDate).staleRunning, false);
+});

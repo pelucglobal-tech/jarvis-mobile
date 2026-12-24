@@ -124,7 +124,9 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertIn("publishing_authorized_must_remain_false", queue[0]["findings"])
         events[0]["result"]["external_actions"] = 0
         audit = audit_peer_review_queue(events, queue)
-        self.assertEqual(audit["status"], "peer_review_queue_validated")
+        self.assertEqual(audit["status"], "peer_review_queue_blocked")
+        self.assertIn("peer_review_result_integrity_mismatch", audit["errors"])
+        self.assertIn("peer_review_findings_mismatch", audit["errors"])
         self.assertNotEqual(queue[0]["result_sha256"], None)
         self.assertEqual(audit["reviews_checked"], 1)
 

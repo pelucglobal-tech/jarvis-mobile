@@ -617,6 +617,38 @@ function inspectSrtTrack(value, durationSeconds) {
   return { valid: issues.length === 0, count: blocks.length, issues };
 }
 
+const STALE_RUNNING_JOB_MS = 5 * 60 * 1000;
+
+async function handleRecoverStaleJob(request, env, origin, jobId) {
+  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+  if (!await authorized(request, env)) return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
+  if (!env.REGI_DB || typeof env.REGI_DB.prepare !== "function") return json({ ok: false, error: "job_storage_not_configured" }, 503, origin);
+  const current = await env.REGI_DB.prepare(
+    "SELECT job_id, scope, status, revision, updated_at FROM regi_jobs WHERE job_id = ?"
+  ).bind(jobId).first();
+  if (!current) return json({ ok: false, error: "job_not_found" }, 404, origin);
+  if (current.scope !== "internal" || current.status !== "running") return json({ ok: false, error: "job_not_recoverable" }, 409, origin);
+  const updatedAtMs = Date.parse(current.updated_at);
+  const ageMs = Date.now() - updatedAtMs;
+  if (!Number.isFinite(updatedAtMs) || ageMs < STALE_RUNNING_JOB_MS) {
+    return json({ ok: false, error: "job_not_stale", minimumAgeMs: STALE_RUNNING_JOB_MS }, 409, origin);
+  }
+  // Never re-run an ambiguous task automatically: pause it for owner inspection.
+  const timestamp = new Date().toISOString();
+  const details = JSON.stringify({ reason: "stale_running_owner_recovery", previousUpdatedAt: current.updated_at, ageMs, automaticRetry: false });
+  const results = await env.REGI_DB.batch([
+    env.REGI_DB.prepare(
+      "UPDATE regi_jobs SET status = 'paused', revision = revision + 1, updated_at = ? WHERE job_id = ? AND scope = 'internal' AND status = 'running' AND revision = ? AND updated_at = ?"
+    ).bind(timestamp, jobId, current.revision, current.updated_at),
+    env.REGI_DB.prepare(
+      "INSERT INTO regi_job_events(event_id, job_id, event_type, details_json, created_at) SELECT ?, job_id, 'owner_recovered_stale_running', ?, ? FROM regi_jobs WHERE job_id = ? AND status = 'paused' AND revision = ?"
+    ).bind(crypto.randomUUID(), details, timestamp, jobId, current.revision + 1)
+  ]);
+  if (!results?.[0]?.success || results[0].meta?.changes !== 1) return json({ ok: false, error: "job_recovery_conflict" }, 409, origin);
+  return json({ ok: true, jobId, status: "paused", automaticRetry: false,
+    note: "Trabajo pausado para revisión del propietario; no se ha reejecutado." }, 200, origin);
+}
+
 function buildOfflineAgentDraft(agentType, job, payload) {
   const title = String(job.title || "Tarea interna").slice(0, 140);
   const description = String(payload.description || "").slice(0, 1000);
@@ -1106,7 +1138,13 @@ export default {
       catch { return json({ ok: false, error: "job_storage_unavailable" }, 503, origin); }
     }
 
-    const jobMatch = url.pathname.match(/^\/api\/jobs\/([a-f0-9-]{36})(\/approve)?$/i);
+    const recoverMatch = url.pathname.match(new RegExp("^/api/jobs/([a-f0-9-]{36})/recover$", "i"));
+    if (recoverMatch) {
+      try { return await handleRecoverStaleJob(request, env, origin, recoverMatch[1]); }
+      catch { return json({ ok: false, error: "job_recovery_unavailable" }, 503, origin); }
+    }
+
+    const jobMatch = url.pathname.match(/^\\/api\\/jobs\\/([a-f0-9-]{36})(\\/approve)?$/i);
     if (jobMatch) {
       try { return await handleJobs(request, env, origin, jobMatch[1], Boolean(jobMatch[2])); }
       catch { return json({ ok: false, error: "job_storage_unavailable" }, 503, origin); }

@@ -50,7 +50,7 @@ def build_report(catalog_path: Path = CATALOG, registry_path: Path = REGISTRY) -
     if any(not group for group in WORKSTREAMS.values()):
         raise ValueError("empty_workstream")
     covered = set(assigned)
-    if not EXCLUDED.issubset(names) or not OWNER_GATED.issubset(names):
+    if not EXCLUDED.issubset(names) or not set(OWNER_GATED).issubset(names):
         raise ValueError("gate_department_unknown")
     if "D13" in covered:
         raise ValueError("excluded_department_in_workstream")

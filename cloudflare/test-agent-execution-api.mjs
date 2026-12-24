@@ -20,6 +20,10 @@ const aiReq = (body, auth = true) => new Request(base + "/api/ai/chat", {
   body: JSON.stringify(body)
 });
 
+const statusReq = (auth = true) => new Request(base + "/api/agents/status", {
+  headers: auth ? { Authorization: "Bearer " + token } : {}
+});
+
 const teamReq = (body, auth = true) => new Request(base + "/api/agents/team-run", {
   method: "POST",
   headers: {
@@ -388,4 +392,87 @@ test("scheduled queue worker marks malformed internal jobs failed rather than re
   assert.equal(result.failed, 1);
   assert.equal(s.jobs.get(jobId).status, "failed");
   assert.equal(s.events.at(-1).event_type, "agent_team_failed");
+});
+
+
+test("individual agent uses Cloudflare Workers AI only with both owner-confirmed flags", async () => {
+  const s = store();
+  let calls = 0;
+  const env = {
+    ...makeEnv(s, false),
+    REGI_AGENT_EXECUTION_ENABLED: "true",
+    REGI_CLOUDFLARE_AI_ENABLED: "true",
+    REGI_CLOUDFLARE_AI_FREE_CONFIRMED: "true",
+    AI: {
+      async run(model, input) {
+        calls++;
+        assert.equal(model, "@cf/zai-org/glm-4.7-flash");
+        assert.match(input.messages[0].content, /agente interno limitado/);
+        return { response: "Borrador interno asistido por Cloudflare AI." };
+      }
+    }
+  };
+  const res = await worker.fetch(req({ jobId, agentType: "content" }), env);
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.mode, "cloudflare_workers_ai");
+  assert.equal(body.provider, "cloudflare_workers_ai");
+  assert.equal(body.draft, "Borrador interno asistido por Cloudflare AI.");
+  assert.equal(calls, 1);
+  const saved = JSON.parse(s.jobs.get(jobId).payload_json).agentExecution;
+  assert.equal(saved.mode, "cloudflare_workers_ai");
+  assert.equal(saved.provider, "cloudflare_workers_ai");
+});
+
+test("four-agent team uses Cloudflare Workers AI only after explicit free-tier confirmation", async () => {
+  const s = store();
+  let calls = 0;
+  const env = {
+    ...makeEnv(s, false),
+    REGI_AGENT_EXECUTION_ENABLED: "true",
+    REGI_CLOUDFLARE_AI_ENABLED: "true",
+    REGI_CLOUDFLARE_AI_FREE_CONFIRMED: "true",
+    AI: {
+      async run(model, input) {
+        calls++;
+        assert.equal(model, "@cf/zai-org/glm-4.7-flash");
+        assert.equal(input.messages[1].role, "user");
+        return { response: "Resultado revisable del equipo." };
+      }
+    }
+  };
+  const res = await worker.fetch(teamReq({ jobId }), env);
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.mode, "cloudflare_workers_ai");
+  assert.equal(body.provider, "cloudflare_workers_ai");
+  assert.equal(body.providerCalls, 4);
+  assert.equal(body.externalActions, false);
+  assert.equal(calls, 4);
+  assert.equal(body.results.length, 4);
+  assert.ok(body.results.every(item => item.mode === "cloudflare_workers_ai" && item.permissions.useAI === true));
+  const saved = JSON.parse(s.jobs.get(jobId).payload_json).agentExecutions;
+  assert.equal(saved.length, 4);
+  assert.ok(saved.every(item => item.provider === "cloudflare_workers_ai"));
+});
+
+test("agent status reports Cloudflare AI disabled by default and enabled only after both confirmations", async () => {
+  const s = store();
+  const off = await worker.fetch(statusReq(), makeEnv(s, false));
+  const offBody = await off.json();
+  assert.equal(off.status, 200);
+  assert.equal(offBody.executionMode, "offline_rules");
+  assert.equal(offBody.cloudflareWorkersAIExecutionEnabled, false);
+  const onEnv = {
+    ...makeEnv(s, false),
+    REGI_AGENT_EXECUTION_ENABLED: "true",
+    REGI_CLOUDFLARE_AI_ENABLED: "true",
+    REGI_CLOUDFLARE_AI_FREE_CONFIRMED: "true",
+    AI: { async run() { throw new Error("status must not invoke inference"); } }
+  };
+  const on = await worker.fetch(statusReq(), onEnv);
+  const onBody = await on.json();
+  assert.equal(on.status, 200);
+  assert.equal(onBody.executionMode, "cloudflare_workers_ai");
+  assert.equal(onBody.cloudflareWorkersAIExecutionEnabled, true);
 });

@@ -2592,8 +2592,12 @@ async function checkGeminiConnection(){
   if(!ownerToken){
    if(badge)badge.textContent='Clave pendiente';
    if(info)info.textContent='Introduce tu clave privada de propietario en Conexiones para consultar el estado seguro del servidor.';
-   if(providerSelect){for(const option of providerSelect.options)option.disabled=true;}
-   if(providerStatus)providerStatus.textContent='Modo local disponible. Los proveedores externos requieren autenticación y confirmación de coste cero.';
+   if(providerSelect){
+    for(const option of providerSelect.options)option.disabled=option.value==='gemini';
+    providerSelect.value='cloudflare_workers_ai';
+    saveAIProvider();
+   }
+   if(providerStatus)providerStatus.textContent='Cloudflare Workers AI está seleccionado como motor preferido. Para usarlo, inicia sesión con tu clave privada en Conexiones; sin autenticación REGI seguirá en modo local.';
    return null;
   }
   const sessionToken=await getRegiAiSession();
@@ -2629,7 +2633,11 @@ async function checkGeminiConnection(){
    const safeReason=String(e?.message||'error_desconocido').replace(/[^a-zA-Z0-9_.-]/g,'_').slice(0,100);
    info.textContent='No se pudo verificar el estado privado ('+safeReason+'). Comprueba la clave de propietario y la conexión.';
   }
-  if(providerStatus)providerStatus.textContent='No se pudo verificar qué proveedor gratuito está autorizado. REGI conserva el modo local.';
+  if(providerSelect){
+    for(const option of providerSelect.options)option.disabled=option.value==='gemini';
+    if(!providerSelect.value)providerSelect.value='cloudflare_workers_ai';
+   }
+   if(providerStatus)providerStatus.textContent='No se pudo consultar el estado del servidor. Cloudflare Workers AI se puede seleccionar, pero REGI solo lo utilizará tras autenticarte y confirmar que el servidor lo tiene habilitado; si no, responderá en modo local.';
   return null;
  }
 }

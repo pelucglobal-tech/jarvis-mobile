@@ -1,8 +1,14 @@
 import { readFile } from "node:fs/promises";
 import vm from "node:vm";
+import assert from "node:assert/strict";
 
 const path = new URL("../preview/v0835/index.html", import.meta.url);
 const html = await readFile(path, "utf8");
+assert.match(html, /value="cloudflare_workers_ai"/);
+assert.match(html, /data\\.cloudflareWorkersAIEnabled===true/);
+assert.match(html, /REGI está preparando tu respuesta/);
+assert.match(html, /provider:selectedProvider/);
+
 const pattern = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
 let match;
 let checked = 0;

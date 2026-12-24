@@ -575,6 +575,40 @@ HANDLERS: dict[str, Callable[[], dict]] = {
     "agent_roster_reconciliation": audit_agent_roster_reconciliation,
     "agent_handler_coverage": audit_agent_handler_coverage,
 }
+# Explicit role ownership for scheduled, bounded offline work. These are assignments,
+# not autonomous LLM agents; each operation remains a fixed read-only/report handler.
+ROLE_OWNERSHIP = {
+    "department_audit": "coordinator",
+    "content_queue_review": "content",
+    "registry_evidence_audit": "researcher",
+    "project_status_digest": "coordinator",
+    "risk_and_blocker_audit": "quality",
+    "skill_registry_audit": "coordinator",
+    "department_review_plan": "coordinator",
+    "research_source_triage": "researcher",
+    "automated_income_screen": "researcher",
+    "education_topic_plan": "content",
+    "infrastructure_preflight": "researcher",
+    "cross_department_coordination": "coordinator",
+    "support_triage": "content",
+    "privacy_preflight": "quality",
+    "localization_quality": "content",
+    "channel_metrics_readiness": "researcher",
+    "accessibility_review": "quality",
+    "rights_clearance_preflight": "quality",
+    "claims_quality_review": "quality",
+    "digital_product_readiness": "content",
+    "sync_continuity": "researcher",
+    "support_integration": "coordinator",
+    "digital_product_portfolio": "content",
+    "zero_cost_policy": "quality",
+    "multi_area_readiness_matrix": "coordinator",
+    "owner_decision_queue": "coordinator",
+    "agent_roster_reconciliation": "coordinator",
+    "agent_handler_coverage": "quality",
+}
+ROLE_NAMES = ("coordinator", "researcher", "content", "quality")
+
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
     {"task_id": "REGI-INT-002", "operation": "content_queue_review"},
@@ -629,6 +663,11 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
         seen_operations.add(operation)
         normalized.append((task_id, operation))
 
+    if set(ROLE_OWNERSHIP) != set(HANDLERS) or any(
+        role not in ROLE_NAMES for role in ROLE_OWNERSHIP.values()
+    ):
+        raise ValueError("agent_role_ownership_incomplete")
+
     OUT.mkdir(parents=True, exist_ok=True)
     identity = run_id or os.environ.get("GITHUB_RUN_ID", "local")
     if not isinstance(identity, str) or not identity or len(identity) > 100:
@@ -651,13 +690,13 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
         try:
             result = HANDLERS[operation]()
             event = {"run_id": identity, "task_id": task_id, "operation": operation,
-                     "status": "completed", "started_at_utc": started,
+                     "agent_role": ROLE_OWNERSHIP[operation], "status": "completed", "started_at_utc": started,
                      "finished_at_utc": utc_now(), "result": result}
             append_event(event)
             return event
         except Exception as exc:  # Fail closed; do not retry automatically.
             event = {"run_id": identity, "task_id": task_id, "operation": operation,
-                     "status": "failed", "started_at_utc": started,
+                     "agent_role": ROLE_OWNERSHIP[operation], "status": "failed", "started_at_utc": started,
                      "finished_at_utc": utc_now(), "error_type": type(exc).__name__}
             append_event(event)
             return event
@@ -668,7 +707,20 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
         events = [future.result() for future in futures]
 
     # Start/completion checkpoints were appended and fsynced by each worker.
+    role_summary = {
+        role: {
+            "tasks_total": sum(ROLE_OWNERSHIP[operation] == role for _, operation in normalized),
+            "tasks_completed": sum(
+                event["agent_role"] == role and event["status"] == "completed" for event in events
+            ),
+            "tasks_failed": sum(
+                event["agent_role"] == role and event["status"] == "failed" for event in events
+            ),
+        }
+        for role in ROLE_NAMES
+    }
     summary = {"worker": "REGI_BOUNDED_INTERNAL_EXECUTOR", "run_id": identity,
+               "agent_role_summary": role_summary,
                "tasks_total": len(events),
                "tasks_completed": sum(e["status"] == "completed" for e in events),
                "tasks_failed": sum(e["status"] == "failed" for e in events),

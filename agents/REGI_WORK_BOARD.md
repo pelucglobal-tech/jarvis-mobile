@@ -415,3 +415,13 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - `REGI_ZERO_COST_CONFIRMED=false` corresponde a la puerta de Gemini y debe permanecer false.
 - `REGI_CLOUDFLARE_AI_ENABLED=true` y `REGI_CLOUDFLARE_AI_FREE_CONFIRMED=true` son controles distintos de Cloudflare Workers AI, habilitados previamente con autorización del propietario para el plan gratuito y el modelo `@cf/zai-org/glm-4.7-flash`.
 - La documentación oficial confirma que GLM-4.7-Flash está disponible en Workers Free y que existe una asignación de 10.000 Neurons/día. Esto no sustituye la supervisión del consumo real: detener llamadas cuando la cuota gratuita se agote y nunca pasar a Workers Paid ni a créditos de pago.
+
+
+## Skills portables REGI — 2026-12-24
+- [x] Creadas cuatro skills estándar `SKILL.md`: coordinator, researcher, content y quality.
+- [x] Cada skill define objetivo, activación, entradas, procedimiento, herramientas permitidas, prohibiciones, criterios de calidad y formato de salida.
+- [x] Añadido loader allowlisted `scripts/regi_skill_loader.py`: solo carga los cuatro nombres conocidos desde archivos del repositorio; rechaza nombres desconocidos y contratos incompletos.
+- [x] Integrado el loader en la auditoría interna `audit_skill_registry`; el informe identifica las cuatro skills cargadas y declara explícitamente que no autorizan ejecución, acciones externas ni gasto.
+- [x] Pruebas de contrato y loader añadidas al workflow `REGI - 42 Department Dispatcher`; también se amplió la prueba del ejecutor interno.
+- [ ] Esperar resultado del CI del commit más reciente. Un intento anterior falló porque el workflow ejecutó un commit previo a la corrección de los textos de prohibición; la causa se identificó en logs y los cuatro archivos se corrigieron después.
+- [ ] Estas skills ya pueden cargarse y auditarse en el ejecutor, pero todavía no se inyectan como instrucciones de inferencia en una llamada LLM. No afirmar que los agentes ya las están usando para generar respuestas IA.

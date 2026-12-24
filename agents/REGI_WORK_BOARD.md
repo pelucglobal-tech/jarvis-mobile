@@ -536,3 +536,16 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Tests positivos y negativos para cobertura completa, duplicados, tareas ausentes y ejecución indebida.
 - [ ] CI pendiente para el último cambio: dispatcher run `51684854460`, supervised worker run `51684854373`.
 - [ ] Aunque la cola y su auditoría ya están implementadas, el receptor sigue sin ejecutar IA automáticamente; la cola solo prepara el paso siguiente para revisión.
+
+
+## Revisión cruzada determinista de resultados — 2026-12-25
+
+- [x] Añadido `PEER_REVIEWERS`: coordinator → quality; researcher → quality; content → researcher; quality → coordinator.
+- [x] El ejecutor prepara una revisión por cada tarea completada, asignando un rol revisor distinto del autor.
+- [x] La revisión inspecciona el resultado estructurado y bloquea señales de acciones externas, gasto superior a 0 €, publicación, envío de mensajes o despliegue no autorizado, además de intentos de omitir la revisión del propietario.
+- [x] Cada resultado se sella con SHA-256; la auditoría vuelve a calcular huella, hallazgos y estado para detectar modificaciones o manipulación.
+- [x] La revisión es determinista/offline, sin llamadas LLM, sin acceso de red y sin herramientas externas.
+- [x] El resumen de cada ejecución incorpora `peer_review_queue` y `peer_review_audit`; un error de cobertura o integridad detiene el ciclo.
+- [x] Tests positivos y negativos para asignación de revisores, señales inseguras y alteración de resultados.
+- [ ] Validación CI pendiente para los cambios finales: dispatcher run `51685069448` y supervised worker run `51685069382` (en cola al actualizar este registro).
+- [ ] La revisión cruzada automática actual es un control de seguridad determinista, no una revisión semántica de calidad por IA. La revisión IA seguirá limitada a ejecución manual autorizada mientras no exista una puerta fiable de cuota gratuita y supervisión.

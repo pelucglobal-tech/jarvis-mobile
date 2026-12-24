@@ -21,5 +21,5 @@ test("production deploy keeps Gemini disabled and checks Workers AI status witho
   assert.match(deploy, /response\.providers\?\.gemini !== true/);
   assert.match(deploy, /response\.geminiZeroCostConfirmed !== false/);
   assert.match(deploy, /response\.geminiChatEnabled !== false/);
-  assert.match(deploy, /Workers AI status verified without live inference/);
+  assert.match(deploy, /configured enablement state verified/);
 });

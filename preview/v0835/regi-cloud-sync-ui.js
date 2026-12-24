@@ -57,8 +57,8 @@
     let revision = null;
     let cloudSnapshot = null;
     let expiryTimer = null;
-    // Refresh tokens rotate on every use. Share one in-flight refresh across
-    // concurrent UI actions so two tabs/actions cannot invalidate each other.
+    // Refresh exchanges return a new token pair. Share one in-flight exchange
+    // so concurrent UI actions cannot race to install different session pairs.
     let refreshInFlight = null;
     const SESSION_STORAGE_KEY = "regi.owner.device-session.v1";
 

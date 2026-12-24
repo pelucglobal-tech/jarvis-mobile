@@ -142,10 +142,14 @@ jobs:
           status=$(curl -fsS -H "Authorization: Bearer $REGI_OWNER_TOKEN" https://regi-api.pelucglobal.workers.dev/api/agents/status)
           node -e '
             const x=JSON.parse(process.argv[1]);
-            if(x.ok!==true || typeof x.cloudflareWorkersAIExecutionEnabled!=="boolean") process.exit(1);
-            if(x.cloudflareWorkersAIExecutionEnabled !== (x.executionMode==="cloudflare_workers_ai")) process.exit(1);
-            if(x.geminiExecutionEnabled!==false) process.exit(1);
-            console.log("Agent status verified without live inference; mode:", x.executionMode);
+            console.log("Safe agent provider diagnostics:", JSON.stringify({
+              executionMode: x.executionMode,
+              cloudflareWorkersAIExecutionEnabled: x.cloudflareWorkersAIExecutionEnabled,
+              geminiExecutionEnabled: x.geminiExecutionEnabled
+            }));
+            if(x.ok!==true || x.cloudflareWorkersAIExecutionEnabled!==true ||
+               x.executionMode!=="cloudflare_workers_ai" || x.geminiExecutionEnabled!==false) process.exit(1);
+            console.log("Workers AI agent execution is enabled; no inference request made.");
           ' "$status"
 
       - name: Confirm deployment performs no live AI inference or external actions

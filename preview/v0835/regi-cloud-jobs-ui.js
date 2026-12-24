@@ -72,7 +72,7 @@
     await refresh();return;
    }
    if(action==="run-team"){
-    if(!root.confirm("¿Ejecutar los cuatro roles internos sobre esta tarea? Trabajarán en modo local determinista, sin llamadas a IA, costes ni acciones externas. Los cuatro borradores quedarán pendientes de tu revisión."))return;
+    if(!root.confirm("¿Ejecutar los cuatro roles internos sobre esta tarea? El servidor seleccionará el modo permitido y devolverá el proveedor y las llamadas realizadas. No se permiten Gemini, acciones externas ni publicaciones. Los cuatro borradores quedarán pendientes de tu revisión."))return;
     status("Ejecutando equipo interno: coordinación, investigación, contenido y calidad…");
     const result=await client().runAgentTeam(id);
     status("Equipo completado: "+(result.agents||[]).length+" agentes · modo "+String(result.mode||"no informado")+" · llamadas al proveedor "+Number(result.providerCalls||0)+". Revisa los cuatro resultados.");

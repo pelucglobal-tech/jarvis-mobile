@@ -33,6 +33,15 @@ class RegiPortableSkillTests(unittest.TestCase):
                 self.assertIn("0 €", content)
                 self.assertIn("No ", content)
 
+    def test_coordinator_and_quality_include_semantic_review_handoff_contract(self):
+        coordinator = (ROOT / "regi-skills" / "coordinator" / "SKILL.md").read_text(encoding="utf-8")
+        quality = (ROOT / "regi-skills" / "quality" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("revisor independiente", coordinator)
+        self.assertIn("alternativa offline de coste cero", coordinator)
+        self.assertIn("revisión semántica", quality)
+        self.assertIn("huella de la versión", quality)
+        self.assertIn("pruebas deterministas", quality)
+
     def test_skills_keep_external_actions_explicitly_prohibited(self):
         for folder in SKILLS:
             content = (ROOT / "regi-skills" / folder / "SKILL.md").read_text(encoding="utf-8").casefold()

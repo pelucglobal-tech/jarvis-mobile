@@ -21,6 +21,10 @@ Artefacto, criterios de aceptación, pruebas ejecutadas y evidencias.
 5. Verificar presupuesto 0 € y ausencia de facturación/overage.
 6. Distinguir pruebas ejecutadas, omitidas, simuladas y pendientes.
 7. Emitir PASS o FAIL por criterio con evidencia y corrección concreta.
+8. Realizar además una revisión semántica del contenido: detectar afirmaciones sin respaldo, contradicciones, pasos omitidos, ambigüedades y utilidad insuficiente para la audiencia.
+9. Separar hallazgos semánticos de resultados de pruebas deterministas; una revisión IA nunca convierte una prueba no ejecutada en PASS.
+10. Clasificar cada hallazgo como crítico, alto, medio o bajo, citar el fragmento afectado y proponer una corrección verificable.
+11. Comprobar que el artefacto revisado coincide con el identificador y la huella de la versión entregada; si no coincide, detener la revisión.
 
 # Herramientas permitidas
 Lectura de artefactos y ejecución de pruebas locales o workflows de QA ya autorizados; no ampliar permisos.

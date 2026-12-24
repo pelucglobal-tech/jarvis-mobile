@@ -473,3 +473,18 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - El ejecutor programa trabajo interno offline por rol; esto no equivale a cuatro agentes LLM autónomos ni a inferencia IA automática.
 - El chat y las ejecuciones manuales del equipo pueden usar Workers AI con las puertas de coste autorizadas. Los ciclos programados siguen en `offline_rules`.
 - 0 €; 0 acciones externas; Gemini OFF; D13 microtareas excluido.
+
+
+## Órdenes internas explícitas para REGI — 2026-12-25
+
+- [x] Añadido `ROLE_MANDATES` y `build_agent_orders()` a `scripts/regi_internal_executor.py`.
+- [x] Cada ciclo construye cuatro órdenes explícitas, una por rol, con su mandato y lista exacta de operaciones asignadas.
+- [x] Coordinador: priorizar, comprobar dependencias y preparar resumen para propietario.
+- [x] Investigador: revisar registros/evidencias e identificar datos ausentes sin inventar resultados.
+- [x] Contenido: revisar Aula Digital y preparar borradores educativos en español sin publicar.
+- [x] Calidad: revisar privacidad, derechos, accesibilidad, coste y exactitud; bloquear carencias de evidencia.
+- [x] Cada orden declara alcance `fixed_offline_read_only_handlers`, `llm_inference_used:false`, `external_actions:0`, `spending_eur:0` y `owner_review_required:true`.
+- [x] El resumen de ejecución incorpora `agent_orders`, para que el propietario pueda ver qué tareas se asignaron a cada rol.
+- [x] Tests nuevos verifican los cuatro roles, reparto 9/6/6/7, cobertura de las 28 tareas sin duplicados y límites de seguridad.
+- [ ] CI pendiente en el momento de esta actualización: dispatcher run `51684490777`, supervised worker run `51684490805`; Pages run `51684488927`. No declarar las nuevas órdenes validadas hasta que el ejecutor complete su suite.
+- [ ] Las órdenes actuales son metadatos de asignación para handlers offline deterministas; todavía no son instrucciones LLM ejecutadas automáticamente ni agentes autónomos persistentes.

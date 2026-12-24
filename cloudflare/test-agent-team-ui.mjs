@@ -77,3 +77,16 @@ test("owner can inspect internal queue read-only and recover completed results",
   assert.match(ui, /La consulta es de solo lectura y no ejecuta tareas/);
   assert.doesNotMatch(ui, /setInterval\(/);
 });
+
+
+const cloudJobsUi = await readFile(new URL("../preview/v0835/regi-cloud-jobs-ui.js", import.meta.url), "utf8");
+
+test("cloud jobs panel does not mislabel Workers AI execution as deterministic local free mode", () => {
+  assert.match(cloudJobsUi, /modo que confirme el servidor/);
+  assert.match(cloudJobsUi, /Workers AI si está habilitado y autorizado/);
+  assert.match(cloudJobsUi, /El servidor selecciona el modo permitido/);
+  assert.match(cloudJobsUi, /result\.mode\|\|"no informado"/);
+  assert.match(cloudJobsUi, /result\.providerCalls\|\|0/);
+  assert.doesNotMatch(cloudJobsUi, /modo local determinista sin coste/i);
+  assert.doesNotMatch(cloudJobsUi, /0 llamadas a proveedores/);
+});

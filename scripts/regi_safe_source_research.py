@@ -26,12 +26,16 @@ SOURCES = [
     ("AEPD — Principles for processing personal data", "https://www.aepd.es/preguntas-frecuentes/2-tus-obligaciones-como-responsable-del-tratamiento/4-los-principios-del-tratamiento/FAQ-0207-que-principios-debo-cumplir"),
     ("NIST — Generative AI risk management profile", "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence"),
     ("Gumroad — Official pricing and fees", "https://gumroad.com/pricing"),
+    ("Payhip — Official pricing and transaction fees", "https://payhip.com/pricing"),
+    ("Payhip — Official FAQ, payment methods and EU digital VAT", "https://payhip.com/faq"),
+    ("Ko-fi — Official shop and digital product fees", "https://ko-fi.com/shop"),
+    ("Ko-fi — Official fee breakdown", "https://help.ko-fi.com/hc/en-us/articles/360002506494-Does-Ko-fi-take-a-fee"),
 ]
 
 TERMS = re.compile(
     r"creator|channel|monetization|eligibility|shorts|educational|education|"
     r"content|original|reused|repetitive|audience|retention|policy|fee|"
-    r"pricing|digital product|helpful|quality|Spain|Spanish",
+    r"pricing|digital product|helpful|quality|Spain|Spanish|VAT|tax|PayPal|Stripe|transaction fee",
     re.I,
 )
 

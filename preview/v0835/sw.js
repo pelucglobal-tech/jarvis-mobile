@@ -1,9 +1,20 @@
 "use strict";
-const CACHE_NAME = "regi-mobile-v0.8.53";
+const CACHE_NAME = "regi-mobile-v0.8.54";
 const CACHE_PREFIX = "regi-mobile-";
 const CORE = [
   "./",
   "./index.html",
+  "./regi-production-pipeline.js",
+  "./regi-subtask-review.js",
+  "./regi-task-queue.js",
+  "./regi-task-planner.js",
+  "./regi-job-engine.js",
+  "./regi-job-task-bridge.js",
+  "./regi-job-task-ui.js",
+  "./regi-org-catalog.js",
+  "./regi-cloud-jobs-client.js",
+  "./regi-cloud-jobs-ui.js",
+  "./regi-voice-conversation.js",
   "./manifest.webmanifest",
   "./icon.svg",
   "./regi-cloud-sync-snapshot.js",

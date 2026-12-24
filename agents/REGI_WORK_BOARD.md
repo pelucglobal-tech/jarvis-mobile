@@ -514,3 +514,15 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Los traspasos exigen revisión del propietario y registran 0 acciones externas y 0 €.
 - [x] Test de rutas de handoff, exclusión de tareas fallidas y ausencia de ejecución automática del receptor.
 - [ ] CI del nuevo handoff pendiente: dispatcher run `51684705132`, supervised worker `51684705077`.
+
+
+## Validación de handoffs y segunda ejecución — run 51684705132
+
+- [x] Dispatcher run `51684705132` completed / success.
+- [x] Los cuatro jobs: ejecutor interno, skills portables, auditoría de departamentos y trabajador de contenido finalizaron success.
+- [x] Tests del nuevo handoff superados dentro del job del ejecutor antes de ejecutar las 28 operaciones.
+- [x] Segunda ejecución: 28/28 completadas; coordinator 9/9, researcher 6/6, content 6/6, quality 7/7; 0 fallos, 0 IA, 0 acciones externas y 0 €.
+- [x] Se generaron 28 entradas de handoff: researcher → coordinator (6), content → quality (6), coordinator → quality (9), quality → owner_review (7).
+- [x] Todas las entradas quedaron `prepared_not_executed`; son una cola de revisión registrada, no una ejecución automática del rol receptor.
+- [x] Supervisión Aula Digital y validación de skills también finalizaron success.
+- [ ] Siguiente mejora: ejecutar una revisión cruzada determinista de la cola (integridad, evidencia y bloqueos) antes de presentar el paquete al propietario. No convertir la cola en llamadas LLM programadas sin comprobar límites y autorización.

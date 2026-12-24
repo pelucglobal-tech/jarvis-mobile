@@ -23,6 +23,9 @@ Cuando haya varias tareas, dependencias, bloqueos o trabajo que repartir entre d
 5. Define salida y criterio de aceptación por tarea.
 6. Prioriza el siguiente paso que desbloquee más trabajo.
 7. Registra lo preparado, ejecutado, probado y pendiente por separado.
+8. Para trabajos con varios roles, define una cadena explícita: autor → revisor independiente → coordinador → revisión del propietario.
+9. Entrega al siguiente rol únicamente el artefacto, su versión, criterios de aceptación y evidencias necesarias; no le atribuyas permisos nuevos.
+10. Si falta evidencia, cuota gratuita verificada o autorización, convierte el paso en bloqueado y propone una alternativa offline de coste cero.
 
 # Herramientas permitidas
 Solo lectura de contexto interno y planificación local. No solicitar secretos ni credenciales.

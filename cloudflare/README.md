@@ -121,3 +121,7 @@ No afirmar que la memoria está sincronizada entre dispositivos hasta completar 
 - `GET /api/agents/status` informa de `cloudflareWorkersAIExecutionEnabled` y del modo efectivo. No realiza inferencias.
 - Pruebas adicionales: `cloudflare/test-agent-execution-api.mjs` verifica ejecución individual y de equipo con binding simulado, cuatro llamadas máximas, persistencia, permisos dinámicos y bloqueo por defecto. La suite pasa en GitHub Actions run https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51598053236 y el paquete de agentes en https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51598053269.
 - Despliegue de producción verificado: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51598006901. El estado permanece local hasta la confirmación del propietario.
+
+
+### Confirmación del plan y autorización de datos — 24/12/2026
+El propietario ha comunicado que la comprobación del plan Workers Free está confirmada. Esta anotación refleja su confirmación, no una lectura independiente del panel de facturación. La autorización para procesar mensajes de conversación mediante Cloudflare Workers AI es un consentimiento separado y aún debe recibirse expresamente. Hasta entonces, mantener desactivadas las banderas de Workers AI y de ejecución IA de agentes. La cola automática puede seguir trabajando únicamente con `offline_rules`, sin llamadas a proveedores ni acciones externas.

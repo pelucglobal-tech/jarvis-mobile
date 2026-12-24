@@ -11,6 +11,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   }
 
   let renderer, controls, frameActive = false, disposed = false;
+  let lastFrameAt = 0;
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x071226);
@@ -477,21 +478,25 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     scene.add(g);drones.push({group:g,phase:i*Math.PI/3,radius:8.6+(i%2)*1.5,height:7.2+(i%3)*.65});
   }
 
-  let width=0,height=0;
+  let width=0,height=0,lastWidth=-1,lastHeight=-1;
   function resize(){
     const rect=host.getBoundingClientRect();
     width=Math.max(1,rect.width); height=Math.max(1,rect.height);
+    if (Math.abs(width-lastWidth)<1 && Math.abs(height-lastHeight)<1) return;
+    lastWidth=width; lastHeight=height;
     camera.aspect=width/height; camera.updateProjectionMatrix();
-    const dpr=Math.min(window.devicePixelRatio||1,width<620?1.15:1.35);
+    // Cap render resolution to avoid oversized GPU buffers on high-DPI screens.
+    const dpr=Math.min(window.devicePixelRatio||1,width<620?0.85:1.05);
     renderer.setPixelRatio(dpr);
     renderer.setSize(width,height,false);
   }
   try{
-    renderer=new THREE.WebGLRenderer({canvas,antialias:window.innerWidth>700,alpha:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false});
+    renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:false});
     renderer.outputColorSpace=THREE.SRGBColorSpace;
-    renderer.shadowMap.enabled=true;
-    renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-    renderer.physicallyCorrectLights=true;
+    // The architectural lighting is baked into materials; real-time soft shadows
+    // were a major source of frame drops on integrated GPUs.
+    renderer.shadowMap.enabled=false;
+    renderer.physicallyCorrectLights=false;
     renderer.toneMapping=THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure=1.28;
     renderer.setClearColor(0x071226,1);
@@ -504,8 +509,8 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     controls.maxDistance=42;
     controls.minPolarAngle=.48;
     controls.maxPolarAngle=1.38;
-    controls.autoRotate=!reducedMotion;
-    controls.autoRotateSpeed=.22;
+    controls.autoRotate=false;
+    controls.autoRotateSpeed=.16;
     controls.update();
 
     // Cinematic floor presets with eased camera travel; OrbitControls remains user-operable.
@@ -538,8 +543,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     resize();
     const resizeObserver=new ResizeObserver(resize);
     resizeObserver.observe(host);
-    const render=()=>{
+    const render=(now=performance.now())=>{
       if(disposed||!frameActive)return;
+      // Limit the live 3D scene to ~30 FPS: smoother on modest GPUs and laptops.
+      if(now-lastFrameAt<33)return;
+      lastFrameAt=now;
       controls.update();
 
       if(cameraFlight){

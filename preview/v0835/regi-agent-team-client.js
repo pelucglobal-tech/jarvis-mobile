@@ -304,7 +304,11 @@
       const data = await apiGet("/api/agents/status", token);
       const mode = String(data.executionMode || "unknown");
       const geminiEnabled = data.geminiExecutionEnabled === true;
-      if (mode === "offline_rules" && !geminiEnabled) {
+      const cloudflareEnabled = data.cloudflareWorkersAIExecutionEnabled === true;
+      if (mode === "cloudflare_workers_ai" && cloudflareEnabled) {
+        if (status) status.textContent = "Servidor disponible · Cloudflare Workers AI habilitado para ejecuciones manuales autenticadas. La cola programada continúa en modo local; esta comprobación no consume cuota.";
+        if (!silent) showMessage("Workers AI confirmado para tareas manuales; consulta de estado sin inferencia.", "success");
+      } else if (mode === "offline_rules" && !geminiEnabled && !cloudflareEnabled) {
         if (status) { const queue = data.scheduledQueueWorker || {}; status.textContent = "Servidor disponible · modo offline_rules · IA externa desactivada. Cola programada: " + (queue.enabled === true ? "activa cada " + String(queue.intervalMinutes || 15) + " minutos, máximo " + String(queue.maxJobsPerRun || 2) + " tareas por ciclo." : "no confirmada activa.") + " Solo procesa tareas internas ya guardadas; no es un sistema cognitivo continuo 24/7."; }
         if (!silent) showMessage("Estado del motor comprobado: ejecución local segura, sin llamadas a proveedores.", "success");
       } else if (mode === "gemini" && geminiEnabled) {

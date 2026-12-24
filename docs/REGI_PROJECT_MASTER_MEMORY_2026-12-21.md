@@ -259,3 +259,14 @@ Al empezar una nueva sesión, leer esta memoria maestra, el registro de automati
 - Los workflows `REGI - Aula Digital Pilot QA` run `51595580680` y `REGI - Aula Digital editorial and rights preflight` run `51595580786` finalizaron success con el lote nuevo, confirmando las pruebas generales del piloto y los controles editoriales/de derechos; esto no equivale a aprobación para publicar.
 - Los tres productos digitales existentes continúan completos en estructura para revisión del propietario; su auditoría anterior registró 3/3 integridad mínima y preflight estructural 3/3, pero 0 aprobaciones editoriales, 0 ventas y 0 ingresos. Se han empaquetado como borradores ZIP.
 - No se cambia el modelo de permisos ni el estado de los 66 perfiles. Los cuatro roles locales siguen siendo procesos acotados; no son agentes generativos independientes ni procesos persistentes 24/7.
+
+
+### Nueva ejecución de cuatro roles por Short verificada — 24/12/2026 13:34 UTC
+- Worker run `51595709484` terminó en **success** con todas las pruebas previas, recopilación pública, persistencia de evidencias, worker de producción, ejecutor interno y ciclo de Aula Digital completados.
+- Lote procesado: `AULA-DIGITAL-SHORTS-2026-12-24-07-CTFL`; 4 Shorts nuevos (AULA-025-S a AULA-028-S) × 4 roles (`coordinator`, `researcher`, `content`, `quality`) = **16/16 ejecuciones completadas y verificadas en D1**. Cada registro conserva el borrador exacto y el rol; paralelismo máximo 3.
+- Ejecución interna del mismo run: **28/28 tareas allowlisted completadas**, 0 fallos, 0 acciones externas, 0 llamadas a IA externa y 0 €.
+- El ciclo de aprendizaje de este run registró 9 candidatas, 9 duplicados omitidos, 0 nuevas evidencias persistidas, revisión D1 29, sin autoaplicación y sin llamadas a proveedores. El ciclo anterior run `51595464718` había persistido 2 evidencias nuevas, con revisión D1 29. No presentar el ciclo actual como aprendizaje nuevo; el nuevo lote sí produjo 16 salidas de rol persistidas.
+- Los cuatro roles son ejecutores deterministas `offline_rules`, no cuatro modelos generativos autónomos. Sus borradores son material de apoyo, con fuentes externas y revisión editorial pendientes. No se generaron vídeos renderizados ni se publicó contenido.
+- Repetición posterior run `51595731372` también terminó en success; el ciclo fue idempotente y no duplicó los trabajos completados del lote.
+- Se añadió `products/aula-digital/kit-practico-ia-v1/FICHA_VENTA_BORRADOR.md`: primera página comercial interna, sin precio, sin tienda y sin publicación. El auditor `scripts/regi_aula_digital_product_audit.py` ahora exige también ese borrador para considerar íntegro el kit práctico; el empaquetador ya incorpora automáticamente todos los archivos de la carpeta.
+- Run principal verificado: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51595709484

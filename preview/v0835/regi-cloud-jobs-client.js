@@ -58,6 +58,7 @@
    runAgentTeam,
    list(){return request("","GET");},
    detail(id){if(!/^[a-f0-9-]{36}$/i.test(String(id)))throw new Error("invalid_job_id");return request("/"+encodeURIComponent(id),"GET");},
+   recover(id){if(!/^[a-f0-9-]{36}$/i.test(String(id)))throw new Error("invalid_job_id");return request("/"+encodeURIComponent(id)+"/recover","POST",{});},
    create(job){
     if(!job||typeof job!=="object"||job.scope!=="internal"||!Array.isArray(job.steps)||!job.steps.length)throw new Error("invalid_internal_job");
     const sourceTaskId=job.metadata?.sourceTaskId;

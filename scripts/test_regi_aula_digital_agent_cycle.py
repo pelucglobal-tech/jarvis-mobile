@@ -70,7 +70,7 @@ class AgentCycleTests(unittest.TestCase):
         calls = []
         def fake_request(url, token, method="GET", payload=None):
             if url.endswith("/api/agents/status"):
-                return {"ok":True,"executionMode":"offline_rules","geminiExecutionEnabled":False}
+                return {"ok":True,"executionMode":"offline_rules","geminiExecutionEnabled":False,"cloudflareWorkersAIExecutionEnabled":False,"scheduledQueueWorker":{"mode":"offline_rules"}}
             if url.endswith("/api/jobs"):
                 return {"ok":True,"jobs":[{"title":titles["coordinator"],"status":"completed","job_id":"done-1"}]}
             raise AssertionError("Unexpected API call")
@@ -91,7 +91,7 @@ class AgentCycleTests(unittest.TestCase):
         title = f"Aula AULA-017-S test-batch {day} — coordinator"
         def fake(url, token, method="GET", payload=None):
             if url.endswith("/api/agents/status"):
-                return {"ok":True,"executionMode":"offline_rules","geminiExecutionEnabled":False}
+                return {"ok":True,"executionMode":"offline_rules","geminiExecutionEnabled":False,"cloudflareWorkersAIExecutionEnabled":False,"scheduledQueueWorker":{"mode":"offline_rules"}}
             if url.endswith("/api/jobs"):
                 return {"ok":True,"jobs":[{"title":title,"status":"running"}]}
             raise AssertionError("Unexpected API call")
@@ -161,7 +161,7 @@ class AgentCycleTests(unittest.TestCase):
     def test_completed_cycle_is_idempotent_for_each_item_and_role(self):
         def fake(url, token, method="GET", payload=None):
             if url.endswith("/api/agents/status"):
-                return {"ok":True,"executionMode":"offline_rules","geminiExecutionEnabled":False}
+                return {"ok":True,"executionMode":"offline_rules","geminiExecutionEnabled":False,"cloudflareWorkersAIExecutionEnabled":False,"scheduledQueueWorker":{"mode":"offline_rules"}}
             if url.endswith("/api/jobs"):
                 from datetime import datetime, timezone
                 day = datetime.now(timezone.utc).date().isoformat()

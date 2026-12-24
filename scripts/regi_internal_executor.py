@@ -663,8 +663,9 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
         seen_operations.add(operation)
         normalized.append((task_id, operation))
 
-    if set(ROLE_OWNERSHIP) != set(HANDLERS) or any(
-        role not in ROLE_NAMES for role in ROLE_OWNERSHIP.values()
+    if any(
+        operation not in ROLE_OWNERSHIP or ROLE_OWNERSHIP[operation] not in ROLE_NAMES
+        for _, operation in normalized
     ):
         raise ValueError("agent_role_ownership_incomplete")
 

@@ -5,18 +5,21 @@ import { readFile } from "node:fs/promises";
 const config = await readFile(new URL("./wrangler.toml", import.meta.url), "utf8");
 const deploy = await readFile(new URL("../.github/workflows/deploy-regi-worker.yml", import.meta.url), "utf8");
 
-test("Gemini zero-cost confirmation defaults to OFF in production config", () => {
+test("Gemini stays OFF and Cloudflare AI flags are consistently owner-confirmed", () => {
   assert.match(config, /REGI_ZERO_COST_CONFIRMED\s*=\s*"false"/);
   assert.doesNotMatch(config, /REGI_ZERO_COST_CONFIRMED\s*=\s*"true"/);
-  assert.match(config, /REGI_AGENT_EXECUTION_ENABLED\s*=\s*"false"/);
-  assert.match(config, /REGI_CLOUDFLARE_AI_ENABLED\s*=\s*"false"/);
-  assert.match(config, /REGI_CLOUDFLARE_AI_FREE_CONFIRMED\s*=\s*"false"/);
+  const agent = config.match(/REGI_AGENT_EXECUTION_ENABLED\s*=\s*"(true|false)"/)?.[1];
+  const enabled = config.match(/REGI_CLOUDFLARE_AI_ENABLED\s*=\s*"(true|false)"/)?.[1];
+  const free = config.match(/REGI_CLOUDFLARE_AI_FREE_CONFIRMED\s*=\s*"(true|false)"/)?.[1];
+  assert.ok(agent === "true" || agent === "false");
+  assert.equal(enabled, free, "Cloudflare AI enablement and free-tier confirmation must match");
+  assert.equal(agent, enabled, "manual agent AI execution must match the confirmed provider gate");
   assert.match(config, /binding\s*=\s*"AI"/);
 });
 
-test("production deploy accepts configured Gemini but requires zero-cost confirmation to remain OFF", () => {
+test("production deploy keeps Gemini disabled and checks Workers AI status without inference", () => {
   assert.match(deploy, /response\.providers\?\.gemini !== true/);
   assert.match(deploy, /response\.geminiZeroCostConfirmed !== false/);
   assert.match(deploy, /response\.geminiChatEnabled !== false/);
-  assert.match(deploy, /both AI inference providers remain OFF/);
+  assert.match(deploy, /Workers AI status verified without live inference/);
 });

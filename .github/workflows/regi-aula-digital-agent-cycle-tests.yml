@@ -5,7 +5,15 @@ on:
     paths:
       - "scripts/regi_aula_digital_agent_cycle.py"
       - "scripts/test_regi_aula_digital_agent_cycle.py"
-      - "video-production/aula-digital/SHORTS_BATCH_2026-12-14-05.json"
+      - "video-production/aula-digital/SHORTS_BATCH_2026-12-24-07.json"
+      - ".github/workflows/regi-aula-digital-agent-cycle-tests.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "scripts/regi_aula_digital_agent_cycle.py"
+      - "scripts/test_regi_aula_digital_agent_cycle.py"
+      - "video-production/aula-digital/SHORTS_BATCH_2026-12-24-07.json"
       - ".github/workflows/regi-aula-digital-agent-cycle-tests.yml"
 
 permissions:

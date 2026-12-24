@@ -110,3 +110,14 @@ No afirmar que la memoria está sincronizada entre dispositivos hasta completar 
 - Documentación oficial: https://developers.cloudflare.com/workers-ai/platform/pricing/ ; https://developers.cloudflare.com/workers-ai/models/glm-4.7-flash/ ; https://developers.cloudflare.com/workers-ai/configuration/ai-sdk/
 - Despliegue verificado: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51597127734
 - Estado real tras el despliegue: binding presente, inferencia Cloudflare AI desactivada, Gemini desactivado, agentes locales deterministas disponibles. No se realizó ninguna inferencia de IA externa.
+
+
+### Uso opcional de Workers AI por los agentes internos
+
+- `REGI_AGENT_EXECUTION_ENABLED` también queda `false` por defecto. Los agentes no realizan inferencias solo porque el binding exista.
+- Para un trabajo individual iniciado por el propietario (`POST /api/agents/run`) o una ejecución coordinada de los cuatro roles (`POST /api/agents/team-run`), el Worker puede usar `@cf/zai-org/glm-4.7-flash` únicamente si `REGI_AGENT_EXECUTION_ENABLED=true`, `REGI_CLOUDFLARE_AI_ENABLED=true`, `REGI_CLOUDFLARE_AI_FREE_CONFIRMED=true` y el binding `AI` está presente.
+- El equipo de cuatro roles realiza un máximo de cuatro llamadas por tarea manual coordinada, una por rol, y guarda cada resultado como borrador revisable. No tiene herramientas ni permisos para publicar, contactar, comprar, contratar, gastar o cambiar reglas.
+- La cola programada `runScheduledInternalQueue` se mantiene deliberadamente en `offline_rules`, incluso si las banderas de IA se activan. Los ciclos automáticos no consumen Neurons ni ejecutan inferencia. Solo los trabajos individuales o team-run iniciados manualmente por el propietario pueden utilizar el modelo cuando las puertas están abiertas.
+- `GET /api/agents/status` informa de `cloudflareWorkersAIExecutionEnabled` y del modo efectivo. No realiza inferencias.
+- Pruebas adicionales: `cloudflare/test-agent-execution-api.mjs` verifica ejecución individual y de equipo con binding simulado, cuatro llamadas máximas, persistencia, permisos dinámicos y bloqueo por defecto. La suite pasa en GitHub Actions run https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51598053236 y el paquete de agentes en https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51598053269.
+- Despliegue de producción verificado: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51598006901. El estado permanece local hasta la confirmación del propietario.

@@ -614,6 +614,35 @@ ROLE_MANDATES = {
     "content": "Revisa materiales de Aula Digital y prepara borradores educativos en español, sin publicarlos.",
     "quality": "Busca riesgos de privacidad, derechos, accesibilidad, coste y exactitud; bloquea lo que no tenga evidencia.",
 }
+ROLE_HANDOFFS = {
+    "coordinator": "quality",
+    "researcher": "coordinator",
+    "content": "quality",
+    "quality": "owner_review",
+}
+
+def build_handoff_queue(events: list[dict]) -> list[dict]:
+    """Prepare explicit review handoffs; never executes the receiving role."""
+    queue = []
+    for event in events:
+        if event.get("status") != "completed":
+            continue
+        source_role = event.get("agent_role")
+        destination = ROLE_HANDOFFS.get(source_role)
+        if destination is None:
+            raise ValueError("handoff_role_not_allowlisted")
+        queue.append({
+            "task_id": event["task_id"],
+            "operation": event["operation"],
+            "from_role": source_role,
+            "to_role": destination,
+            "status": "prepared_not_executed",
+            "result_attached": True,
+            "owner_review_required": True,
+            "external_actions": 0,
+            "spending_eur": 0,
+        })
+    return queue
 
 def build_agent_orders(normalized_tasks: list[tuple[str, str]]) -> list[dict]:
     """Create explicit, bounded work orders for REGI's four internal roles."""
@@ -750,9 +779,12 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
         for role in ROLE_NAMES
     }
     agent_orders = build_agent_orders(normalized)
+    handoff_queue = build_handoff_queue(events)
     summary = {"worker": "REGI_BOUNDED_INTERNAL_EXECUTOR", "run_id": identity,
                "agent_role_summary": role_summary,
                "agent_orders": agent_orders,
+               "handoff_queue": handoff_queue,
+               "handoff_queue_status": "prepared_not_executed",
                "tasks_total": len(events),
                "tasks_completed": sum(e["status"] == "completed" for e in events),
                "tasks_failed": sum(e["status"] == "failed" for e in events),

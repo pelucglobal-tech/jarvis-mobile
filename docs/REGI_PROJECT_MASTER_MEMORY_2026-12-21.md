@@ -287,3 +287,11 @@ Al empezar una nueva sesión, leer esta memoria maestra, el registro de automati
 - Se documentó el procedimiento en `docs/REGI_GEMINI_FREE_TIER_PREFLIGHT_2026-12-24.md`. El estado técnico sigue en `REGI_ZERO_COST_CONFIRMED=false` y `offline_rules`: no activar Gemini todavía porque falta verificar en el panel Rate Limits del proyecto REGI que el modelo seleccionado tiene RPM, TPM y RPD mayores que cero, y revisar la implicación de privacidad del nivel gratuito. No activar facturación ni planes de pago.
 - Enlace oficial de cuotas: https://aistudio.google.com/rate-limit?timeRange=last-28-days
 - Run integral verificado: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51595940929
+
+
+### Primer lote audiovisual nuevo renderizado y verificado — 24/12/2026 13:39 UTC
+- Se actualizó `scripts/regi_aula_visual_video_pilot.py` para renderizar el lote nuevo AULA-025-S a AULA-028-S en vez de los antiguos AULA-018/021/023/024.
+- Workflow `REGI - Aula Digital Animated Visual Pilot` run `51596488955` terminó en **success**. Renderizó cuatro vídeos MP4 verticales originales, con voz sintética española e-Speak NG, subtítulos SRT y gráficos originales. No utiliza clips ni música de terceros.
+- Verificación independiente del artefacto `regi-aula-digital-animated-visual-pilot` (ID `17772391546`): cuatro MP4 presentes, todos 720×1280 con audio y vídeo, duraciones 18.16 s, 18.98 s, 18.39 s y 18.15 s; cada uno tiene cuatro cues SRT. El workflow verificó también duración 12–45 s, pico de audio por debajo de -1 dBFS y puertas cerradas de publicación/gasto/ventas.
+- Artefacto descargado y comprobado localmente: `/mnt/data/regi-aula-digital-animated-visual-pilot.zip`. Enlaces: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51596488955
+- Estado de los cuatro vídeos: borradores para revisión del propietario. La voz sintética requiere escucha humana para pronunciación y naturalidad; el contenido educativo necesita revisión de fuentes. No están aprobados editorial ni comercialmente y no se han publicado.

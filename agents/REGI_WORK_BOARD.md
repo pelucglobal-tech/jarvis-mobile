@@ -6,13 +6,13 @@
 
 | Área | Estado real | Siguiente paso |
 |---|---|---|
-| API Cloudflare | DESPLEGADA; ejecución 51674734432 completada correctamente | Mantener regresiones y vigilar cambios |
-| GitHub Pages | DESPLEGADO; ejecución 51674732322 correcta | Comprobar interfaz desde Android y PC |
+| API Cloudflare | DESPLEGADA; ejecución 51675040359 completada correctamente (commit efce14b) | Mantener regresiones y vigilar cambios |
+| GitHub Pages | DESPLEGADO; ejecución 51675988956 correcta (commit af8426a) | Comprobar interfaz desde Android y PC |
 | API y seguridad | Health, rutas protegidas y autenticación owner: PASS | Mantener pruebas de no exposición |
 | D1 regi-memory | Lectura autenticada real PASS; revisión 30 | Probar escritura desde interfaz y reconciliación entre dos dispositivos |
 | Cola persistente | Esquema SQLite/D1 y migración PASS; ejecución programada cada 15 min, máximo 2 trabajos | Verificar resultados y reintentos; ciclo programado permanece en offline_rules |
 | Equipo de agentes | Cuatro roles y endpoints cubiertos por pruebas automatizadas | Verificar una ejecución manual controlada y registrar modo real; no llamar autónomos a los perfiles |
-| Workers AI | Binding y configuración confirmados por status; Gemini OFF | Verificar cuota gratuita efectiva antes de consumir inferencia; detener si existe riesgo de coste |
+| Workers AI | Binding presente; estado de ejecución habilitado confirmado; Gemini OFF; los despliegues no consumieron inferencia | Antes de inferir, comprobar cuota gratuita efectiva y detener ante cualquier riesgo de coste |
 | Autonomía continua | PARCIAL; no es un proceso persistente 24/7 | Completar observabilidad, reintentos, cancelación y recuperación |
 | Sede 3D | Optimizada para móvil; pruebas de pausa, recuperación WebGL y movimiento reducido | Prueba visual real en Android y PC; corregir cualquier pantalla vacía o bloqueo |
 | Aula Digital | Paquete audiovisual piloto generado; borradores sin aprobación editorial | Revisar voz, guion, subtítulos y render antes de publicar |
@@ -46,13 +46,8 @@
 - [x] Verificadas siete ejecuciones programadas del monitor sin IA; las siete finalizaron correctamente y generaron artefactos de informe. Falta revisar el contenido de esos informes.
 - [ ] Ejecutar QA manual de Aula Digital y revisar el resultado.
 
-## Prioridad 1B — Trabajos Online
-- [x] Verificar requisitos y condiciones de Prolific, Clickworker y TELUS mediante páginas oficiales para España.
-- [x] Guardar informe inicial con fuentes, mínimos de pago, comisiones y limitaciones.
-- [ ] Revisar si el propietario ya tiene cuentas de Prolific y Clickworker; no crear duplicados.
-- [ ] Revisar proyectos y método de pago en la cuenta OneForma existente.
-- [ ] El propietario debe completar verificaciones personales y aceptar condiciones directamente en cada plataforma.
-- [ ] No enviar solicitudes, aceptar NDA/contratos ni declarar disponibilidad o capacidad de facturación sin confirmación específica.
+## Prioridad archivada — Trabajos Online / microtareas
+- Fuera del foco por instrucción del propietario. No dedicar ciclos de desarrollo ni iniciar tareas de plataformas de microtrabajo salvo que el propietario cambie expresamente esta prioridad.
 
 ## Prioridad 2 — Aula Digital con REGI
 - [x] Guion, storyboard y locución borrador.
@@ -330,3 +325,13 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [ ] Verificar visualmente sede 3D y sincronización desde el Android y PC del propietario; un despliegue correcto no sustituye esa prueba física.
 
 **Aclaración de alcance:** la sincronización cloud no está ausente: existen cliente, endpoints protegidos, sesiones y escritura versionada. Lo que todavía no está acreditado es el flujo completo real entre dos dispositivos del propietario ni la restauración automática/segura de datos. El ciclo programado de agentes sigue usando `offline_rules`, hasta dos trabajos por ejecución; no realiza inferencia IA ni constituye autonomía 24/7.
+
+
+## Verificación de continuidad — 2026-12-24 (22:10 UTC)
+- [x] API Cloudflare run `51675040359`: `success`; health HTTP 200, acceso sync sin autorización rechazado (401), lectura autenticada D1 correcta en revisión 30, estado Workers AI habilitado y Gemini OFF.
+- [x] El despliegue no realizó inferencias de Workers AI/Gemini ni acciones externas; el log confirma que los ciclos programados siguen en `offline_rules`.
+- [x] QA del equipo de agentes `51675040415`, gate de desarrollo `51675040283` y compatibilidad Wrangler `51675040328`: `success`.
+- [x] Pages más reciente `51675988956` desde commit `af8426a`: `success`.
+- [ ] Validación funcional real de escritura y lectura en la nube desde Android y PC; todavía no declarar sincronización bidireccional completada.
+- [ ] Recuperación de trabajos interrumpidos: diseñar primero idempotencia, leases y límite de reintentos antes de activar reejecución automática.
+- [ ] Validación visual física de la sede 3D en Android y PC.

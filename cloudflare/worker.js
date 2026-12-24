@@ -1144,7 +1144,7 @@ export default {
       catch { return json({ ok: false, error: "job_recovery_unavailable" }, 503, origin); }
     }
 
-    const jobMatch = url.pathname.match(/^\\/api\\/jobs\\/([a-f0-9-]{36})(\\/approve)?$/i);
+    const jobMatch = url.pathname.match(new RegExp("^/api/jobs/([a-f0-9-]{36})(/approve)?$", "i"));
     if (jobMatch) {
       try { return await handleJobs(request, env, origin, jobMatch[1], Boolean(jobMatch[2])); }
       catch { return json({ ok: false, error: "job_storage_unavailable" }, 503, origin); }

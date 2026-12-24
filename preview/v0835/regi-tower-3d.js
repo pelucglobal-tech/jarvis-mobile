@@ -486,6 +486,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     const halo=torus(.28,.025,mats.cyan,0,0,0,Math.PI/2,g);
     scene.add(g);drones.push({group:g,phase:i*Math.PI/3,radius:8.6+(i%2)*1.5,height:7.2+(i%3)*.65});
   }
+  // Keep drones visibly arranged around the core even when motion is reduced.
+  drones.forEach(drone=>{
+    drone.group.position.set(Math.sin(drone.phase)*drone.radius,drone.height,Math.cos(drone.phase)*drone.radius);
+  });
 
   let width=0,height=0,lastWidth=-1,lastHeight=-1;
   function resize(){

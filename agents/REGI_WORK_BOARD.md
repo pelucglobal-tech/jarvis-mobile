@@ -371,3 +371,41 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Worker con endpoint publicado en ejecución `51678411361` (commit `bb9c9a5`): despliegue success, health HTTP 200 y sync no autenticado HTTP 401.
 - [ ] Despliegue/API y Pages del commit de pruebas/documentación más reciente siguen pendientes de cierre; la función del Worker ya está en la versión publicada indicada.
 - [ ] No se ha probado todavía el uso real de la función desde Android/PC.
+
+
+## Investigación aplicada para acelerar REGI — 2026-12-24
+
+### Evidencia reciente de ejecución
+- [x] GitHub Actions `REGI - 42 Department Dispatcher`, run `51682324176`, commit `326e2ed0f9ec64f0ac7bfd31b15c89f664e3add0`: completed / success. El workflow audita el catálogo de 42 departamentos, ejecuta controles y prepara un mapa de colaboración; además corre un ejecutor acotado de 28 tareas internas allowlisted. Esto NO equivale a 42 agentes LLM independientes activos.
+- [x] GitHub Actions `REGI - Supervised Cloud Worker`, run `51682489525`, mismo commit: completed / success. Recopila fuentes públicas permitidas, prepara evidencias para revisión y ejecuta procesos internos offline/supervisados; no publica ni contacta.
+- [x] `REGI - Cloud Sync Client Safety Tests` run `51681874301`, `REGI Task Queue Tests` run `51681874318` y Pages run `51681873204`: completed / success tras corregir la prueba de refresh single-flight.
+- [x] Artefactos de informes de los workflows existen y están retenidos temporalmente en GitHub Actions; hay que revisar su contenido antes de convertir hallazgos en tareas aprobadas.
+- [x] Corregida la descripción de disparadores del registro: dispatcher cada hora en minuto 17 UTC; worker de fuentes cada hora en minuto 23 UTC. Antes el registro decía diariamente / cada seis horas y no coincidía con los cron reales.
+
+### Investigación técnica y límites gratuitos
+- [x] Cloudflare Workers AI documenta 10.000 Neurons gratuitos por día en Workers Free; al superar el límite, las operaciones fallan en Free en vez de facturarse automáticamente. El modelo `@cf/zai-org/glm-4.7-flash` aparece disponible en Workers Free. Aun así, revisar el consumo diario real y detenerse ante cualquier aviso de facturación.
+- [x] Workers Free documenta 100.000 solicitudes al día, 10 ms de CPU por invocación; Workflows Free documenta 3.000 pasos/día y límites de concurrencia/ejecuciones. Diseñar lotes pequeños, idempotentes y con backoff; no aumentar frecuencia sin medir cuota.
+- [x] El estándar abierto Agent Skills usa carpetas con `SKILL.md`, instrucciones paso a paso y recursos opcionales. Aplicación propuesta: skills pequeñas por función, cargadas solo cuando se necesitan, con entradas/salidas, permisos, criterios de aceptación y pruebas.
+- [ ] Añadir cargador de skills al runtime de REGI. Las skills de ChatGPT/Canva/vidIQ/Metricool no se transfieren automáticamente al runtime de REGI: requieren adaptación explícita, revisión de permisos y pruebas.
+
+### Skills y flujos aprovechables
+- **Investigación y SEO de Aula Digital:** skill vidIQ YouTube SEO para medir demanda/competencia y preparar palabras clave, títulos, descripciones y etiquetas; solo borradores.
+- **Tendencias educativas:** vidIQ Trend Radar para distinguir tendencias urgentes, duraderas, saturadas o engañosas; validar antes de priorizar.
+- **Creatividades:** Canva Social Media Campaign para diseñar piezas editables coherentes; no publicar ni programar sin aprobación.
+- **Calendario y analítica:** Metricool para analizar cuentas y horarios cuando la marca/red social esté conectada; no programar/publicar sin autorización.
+- **Formato interno recomendado:** `SKILL.md` con objetivo, cuándo activarla, entradas, pasos, herramientas permitidas, acciones prohibidas, criterios de calidad, pruebas y formato de salida. Usar carga progresiva: descubrir primero por nombre/descrición y leer instrucciones completas solo al activar la skill.
+
+### Prompts operativos reutilizables para los cuatro roles
+1. **Coordinador:** "Divide el objetivo en tareas pequeñas y verificables. Ordena dependencias, asigna un responsable y define salida/criterio de aceptación. No ejecutes acciones externas. Señala bloqueos y la siguiente tarea que desbloquea más trabajo."
+2. **Investigador:** "Busca primero documentación oficial y fuentes primarias recientes. Registra URL, fecha, afirmación exacta, evidencia, límites y nivel de confianza. Separa hechos de hipótesis. No conviertas una fuente en permiso ni cambies políticas."
+3. **Contenido:** "Crea un borrador original en español para Aula Digital. Define público y objetivo, gancho, explicación por pasos, ejemplo, resumen y llamada a la acción educativa. Comprueba exactitud, derechos de uso y subtítulos; no publiques."
+4. **Calidad:** "Valida el borrador contra criterios de exactitud, claridad, accesibilidad, derechos, privacidad, seguridad y presupuesto 0 €. Devuelve PASS/FAIL por criterio, evidencia y corrección concreta. No apruebes si falta evidencia."
+
+### Próximas acciones de mayor impacto
+1. Revisar artefactos de los dos workflows para extraer tareas realmente terminadas y bloqueos, no solo el estado success.
+2. Crear skills portables para coordinación, investigación con fuentes, Aula Digital y QA; añadir pruebas de esquema y permisos.
+3. Conectar cada skill a un workflow interno con tareas pequeñas, deduplicación, reintentos limitados y registro de resultados.
+4. Priorizar prueba real Android-PC de escritura/sincronización, chat con Workers AI dentro de la cuota, y recuperación de sesión.
+5. No activar los 42 perfiles por simple cambio de estado: primero asignar a cada departamento un workflow probado, propietario, entradas/salidas y permisos mínimos. D13 microtareas sigue excluido.
+
+**Nota de precisión:** "workflow success" confirma que terminó correctamente el proceso definido, no que todos los productos estén terminados ni que haya inferencia IA en cada ejecución.

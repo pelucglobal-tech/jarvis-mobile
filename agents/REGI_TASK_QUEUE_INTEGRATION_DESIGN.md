@@ -43,3 +43,23 @@ The automated Node.js test workflow passed, including syntax validation and expa
 The current adapter copies the task title, success criteria, evidence text, department, source ID, source status, and priority into the secondary queue. It does not yet preserve every source field (notably the full step list, due date, objective ID, and agent assignment). This is an explicit limitation: the secondary queue must not be treated as a complete replacement for the original task record. A future adapter should preserve and test these fields before any migration is considered.
 
 No background executor, cross-device synchronization, AI call, or external action was added. Android visual/functional testing remains pending.
+
+## Actualización de arquitectura — 2026-12-24
+
+El diseño original sigue siendo válido para la cola local de la interfaz, pero el Worker ya dispone de una cola persistente D1 independiente (`regi_jobs`) y un ciclo programado. No deben confundirse ambos almacenes:
+
+- `peluc_jarvis_tasks_v03` sigue siendo la fuente de verdad de las tareas creadas en la interfaz.
+- El adaptador de enlace manual de la UI no migra automáticamente todas las tareas ni copia todos los campos.
+- `regi_jobs` es una cola cloud separada, con revisiones, aprobación por ámbito y bitácora append-only.
+- El ciclo programado procesa como máximo dos tareas internas por ejecución y usa exclusivamente `offline_rules`; no realiza llamadas a proveedores IA ni acciones externas.
+- La ejecución manual de agentes es una ruta distinta y puede usar Workers AI solo cuando el Worker confirma las condiciones de configuración gratuita. Las pruebas automatizadas no equivalen a una inferencia live.
+- El despliegue de API y migración D1 quedó confirmado en la ejecución `51675040359` (24-12-2026), con resultado `success`.
+
+### Trabajo pendiente para unir los flujos sin pérdida
+
+1. Diseñar un adaptador idempotente desde tareas UI a `regi_jobs`, preservando todos los campos originales y el ID de origen.
+2. Definir recuperación de trabajos `running` interrumpidos, con contador de intentos, política de idempotencia y eventos auditables.
+3. Probar conflictos de revisión y sincronización Android/PC con dos dispositivos reales.
+4. Mantener las tareas externas bloqueadas y las tareas internas como borradores revisables; la aprobación nunca debe equivaler por sí sola a ejecutar una acción externa.
+
+**Estado:** cola cloud persistente y ciclo programado desplegados; integración completa de la cola UI con la cola cloud y recuperación de interrupciones todavía pendientes. No declarar el sistema autónomo 24/7.

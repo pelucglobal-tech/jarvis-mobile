@@ -42,6 +42,13 @@ test("mission report export records actual provider mode and keeps external acti
   assert.match(ui, /URL\.createObjectURL\(blob\)/);
 });
 
+test("agent runtime monitor recognizes confirmed Cloudflare Workers AI without treating it as unknown", () => {
+  assert.match(ui, /cloudflareWorkersAIExecutionEnabled/);
+  assert.match(ui, /mode === "cloudflare_workers_ai" && cloudflareEnabled/);
+  assert.match(ui, /Workers AI confirmado para tareas manuales/);
+  assert.match(ui, /La cola programada continúa en modo local/);
+});
+
 test("agent results are inserted as text, not interpreted as HTML", () => {
   assert.match(ui, /body\.textContent\s*=\s*String\(result\.text/);
   assert.doesNotMatch(ui, /innerHTML\s*=\s*String\(result\.text/);

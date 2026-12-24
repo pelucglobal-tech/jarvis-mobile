@@ -386,7 +386,7 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Cloudflare Workers AI documenta 10.000 Neurons gratuitos por día en Workers Free; al superar el límite, las operaciones fallan en Free en vez de facturarse automáticamente. El modelo `@cf/zai-org/glm-4.7-flash` aparece disponible en Workers Free. Aun así, revisar el consumo diario real y detenerse ante cualquier aviso de facturación.
 - [x] Workers Free documenta 100.000 solicitudes al día, 10 ms de CPU por invocación; Workflows Free documenta 3.000 pasos/día y límites de concurrencia/ejecuciones. Diseñar lotes pequeños, idempotentes y con backoff; no aumentar frecuencia sin medir cuota.
 - [x] El estándar abierto Agent Skills usa carpetas con `SKILL.md`, instrucciones paso a paso y recursos opcionales. Aplicación propuesta: skills pequeñas por función, cargadas solo cuando se necesitan, con entradas/salidas, permisos, criterios de aceptación y pruebas.
-- [ ] Añadir cargador de skills al runtime de REGI. Las skills de ChatGPT/Canva/vidIQ/Metricool no se transfieren automáticamente al runtime de REGI: requieren adaptación explícita, revisión de permisos y pruebas.
+- [x] Añadido cargador y bundle runtime de las cuatro skills REGI; la inyección en chat y ejecuciones manuales se documenta en la sección de 2026-12-25.
 
 ### Skills y flujos aprovechables
 - **Investigación y SEO de Aula Digital:** skill vidIQ YouTube SEO para medir demanda/competencia y preparar palabras clave, títulos, descripciones y etiquetas; solo borradores.
@@ -424,7 +424,7 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Integrado el loader en la auditoría interna `audit_skill_registry`; el informe identifica las cuatro skills cargadas y declara explícitamente que no autorizan ejecución, acciones externas ni gasto.
 - [x] Pruebas de contrato y loader añadidas al workflow `REGI - 42 Department Dispatcher`; también se amplió la prueba del ejecutor interno.
 - [ ] Esperar resultado del CI del commit más reciente. Un intento anterior falló porque el workflow ejecutó un commit previo a la corrección de los textos de prohibición; la causa se identificó en logs y los cuatro archivos se corrigieron después.
-- [ ] Estas skills ya pueden cargarse y auditarse en el ejecutor, pero todavía no se inyectan como instrucciones de inferencia en una llamada LLM. No afirmar que los agentes ya las están usando para generar respuestas IA.
+- [x] La inyección de instrucciones de las cuatro skills en el runtime LLM quedó implementada y desplegada; las pruebas usan proveedor simulado y no consumen cuota real.
 
 
 ## Avance paralelo y auditoría de resultados — 2026-12-25
@@ -445,7 +445,7 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Pruebas actualizadas para comprobar que cada uno de los cuatro roles recibe su propia skill y que el chat recibe coordinator.
 - [x] Corregido el contrato de prohibiciones de `regi-skills/quality/SKILL.md`; dispatcher CI run `51683631150` success.
 - [x] Development QA run `51683759542`, Cloud Agent Executor QA `51683759512` y Wrangler 4 compatibility `51683759591`: success para commit `381a76624835d6e53dd2b86c5ea8604fb197f94c`.
-- [ ] Deploy REGI API run `51683759569`: en curso al actualizar este tablero. No declarar la nueva inyección activa en producción hasta confirmar el despliegue y los smoke tests.
+- [x] Deploy REGI API run `51683759569`: completed / success. Desplegó `cloudflare/regi-agent-skills.js` y la inyección por rol; regresión API, sync client, migración D1, health, autenticación, lectura D1 y estado de proveedores terminaron success. No se hizo inferencia real durante el despliegue.
 
 ### Límite operativo mantenido
 - Los ciclos programados siguen ejecutando tareas internas en `offline_rules`, con máximo dos trabajos por ciclo de 15 minutos; no hacen inferencia IA automática.

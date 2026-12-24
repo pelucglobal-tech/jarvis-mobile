@@ -403,7 +403,32 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
     stepIds.add(stepId);
     steps.push({ id: stepId, title: stepTitle, status: "pending" });
   }
-  const payload = { description, steps, metadata: body.metadata || {} };
+  const metadata = body.metadata || {};
+  const sourceTaskId = typeof metadata.sourceTaskId === "string" ? metadata.sourceTaskId : "";
+  if (sourceTaskId && !/^[A-Za-z0-9._:-]{1,120}$/.test(sourceTaskId)) {
+    return json({ ok: false, error: "invalid_source_task_id" }, 400, origin);
+  }
+
+  // Idempotency: copying the same local task from another device must return
+  // the existing cloud job instead of creating a second record.
+  async function findExistingSourceTask() {
+    if (!sourceTaskId) return null;
+    return env.REGI_DB.prepare(
+      "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at FROM regi_jobs WHERE json_extract(payload_json, '$.metadata.sourceTaskId') = ? LIMIT 1"
+    ).bind(sourceTaskId).first();
+  }
+  const existing = await findExistingSourceTask();
+  if (existing) {
+    return json({
+      ok: true, duplicate: true,
+      job: { id: existing.job_id, title: existing.title, scope: existing.scope,
+        status: existing.status, approval: existing.approval, revision: existing.revision,
+        createdAt: existing.created_at, updatedAt: existing.updated_at },
+      note: "La tarea local ya estaba vinculada a un trabajo cloud; no se creó un duplicado."
+    }, 200, origin);
+  }
+
+  const payload = { description, steps, metadata };
   const serialized = JSON.stringify(payload);
   if (new TextEncoder().encode(serialized).length > MAX_JOB_BYTES) {
     return json({ ok: false, error: "job_payload_too_large" }, 413, origin);
@@ -421,7 +446,21 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
       "INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?, 'created', '{}', ?)"
     ).bind(eventId, jobIdNew, timestamp)
   ]);
-  if (!results?.every(result => result?.success)) return json({ ok: false, error: "job_create_failed" }, 503, origin);
+  if (!results?.every(result => result?.success)) {
+    // The unique sourceTaskId index is the final race-safe guard. If another
+    // device won the insert between our lookup and batch, return that job.
+    const racedDuplicate = await findExistingSourceTask();
+    if (racedDuplicate) {
+      return json({
+        ok: true, duplicate: true,
+        job: { id: racedDuplicate.job_id, title: racedDuplicate.title, scope: racedDuplicate.scope,
+          status: racedDuplicate.status, approval: racedDuplicate.approval, revision: racedDuplicate.revision,
+          createdAt: racedDuplicate.created_at, updatedAt: racedDuplicate.updated_at },
+        note: "Otra sesión guardó primero esta tarea; se reutiliza el trabajo existente."
+      }, 200, origin);
+    }
+    return json({ ok: false, error: "job_create_failed" }, 503, origin);
+  }
   return json({
     ok: true,
     job: { id: jobIdNew, title, scope, status: "queued", approval, createdAt: timestamp, steps },

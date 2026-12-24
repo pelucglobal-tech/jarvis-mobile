@@ -152,6 +152,23 @@ jobs:
             console.log("Workers AI agent execution is enabled; no inference request made.");
           ' "$status"
 
+      - name: One-time production chat smoke test using owner-authorized Free Workers AI
+        env:
+          REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
+        run: |
+          set +x
+          test -n "$REGI_OWNER_TOKEN"
+          status=$(curl -sS -o /tmp/regi-workers-ai-chat.json -w '%{http_code}' -X POST \
+            -H "Authorization: Bearer $REGI_OWNER_TOKEN" -H "Content-Type: application/json" \
+            --data '{"provider":"cloudflare_workers_ai","message":"Responde exactamente: REGI conectada."}' \
+            https://regi-api.pelucglobal.workers.dev/api/ai/chat)
+          test "$status" = "200"
+          node -e '
+            const fs=require("node:fs");
+            const x=JSON.parse(fs.readFileSync("/tmp/regi-workers-ai-chat.json","utf8"));
+            if(x.ok!==true || x.mode!=="cloudflare_workers_ai" || x.result?.provider!=="cloudflare_workers_ai" || typeof x.result?.text!=="string" || x.result.text.length<4) process.exit(1);
+            console.log("One-time live Workers AI chat passed; provider:", x.result.provider, "characters:", x.result.text.length);
+          '
       - name: Confirm deployment performs no live AI inference or external actions
         run: |
           echo "Deployment and smoke tests make no Gemini or Workers AI inference calls."

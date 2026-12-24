@@ -97,3 +97,16 @@ No afirmar que la memoria está sincronizada entre dispositivos hasta completar 
 - Informe de ejecución guardado en el artefacto `regi-background-work-50721781950`, con retención de 7 días.
 - Los cuatro roles siguen funcionando con reglas locales deterministas: no son cuatro modelos LLM independientes, no trabajan por iniciativa propia fuera de los ciclos programados y sus resultados son borradores para revisión del propietario.
 - Publicar, contactar, comprar o asumir compromisos sigue bloqueado sin autorización expresa.
+
+
+## Cloudflare Workers AI — proveedor conversacional opcional (24 de diciembre de 2026)
+
+- Se añadió el binding nativo `AI` en `cloudflare/wrangler.toml` y una ruta opcional para `@cf/zai-org/glm-4.7-flash`.
+- La ruta está protegida por autenticación de propietario y dos indicadores independientes: `REGI_CLOUDFLARE_AI_ENABLED=true` y `REGI_CLOUDFLARE_AI_FREE_CONFIRMED=true`. Ambos se despliegan como `false`; Gemini conserva su propio indicador `REGI_ZERO_COST_CONFIRMED=false`.
+- El endpoint autenticado `GET /api/ai/status` informa si el binding está presente y si el proveedor está habilitado. El chat acepta `provider: "cloudflare_workers_ai"`, pero mientras falte la doble confirmación responde mediante reglas locales sin invocar `env.AI.run`.
+- La implementación está cubierta por `cloudflare/test-cloudflare-ai-chat.mjs`: modo desactivado sin llamadas, autenticación obligatoria, ejecución solo con los dos indicadores y binding, y ausencia de binding. El workflow de despliegue ejecuta estos tests y comprueba en producción que el binding está presente y que la inferencia sigue desactivada.
+- Cloudflare publica una asignación de 10.000 Neurons diarios para Workers Free. En Workers Free, superar los límites diarios detiene nuevas operaciones; en Workers Paid, el uso por encima de la asignación puede generar cargos. Por tanto, no activar hasta confirmar que la cuenta es Workers Free y que el propietario acepta enviar mensajes de conversación a este proveedor.
+- Modelo `@cf/zai-org/glm-4.7-flash`: Cloudflare lo describe como multilingüe, orientado a diálogo e instrucciones y con Zero Data Retention. Esto no sustituye la revisión de privacidad ni autoriza a enviar secretos, contraseñas o datos confidenciales.
+- Documentación oficial: https://developers.cloudflare.com/workers-ai/platform/pricing/ ; https://developers.cloudflare.com/workers-ai/models/glm-4.7-flash/ ; https://developers.cloudflare.com/workers-ai/configuration/ai-sdk/
+- Despliegue verificado: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51597127734
+- Estado real tras el despliegue: binding presente, inferencia Cloudflare AI desactivada, Gemini desactivado, agentes locales deterministas disponibles. No se realizó ninguna inferencia de IA externa.

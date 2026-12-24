@@ -32,8 +32,7 @@
   if(!jobs.length){host.innerHTML='<p class="small">La cola remota está vacía.</p>';return;}
   host.innerHTML=jobs.map(job=>{
    const id=esc(job.job_id),revision=Number(job.revision);
-   const updatedAt=Date.parse(job.updated_at||"");
-   const staleRunning=job.status==="running"&&job.scope==="internal"&&Number.isFinite(updatedAt)&&(Date.now()-updatedAt)>=300000;
+   const staleRunning=job.staleRunning===true;
    let actions="";
    if(job.status==="queued")actions+='<button type="button" class="secondary" data-cloud-jobs="pause" data-id="'+id+'" data-revision="'+revision+'">Pausar</button>';
    if(staleRunning)actions+='<button type="button" class="secondary" data-cloud-jobs="recover" data-id="'+id+'">Recuperar tarea bloqueada</button><p class="small">Sin actividad durante al menos cinco minutos. La recuperación solo la pausa y registra el evento; nunca la reejecuta automáticamente.</p>';

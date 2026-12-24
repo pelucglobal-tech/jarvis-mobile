@@ -407,6 +407,8 @@ test("individual agent uses Cloudflare Workers AI only with both owner-confirmed
       async run(model, input) {
         calls++;
         assert.equal(model, "@cf/zai-org/glm-4.7-flash");
+        assert.deepEqual(input.chat_template_kwargs, { enable_thinking: false, clear_thinking: true });
+        assert.equal(input.max_completion_tokens, 700);
         assert.match(input.messages[0].content, /agente interno limitado/);
         return { response: "Borrador interno asistido por Cloudflare AI." };
       }
@@ -436,6 +438,8 @@ test("four-agent team uses Cloudflare Workers AI only after explicit free-tier c
       async run(model, input) {
         calls++;
         assert.equal(model, "@cf/zai-org/glm-4.7-flash");
+        assert.deepEqual(input.chat_template_kwargs, { enable_thinking: false, clear_thinking: true });
+        assert.equal(input.max_completion_tokens, 700);
         assert.equal(input.messages[1].role, "user");
         return { response: "Resultado revisable del equipo." };
       }

@@ -404,8 +404,10 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
     steps.push({ id: stepId, title: stepTitle, status: "pending" });
   }
   const metadata = body.metadata || {};
-  const sourceTaskId = typeof metadata.sourceTaskId === "string" ? metadata.sourceTaskId : "";
-  if (sourceTaskId && !/^[A-Za-z0-9._:-]{1,120}$/.test(sourceTaskId)) {
+  const hasSourceTaskId = Object.prototype.hasOwnProperty.call(metadata, "sourceTaskId");
+  const sourceTaskId = metadata.sourceTaskId;
+  if (hasSourceTaskId && (typeof sourceTaskId !== "string"
+      || !/^[A-Za-z0-9._:-]{1,120}$/.test(sourceTaskId))) {
     return json({ ok: false, error: "invalid_source_task_id" }, 400, origin);
   }
 

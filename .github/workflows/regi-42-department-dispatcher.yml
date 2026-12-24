@@ -210,3 +210,19 @@ jobs:
             output/regi-background-worker.json
           retention-days: 14
           if-no-files-found: error
+
+  portable-agent-skills:
+    name: Validate portable REGI agent skills
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Validate all skill contracts
+        run: |
+          python -m py_compile scripts/test_regi_portable_skills.py
+          python scripts/test_regi_portable_skills.py

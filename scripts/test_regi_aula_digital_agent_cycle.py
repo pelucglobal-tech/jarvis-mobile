@@ -10,12 +10,13 @@ class ManifestTests(unittest.TestCase):
         batch, items = load_brief()
         self.assertTrue(batch.startswith("AULA-DIGITAL"))
         self.assertEqual(len(items),4)
-        self.assertIn("Activa la verificación en dos pasos",items[0]["description"])
+        self.assertEqual([item["id"] for item in items],["AULA-025-S","AULA-026-S","AULA-027-S","AULA-028-S"])
+        self.assertIn("Pide una comparación útil a la IA",items[0]["description"])
         self.assertIn("LOCUCIÓN:",items[0]["description"])
         self.assertIn("STORYBOARD:",items[0]["description"])
         self.assertLessEqual(max(len(item["description"]) for item in items),1000)
         self.assertTrue(all(item["subtitleSrt"].startswith("1\n00:00:00,000 -->") for item in items))
-        self.assertTrue(all(item["durationSeconds"] in (22,23) for item in items))
+        self.assertTrue(all(item["durationSeconds"] == 24 for item in items))
     def test_missing_timed_srt_is_rejected(self):
         source = "## AULA-017-S — Título\n**Subtítulos SRT**\nSin bloque SRT"
         with self.assertRaisesRegex(ValueError,"Timed SRT subtitles missing"):

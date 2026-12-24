@@ -344,3 +344,12 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] QA previo del panel y del agente superado en ejecuciones 51677067516 y 51677040795; API y Wrangler del commit 549a110 superados en 51677040683 y 51677040772.
 - [ ] Validar los cambios finales del commit 6ef6826 en CI y Pages antes de considerarlos publicados.
 - [ ] La cola D1 aún no implementa leases ni recuperación automática de jobs running; no cambiar estados automáticamente hasta añadir idempotencia y protección contra doble ejecución.
+
+
+## Idempotencia de tareas cloud entre dispositivos — 2026-12-24 (22:20 UTC)
+- [x] Detectado un hueco: la base D1 tenía índice único para `metadata.sourceTaskId`, pero la API no devolvía el trabajo existente cuando Android/PC intentaban copiar la misma tarea.
+- [x] API ahora consulta primero por `sourceTaskId` y devuelve el trabajo ya guardado con `duplicate:true`, sin crear otra fila.
+- [x] Si dos sesiones compiten y el índice único rechaza una inserción, la API vuelve a consultar y devuelve el registro ganador; cubre tanto resultados fallidos como excepciones de D1.
+- [x] Añadida prueba de regresión que verifica que copiar dos veces una tarea deja una sola fila y un solo evento.
+- [ ] CI, migración/deploy y Pages del cambio actual pendientes de finalizar.
+- [ ] La prueba física Android-PC sigue pendiente; la idempotencia reduce duplicados pero no acredita todavía sincronización bidireccional completa.

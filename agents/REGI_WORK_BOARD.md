@@ -409,3 +409,9 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 5. No activar los 42 perfiles por simple cambio de estado: primero asignar a cada departamento un workflow probado, propietario, entradas/salidas y permisos mínimos. D13 microtareas sigue excluido.
 
 **Nota de precisión:** "workflow success" confirma que terminó correctamente el proceso definido, no que todos los productos estén terminados ni que haya inferencia IA en cada ejecución.
+
+
+### Aclaración de configuración de proveedores — 2026-12-24
+- `REGI_ZERO_COST_CONFIRMED=false` corresponde a la puerta de Gemini y debe permanecer false.
+- `REGI_CLOUDFLARE_AI_ENABLED=true` y `REGI_CLOUDFLARE_AI_FREE_CONFIRMED=true` son controles distintos de Cloudflare Workers AI, habilitados previamente con autorización del propietario para el plan gratuito y el modelo `@cf/zai-org/glm-4.7-flash`.
+- La documentación oficial confirma que GLM-4.7-Flash está disponible en Workers Free y que existe una asignación de 10.000 Neurons/día. Esto no sustituye la supervisión del consumo real: detener llamadas cuando la cuota gratuita se agote y nunca pasar a Workers Paid ni a créditos de pago.

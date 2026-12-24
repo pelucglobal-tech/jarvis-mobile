@@ -46,7 +46,7 @@ on:
       - "scripts/regi_research_and_ops_agents.py"
       - "scripts/test_regi_research_and_ops_agents.py"
       - "regi-skills/**"
-      - "scripts/test_regi_portable_skills.py"
+      - "scripts/test_regi_portable_skills.py scripts/regi_skill_loader.py scripts/test_regi_skill_loader.py"
       - ".github/workflows/regi-42-department-dispatcher.yml"
   push:
     branches:
@@ -105,6 +105,7 @@ jobs:
         run: |
           python -m py_compile scripts/regi_department_dispatcher.py scripts/regi_cross_department_collaboration.py scripts/test_regi_portable_skills.py
           python scripts/test_regi_portable_skills.py
+          cd scripts && python -m unittest -v test_regi_skill_loader.py && cd ..
           cd scripts
           python -m unittest -v test_regi_department_dispatcher.py test_regi_cross_department_collaboration.py
           python -m py_compile regi_cross_department_review_agents.py
@@ -188,7 +189,7 @@ jobs:
           python-version: '3.12'
       - name: Test bounded executor safety and coordination
         run: |
-          python -m py_compile scripts/regi_internal_executor.py scripts/regi_multi_area_agents.py scripts/regi_content_safety_agents.py scripts/test_regi_content_safety_agents.py
+          python -m py_compile scripts/regi_internal_executor.py scripts/regi_skill_loader.py scripts/regi_multi_area_agents.py scripts/regi_content_safety_agents.py scripts/test_regi_content_safety_agents.py
           cd scripts
           python -m unittest -v test_regi_multi_area_agents.py test_regi_internal_executor.py test_regi_content_safety_agents.py
           python -m py_compile regi_project_status_digest.py

@@ -94,7 +94,7 @@ test("cloud sync guidance accurately explains per-device sessions and seven-day 
 test("owner sessions survive reload in tab storage and renew without the permanent key", () => {
   assert.match(ui, /SESSION_STORAGE_KEY/);
   assert.match(ui, /sessionStorage\.setItem/);
-  assert.match(ui, /client\.refreshSession\(refreshToken\)/);
+  assert.match(ui, /client\.refreshSession\(tokenBeingRotated\)/);
   assert.match(ui, /activeToken\(\)\.then\(\(\) => refresh\(\)\)/);
   assert.doesNotMatch(ui, /addEventListener\("pagehide"/);
   assert.doesNotMatch(ui, /localStorage\.setItem\s*\(\s*SESSION_STORAGE_KEY/);

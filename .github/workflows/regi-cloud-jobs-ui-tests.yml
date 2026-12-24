@@ -1,5 +1,10 @@
 name: REGI cloud jobs console tests
 on:
+  push:
+    paths:
+      - "preview/v0835/regi-cloud-jobs-ui.js"
+      - "cloudflare/test-agent-team-ui.mjs"
+      - ".github/workflows/regi-cloud-jobs-ui-tests.yml"
   pull_request:
     paths:
       - "preview/v0835/regi-cloud-jobs-client.js"
@@ -14,6 +19,7 @@ on:
       - "cloudflare/d1-regi-job-queue-schema.sql"
       - "cloudflare/test-job-queue-api.mjs"
       - "cloudflare/test-source-task-idempotency.mjs"
+      - "cloudflare/test-agent-team-ui.mjs"
       - "cloudflare/test_d1_job_queue_schema.py"
       - ".github/workflows/regi-cloud-jobs-ui-tests.yml"
   workflow_dispatch:
@@ -54,9 +60,12 @@ jobs:
           node --check preview/v0835/test-regi-job-engine.js
       - name: Test durable local job engine transitions
         run: node --test preview/v0835/test-regi-job-engine.js
-      - name: Verify UI integration and safe wording
+      - name: Verify UI integration and truthful provider reporting
         run: |
           grep -q 'regi-cloud-jobs-client.js' preview/v0835/index.html
           grep -q 'regi-cloud-jobs-ui.js' preview/v0835/index.html
           grep -q 'no-store' preview/v0835/regi-cloud-jobs-client.js
-          grep -q 'Modo local determinista sin coste' preview/v0835/regi-cloud-jobs-ui.js
+          grep -q 'modo que confirme el servidor' preview/v0835/regi-cloud-jobs-ui.js
+          grep -q 'Workers AI si está habilitado y autorizado' preview/v0835/regi-cloud-jobs-ui.js
+          grep -q 'result.providerCalls' preview/v0835/regi-cloud-jobs-ui.js
+          node --test cloudflare/test-agent-team-ui.mjs

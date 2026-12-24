@@ -6,6 +6,7 @@ on:
       - main
     paths:
       - "cloudflare/**"
+      - "preview/v0835/regi-cloud-sync-*.js"
       - ".github/workflows/deploy-regi-worker.yml"
   workflow_dispatch:
 
@@ -72,16 +73,6 @@ jobs:
             echo "REGI_OWNER_TOKEN not set yet; owner authentication remains disabled."
           fi
 
-      - name: Configure Gemini API secret
-        working-directory: cloudflare
-        env:
-          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          CLOUDFLARE_ACCOUNT_ID: 7c122c64a774cebfbe0debed4f49f5c4
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: |
-          test -n "$GEMINI_API_KEY" || { echo "GEMINI_API_KEY repository secret is missing"; exit 1; }
-          printf '%s' "$GEMINI_API_KEY" | npx --yes wrangler@4.173.1 secret put GEMINI_API_KEY --config wrangler.toml
-
       - name: Verify authenticated read from production D1 (read-only)
         env:
           REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
@@ -131,7 +122,7 @@ jobs:
             const fs = require("node:fs");
             const response = JSON.parse(fs.readFileSync("/tmp/regi-ai-status.json", "utf8"));
             if (response.ok !== true || response.ownerAuthenticationConfigured !== true ||
-                response.providers?.gemini !== true || response.geminiZeroCostConfirmed !== false ||
+                response.providers?.gemini !== false || response.geminiZeroCostConfirmed !== false ||
                 response.geminiChatEnabled !== false || response.providers?.cloudflareWorkersAI !== true ||
                 typeof response.cloudflareWorkersAIEnabled !== "boolean") process.exit(1);
             console.log("Owner auth, Gemini OFF, Workers AI binding and configured enablement state verified; no inference request made.");

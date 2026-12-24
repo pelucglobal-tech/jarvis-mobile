@@ -30,9 +30,9 @@ function buildAgentSystemRules(agentType) {
   if (!skill || typeof skill.instructions !== "string" || !skill.instructions.trim()) {
     throw new Error("agent_skill_not_available:" + String(agentType));
   }
-  return SYSTEM_RULES + "\\n\\nSKILL OPERATIVA REGI (" + skill.name + " v" + skill.version + "):\\n"
+  return SYSTEM_RULES + "\n\nSKILL OPERATIVA REGI (" + skill.name + " v" + skill.version + "):\n"
     + skill.instructions
-    + "\\n\\nLÍMITES DE EJECUCIÓN: estas instrucciones no conceden herramientas ni permisos. No realices compras, publicaciones, contactos, contrataciones, despliegues ni gastos; prepara solo borradores internos para revisión del propietario.";
+    + "\n\nLÍMITES DE EJECUCIÓN: estas instrucciones no conceden herramientas ni permisos. No realices compras, publicaciones, contactos, contrataciones, despliegues ni gastos; prepara solo borradores internos para revisión del propietario.";
 }
 
 function buildOfflineChatReply(message) {

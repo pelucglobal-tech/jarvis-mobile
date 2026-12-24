@@ -5,7 +5,7 @@ import threading
 from pathlib import Path
 from unittest.mock import patch
 
-from regi_internal_executor import execute, PLAN
+from regi_internal_executor import execute, PLAN, ROLE_OWNERSHIP, ROLE_NAMES, HANDLERS
 
 class InternalExecutorTests(unittest.TestCase):
     def test_default_plan_contains_twenty_eight_bounded_internal_audits(self):
@@ -16,6 +16,14 @@ class InternalExecutorTests(unittest.TestCase):
         )
         self.assertEqual(len(PLAN), 28)
 
+
+    def test_every_internal_operation_has_one_allowlisted_agent_role(self):
+        self.assertEqual(set(ROLE_OWNERSHIP), set(HANDLERS))
+        self.assertEqual(set(ROLE_OWNERSHIP.values()), set(ROLE_NAMES))
+        self.assertEqual(len(ROLE_OWNERSHIP), 28)
+        self.assertEqual({role: list(ROLE_OWNERSHIP.values()).count(role) for role in ROLE_NAMES}, {
+            "coordinator": 10, "researcher": 5, "content": 5, "quality": 8
+        })
 
     def test_multi_area_agent_handlers_are_offline_and_owner_gated(self):
         from regi_internal_executor import (audit_research_sources, audit_income_pipeline,
@@ -285,6 +293,8 @@ class InternalExecutorTests(unittest.TestCase):
                 ], Path(tmp) / "journal.jsonl", "parallel-test")
             self.assertEqual(result["tasks_completed"], 2)
             self.assertEqual(result["tasks_failed"], 0)
+            self.assertEqual(result["agent_role_summary"]["coordinator"]["tasks_completed"], 1)
+            self.assertEqual(result["agent_role_summary"]["content"]["tasks_completed"], 1)
 
     def test_runs_only_registered_internal_handlers_and_journals(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -300,7 +310,10 @@ class InternalExecutorTests(unittest.TestCase):
             self.assertEqual([event["status"] for event in events], ["started", "completed"])
             event = events[-1]
             self.assertEqual(event["run_id"], "run-123")
+            self.assertEqual(event["agent_role"], "coordinator")
             self.assertEqual(event["result"]["departments_checked"], 42)
+            self.assertEqual(result["agent_role_summary"]["coordinator"]["tasks_completed"], 1)
+            self.assertEqual(result["agent_role_summary"]["researcher"]["tasks_total"], 0)
 
     def test_caps_concurrency_at_three_workers(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -73,7 +73,8 @@ test("Workers AI runs only after both explicit zero-cost flags and binding are p
   assert.equal(calls, 1);
   assert.equal(received.model, "@cf/zai-org/glm-4.7-flash");
   assert.equal(received.input.messages[1].content, "Hola REGI");
-  assert.equal(received.input.max_tokens, 700);
+  assert.equal(received.input.max_completion_tokens, 700);
+  assert.deepEqual(received.input.chat_template_kwargs, { enable_thinking: false, clear_thinking: true });
 });
 
 test("Workers AI reports unavailable when flags are on but binding is missing", async () => {

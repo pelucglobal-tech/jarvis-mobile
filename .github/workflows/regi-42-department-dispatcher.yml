@@ -64,6 +64,8 @@ on:
       - "scripts/test_regi_aula_digital_product_audit.py"
       - "scripts/test_regi_background_worker.py"
       - "scripts/regi_internal_executor.py"
+      - "scripts/regi_cross_department_collaboration.py"
+      - "scripts/test_regi_cross_department_collaboration.py"
       - "scripts/regi_content_safety_agents.py"
       - "scripts/test_regi_content_safety_agents.py"
       - "scripts/test_regi_internal_executor.py"

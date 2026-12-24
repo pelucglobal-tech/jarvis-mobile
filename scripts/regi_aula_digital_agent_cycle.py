@@ -156,9 +156,25 @@ def run_agent_role(api, token, batch_id, item, role, title):
 def run_cycle(api, token, batch_id, items):
     api = validate_api_base(api)
     status = request_json(api + "/api/agents/status", token)
-    if status.get("executionMode") != "offline_rules" or status.get("geminiExecutionEnabled") is not False:
-        raise RuntimeError("Safe gate blocked: production agents are not confirmed in offline_rules mode")
     cycle_day = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
+    scheduled_mode = (status.get("scheduledQueueWorker") or {}).get("mode")
+    if (status.get("executionMode") != "offline_rules"
+            or status.get("geminiExecutionEnabled") is not False
+            or status.get("cloudflareWorkersAIExecutionEnabled") is True):
+        # /api/agents/run inherits the manually enabled provider. Never call it
+        # from a scheduled workflow while generative AI is enabled; that would
+        # turn a deterministic offline cycle into unattended inference.
+        return {"schemaVersion":1,"batchId":batch_id,"cycleDayUtc":cycle_day,
+                "status":"skipped","skipReason":"manual_only_provider_enabled",
+                "executionMode":status.get("executionMode"),
+                "scheduledExecutionMode":scheduled_mode,"providerCalls":0,
+                "externalActions":False,"publicationAuthorized":False,"roles":[]}
+    if scheduled_mode != "offline_rules":
+        return {"schemaVersion":1,"batchId":batch_id,"cycleDayUtc":cycle_day,
+                "status":"skipped","skipReason":"scheduled_queue_not_confirmed_offline",
+                "executionMode":status.get("executionMode"),
+                "scheduledExecutionMode":scheduled_mode,"providerCalls":0,
+                "externalActions":False,"publicationAuthorized":False,"roles":[]}
     cycle_tag = f"{batch_id} {cycle_day}"
     existing = request_json(api + "/api/jobs", token).get("jobs", [])
     prior = {job.get("title"): job for job in existing if isinstance(job, dict) and isinstance(job.get("title"), str)}
@@ -207,6 +223,10 @@ def main():
     report = run_cycle(api, token, batch_id, items)
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(report,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
+    if report.get("status") == "skipped":
+        print("Aula Digital cycle skipped safely: " + str(report.get("skipReason"))
+              + "; no agent jobs created, no provider calls, no external actions.")
+        return 0
     print(f"Aula Digital cycle completed: {len(report['roles'])}/{len(items)*len(ROLES)} per-Short local roles; D1 persistence verified; no provider calls.")
     return 0
 

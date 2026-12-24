@@ -10,26 +10,26 @@ BG=(13,22,38); PANEL=(25,39,59); WHITE=(245,248,252); MUTED=(166,185,204)
 CYAN=(87,213,207); ORANGE=(255,174,91); RED=(255,112,112); GREEN=(119,221,157)
 RATE=22050
 PILOTS=[
- {"id":"AULA-018-S","title":"Antes de abrir un QR, comprueba esto","scenes":[
-  ("UN QR NO TE DICE A QUÉ WEB VAS","Un código QR puede ocultar una dirección que no esperas.",CYAN),
-  ("EJEMPLO FICTICIO","Imagina que escaneas un código y aparece una dirección desconocida.",ORANGE),
-  ("REVISA EL DOMINIO","Comprueba que la dirección coincide con la web que querías visitar.",CYAN),
-  ("NO INTRODUZCAS DATOS","Si algo no cuadra, cierra y verifica por otra vía.",GREEN)]},
- {"id":"AULA-021-S","title":"Una falsa alerta de soporte","scenes":[
-  ("¿TE EXIGE LLAMAR AHORA?","Una ventana inesperada dice que tu equipo está infectado.",RED),
-  ("ALERTA FICTICIA","Los mensajes que meten prisa y muestran teléfonos inesperados son una señal de alarma.",ORANGE),
-  ("NO DES ACCESO","No instales programas ni permitas control remoto por una ventana inesperada.",CYAN),
-  ("CIERRA Y VERIFICA","Busca el canal oficial por separado. No uses el teléfono del aviso.",GREEN)]},
- {"id":"AULA-023-S","title":"Revisa una extensión antes de instalar","scenes":[
-  ("NO MIRES SOLO LAS ESTRELLAS","Antes de instalar una extensión, dedica unos segundos a revisar su ficha.",CYAN),
-  ("QUIÉN LA PUBLICA","Comprueba quién es el desarrollador y si la fuente es la tienda oficial.",ORANGE),
-  ("REVISA LOS PERMISOS","Pregunta si necesita acceder a todos los sitios web para hacer su función.",RED),
-  ("ELIGE CON CRITERIO","Instala solo lo necesario y revisa sus permisos y actualizaciones.",GREEN)]},
- {"id":"AULA-024-S","title":"Cómo comprobar una imagen con IA","scenes":[
-  ("UN DETECTOR NO ES UNA PRUEBA","Una herramienta automática no puede confirmar por sí sola el origen de una imagen.",CYAN),
-  ("BUSCA EL CONTEXTO","Comprueba quién la publicó, cuándo apareció y dónde se compartió primero.",ORANGE),
-  ("CONTRASTA FUENTES","Busca otras fuentes independientes y comprueba si cuentan la misma historia.",CYAN),
-  ("SEPARA INDICIOS DE PRUEBAS","Los detectores pueden equivocarse. Explica qué has podido verificar.",GREEN)]}
+ {"id":"AULA-025-S","title":"Pide una comparación útil a la IA","scenes":[
+  ("DEFINE QUÉ BUSCAS","Explica qué quieres conseguir y qué límites tienes.",CYAN),
+  ("COMPARA CON CRITERIOS","Pide ventajas, inconvenientes y criterios claros.",ORANGE),
+  ("SEPARA HECHOS Y DUDAS","Distingue datos, estimaciones y preguntas pendientes.",CYAN),
+  ("VERIFICA ANTES DE DECIDIR","Comprueba precios y condiciones en fuentes oficiales.",GREEN)]},
+ {"id":"AULA-026-S","title":"Convierte una tarea repetida en una lista","scenes":[
+  ("ELIGE UNA TAREA REPETIDA","Piensa en algo que haces a menudo, como preparar un pedido.",CYAN),
+  ("EXPLICA LOS PASOS","Describe el resultado, los pasos y los errores que quieres evitar.",ORANGE),
+  ("PIDE UNA LISTA ORDENADA","Solicita pasos claros y una comprobación al final.",CYAN),
+  ("PRUEBA Y CORRIGE","Ensaya con un caso ficticio y corrige lo que falte.",GREEN)]},
+ {"id":"AULA-027-S","title":"Revisa un texto creado con IA","scenes":[
+  ("SONAR BIEN NO ES BASTANTE","Un texto bien escrito no siempre es correcto.",CYAN),
+  ("SEPARA DATOS Y OPINIONES","Identifica afirmaciones, datos y opiniones.",ORANGE),
+  ("COMPRUEBA LO IMPORTANTE","Revisa nombres, cifras y enlaces con fuentes fiables.",CYAN),
+  ("NO DES POR CIERTO LO DUDOSO","Si no puedes verificarlo, no lo presentes como un hecho.",GREEN)]},
+ {"id":"AULA-028-S","title":"Diseña un vídeo educativo en cuatro pasos","scenes":[
+  ("UNA IDEA POR VÍDEO","Un vídeo corto no necesita diez ideas.",CYAN),
+  ("PREGUNTA Y EXPLICA","Empieza con una pregunta y explica una sola idea.",ORANGE),
+  ("MUESTRA UN EJEMPLO","Prepara la locución y los subtítulos con un ejemplo claro.",CYAN),
+  ("REVISA ANTES DE PUBLICAR","Comprueba accesibilidad y derechos antes de publicar.",GREEN)]}
 ]
 
 def font(sz,bold=False):
@@ -49,7 +49,28 @@ def wrap(draw,text,f,maxw):
 
 def draw_topic_art(d,item,idx,accent):
  cx,cy=W//2,377
- if item["id"]=="AULA-018-S":
+ if item["id"]=="AULA-025-S":
+  d.rounded_rectangle((cx-155,cy-95,cx-12,cy+95),radius=18,outline=accent,width=7)
+  d.rounded_rectangle((cx+12,cy-95,cx+155,cy+95),radius=18,outline=ORANGE,width=7)
+  d.text((cx-118,cy-48),"A",font=font(54,True),fill=accent)
+  d.text((cx+48,cy-48),"B",font=font(54,True),fill=ORANGE)
+  d.line((cx-110,cy+35,cx-55,cy+35),fill=WHITE,width=7)
+  d.line((cx+48,cy+35,cx+110,cy+35),fill=WHITE,width=7)
+ elif item["id"]=="AULA-026-S":
+  d.rounded_rectangle((cx-120,cy-105,cx+120,cy+105),radius=20,outline=accent,width=7)
+  for yy in (cy-55,cy,cy+55):
+   d.rounded_rectangle((cx-85,yy-13,cx-59,yy+13),radius=5,outline=GREEN,width=5)
+   d.line((cx-35,yy,cx+75,yy),fill=WHITE,width=7)
+ elif item["id"]=="AULA-027-S":
+  d.rounded_rectangle((cx-100,cy-115,cx+70,cy+115),radius=14,outline=accent,width=7)
+  for yy in (cy-55,cy-10,cy+35):
+   d.line((cx-65,yy,cx+35,yy),fill=WHITE,width=7)
+  d.ellipse((cx+35,cy+20,cx+145,cy+130),outline=ORANGE,width=12)
+  d.line((cx+122,cy+108,cx+170,cy+156),fill=ORANGE,width=12)
+ elif item["id"]=="AULA-028-S":
+  d.rounded_rectangle((cx-145,cy-100,cx+145,cy+100),radius=22,outline=accent,width=8)
+  d.polygon([(cx-35,cy-55),(cx+65,cy),(cx-35,cy+55)],fill=accent)
+ elif item["id"]=="AULA-018-S":
   # Synthetic QR-like matrix; intentionally not a scannable code.
   d.rounded_rectangle((cx-72,cy-72,cx+72,cy+72),radius=10,outline=accent,width=7)
   for ox,oy in [(-48,-48),(20,-48),(-48,20)]:

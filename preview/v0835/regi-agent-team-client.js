@@ -385,18 +385,29 @@
       const jobId = created.job?.id;
       if (typeof jobId !== "string" || !jobId) throw new Error("El servidor no devolvió el identificador de la tarea.");
       const execution = await api("/api/agents/team-run", token, { jobId });
+      const expectedAgents = ["coordinator", "researcher", "content", "quality"];
+      const results = Array.isArray(execution.results) ? execution.results : [];
+      const runtimeProfiles = Array.isArray(execution.runtimeProfiles) ? execution.runtimeProfiles : [];
+      const expectedProvider = execution.mode === "cloudflare_workers_ai" ? "cloudflare_workers_ai" : "local";
+      const resultTypes = results.map(item => item?.agentType);
       if (!["offline_rules", "cloudflare_workers_ai"].includes(execution.mode)
+          || execution.provider !== expectedProvider
           || !Number.isSafeInteger(execution.providerCalls)
-          || execution.providerCalls < 0 || execution.providerCalls > 4
-          || (execution.mode === "offline_rules" && execution.providerCalls !== 0)
-          || (execution.mode === "cloudflare_workers_ai" && execution.providerCalls !== 4)
-          || execution.externalActions !== false) {
-        throw new Error("La respuesta del servidor no cumple los límites de ejecución autorizados. Revisa la tarea " + jobId + ".");
+          || execution.providerCalls !== (execution.mode === "cloudflare_workers_ai" ? 4 : 0)
+          || execution.externalActions !== false
+          || results.length !== 4
+          || expectedAgents.some((agent, index) => resultTypes[index] !== agent)
+          || results.some(item => item?.mode !== execution.mode
+            || item?.provider !== expectedProvider
+            || typeof item?.text !== "string" || !item.text.trim())
+          || runtimeProfiles.length !== 4
+          || runtimeProfiles.some(profile => !profile?.id || profile.status !== "active_limited")) {
+        throw new Error("La respuesta del servidor no contiene los cuatro resultados completos ni respeta el motor y los límites autorizados. Revisa la tarea " + jobId + ".");
       }
       showResults(
-        Array.isArray(execution.results) ? execution.results : [],
+        results,
         jobId,
-        Array.isArray(execution.runtimeProfiles) ? execution.runtimeProfiles : [],
+        runtimeProfiles,
         { mode: execution.mode, provider: execution.provider, providerCalls: execution.providerCalls }
       );
       showMessage("Completado: los cuatro roles han trabajado en " + (execution.mode === "cloudflare_workers_ai" ? "Cloudflare Workers AI" : "reglas locales") + ". Resultado guardado en D1; sin acciones externas y pendiente de tu revisión.", "success");

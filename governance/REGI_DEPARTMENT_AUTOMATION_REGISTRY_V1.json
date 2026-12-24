@@ -13,7 +13,7 @@
     {
       "id": "D01",
       "automationMode": "scheduled_audit",
-      "trigger": "daily at 06:17 UTC (dedicated GitHub Actions dispatcher; may be delayed)",
+      "trigger": "hourly at minute 17 UTC (GitHub Actions dispatcher; may be delayed)",
       "handler": "department_health_report",
       "scope": "Control diario de catálogo, bloqueos y coordinación; no asigna permisos."
     },
@@ -34,7 +34,7 @@
     {
       "id": "D04",
       "automationMode": "existing_pipeline",
-      "trigger": "every 6 hours",
+      "trigger": "hourly at minute 23 UTC (shared supervised public-source worker; not separate agent runs)",
       "handler": "safe_public_source_research",
       "scope": "Consulta fuentes oficiales de canales educativos y productos digitales; conserva evidencia en Conocimiento pendiente de revisión."
     },
@@ -83,7 +83,7 @@
     {
       "id": "D11",
       "automationMode": "scheduled_audit",
-      "trigger": "daily at 06:17 UTC (dedicated GitHub Actions dispatcher; may be delayed)",
+      "trigger": "hourly at minute 17 UTC (GitHub Actions dispatcher; may be delayed)",
       "handler": "agent_roster_policy_audit",
       "scope": "Valida perfiles, permisos y estado inactivo por defecto."
     },
@@ -188,7 +188,7 @@
     {
       "id": "D26",
       "automationMode": "scheduled_audit",
-      "trigger": "daily at 06:17 UTC (dedicated GitHub Actions dispatcher; may be delayed)",
+      "trigger": "hourly at minute 17 UTC (GitHub Actions dispatcher; may be delayed)",
       "handler": "documentation_integrity_check",
       "scope": "Comprueba catálogo y estructura documental."
     },
@@ -230,7 +230,7 @@
     {
       "id": "D32",
       "automationMode": "scheduled_audit",
-      "trigger": "daily at 06:17 UTC (dedicated GitHub Actions dispatcher; may be delayed)",
+      "trigger": "hourly at minute 17 UTC (GitHub Actions dispatcher; may be delayed)",
       "handler": "workflow_registry_audit",
       "scope": "Comprueba que los disparadores y procesos declarados existen."
     },
@@ -258,7 +258,7 @@
     {
       "id": "D36",
       "automationMode": "scheduled_audit",
-      "trigger": "daily at 06:17 UTC (dedicated GitHub Actions dispatcher; may be delayed)",
+      "trigger": "hourly at minute 17 UTC (GitHub Actions dispatcher; may be delayed)",
       "handler": "project_status_digest",
       "scope": "Resume hitos y bloqueos disponibles en el repositorio."
     },
@@ -272,14 +272,14 @@
     {
       "id": "D38",
       "automationMode": "scheduled_audit",
-      "trigger": "daily at 06:17 UTC (dedicated GitHub Actions dispatcher; may be delayed)",
+      "trigger": "hourly at minute 17 UTC (GitHub Actions dispatcher; may be delayed)",
       "handler": "risk_and_blocker_audit",
       "scope": "Detecta riesgos declarados, dependencias y controles ausentes."
     },
     {
       "id": "D39",
       "automationMode": "existing_pipeline",
-      "trigger": "every 6 hours",
+      "trigger": "hourly at minute 23 UTC (shared supervised public-source worker; not separate agent runs)",
       "handler": "safe_public_source_research",
       "scope": "Investigación pública programada para Aula Digital; evidencia con fuente y fecha, sin publicación ni aplicación automática."
     },
@@ -300,9 +300,11 @@
     {
       "id": "D42",
       "automationMode": "scheduled_audit",
-      "trigger": "daily at 06:17 UTC (dedicated GitHub Actions dispatcher; may be delayed)",
+      "trigger": "hourly at minute 17 UTC (GitHub Actions dispatcher; may be delayed)",
       "handler": "governance_and_evidence_audit",
       "scope": "Audita estado de departamentos, permisos, tareas y evidencias."
     }
-  ]
+  ],
+  "updatedAt": "2026-12-24",
+  "changeNote": "Trigger descriptions reconciled with the actual GitHub Actions cron expressions: dispatcher at minute 17 hourly; supervised source worker at minute 23 hourly. A successful audit does not mean all departments have active AI agents."
 }

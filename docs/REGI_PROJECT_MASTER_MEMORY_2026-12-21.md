@@ -270,3 +270,11 @@ Al empezar una nueva sesión, leer esta memoria maestra, el registro de automati
 - Repetición posterior run `51595731372` también terminó en success; el ciclo fue idempotente y no duplicó los trabajos completados del lote.
 - Se añadió `products/aula-digital/kit-practico-ia-v1/FICHA_VENTA_BORRADOR.md`: primera página comercial interna, sin precio, sin tienda y sin publicación. El auditor `scripts/regi_aula_digital_product_audit.py` ahora exige también ese borrador para considerar íntegro el kit práctico; el empaquetador ya incorpora automáticamente todos los archivos de la carpeta.
 - Run principal verificado: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51595709484
+
+
+### Kit práctico de IA — página comercial y paquete revisados por CI — 24/12/2026 13:35 UTC
+- Se añadió `products/aula-digital/kit-practico-ia-v1/FICHA_VENTA_BORRADOR.md` con titular, propuesta, público hipotético, contenidos, ejemplo C-T-F-L, FAQ y límites honestos. No incluye precio definitivo, testimonios, promesas ni garantía.
+- Se amplió `scripts/regi_aula_digital_product_audit.py` para comprobar la existencia y estructura mínima de esta página comercial interna como parte del kit práctico.
+- Product Pack QA run `51595915446` terminó en **success**: validación de los tres packs, empaquetado ZIP determinista y subida de borradores. El ZIP del kit práctico contiene cinco archivos, incluida `FICHA_VENTA_BORRADOR.md`; verificación local del artefacto `regi-aula-digital-product-drafts-51595915446` (retención hasta 07/01/2027).
+- Este éxito confirma integridad del paquete, no calidad final, derechos, fiscalidad, demanda, autorización de venta ni ingresos. Sigue pendiente revisión del propietario.
+- Dispatcher run `51595940929`, disparado por la ampliación del auditor, estaba en cola al registrar esta nota; pendiente confirmar su ejecución y las pruebas integrales.

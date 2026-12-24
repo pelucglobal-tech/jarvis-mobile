@@ -20,6 +20,7 @@ PRODUCTS = {
             "guide": "products/aula-digital/kit-practico-ia-v1/GUIA_25_PLANTILLAS.md",
             "sample": "products/aula-digital/kit-practico-ia-v1/MUESTRA_GRATUITA_5_PLANTILLAS.md",
             "validation": "products/aula-digital/kit-practico-ia-v1/FICHA_PRODUCTO_Y_VALIDACION.md",
+            "sales_page_draft": "products/aula-digital/kit-practico-ia-v1/FICHA_VENTA_BORRADOR.md",
         },
     },
     "calendario_editorial": {

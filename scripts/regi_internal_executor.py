@@ -53,7 +53,9 @@ def audit_registry_evidence() -> dict:
 
 def audit_skill_registry() -> dict:
     from regi_skill_primitives import spec_project, plan_work, test_change
+    from regi_skill_loader import load_all_skills
     skills = {"spec_project": spec_project, "plan_work": plan_work, "test_change": test_change}
+    portable_skills = load_all_skills(root=ROOT)
     # Exercise the planner on a fixed, read-only internal QA sequence.
     # This validates dependencies only; the returned plan is never executed here.
     validated_plan = plan_work([
@@ -66,6 +68,9 @@ def audit_skill_registry() -> dict:
     ])
     return {"skills_registered": sorted(skills),
             "skills_callable": sum(callable(skill) for skill in skills.values()),
+            "portable_skills_loaded": sorted(portable_skills),
+            "portable_skill_count": len(portable_skills),
+            "portable_skills_execution_authorized": any(item["execution_authorized"] for item in portable_skills.values()),
             "planner_status": validated_plan["status"],
             "validated_plan_order": [task["id"] for task in validated_plan["tasks"]],
             "plan_execution_authorized": validated_plan["execution_authorized"],

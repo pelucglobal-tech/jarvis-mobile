@@ -17,7 +17,7 @@
  function init(){
   const anchor=byId("regiSupervisedQueue");if(!anchor||byId("regiCloudJobsPanel"))return;
   const panel=root.document.createElement("section");panel.className="item";panel.id="regiCloudJobsPanel";
-  panel.innerHTML='<strong>Cola persistente en la nube</strong><p class="small">Trabajos internos guardados en D1. Puedes ejecutar manualmente uno de los cuatro agentes con el modo local sin coste. Requiere sesión autenticada del propietario.</p><label for="regiCloudJobsTask">Crear trabajo interno desde una tarea local</label><select id="regiCloudJobsTask"><option value="">Selecciona una tarea pendiente</option></select><div class="actions"><button type="button" class="primary" data-cloud-jobs="create">Guardar en la nube</button><button type="button" class="secondary" data-cloud-jobs="refresh">Actualizar cola</button></div><p id="regiCloudJobsStatus" class="small" aria-live="polite">Aún no se ha consultado la cola remota.</p><div id="regiCloudJobsList"></div>';
+  panel.innerHTML='<strong>Cola persistente en la nube</strong><p class="small">Trabajos internos guardados en D1. La ejecución manual usa el modo que confirme el servidor: reglas locales o Workers AI si está habilitado y autorizado. Gemini y las acciones externas permanecen bloqueados. Requiere sesión autenticada del propietario.</p><label for="regiCloudJobsTask">Crear trabajo interno desde una tarea local</label><select id="regiCloudJobsTask"><option value="">Selecciona una tarea pendiente</option></select><div class="actions"><button type="button" class="primary" data-cloud-jobs="create">Guardar en la nube</button><button type="button" class="secondary" data-cloud-jobs="refresh">Actualizar cola</button></div><p id="regiCloudJobsStatus" class="small" aria-live="polite">Aún no se ha consultado la cola remota.</p><div id="regiCloudJobsList"></div>';
   anchor.insertAdjacentElement("afterend",panel);panel.addEventListener("click",handle);root.addEventListener("storage",e=>{if(e.key===SOURCE_KEY)fillTasks();});fillTasks();refresh();
  }
  function fillTasks(){
@@ -34,8 +34,8 @@
    const id=esc(job.job_id),revision=Number(job.revision);
    let actions="";
    if(job.status==="queued")actions+='<button type="button" class="secondary" data-cloud-jobs="pause" data-id="'+id+'" data-revision="'+revision+'">Pausar</button>';
-   if(job.status==="queued"&&job.scope==="internal")actions+='<div class="actions"><select id="regiCloudAgentType_'+id+'" aria-label="Agente IA"><option value="coordinator">Coordinador</option><option value="researcher">Investigación</option><option value="content">Contenido</option><option value="quality">Calidad</option></select><button type="button" class="primary" data-cloud-jobs="run-agent" data-id="'+id+'">Ejecutar agente interno</button></div><p class="small">Modo local determinista sin coste. No llama a Gemini ni publica contenido.</p>';
-   if(job.status==="queued"&&job.scope==="internal")actions+='<button type="button" class="primary" data-cloud-jobs="run-team" data-id="'+id+'">Ejecutar equipo de 4 agentes</button><p class="small">Coordinación, investigación, contenido y calidad en modo local sin coste. Sin llamadas a Gemini ni acciones externas.</p>';
+   if(job.status==="queued"&&job.scope==="internal")actions+='<div class="actions"><select id="regiCloudAgentType_'+id+'" aria-label="Agente IA"><option value="coordinator">Coordinador</option><option value="researcher">Investigación</option><option value="content">Contenido</option><option value="quality">Calidad</option></select><button type="button" class="primary" data-cloud-jobs="run-agent" data-id="'+id+'">Ejecutar agente interno</button></div><p class="small">El servidor selecciona el modo permitido (reglas locales o Workers AI autorizado). No llama a Gemini ni publica contenido.</p>';
+   if(job.status==="queued"&&job.scope==="internal")actions+='<button type="button" class="primary" data-cloud-jobs="run-team" data-id="'+id+'">Ejecutar equipo de 4 agentes</button><p class="small">Coordinación, investigación, contenido y calidad. El servidor informa del proveedor realmente utilizado; Gemini y acciones externas permanecen bloqueados.</p>';
    if(job.status==="paused")actions+='<button type="button" class="primary" data-cloud-jobs="resume" data-id="'+id+'" data-revision="'+revision+'">Reanudar</button>';
    if(job.status==="failed")actions+='<button type="button" class="secondary" data-cloud-jobs="retry" data-id="'+id+'" data-revision="'+revision+'">Reintentar</button>';
    if(["queued","paused","blocked","failed"].includes(job.status))actions+='<button type="button" class="secondary" data-cloud-jobs="cancel" data-id="'+id+'" data-revision="'+revision+'">Cancelar</button>';
@@ -68,14 +68,14 @@
     if(!agentType)throw new Error("Selecciona un agente.");
     status("Solicitando ejecución interna al agente "+agentType+"…");
     const result=await client().runAgent(id,agentType);
-    status("Agente "+agentType+" terminó el borrador. Resultado guardado para revisión.");
+    status("Agente "+agentType+" terminó el borrador · modo "+String(result.mode||"no informado")+" · llamadas al proveedor "+Number(result.providerCalls||0)+". Resultado guardado para revisión.");
     await refresh();return;
    }
    if(action==="run-team"){
     if(!root.confirm("¿Ejecutar los cuatro roles internos sobre esta tarea? Trabajarán en modo local determinista, sin llamadas a IA, costes ni acciones externas. Los cuatro borradores quedarán pendientes de tu revisión."))return;
     status("Ejecutando equipo interno: coordinación, investigación, contenido y calidad…");
     const result=await client().runAgentTeam(id);
-    status("Equipo completado: "+(result.agents||[]).length+" agentes · modo "+result.mode+" · 0 llamadas a proveedores. Revisa los cuatro resultados.");
+    status("Equipo completado: "+(result.agents||[]).length+" agentes · modo "+String(result.mode||"no informado")+" · llamadas al proveedor "+Number(result.providerCalls||0)+". Revisa los cuatro resultados.");
     await refresh();return;
    }
 

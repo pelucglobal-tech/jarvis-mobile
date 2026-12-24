@@ -368,3 +368,10 @@ Al empezar una nueva sesión, leer esta memoria maestra, el registro de automati
 - Esta prueba consumió cuatro llamadas reales de Workers AI, dentro del plan Free confirmado por el propietario. El paso temporal de prueba se eliminó del workflow; los futuros despliegues no ejecutan inferencias.
 - El equipo de cuatro roles está habilitado para tareas manuales y produce borradores revisables. No son los 66 perfiles organizativos ni los 42 departamentos activos como agentes independientes. La cola automática sigue en `offline_rules` y no consume cuota.
 - Enlace de la prueba de producción: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51602427680
+
+### Optimización de Sede 3D y actualización del centro de conexiones — 24/12/2026
+- Commit `0f4fe470543d930ba43b65fa9ef43cb463f9c6e4`: limitación del render a aproximadamente 30 FPS, reducción del pixel ratio, antialiasing y sombras en tiempo real desactivados, rotación automática desactivada.
+- Commit `843efdcf1732102899217a1955c3c0d98795382f`: caché de geometrías reutilizables para módulos repetidos, eliminación de luces puntuales secundarias y reutilización de materiales del skyline. Se mantienen los elementos arquitectónicos y la interacción de cámara. El despliegue Pages run `51609723919` completó los trabajos build y deploy con éxito.
+- Commit `85a2eff77275831ecc89a67207746577b07929e0`: se corrigió el texto obsoleto del Centro de Conexiones para describir correctamente Cloudflare Workers AI, los cuatro roles internos manuales, el modo programado `offline_rules`, el bloqueo de Gemini y la política de cero facturación. También se aclaró que la memoria D1 es una copia manual por categorías, no sincronización automática bidireccional.
+- La revisión visual y de fluidez en el dispositivo del propietario sigue pendiente: el éxito de build/deploy no demuestra por sí solo FPS ni calidad percibida en su PC o Android.
+- El nuevo commit de interfaz tiene QA y Pages deployment en ejecución al registrar esta nota; no marcarlo como publicado hasta que ambos terminen con éxito.

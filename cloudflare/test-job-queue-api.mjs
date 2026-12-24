@@ -22,6 +22,14 @@ function jobsDb() {
       const statement = {
         bind(...args) { values = args; return statement; },
         async first() {
+          if (sql.includes("json_extract(payload_json")) {
+            for (const row of jobs.values()) {
+              try {
+                if (JSON.parse(row.payload_json)?.metadata?.sourceTaskId === values[0]) return { ...row };
+              } catch {}
+            }
+            return null;
+          }
           if (sql.includes("FROM regi_jobs WHERE job_id = ?")) {
             const row = jobs.get(values[0]);
             return row ? { ...row } : null;
@@ -43,6 +51,10 @@ function jobsDb() {
           if (sql.startsWith("INSERT INTO regi_jobs")) {
             const [job_id, title, scope, approval, payload_json, created_at, updated_at] = values;
             if (jobs.has(job_id)) return { success: false, meta: { changes: 0 } };
+            const sourceTaskId = JSON.parse(payload_json)?.metadata?.sourceTaskId;
+            if (sourceTaskId && [...jobs.values()].some(row => {
+              try { return JSON.parse(row.payload_json)?.metadata?.sourceTaskId === sourceTaskId; } catch { return false; }
+            })) return { success: false, meta: { changes: 0 } };
             jobs.set(job_id, { job_id, title, scope, status: "queued", approval, payload_json, revision: 1, created_at, updated_at });
             return { success: true, meta: { changes: 1 } };
           }
@@ -209,4 +221,21 @@ test("oversized job body is rejected without Content-Length", async () => {
   assert.equal(res.status, 413);
   assert.equal((await res.json()).error, "job_payload_too_large");
   assert.equal(store.jobs.size, 0);
+});
+
+
+test("copying the same local source task twice reuses the existing cloud job", async () => {
+  const store = jobsDb();
+  const payload = { ...task(), metadata: { sourceTaskId: "android-task-42" } };
+  const first = await worker.fetch(req("/api/jobs", "POST", payload), env(store));
+  const firstBody = await first.json();
+  assert.equal(first.status, 201);
+  assert.equal(firstBody.duplicate, undefined);
+  const second = await worker.fetch(req("/api/jobs", "POST", payload), env(store));
+  const secondBody = await second.json();
+  assert.equal(second.status, 200);
+  assert.equal(secondBody.duplicate, true);
+  assert.equal(secondBody.job.id, firstBody.job.id);
+  assert.equal(store.jobs.size, 1);
+  assert.equal(store.events.length, 1);
 });

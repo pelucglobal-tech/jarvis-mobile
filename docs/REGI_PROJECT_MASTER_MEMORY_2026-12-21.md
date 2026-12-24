@@ -352,3 +352,11 @@ Al empezar una nueva sesión, leer esta memoria maestra, el registro de automati
 - La cola programada sigue intencionadamente en `offline_rules`, cada 15 minutos, máximo dos tareas internas por ciclo. No consume Neurons automáticamente. Las llamadas de IA se limitan a chats y ejecuciones manuales autorizadas; resultados guardados como borradores sujetos a revisión.
 - No se habilitan publicaciones, contactos externos, compras, contratación, gasto, compromisos ni autoaplicación de conocimientos o cambios de código. No afirmar autonomía 24/7 ni que los 66 perfiles estén activos.
 - Enlaces: Deploy verificado https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51600645016 ; QA https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51600422978 ; Agent QA https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51600422947
+
+### Primera conversación real de producción — 24/12/2026 14:06 UTC
+- Tras verificar que el estado autenticado de producción era `cloudflare_workers_ai`, se realizó una única prueba conversacional corta autorizada por el propietario mediante `POST /api/ai/chat` con el proveedor Cloudflare Workers AI.
+- Resultado: HTTP 200; `mode=cloudflare_workers_ai`; `result.provider=cloudflare_workers_ai`; el texto de respuesta tuvo 15 caracteres. GitHub Actions run `51600887465` terminó **success**.
+- La prueba consumió una sola llamada de Workers AI dentro de la cuota Free confirmada por el propietario. No se usó Gemini ni se habilitó facturación.
+- El paso de prueba de inferencia se ha retirado del workflow de despliegue para que las futuras publicaciones no gasten cuota automáticamente. Los despliegues rutinarios verifican estado sin llamar al modelo.
+- Esto demuestra que la pasarela conversacional de producción responde; no demuestra todavía la experiencia completa desde Android/PC, sincronización entre dispositivos ni autonomía continua. Debe probarse desde la interfaz con sesión del propietario.
+- Enlace de la prueba real: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51600887465

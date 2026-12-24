@@ -608,6 +608,35 @@ ROLE_OWNERSHIP = {
     "agent_handler_coverage": "quality",
 }
 ROLE_NAMES = ("coordinator", "researcher", "content", "quality")
+ROLE_MANDATES = {
+    "coordinator": "Prioriza el trabajo interno, comprueba dependencias y prepara el resumen para el propietario.",
+    "researcher": "Contrasta registros y evidencias disponibles; identifica datos ausentes sin inventar resultados.",
+    "content": "Revisa materiales de Aula Digital y prepara borradores educativos en español, sin publicarlos.",
+    "quality": "Busca riesgos de privacidad, derechos, accesibilidad, coste y exactitud; bloquea lo que no tenga evidencia.",
+}
+
+def build_agent_orders(normalized_tasks: list[tuple[str, str]]) -> list[dict]:
+    """Create explicit, bounded work orders for REGI's four internal roles."""
+    if any(operation not in ROLE_OWNERSHIP for _, operation in normalized_tasks):
+        raise ValueError("agent_order_operation_not_allowlisted")
+    orders = []
+    for role in ROLE_NAMES:
+        assigned = [
+            {"task_id": task_id, "operation": operation}
+            for task_id, operation in normalized_tasks
+            if ROLE_OWNERSHIP[operation] == role
+        ]
+        orders.append({
+            "role": role,
+            "instruction": ROLE_MANDATES[role],
+            "assigned_tasks": assigned,
+            "execution_scope": "fixed_offline_read_only_handlers",
+            "llm_inference_used": False,
+            "external_actions": 0,
+            "spending_eur": 0,
+            "owner_review_required": True,
+        })
+    return orders
 
 PLAN = (
     {"task_id": "REGI-INT-001", "operation": "department_audit"},
@@ -720,8 +749,10 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
         }
         for role in ROLE_NAMES
     }
+    agent_orders = build_agent_orders(normalized)
     summary = {"worker": "REGI_BOUNDED_INTERNAL_EXECUTOR", "run_id": identity,
                "agent_role_summary": role_summary,
+               "agent_orders": agent_orders,
                "tasks_total": len(events),
                "tasks_completed": sum(e["status"] == "completed" for e in events),
                "tasks_failed": sum(e["status"] == "failed" for e in events),

@@ -152,36 +152,9 @@ jobs:
             console.log("Workers AI agent execution is enabled; no inference request made.");
           ' "$status"
 
-      - name: One-time production four-agent task after GLM reasoning fix
-        env:
-          REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
-        run: |
-          set +x
-          test -n "$REGI_OWNER_TOKEN"
-          created_status=$(curl -sS -o /tmp/regi-team-create.json -w '%{http_code}' -X POST \
-            -H "Authorization: Bearer $REGI_OWNER_TOKEN" -H "Content-Type: application/json" \
-            --data '{"title":"REGI: primer análisis coordinado de Aula Digital","description":"Prepara un plan interno breve para mejorar el Aula Digital y sus próximos borradores educativos: prioridades, investigación necesaria, propuesta de contenido y controles de calidad. No publiques, no contactes a nadie, no compres, no gastes dinero ni cambies reglas. Devuelve únicamente borradores revisables.","scope":"internal","steps":[{"id":"plan","title":"Preparar un plan interno coordinado y revisable"}],"metadata":{"source":"owner-authorized-one-time-production-agent-smoke-v2","department":"Aula Digital"}}' \
-            https://regi-api.pelucglobal.workers.dev/api/jobs)
-          test "$created_status" = "201"
-          job_id=$(node -e 'const x=JSON.parse(require("node:fs").readFileSync("/tmp/regi-team-create.json","utf8")); if(x.ok!==true || !x.job?.id) process.exit(1); process.stdout.write(x.job.id)' )
-          echo "Coordinated internal task created: $job_id"
-          run_status=$(curl -sS -o /tmp/regi-team-run.json -w '%{http_code}' -X POST \
-            -H "Authorization: Bearer $REGI_OWNER_TOKEN" -H "Content-Type: application/json" \
-            --data "{\"jobId\":\"$job_id\"}" https://regi-api.pelucglobal.workers.dev/api/agents/team-run)
-          if [ "$run_status" != "200" ]; then
-            node -e 'const x=JSON.parse(require("node:fs").readFileSync("/tmp/regi-team-run.json","utf8")); console.log("Safe team-run error:",x.error||"unknown"); process.exit(1)'
-          fi
-          node -e '
-            const x=JSON.parse(require("node:fs").readFileSync("/tmp/regi-team-run.json","utf8"));
-            const expected=["coordinator","researcher","content","quality"];
-            if(x.ok!==true || x.mode!=="cloudflare_workers_ai" || x.provider!=="cloudflare_workers_ai" || x.providerCalls!==4 || x.externalActions!==false || x.job?.status!=="completed" || JSON.stringify(x.agents)!==JSON.stringify(expected) || !Array.isArray(x.results) || x.results.length!==4 || x.results.some(a=>a.mode!=="cloudflare_workers_ai" || typeof a.text!=="string" || a.text.length<30)) process.exit(1);
-            console.log("Four live agent drafts passed:", x.agents.join(", "), "characters:", x.results.map(a=>a.text.length).join(","));
-          '
-          detail=$(curl -fsS -H "Authorization: Bearer $REGI_OWNER_TOKEN" "https://regi-api.pelucglobal.workers.dev/api/jobs/$job_id")
-          node -e 'const x=JSON.parse(process.argv[1]); const a=x.job?.payload?.agentExecutions; if(x.ok!==true || x.job?.status!=="completed" || !Array.isArray(a) || a.length!==4 || a.some(v=>v.mode!=="cloudflare_workers_ai" || v.provider!=="cloudflare_workers_ai" || typeof v.text!=="string")) process.exit(1); console.log("Four AI drafts persisted in D1; job:",x.job.job_id)' "$detail"
       - name: Confirm deployment performs no live AI inference or external actions
         run: |
           echo "Routine deployment and smoke tests make no Gemini or Workers AI inference calls."
-          echo "The initial chat smoke test and one-time four-agent task are owner-authorized checks; remove this temporary task step after verification."
+          echo "The initial owner-authorized chat and four-agent smoke tests passed; they are not repeated on future deployments."
           echo "Scheduled queue execution remains offline_rules; agent outputs remain internal drafts."
           echo "Publishing, purchases, external contact, hiring, spending and commitments remain blocked."

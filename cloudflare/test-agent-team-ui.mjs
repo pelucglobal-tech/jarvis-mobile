@@ -13,25 +13,28 @@ test("REGI exposes an authenticated internal team runner in the agents view", ()
   assert.match(ui, /\/api\/agents\/team-run/);
 });
 
-test("internal team runner cannot request external scope or paid AI", () => {
+test("internal team runner accepts only owner-triggered local or confirmed Cloudflare AI execution", () => {
   assert.match(ui, /scope:\s*"internal"/);
-  assert.match(ui, /executionPolicy:\s*"offline_internal_only"/);
-  assert.match(ui, /execution\.mode\s*!==\s*"offline_rules"/);
-  assert.match(ui, /execution\.providerCalls\s*!==\s*0/);
+  assert.match(ui, /executionPolicy:\s*"owner_triggered_internal_only"/);
+  assert.match(ui, /\["offline_rules", "cloudflare_workers_ai"\]\.includes\(execution\.mode\)/);
+  assert.match(ui, /execution\.providerCalls\s*>\s*4/);
+  assert.match(ui, /execution\.mode === "cloudflare_workers_ai" && execution\.providerCalls !== 4/);
   assert.match(ui, /execution\.externalActions\s*!==\s*false/);
   assert.doesNotMatch(ui, /\/api\/ai\/chat/);
   assert.doesNotMatch(ui, /GEMINI_API_KEY|REGI_OWNER_TOKEN\s*=/);
 });
 
-test("mission report export is local JSON and retains offline safety metadata", () => {
+test("mission report export records actual provider mode and keeps external actions disabled", () => {
   assert.match(ui, /regiExportAgentMissionReport/);
   assert.match(ui, /format: "regi-internal-agent-mission-report"/);
-  assert.match(ui, /executionMode: "offline_rules"/);
+  assert.match(ui, /executionMode: executionMeta\?\.mode === "cloudflare_workers_ai" \? "cloudflare_workers_ai" : "offline_rules"/);
   assert.match(ui, /externalActions: false/);
-  assert.match(ui, /providerCalls: 0/);
+  assert.match(ui, /providerCalls: Number\(executionMeta\?\.providerCalls \|\| 0\)/);
   assert.match(ui, /runtimeProfiles:/);
   assert.match(ui, /results: \(Array\.isArray\(results\)/);
   assert.match(ui, /No acredita validación factual ni aprobación editorial/);
+  assert.match(ui, /Cloudflare Workers AI/);
+  assert.match(ui, /execution\.externalActions !== false/);
   assert.match(ui, /URL\.createObjectURL\(blob\)/);
 });
 

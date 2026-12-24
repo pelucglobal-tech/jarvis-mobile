@@ -335,3 +335,9 @@ Al empezar una nueva sesión, leer esta memoria maestra, el registro de automati
 - El despliegue final volvió a verificar en producción la autenticación, D1, cuatro roles locales, ejecución conjunta offline, y que Gemini/Cloudflare AI no realizan inferencias sin autorización. No hubo errores de despliegue ni cambios de billing.
 - Pages de la versión con selector Cloudflare AI: run `51598072738` **success**.
 - Enlaces: Deploy https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51598259332 ; QA https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51598259065 ; Agent QA https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51598258995 ; Wrangler https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51598259022 ; Pages https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51598072738
+
+
+### Confirmación del propietario sobre el plan Cloudflare — 24/12/2026
+- El propietario ha indicado expresamente que la comprobación de su plan Cloudflare Workers Free ya está confirmada. Se registra como confirmación comunicada por el propietario; no como verificación independiente del panel por este agente.
+- Sigue pendiente una autorización separada y explícita para enviar mensajes conversacionales a Cloudflare Workers AI. Hasta recibirla, mantener `REGI_CLOUDFLARE_AI_ENABLED=false`, `REGI_CLOUDFLARE_AI_FREE_CONFIRMED=false` y `REGI_AGENT_EXECUTION_ENABLED=false` en la configuración de producción; no ejecutar inferencias externas.
+- La cola programada de tareas internas continúa habilitada en `offline_rules`, con máximo dos tareas por ciclo de 15 minutos, sin llamadas a proveedores ni acciones externas. Los cuatro roles internos pueden producir borradores deterministas que requieren revisión.

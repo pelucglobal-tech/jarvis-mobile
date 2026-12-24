@@ -361,7 +361,7 @@
         const mergedSnapshot = workflow.mergeSnapshots(latest.data, localSelection);
         const categoryList = selected.join(", ");
         const confirmationMessage = "Vas a guardar en la nube compartida las categorías: " + categoryList
-          + ". Se conservarán las demás categorías. Esta operación modificará los datos compartidos de REGI. ¿Confirmas la subida?";
+          + ". Se conservarán las demás categorías NO seleccionadas, pero cada categoría seleccionada se reemplazará completa con la copia de este dispositivo. Si otro dispositivo tiene cambios distintos dentro de esas mismas categorías, podrían sobrescribirse. Compara primero si no estás seguro. ¿Confirmas la subida?";
         if (typeof root.confirm !== "function" || !root.confirm(confirmationMessage)) {
           setStatus("Subida cancelada. No se han modificado los datos de la nube.");
           return;

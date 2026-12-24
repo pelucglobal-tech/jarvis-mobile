@@ -580,3 +580,21 @@ Objetivo: acercar REGI a una colaboración útil entre roles sin habilitar auton
 Asignación de trabajo: researcher prepara evidencia técnica de cuota y límites; content mejora un borrador de Aula Digital; quality revisa semántica y seguridad de ese borrador; coordinator consolida dependencias y presenta el paquete al propietario. Esta asignación es una orden de planificación para la siguiente ejecución supervisada, no prueba de que esos cuatro trabajos ya se hayan ejecutado.
 
 Límites invariables: 0 €, Gemini OFF, microtareas fuera de prioridad, sin publicación/contactos/compras/despliegues ni cambios de permisos sin aprobación expresa. Ningún agente puede declararse autónomo por tener una skill o una tarea asignada.
+
+
+## Ciclo verificado y cuota de Workers AI — 2026-12-25
+
+- [x] Dispatcher run `51685526300`: cuatro jobs completados con `success` (skills, ejecutor de 28 tareas, auditoría de 42 departamentos y trabajador de contenido supervisado).
+- [x] Ejecutor: 28/28 tareas internas completadas; coordinator 9/9, researcher 6/6, content 6/6 y quality 7/7; handoffs 28/28 validados; revisión determinista 28/28; 0 fallos, 0 inferencias LLM, 0 acciones externas y 0 €.
+- [x] Auditoría organizativa: 42 departamentos registrados y 66 perfiles declarados; 0 perfiles organizativos autónomos activos. 19 perfiles/áreas con evidencia registrada y 23 no ejecutables por diseño en el registro auditado.
+- [x] Aula Digital: 6 lotes y 24 guiones estructuralmente completos; 3 productos con integridad y preflight estructural superados (kit práctico de IA, calendario editorial de 30 días y procesos para pequeños negocios).
+- [ ] Los 3 productos siguen en revisión del propietario: 0 aprobados editorialmente, 0 validados comercialmente, 0 ventas y 0 € de ingresos. No se generaron vídeos nuevos en este ciclo.
+- [x] API: deploy run `51685522970` success; Development QA `51685522945`, Cloud Agent Executor QA `51685522955` y Wrangler compatibility `51685522973` success. Smoke tests y lectura autenticada D1 completados sin inferencia.
+
+### Evidencia de cuota — documentación oficial Cloudflare
+- La documentación oficial actualizada el 2026-12-23 indica 10.000 Neurons diarios gratuitos en Workers Free; el uso que exceda ese límite requiere Workers Paid, y las operaciones que superen límites en Workers Free fallan en vez de continuar facturando. El contador se reinicia a las 00:00 UTC. Fuente: https://developers.cloudflare.com/workers-ai/platform/pricing/.
+- Cloudflare indica que `@cf/zai-org/glm-4.7-flash` sigue disponible en Workers Free. Fuente: https://developers.cloudflare.com/changelog/product/workers-ai/.
+- [ ] Falta revisar el contador de Neurons consumidos en el panel de la cuenta en el día actual. La documentación del plan no demuestra la cuota restante de esta cuenta; por tanto, no se ha hecho inferencia real en este ciclo ni se habilitan llamadas LLM programadas.
+- [x] Gemini continúa OFF; el deploy verificó estado y configuración sin hacer llamadas de IA.
+
+Límite: los resultados de este ciclo proceden de handlers internos deterministas y pruebas automatizadas. La nueva revisión semántica está incorporada en las instrucciones de los roles para ejecuciones IA manuales futuras, pero todavía no ha sido ejercitada mediante una inferencia real.

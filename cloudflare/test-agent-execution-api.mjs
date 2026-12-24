@@ -411,6 +411,8 @@ test("individual agent uses Cloudflare Workers AI only with both owner-confirmed
         assert.equal(input.max_completion_tokens, 700);
         assert.match(input.messages[0].content, /agente interno limitado/);
         assert.match(input.messages[0].content, /Crear materiales didácticos útiles/);
+        assert.ok(input.messages[0].content.includes("\n\nSKILL OPERATIVA REGI"));
+        assert.ok(!input.messages[0].content.includes("\\\\n\\\\nSKILL OPERATIVA REGI"));
         return { response: "Borrador interno asistido por Cloudflare AI." };
       }
     }
@@ -462,6 +464,8 @@ test("four-agent team uses each role-specific portable skill with Cloudflare Wor
   assert.ok(prompts.some(prompt => prompt.includes("Producir investigación útil")));
   assert.ok(prompts.some(prompt => prompt.includes("Crear materiales didácticos útiles")));
   assert.ok(prompts.some(prompt => prompt.includes("Detectar fallos de exactitud")));
+  assert.ok(prompts.every(prompt => prompt.includes("\n\nSKILL OPERATIVA REGI")));
+  assert.ok(prompts.every(prompt => !prompt.includes("\\\\n\\\\nSKILL OPERATIVA REGI")));
   const saved = JSON.parse(s.jobs.get(jobId).payload_json).agentExecutions;
   assert.equal(saved.length, 4);
   assert.ok(saved.every(item => item.provider === "cloudflare_workers_ai"));

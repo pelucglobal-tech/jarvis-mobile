@@ -361,3 +361,13 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Prueba de deduplicación secuencial existente: una sola fila y un solo evento.
 - [ ] CI, migración remota y despliegue de API del último commit pendientes; los runs anteriores se cancelan al entrar commits posteriores y no se consideran despliegues válidos del último código.
 - [ ] Prueba física Android-PC pendiente; no se declara sincronización bidireccional completa.
+
+
+## Recuperación segura de trabajos interrumpidos — 2026-12-24 (22:33 UTC)
+- [x] Añadido endpoint owner-only `POST /api/jobs/{id}/recover` para trabajos internos que permanecen en `running` más de cinco minutos.
+- [x] La recuperación cambia el estado a `paused` con control optimista de revisión y fecha; añade evento inmutable de auditoría.
+- [x] No reencola ni reejecuta automáticamente: los resultados ambiguos quedan para inspección del propietario.
+- [x] Pruebas: recuperación de trabajo antiguo, rechazo de trabajo reciente y rechazo sin autenticación; QA general del commit `0ada1ead` pasó 112 pruebas, 0 fallos.
+- [x] Worker con endpoint publicado en ejecución `51678411361` (commit `bb9c9a5`): despliegue success, health HTTP 200 y sync no autenticado HTTP 401.
+- [ ] Despliegue/API y Pages del commit de pruebas/documentación más reciente siguen pendientes de cierre; la función del Worker ya está en la versión publicada indicada.
+- [ ] No se ha probado todavía el uso real de la función desde Android/PC.

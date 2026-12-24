@@ -98,6 +98,14 @@
 - Se añadió comprobación de sintaxis del módulo 3D y una prueba de regresión de arranque e integración de torre/sincronización. En el commit de CI más reciente inspeccionado (201b7dbd905463f7eafc064c4fe0b377cf39d2a2), las pruebas **REGI Task Queue Tests** y **REGI - Cloud Sync Client Safety Tests** finalizaron correctamente.
 - La corrección del renderizado está integrada en el repositorio. La confirmación de un despliegue de producción específico de esa corrección debe comprobarse por separado antes de afirmarlo.
 
+## 12. Operación supervisada verificada (24-12-2026)
+
+- El workflow `REGI - Supervised Cloud Worker` (run 51562343221) terminó `success` el 24-12-2026 a las 10:08 UTC. Pasaron todas las pruebas de seguridad y se ejecutaron: monitor de fuentes públicas (7/9 fuentes disponibles), memoria de aprendizaje supervisado (7 evidencias candidatas; 7 duplicados omitidos; 0 aplicadas automáticamente; D1 revision 28; 0 llamadas a proveedores), worker de producción (24 guiones comprobados en 6 lotes; 24/24 estructuralmente completos), ejecutor interno (28/28 tareas internas completadas) y ciclo de Aula Digital (16/16 ejecuciones locales por Short; persistencia D1 verificada; 0 llamadas a proveedores). Artefacto `regi-background-work-51562343221`, retención hasta 31-12-2026.
+- El workflow `REGI - 42 Department Dispatcher` (run 51561839178) terminó `success` el 24-12-2026 a las 10:05 UTC. Comprobó 42/42 departamentos y 66 perfiles; los 66 perfiles siguen inactivos. Clasificación: 12 existing_pipeline, 7 scheduled_audit, 16 manual_review, 3 integration_pending, 2 blocked_owner_decision, 1 blocked_owner_approval y 1 blocked_integration. Esta auditoría no activa perfiles ni concede permisos.
+- El despliegue de GitHub Pages del commit `d3f540f58c409a8b015d3d0128b07b6765b09d1d` terminó `success` (run 51562220370).
+- El ciclo automático del Worker se mantiene separado del ciclo de GitHub Actions. Los workflows ejecutan tareas por intervalos y terminan; no constituyen procesos autónomos permanentes 24/7.
+- El modo de conversación local de REGI está diseñado para funcionar sin llamadas externas, pero las respuestas son reglas deterministas, no un modelo generativo. La conversación con Gemini continúa bloqueada hasta confirmar cuota gratuita real; no activar billing.
+
 ## 11. Regla para futuras conversaciones
 Antes de modificar el proyecto, consultar este documento y el estado actual de GitHub/Cloudflare. Separar siempre:
 - **Implementado y probado**

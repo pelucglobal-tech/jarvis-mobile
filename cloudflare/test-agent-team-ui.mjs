@@ -17,8 +17,12 @@ test("internal team runner accepts only owner-triggered local or confirmed Cloud
   assert.match(ui, /scope:\s*"internal"/);
   assert.match(ui, /executionPolicy:\s*"owner_triggered_internal_only"/);
   assert.match(ui, /\["offline_rules", "cloudflare_workers_ai"\]\.includes\(execution\.mode\)/);
-  assert.match(ui, /execution\.providerCalls\s*>\s*4/);
-  assert.match(ui, /execution\.mode === "cloudflare_workers_ai" && execution\.providerCalls !== 4/);
+  assert.match(ui, /execution\.providerCalls !== \(execution\.mode === "cloudflare_workers_ai" \? 4 : 0\)/);
+  assert.match(ui, /expectedAgents = \["coordinator", "researcher", "content", "quality"\]/);
+  assert.match(ui, /results\.length !== 4/);
+  assert.match(ui, /runtimeProfiles\.length !== 4/);
+  assert.match(ui, /results\.some\(item => item\?\.mode !== execution\.mode/);
+  assert.match(ui, /runtimeProfiles\.some\(profile => !profile\?\.id \|\| profile\.status !== "active_limited"\)/);
   assert.match(ui, /execution\.externalActions\s*!==\s*false/);
   assert.doesNotMatch(ui, /\/api\/ai\/chat/);
   assert.doesNotMatch(ui, /GEMINI_API_KEY|REGI_OWNER_TOKEN\s*=/);

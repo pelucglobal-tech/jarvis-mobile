@@ -425,3 +425,29 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Pruebas de contrato y loader añadidas al workflow `REGI - 42 Department Dispatcher`; también se amplió la prueba del ejecutor interno.
 - [ ] Esperar resultado del CI del commit más reciente. Un intento anterior falló porque el workflow ejecutó un commit previo a la corrección de los textos de prohibición; la causa se identificó en logs y los cuatro archivos se corrigieron después.
 - [ ] Estas skills ya pueden cargarse y auditarse en el ejecutor, pero todavía no se inyectan como instrucciones de inferencia en una llamada LLM. No afirmar que los agentes ya las están usando para generar respuestas IA.
+
+
+## Avance paralelo y auditoría de resultados — 2026-12-25
+
+### Resultados reales del ciclo supervisado anterior
+- [x] Run `51683224689`: ejecutor interno completó 28/28 tareas; 0 fallos, 0 llamadas de IA, 0 acciones externas y 0 €.
+- [x] Dispatcher: 42 departamentos y 66 perfiles organizativos revisados. Los 66 perfiles del directorio siguen registrados/no activos; no confundirlos con los cuatro roles internos de runtime `active_limited`.
+- [x] Aula Digital: 6 lotes y 24 guiones con estructura completa; 0 vídeos renderizados en ese ciclo, 0 publicaciones y 0 ingresos.
+- [x] Auditoría de evidencias: 19 con evidencia presente, 23 no ejecutables por diseño; ninguna evidencia se autoaplica.
+- [x] Memoria de aprendizaje: 10 candidatos revisados, 10 duplicados descartados, 0 registros nuevos; revisión del propietario requerida.
+- [x] Riesgos del proyecto en ese corte: 11 altos y 2 medios. Persisten bloqueos por decisiones del propietario e integraciones pendientes; no eliminarlos cambiando solo el estado visual.
+- [x] Microtareas / D13 excluidas de la prioridad operativa.
+
+### Skills portables conectadas al runtime de inferencia
+- [x] Creado `cloudflare/regi-agent-skills.js` como bundle runtime de las cuatro instrucciones canónicas `regi-skills/*/SKILL.md`.
+- [x] `cloudflare/worker.js` inyecta la skill correspondiente en las llamadas manuales de `/api/agents/run` y `/api/agents/team-run`; el chat Workers AI utiliza la skill coordinator.
+- [x] El bundle solo añade instrucciones de sistema; no concede herramientas, acceso a archivos, permisos ni capacidad para actuar externamente.
+- [x] Pruebas actualizadas para comprobar que cada uno de los cuatro roles recibe su propia skill y que el chat recibe coordinator.
+- [x] Corregido el contrato de prohibiciones de `regi-skills/quality/SKILL.md`; dispatcher CI run `51683631150` success.
+- [x] Development QA run `51683759542`, Cloud Agent Executor QA `51683759512` y Wrangler 4 compatibility `51683759591`: success para commit `381a76624835d6e53dd2b86c5ea8604fb197f94c`.
+- [ ] Deploy REGI API run `51683759569`: en curso al actualizar este tablero. No declarar la nueva inyección activa en producción hasta confirmar el despliegue y los smoke tests.
+
+### Límite operativo mantenido
+- Los ciclos programados siguen ejecutando tareas internas en `offline_rules`, con máximo dos trabajos por ciclo de 15 minutos; no hacen inferencia IA automática.
+- La inferencia Workers AI queda para chat y ejecuciones manuales del propietario, con las confirmaciones de nivel gratuito existentes. Gemini permanece desactivado.
+- No hay autonomía persistente 24/7 ni autorización para publicar, contactar, comprar, contratar, gastar o comprometer a PELUC.

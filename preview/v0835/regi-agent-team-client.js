@@ -446,14 +446,14 @@
       '<button type="button" class="secondary" id="regiRefreshAgentQueue">Actualizar cola y resultados</button>' +
       '<div id="regiAgentQueueMonitor" aria-live="polite"><p class="small">Consulta manual de las tareas internas guardadas en D1.</p></div>' +
       '<p id="regiAgentRuntimeStatus" class="small" aria-live="polite">Estado del Worker sin verificar en esta sesión. La consulta es de solo lectura y requiere autenticación.</p>' +
-      '<p id="regiAgentTeamStatus" class="small" aria-live="polite">Requiere la clave privada del propietario en Conexiones. Solo modo local; sin Gemini, gastos, publicaciones ni contactos externos.</p>' +
+      '<p id="regiAgentTeamStatus" class="small" aria-live="polite">Requiere sesión del propietario en Conexiones. Workers AI solo se usa si el servidor confirma la configuración gratuita; si no, se usan reglas locales. Gemini y las acciones externas permanecen bloqueados.</p>' +
       '<div id="regiAgentTeamResults" aria-live="polite"></div>';
     notice.parentNode.insertBefore(panel, notice);
     byId("regiAgentTeamTitle").value = FIRST_MISSION_TITLE;
     byId("regiAgentTeamDescription").value = FIRST_MISSION_DESCRIPTION;
     byId("regiRunInternalTeam").textContent = "Ejecutar primera misión de los agentes";
     const status = byId("regiAgentTeamStatus");
-    if (status) status.textContent = "Primera misión preparada: paquete del Short AULA-001-S. Requiere sesión del propietario. Los cuatro roles trabajan en modo local; sin IA externa, gastos ni publicación.";
+    if (status) status.textContent = "Primera misión preparada: paquete del Short AULA-001-S. Requiere sesión del propietario. Al ejecutar, el servidor selecciona Workers AI solo si confirma el modo gratuito; de lo contrario usa reglas locales. Sin Gemini ni acciones externas.";
     byId("regiRunInternalTeam").addEventListener("click", runTeam);
     byId("regiQueueInternalTeam").addEventListener("click", enqueueTeam);
     byId("regiRestoreInternalTeam").addEventListener("click", restoreLastMission);

@@ -456,6 +456,37 @@ test("four-agent team uses Cloudflare Workers AI only after explicit free-tier c
   assert.ok(saved.every(item => item.provider === "cloudflare_workers_ai"));
 });
 
+test("four-agent Workers AI team executes sequentially to respect free-tier throughput", async () => {
+  const s = store();
+  let active = 0;
+  let maxActive = 0;
+  let calls = 0;
+  const env = {
+    ...makeEnv(s, false),
+    REGI_AGENT_EXECUTION_ENABLED: "true",
+    REGI_CLOUDFLARE_AI_ENABLED: "true",
+    REGI_CLOUDFLARE_AI_FREE_CONFIRMED: "true",
+    AI: {
+      async run() {
+        calls++;
+        active++;
+        maxActive = Math.max(maxActive, active);
+        await new Promise(resolve => setTimeout(resolve, 5));
+        active--;
+        return { response: "Borrador secuencial de prueba." };
+      }
+    }
+  };
+  const res = await worker.fetch(teamReq({ jobId }), env);
+  const body = await res.json();
+  assert.equal(res.status, 200);
+  assert.equal(body.providerCalls, 4);
+  assert.equal(calls, 4);
+  assert.equal(maxActive, 1);
+  assert.equal(body.mode, "cloudflare_workers_ai");
+  assert.equal(s.jobs.get(jobId).status, "completed");
+});
+
 test("agent status reports Cloudflare AI disabled by default and enabled only after both confirmations", async () => {
   const s = store();
   const off = await worker.fetch(statusReq(), makeEnv(s, false));

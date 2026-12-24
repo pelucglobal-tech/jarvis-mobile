@@ -644,6 +644,44 @@ def build_handoff_queue(events: list[dict]) -> list[dict]:
         })
     return queue
 
+def audit_handoff_queue(events: list[dict], queue: list[dict]) -> dict:
+    """Check that every completed task has one safe, correctly routed review handoff."""
+    completed = {
+        event["task_id"]: event
+        for event in events
+        if event.get("status") == "completed"
+    }
+    queued_ids = [item.get("task_id") for item in queue]
+    errors = []
+    if len(queued_ids) != len(set(queued_ids)):
+        errors.append("duplicate_handoff_task")
+    if set(queued_ids) != set(completed):
+        errors.append("handoff_coverage_mismatch")
+    for item in queue:
+        event = completed.get(item.get("task_id"))
+        if event is None:
+            continue
+        if item.get("from_role") != event.get("agent_role"):
+            errors.append("handoff_source_role_mismatch")
+        if item.get("to_role") != ROLE_HANDOFFS.get(event.get("agent_role")):
+            errors.append("handoff_destination_mismatch")
+        if item.get("status") != "prepared_not_executed":
+            errors.append("handoff_must_not_auto_execute")
+        if item.get("owner_review_required") is not True:
+            errors.append("handoff_owner_review_required")
+        if item.get("external_actions") != 0 or item.get("spending_eur") != 0:
+            errors.append("handoff_cost_or_external_action")
+    return {
+        "status": "handoff_queue_validated" if not errors else "handoff_queue_blocked",
+        "completed_tasks": len(completed),
+        "handoffs_checked": len(queue),
+        "errors": sorted(set(errors)),
+        "receiving_roles_executed": False,
+        "owner_review_required": True,
+        "external_actions": 0,
+        "spending_eur": 0,
+    }
+
 def build_agent_orders(normalized_tasks: list[tuple[str, str]]) -> list[dict]:
     """Create explicit, bounded work orders for REGI's four internal roles."""
     if any(operation not in ROLE_OWNERSHIP for _, operation in normalized_tasks):
@@ -780,11 +818,15 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
     }
     agent_orders = build_agent_orders(normalized)
     handoff_queue = build_handoff_queue(events)
+    handoff_audit = audit_handoff_queue(events, handoff_queue)
+    if handoff_audit["status"] != "handoff_queue_validated":
+        raise RuntimeError("internal_handoff_audit_failed")
     summary = {"worker": "REGI_BOUNDED_INTERNAL_EXECUTOR", "run_id": identity,
                "agent_role_summary": role_summary,
                "agent_orders": agent_orders,
                "handoff_queue": handoff_queue,
                "handoff_queue_status": "prepared_not_executed",
+               "handoff_audit": handoff_audit,
                "tasks_total": len(events),
                "tasks_completed": sum(e["status"] == "completed" for e in events),
                "tasks_failed": sum(e["status"] == "failed" for e in events),

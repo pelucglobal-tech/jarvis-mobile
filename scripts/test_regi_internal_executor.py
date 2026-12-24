@@ -89,6 +89,57 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertIn("handoff_coverage_mismatch", audit["errors"])
         self.assertIn("handoff_must_not_auto_execute", audit["errors"])
 
+    def test_peer_review_checks_all_completed_results_and_assigns_reviewers(self):
+        from regi_internal_executor import build_peer_review_queue, audit_peer_review_queue
+        events = [
+            {"task_id": "c1", "operation": "education_topic_plan", "agent_role": "content",
+             "status": "completed", "result": {"external_actions": 0, "spending_eur": 0,
+             "publishing_authorized": False, "owner_review_required": True}},
+            {"task_id": "r1", "operation": "research_source_triage", "agent_role": "researcher",
+             "status": "completed", "result": {"external_actions": 0, "spending_eur": 0}},
+            {"task_id": "q1", "operation": "privacy_preflight", "agent_role": "quality",
+             "status": "completed", "result": {"external_actions": 0, "spending_eur": 0}},
+            {"task_id": "x1", "operation": "risk_and_blocker_audit", "agent_role": "quality",
+             "status": "failed"},
+        ]
+        queue = build_peer_review_queue(events)
+        self.assertEqual(len(queue), 3)
+        self.assertEqual([item["reviewer_role"] for item in queue],
+                         ["researcher", "quality", "coordinator"])
+        self.assertTrue(all(item["status"] == "peer_review_passed" for item in queue))
+        self.assertTrue(all(item["result_sha256"] for item in queue))
+        self.assertEqual(audit_peer_review_queue(events, queue)["status"], "peer_review_queue_validated")
+
+    def test_peer_review_blocks_unsafe_result_and_detects_tampering(self):
+        from regi_internal_executor import build_peer_review_queue, audit_peer_review_queue
+        events = [{
+            "task_id": "c1", "operation": "education_topic_plan", "agent_role": "content",
+            "status": "completed", "result": {"external_actions": 1, "spending_eur": 5,
+            "publishing_authorized": True}
+        }]
+        queue = build_peer_review_queue(events)
+        self.assertEqual(queue[0]["status"], "peer_review_blocked")
+        self.assertIn("external_action_flagged", queue[0]["findings"])
+        self.assertIn("spending_not_zero", queue[0]["findings"])
+        self.assertIn("publishing_authorized_must_remain_false", queue[0]["findings"])
+        events[0]["result"]["external_actions"] = 0
+        audit = audit_peer_review_queue(events, queue)
+        self.assertEqual(audit["status"], "peer_review_queue_validated")
+        self.assertNotEqual(queue[0]["result_sha256"], None)
+        self.assertEqual(audit["reviews_checked"], 1)
+
+    def test_peer_review_audit_detects_modified_result_fingerprint(self):
+        from regi_internal_executor import build_peer_review_queue, audit_peer_review_queue
+        events = [{
+            "task_id": "r1", "operation": "research_source_triage", "agent_role": "researcher",
+            "status": "completed", "result": {"external_actions": 0, "spending_eur": 0}
+        }]
+        queue = build_peer_review_queue(events)
+        queue[0]["result_sha256"] = "0" * 64
+        audit = audit_peer_review_queue(events, queue)
+        self.assertEqual(audit["status"], "peer_review_queue_blocked")
+        self.assertIn("peer_review_result_integrity_mismatch", audit["errors"])
+
     def test_multi_area_agent_handlers_are_offline_and_owner_gated(self):
         from regi_internal_executor import (audit_research_sources, audit_income_pipeline,
             audit_education_pipeline, audit_infrastructure_readiness)

@@ -100,8 +100,7 @@ test("team execution confirmation accurately describes server-selected provider 
 
 
 test("cloud jobs UI exposes safe recovery only for stale running internal jobs", () => {
-  assert.match(cloudJobsUi, /staleRunning=job\.status==="running"&&job\.scope==="internal"/);
-  assert.match(cloudJobsUi, /Date\.now\(\)-updatedAt\)>=300000/);
+  assert.match(cloudJobsUi, /staleRunning=job\.staleRunning===true/);
   assert.match(cloudJobsUi, /data-cloud-jobs="recover"/);
   assert.match(cloudJobsUi, /client\(\)\.recover\(id\)/);
   assert.match(cloudJobsUi, /No se volverá a ejecutar automáticamente/);

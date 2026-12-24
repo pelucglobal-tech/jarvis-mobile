@@ -40,7 +40,7 @@ Trabajo programado supervisado (verificado):
 
 - `GET /api/health`: comprueba que el Worker responde.
 - `GET /api/ai/status`: requiere token del propietario e informa de si Gemini está configurado; no garantiza cuota ni disponibilidad.
-- `POST /api/ai/chat`: requiere token del propietario y acepta únicamente `provider: "gemini"`.
+- `POST /api/ai/chat`: requiere token del propietario y acepta `provider: "gemini"` o `provider: "cloudflare_workers_ai"`; cada proveedor exige su propia confirmación explícita de coste cero y, si no está habilitado, responde en modo local sin inferencia.
 - `POST /api/auth/session`: intercambia `REGI_OWNER_TOKEN` por una sesión HMAC temporal de 15 minutos. El token temporal se entrega una sola vez y debe mantenerse solo en memoria del navegador; no guardarlo en `localStorage`, archivos ni URL. La clave de firma se deriva del secreto del propietario y deja de validar si este se rota.\n- `GET /api/sync/state` y `PUT /api/sync/state`: aceptan el token de propietario para operaciones de mantenimiento o una sesión temporal y requieren binding D1 `REGI_DB`.
 - `GET /api/google/status`: informa que Drive y Sheets no están conectados.
 

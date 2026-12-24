@@ -12,6 +12,8 @@ on:
       - "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json"
       - "preview/v0835/regi-org-catalog-v1.json"
       - "scripts/regi_department_dispatcher.py"
+      - "scripts/regi_cross_department_collaboration.py"
+      - "scripts/test_regi_cross_department_collaboration.py"
       - "scripts/regi_project_status_digest.py"
       - "scripts/test_regi_project_status_digest.py"
       - "scripts/test_regi_department_dispatcher.py"
@@ -95,9 +97,9 @@ jobs:
           python-version: '3.12'
       - name: Run dispatcher safety tests
         run: |
-          python -m py_compile scripts/regi_department_dispatcher.py
+          python -m py_compile scripts/regi_department_dispatcher.py scripts/regi_cross_department_collaboration.py
           cd scripts
-          python -m unittest -v test_regi_department_dispatcher.py
+          python -m unittest -v test_regi_department_dispatcher.py test_regi_cross_department_collaboration.py
           python -m py_compile regi_cross_department_review_agents.py
           python -m unittest -v test_regi_cross_department_review_agents.py
           python -m py_compile regi_zero_cost_guard.py regi_task_coordinator.py
@@ -113,6 +115,8 @@ jobs:
           cd ..
       - name: Audit all 42 department profiles
         run: python scripts/regi_department_dispatcher.py
+      - name: Build cross-department collaboration map
+        run: python scripts/regi_cross_department_collaboration.py
       - name: Save daily department report
         uses: actions/upload-artifact@v4
         with:
@@ -120,6 +124,7 @@ jobs:
           path: |
             output/regi-department-automation-report.md
             output/regi-department-automation-report.json
+            output/regi-cross-department-collaboration.json
           retention-days: 7
           if-no-files-found: error
 

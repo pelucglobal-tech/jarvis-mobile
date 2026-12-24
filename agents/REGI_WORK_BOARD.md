@@ -353,3 +353,11 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Añadida prueba de regresión que verifica que copiar dos veces una tarea deja una sola fila y un solo evento.
 - [ ] CI, migración/deploy y Pages del cambio actual pendientes de finalizar.
 - [ ] La prueba física Android-PC sigue pendiente; la idempotencia reduce duplicados pero no acredita todavía sincronización bidireccional completa.
+
+
+## Endurecimiento de idempotencia cloud — 2026-12-24 (22:31 UTC)
+- [x] La API valida `metadata.sourceTaskId` como cadena no vacía, limitada a 120 caracteres y con alfabeto seguro; los valores malformados ya no eluden silenciosamente la deduplicación.
+- [x] Pruebas añadidas para claves inválidas y para una carrera simulada entre dos dispositivos: si la restricción única D1 rechaza la segunda inserción, la API devuelve el trabajo ganador.
+- [x] Prueba de deduplicación secuencial existente: una sola fila y un solo evento.
+- [ ] CI, migración remota y despliegue de API del último commit pendientes; los runs anteriores se cancelan al entrar commits posteriores y no se consideran despliegues válidos del último código.
+- [ ] Prueba física Android-PC pendiente; no se declara sincronización bidireccional completa.

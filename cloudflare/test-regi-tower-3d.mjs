@@ -31,3 +31,8 @@ test("REGI tower keeps a non-WebGL architectural fallback", () => {
   assert.match(source, /if \(status\) status\.textContent = 'VISTA ARQUITECTÓNICA'/);
   assert.match(source, /canvas\.style\.display='none'/);
 });
+
+test("REGI tower disables ambient drone and core animation when reduced motion is requested", () => {
+  assert.match(source, /if\(!reducedMotion\)\{\s*drones\.forEach/);
+  assert.match(source, /core\.rotation\.y=t/);
+});

@@ -451,3 +451,25 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - Los ciclos programados siguen ejecutando tareas internas en `offline_rules`, con máximo dos trabajos por ciclo de 15 minutos; no hacen inferencia IA automática.
 - La inferencia Workers AI queda para chat y ejecuciones manuales del propietario, con las confirmaciones de nivel gratuito existentes. Gemini permanece desactivado.
 - No hay autonomía persistente 24/7 ni autorización para publicar, contactar, comprar, contratar, gastar o comprometer a PELUC.
+
+
+## Continuidad de trabajo y asignación explícita de tareas — 2026-12-25
+
+### Corrección del prompt y despliegue
+- [x] Corregido el separador de las skills en `buildAgentSystemRules`: ahora inserta saltos de línea reales en el prompt, no los caracteres literales `\\n`.
+- [x] Tests de chat y de agentes ampliados para comprobar que las instrucciones aparecen con el formato correcto y sin separadores escapados.
+- [x] Runs `51684085940` Development QA, `51684085973` Cloud Agent Executor QA y `51684085964` Wrangler compatibility: success.
+- [x] Deploy API `51684085980`: success; los cambios del prompt de skills quedaron desplegados. El despliegue no hizo inferencia real.
+
+### Asignación interna de trabajo a los cuatro roles
+- [x] `scripts/regi_internal_executor.py` incluye un mapa de responsabilidad explícito para las 28 operaciones internas allowlisted.
+- [x] Distribución actual: coordinator 9; researcher 6; content 6; quality 7.
+- [x] Cada evento de finalización/fallo registra el rol responsable y el resumen añade contadores por rol.
+- [x] Pruebas añadidas para cobertura exacta de operaciones, los cuatro roles y resumen por rol; se corrigió la validación para permitir planes parciales en pruebas sin exigir que el conjunto de handlers parcheado sea el catálogo completo.
+- [ ] La última revisión de los tests de asignación por rol todavía necesita un ciclo CI nuevo; no marcar esta parte como validada hasta ejecutar la suite sobre el último commit.
+
+### Estado y límites
+- 42 departamentos revisables; 61 perfiles nuevos registrados y 55 asignados a handlers internos acotados; 6 siguen bloqueados por decisión del propietario. Ninguno se activa por cambiar etiquetas.
+- El ejecutor programa trabajo interno offline por rol; esto no equivale a cuatro agentes LLM autónomos ni a inferencia IA automática.
+- El chat y las ejecuciones manuales del equipo pueden usar Workers AI con las puertas de coste autorizadas. Los ciclos programados siguen en `offline_rules`.
+- 0 €; 0 acciones externas; Gemini OFF; D13 microtareas excluido.

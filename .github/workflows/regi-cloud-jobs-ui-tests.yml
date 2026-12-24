@@ -2,6 +2,7 @@ name: REGI cloud jobs console tests
 on:
   push:
     paths:
+      - "preview/v0835/regi-cloud-jobs-client.js"
       - "preview/v0835/regi-cloud-jobs-ui.js"
       - "cloudflare/test-agent-team-ui.mjs"
       - ".github/workflows/regi-cloud-jobs-ui-tests.yml"

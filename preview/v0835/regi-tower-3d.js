@@ -566,12 +566,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         controls.target.lerpVectors(cameraFlight.targetFrom,cameraFlight.targetTo,eased);
         if(raw>=1)cameraFlight=null;
       }
-      drones.forEach((drone,i)=>{
-        const t=performance.now()*.00042+drone.phase;
-        drone.group.position.set(Math.sin(t)*drone.radius,drone.height+Math.sin(t*2)*.35,Math.cos(t)*drone.radius);
-        drone.group.rotation.y=t;
-      });
       if(!reducedMotion){
+        drones.forEach((drone,i)=>{
+          const t=performance.now()*.00042+drone.phase;
+          drone.group.position.set(Math.sin(t)*drone.radius,drone.height+Math.sin(t*2)*.35,Math.cos(t)*drone.radius);
+          drone.group.rotation.y=t;
+        });
         const t=performance.now()*.00035;
         core.rotation.y=t; coreWire.rotation.y=-t*.8; coreWire.rotation.x=t*.55;
         coreGroup.rotation.y=-t*.4;

@@ -5,13 +5,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from regi_cross_department_collaboration import build_report, WORKSTREAMS
 
-ROOT = Path(__file__).resolve().parents[1]
-
 class CollaborationMapTests(unittest.TestCase):
     def test_all_departments_are_covered_gated_or_excluded(self):
         report = build_report()
         self.assertEqual(report["departments_checked"], 42)
-        self.assertEqual(report["departments_covered_by_workstreams"], 32)
+        self.assertEqual(report["departments_covered_by_workstreams"], 39)
         self.assertEqual(len(report["owner_gated_departments"]), 8)
         self.assertEqual(report["excluded_departments"][0]["id"], "D13")
         self.assertEqual(report["unassigned_departments"], [])

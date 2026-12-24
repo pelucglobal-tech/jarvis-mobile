@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "batchId": "AULA-DIGITAL-SHORTS-2026-12-24-07-CTFL",
+  "format": "vertical_9_16",
+  "language": "es-ES",
+  "policy": "planning_only_owner_review_required",
+  "defaultDurationSeconds": 24,
+  "items": [
+    {"id":"AULA-025-S","title":"Pide una comparación útil a la IA","durationSeconds":24,"stage":"script","source":"video-production/aula-digital/SHORTS_BATCH_2026-12-24-07.md","publish_authorized":false,"external_actions":false},
+    {"id":"AULA-026-S","title":"Convierte una tarea repetida en una lista","durationSeconds":24,"stage":"script","source":"video-production/aula-digital/SHORTS_BATCH_2026-12-24-07.md","publish_authorized":false,"external_actions":false},
+    {"id":"AULA-027-S","title":"Revisa un texto creado con IA","durationSeconds":24,"stage":"script","source":"video-production/aula-digital/SHORTS_BATCH_2026-12-24-07.md","publish_authorized":false,"external_actions":false},
+    {"id":"AULA-028-S","title":"Diseña un vídeo educativo en cuatro pasos","durationSeconds":24,"stage":"script","source":"video-production/aula-digital/SHORTS_BATCH_2026-12-24-07.md","publish_authorized":false,"external_actions":false}
+  ],
+  "publishing_authorized": false,
+  "external_actions": false
+}

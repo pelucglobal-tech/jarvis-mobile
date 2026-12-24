@@ -141,7 +141,7 @@ jobs:
           test -n "$REGI_OWNER_TOKEN"
           auth=(-H "Authorization: Bearer $REGI_OWNER_TOKEN" -H "Content-Type: application/json")
           mode=$(curl -fsS "${auth[@]}" https://regi-api.pelucglobal.workers.dev/api/agents/status)
-          node -e 'const x=JSON.parse(process.argv[1]); if(x.ok!==true || x.executionMode!=="offline_rules" || x.geminiExecutionEnabled!==false) process.exit(1); console.log("Production agent mode confirmed: offline_rules; no provider request will be made.")' "$mode"
+          node -e 'const x=JSON.parse(process.argv[1]); if(x.ok!==true || x.executionMode!=="offline_rules" || x.geminiExecutionEnabled!==false || x.cloudflareWorkersAIExecutionEnabled!==false) process.exit(1); console.log("Production agent mode confirmed: offline_rules; no provider request will be made.")' "$mode"
           for agent in coordinator researcher content quality; do
             created=$(curl -fsS -X POST "${auth[@]}" -d "{\"title\":\"REGI production ${agent} smoke test\",\"description\":\"Internal verification of local deterministic ${agent} execution; no external actions.\",\"scope\":\"internal\",\"steps\":[{\"id\":\"smoke\",\"title\":\"Complete an internal agent verification\"}],\"metadata\":{\"source\":\"github-actions-production-smoke\",\"agent\":\"$agent\"}}" https://regi-api.pelucglobal.workers.dev/api/jobs)
             job_id=$(node -e 'const x=JSON.parse(process.argv[1]); if(x.ok!==true || !x.job?.id) process.exit(1); process.stdout.write(x.job.id)' "$created")

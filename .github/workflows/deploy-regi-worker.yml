@@ -26,7 +26,7 @@ jobs:
       - name: Test REGI cloud sync client, snapshots, workflow, and API gates
         run: |
           node --check preview/v0835/regi-cloud-sync-ui.js
-          node --test cloudflare/test-health-endpoint.mjs cloudflare/test-sync-endpoint.mjs cloudflare/test-job-queue-api.mjs cloudflare/test-agent-execution-api.mjs cloudflare/test-cloudflare-ai-chat.mjs cloudflare/test-free-only-default.mjs preview/v0835/test-regi-cloud-sync-client.js preview/v0835/test-regi-cloud-sync-preview.js preview/v0835/test-regi-cloud-sync-snapshot.js preview/v0835/test-regi-cloud-sync-workflow.js preview/v0835/test-regi-cloud-sync-integration.js
+          node --test cloudflare/test-ai-chat-endpoint.mjs cloudflare/test-health-endpoint.mjs cloudflare/test-sync-endpoint.mjs cloudflare/test-job-queue-api.mjs cloudflare/test-agent-execution-api.mjs cloudflare/test-cloudflare-ai-chat.mjs cloudflare/test-free-only-default.mjs preview/v0835/test-regi-cloud-sync-client.js preview/v0835/test-regi-cloud-sync-preview.js preview/v0835/test-regi-cloud-sync-snapshot.js preview/v0835/test-regi-cloud-sync-workflow.js preview/v0835/test-regi-cloud-sync-integration.js
 
       - name: Test durable job queue schema constraints (SQLite)
         run: python -m unittest cloudflare/test_d1_job_queue_schema.py -v

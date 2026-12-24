@@ -316,3 +316,17 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Nuevos departamentos/agentes fuera del catálogo requieren autorización expresa individual.
 - [ ] CI y despliegue Pages de este cambio pendientes de confirmación.
 - [ ] La creación efectiva de registros locales solo ocurrirá cuando el propietario pulse los controles en su navegador; los datos locales de su móvil no se pueden escribir remotamente desde GitHub.
+
+## Verificación ampliada — 2026-12-24 (22:xx UTC)
+
+- [x] Despliegue de API confirmado en ejecución `51675040359` (commit `efce14ba30bfb4b81f6e29d0d8f62acd2422f5fb`): resultado `success`.
+- [x] En el job `deploy` finalizaron correctamente sintaxis, regresiones de API, pruebas del cliente de sincronización, esquema SQLite de cola, migración D1, despliegue Worker, health/sync owner-only, lectura autenticada D1, estado Gemini sin petición IA, estado de agentes sin consumo de cuota y comprobación de ausencia de inferencia/acciones externas.
+- [x] GitHub Pages publicó la interfaz actualizada desde el mismo commit en ejecución `51675038484`, resultado `success`.
+- [x] Wrangler 4 y QA de agentes/UI quedaron verificados en las ejecuciones del commit `efce14b`; las pruebas usan proveedores simulados cuando corresponde y no demuestran inferencia real.
+- [x] El cliente de sincronización ya implementa sesión temporal renovable, lectura de snapshot, escritura con control optimista de revisión, comparación de categorías, backup local e inspección de backup. La descarga de datos cloud sigue siendo de revisión; no se aplica automáticamente al almacenamiento local.
+- [ ] Prueba funcional real de escritura y lectura desde dos dispositivos distintos (Android y PC), incluida resolución manual de conflictos 409.
+- [ ] Diseñar restauración con confirmación por categoría, backup previo y rollback; no activar aplicación automática de datos cloud.
+- [ ] Añadir recuperación segura de trabajos que queden en estado `running` si un Worker se interrumpe, con límite de intentos y registro de eventos. No reejecutar automáticamente trabajos ambiguos hasta definir idempotencia.
+- [ ] Verificar visualmente sede 3D y sincronización desde el Android y PC del propietario; un despliegue correcto no sustituye esa prueba física.
+
+**Aclaración de alcance:** la sincronización cloud no está ausente: existen cliente, endpoints protegidos, sesiones y escritura versionada. Lo que todavía no está acreditado es el flujo completo real entre dos dispositivos del propietario ni la restauración automática/segura de datos. El ciclo programado de agentes sigue usando `offline_rules`, hasta dos trabajos por ejecución; no realiza inferencia IA ni constituye autonomía 24/7.

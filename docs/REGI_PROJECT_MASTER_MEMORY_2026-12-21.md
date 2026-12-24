@@ -38,6 +38,12 @@
 - REGI conserva memoria D1 privada con autenticación de propietario. La lectura autenticada se verificó; escritura desde interfaz y sincronización real entre dispositivos no deben darse por completadas sin pruebas específicas.
 - El usuario instaló ChatGPT Desktop y confirmó acceso desde PC; REGI es una aplicación web/repositorio aparte, no se integra automáticamente en el historial de ChatGPT.
 
+## 4.1 Rendimiento y QA de la sede 3D (24 diciembre 2026)
+- La escena `preview/v0835/regi-tower-3d.js` ya limita el render a aproximadamente 30 FPS, reduce el pixel ratio en móvil, desactiva sombras en tiempo real, pausa fuera de pantalla y respeta la preferencia de movimiento reducido.
+- Se añadió `cloudflare/test-regi-tower-3d.mjs` para proteger estas características con pruebas de regresión y se amplió `regi-development-qa.yml` para ejecutar la suite cuando cambie la escena o sus pruebas.
+- Commits: prueba `02e3237321832772a0e0aeb22712a83c4d4832e5`; filtro QA `55a820aec00863736f9840172ee083b6f5608289` (actualización posterior de ambos filtros push/PR en curso).
+- No se ha modificado la geometría ni se afirma una mejora visual/rendimiento medida en dispositivo; requiere prueba real en Android y PC.
+ 
 ## 5. Agentes y departamentos: estado real
 - El catálogo contiene 42 departamentos y 66 perfiles declarados (61 perfiles nuevos y 5 perfiles existentes), según el roster y las auditorías disponibles.
 - El último análisis de cobertura de handlers identificó 61 perfiles nuevos, 55 con handlers internos y 6 que requieren decisión del propietario. Esto **no significa 55 agentes autónomos activos**.

@@ -417,16 +417,15 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
       "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at FROM regi_jobs WHERE json_extract(payload_json, '$.metadata.sourceTaskId') = ? LIMIT 1"
     ).bind(sourceTaskId).first();
   }
+  const duplicateResponse = (row, note) => json({
+    ok: true, duplicate: true,
+    job: { id: row.job_id, title: row.title, scope: row.scope,
+      status: row.status, approval: row.approval, revision: row.revision,
+      createdAt: row.created_at, updatedAt: row.updated_at },
+    note
+  }, 200, origin);
   const existing = await findExistingSourceTask();
-  if (existing) {
-    return json({
-      ok: true, duplicate: true,
-      job: { id: existing.job_id, title: existing.title, scope: existing.scope,
-        status: existing.status, approval: existing.approval, revision: existing.revision,
-        createdAt: existing.created_at, updatedAt: existing.updated_at },
-      note: "La tarea local ya estaba vinculada a un trabajo cloud; no se creó un duplicado."
-    }, 200, origin);
-  }
+  if (existing) return duplicateResponse(existing, "La tarea local ya estaba vinculada a un trabajo cloud; no se creó un duplicado.");
 
   const payload = { description, steps, metadata };
   const serialized = JSON.stringify(payload);
@@ -438,27 +437,26 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
   const timestamp = new Date().toISOString();
   const approval = scope === "external" ? "pending" : "not_required";
   const eventId = crypto.randomUUID();
-  const results = await env.REGI_DB.batch([
-    env.REGI_DB.prepare(
-      "INSERT INTO regi_jobs(job_id,title,scope,status,approval,payload_json,revision,created_at,updated_at) VALUES(?,?,?,'queued',?,?,1,?,?)"
-    ).bind(jobIdNew, title, scope, approval, serialized, timestamp, timestamp),
-    env.REGI_DB.prepare(
-      "INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?, 'created', '{}', ?)"
-    ).bind(eventId, jobIdNew, timestamp)
-  ]);
+  let results;
+  try {
+    results = await env.REGI_DB.batch([
+      env.REGI_DB.prepare(
+        "INSERT INTO regi_jobs(job_id,title,scope,status,approval,payload_json,revision,created_at,updated_at) VALUES(?,?,?,'queued',?,?,1,?,?)"
+      ).bind(jobIdNew, title, scope, approval, serialized, timestamp, timestamp),
+      env.REGI_DB.prepare(
+        "INSERT INTO regi_job_events(event_id,job_id,event_type,details_json,created_at) VALUES(?,?, 'created', '{}', ?)"
+      ).bind(eventId, jobIdNew, timestamp)
+    ]);
+  } catch (error) {
+    const racedDuplicate = await findExistingSourceTask();
+    if (racedDuplicate) return duplicateResponse(racedDuplicate, "Otra sesión guardó primero esta tarea; se reutiliza el trabajo existente.");
+    throw error;
+  }
   if (!results?.every(result => result?.success)) {
     // The unique sourceTaskId index is the final race-safe guard. If another
     // device won the insert between our lookup and batch, return that job.
     const racedDuplicate = await findExistingSourceTask();
-    if (racedDuplicate) {
-      return json({
-        ok: true, duplicate: true,
-        job: { id: racedDuplicate.job_id, title: racedDuplicate.title, scope: racedDuplicate.scope,
-          status: racedDuplicate.status, approval: racedDuplicate.approval, revision: racedDuplicate.revision,
-          createdAt: racedDuplicate.created_at, updatedAt: racedDuplicate.updated_at },
-        note: "Otra sesión guardó primero esta tarea; se reutiliza el trabajo existente."
-      }, 200, origin);
-    }
+    if (racedDuplicate) return duplicateResponse(racedDuplicate, "Otra sesión guardó primero esta tarea; se reutiliza el trabajo existente.");
     return json({ ok: false, error: "job_create_failed" }, 503, origin);
   }
   return json({

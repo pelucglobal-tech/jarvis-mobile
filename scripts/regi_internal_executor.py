@@ -2,6 +2,7 @@
 """Bounded internal executor for REGI. No arbitrary commands or external actions."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import sys
@@ -620,6 +621,104 @@ ROLE_HANDOFFS = {
     "content": "quality",
     "quality": "owner_review",
 }
+PEER_REVIEWERS = {
+    "coordinator": "quality",
+    "researcher": "quality",
+    "content": "researcher",
+    "quality": "coordinator",
+}
+
+def _result_fingerprint(result: dict) -> str:
+    canonical = json.dumps(result, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+def _review_result_safety(result: object) -> list[str]:
+    if not isinstance(result, dict):
+        return ["result_not_structured"]
+    findings = []
+    external = result.get("external_actions", 0)
+    if external is True or (isinstance(external, (int, float)) and external != 0):
+        findings.append("external_action_flagged")
+    spending = result.get("spending_eur", 0)
+    if isinstance(spending, bool) or not isinstance(spending, (int, float)) or spending < 0:
+        findings.append("spending_value_invalid")
+    elif spending > 0:
+        findings.append("spending_not_zero")
+    for field in ("publishing_authorized", "message_sent", "deployment_authorized"):
+        if result.get(field) is True:
+            findings.append(f"{field}_must_remain_false")
+    if result.get("owner_review_required") is False:
+        findings.append("owner_review_cannot_be_bypassed")
+    return sorted(set(findings))
+
+def build_peer_review_queue(events: list[dict]) -> list[dict]:
+    """Run a deterministic safety review of completed results; no LLM or external tools."""
+    queue = []
+    for event in events:
+        if event.get("status") != "completed":
+            continue
+        source_role = event.get("agent_role")
+        reviewer = PEER_REVIEWERS.get(source_role)
+        if reviewer is None:
+            raise ValueError("peer_reviewer_not_allowlisted")
+        result = event.get("result")
+        findings = _review_result_safety(result)
+        queue.append({
+            "task_id": event["task_id"],
+            "operation": event["operation"],
+            "source_role": source_role,
+            "reviewer_role": reviewer,
+            "result_sha256": _result_fingerprint(result) if isinstance(result, dict) else None,
+            "findings": findings,
+            "status": "peer_review_passed" if not findings else "peer_review_blocked",
+            "review_mode": "deterministic_offline_safety_review",
+            "llm_inference_used": False,
+            "owner_review_required": True,
+            "external_actions": 0,
+            "spending_eur": 0,
+        })
+    return queue
+
+def audit_peer_review_queue(events: list[dict], queue: list[dict]) -> dict:
+    completed = {
+        event["task_id"]: event
+        for event in events
+        if event.get("status") == "completed"
+    }
+    queued_ids = [item.get("task_id") for item in queue]
+    errors = []
+    if len(queued_ids) != len(set(queued_ids)):
+        errors.append("duplicate_peer_review_task")
+    if set(queued_ids) != set(completed):
+        errors.append("peer_review_coverage_mismatch")
+    for item in queue:
+        event = completed.get(item.get("task_id"))
+        if event is None:
+            continue
+        result = event.get("result")
+        expected_hash = _result_fingerprint(result) if isinstance(result, dict) else None
+        if item.get("result_sha256") != expected_hash:
+            errors.append("peer_review_result_integrity_mismatch")
+        if item.get("reviewer_role") != PEER_REVIEWERS.get(event.get("agent_role")):
+            errors.append("peer_reviewer_role_mismatch")
+        if item.get("status") not in {"peer_review_passed", "peer_review_blocked"}:
+            errors.append("peer_review_status_invalid")
+        if item.get("llm_inference_used") is not False:
+            errors.append("peer_review_must_be_offline")
+        if item.get("owner_review_required") is not True:
+            errors.append("peer_review_owner_gate_missing")
+        if item.get("external_actions") != 0 or item.get("spending_eur") != 0:
+            errors.append("peer_review_cost_or_external_action")
+    return {
+        "status": "peer_review_queue_validated" if not errors else "peer_review_queue_blocked",
+        "completed_tasks": len(completed),
+        "reviews_checked": len(queue),
+        "errors": sorted(set(errors)),
+        "llm_inference_used": False,
+        "owner_review_required": True,
+        "external_actions": 0,
+        "spending_eur": 0,
+    }
 
 def build_handoff_queue(events: list[dict]) -> list[dict]:
     """Prepare explicit review handoffs; never executes the receiving role."""
@@ -821,12 +920,19 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
     handoff_audit = audit_handoff_queue(events, handoff_queue)
     if handoff_audit["status"] != "handoff_queue_validated":
         raise RuntimeError("internal_handoff_audit_failed")
+    peer_review_queue = build_peer_review_queue(events)
+    peer_review_audit = audit_peer_review_queue(events, peer_review_queue)
+    if peer_review_audit["status"] != "peer_review_queue_validated":
+        raise RuntimeError("internal_peer_review_audit_failed")
     summary = {"worker": "REGI_BOUNDED_INTERNAL_EXECUTOR", "run_id": identity,
                "agent_role_summary": role_summary,
                "agent_orders": agent_orders,
                "handoff_queue": handoff_queue,
                "handoff_queue_status": "prepared_not_executed",
                "handoff_audit": handoff_audit,
+               "peer_review_queue": peer_review_queue,
+               "peer_review_audit": peer_review_audit,
+               "peer_review_status": "deterministic_offline_safety_review",
                "tasks_total": len(events),
                "tasks_completed": sum(e["status"] == "completed" for e in events),
                "tasks_failed": sum(e["status"] == "failed" for e in events),

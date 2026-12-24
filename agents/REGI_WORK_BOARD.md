@@ -504,3 +504,13 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Artefactos del ciclo conservados en GitHub Actions: informe de departamentos, informe del trabajador supervisado y diario/resumen de órdenes por rol (retención 7–14 días).
 - [ ] Siguiente fase: mejorar el paso de resultados entre roles y añadir una revisión cruzada automática de entregables, siempre en modo offline y sin conceder herramientas externas.
 - [ ] La autonomía IA programada sigue pendiente: este ciclo fue ejecutado por handlers offline deterministas, no por inferencia LLM.
+
+
+## Handoff seguro entre roles — siguiente iteración
+
+- [x] Añadido `ROLE_HANDOFFS`: researcher → coordinator; content → quality; coordinator → quality; quality → owner_review.
+- [x] El ejecutor prepara una cola de traspasos por cada resultado completado y adjunta la referencia de la tarea/operación.
+- [x] Cada traspaso queda marcado `prepared_not_executed`; no ejecuta al rol receptor ni concede herramientas.
+- [x] Los traspasos exigen revisión del propietario y registran 0 acciones externas y 0 €.
+- [x] Test de rutas de handoff, exclusión de tareas fallidas y ausencia de ejecución automática del receptor.
+- [ ] CI del nuevo handoff pendiente: dispatcher run `51684705132`, supervised worker `51684705077`.

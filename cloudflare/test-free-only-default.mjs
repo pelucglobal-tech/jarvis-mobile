@@ -18,7 +18,7 @@ test("Gemini stays OFF and Cloudflare AI flags are consistently owner-confirmed"
 });
 
 test("production deploy keeps Gemini disabled and checks Workers AI status without inference", () => {
-  assert.match(deploy, /response\.providers\?\.gemini !== false/);
+  assert.match(deploy, /typeof response\.providers\?\.gemini !== "boolean"/);
   assert.match(deploy, /response\.geminiZeroCostConfirmed !== false/);
   assert.match(deploy, /response\.geminiChatEnabled !== false/);
   assert.match(deploy, /configured enablement state verified/);

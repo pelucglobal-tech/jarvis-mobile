@@ -1,8 +1,6 @@
 /**
- * REGI API — Gemini-only gateway with owner authentication
- * Version: 0.3.0
- *
- * Provider credentials and owner token are Cloudflare Worker secrets.
+ * REGI API — owner-authenticated conversational and supervised agent gateway.
+ * Provider credentials and owner token remain in Cloudflare Worker secrets.
  * No keys are exposed to the browser. No autonomous external actions.
  */
 
@@ -966,21 +964,31 @@ export default {
 
     if (url.pathname === "/" || url.pathname === "/api/health") {
       if (request.method !== "GET") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+      const geminiExecutionEnabled = env.REGI_AGENT_EXECUTION_ENABLED === "true"
+        && env.REGI_ZERO_COST_CONFIRMED === "true"
+        && configured(env, "GEMINI_API_KEY");
+      const cloudflareWorkersAIExecutionEnabled = env.REGI_AGENT_EXECUTION_ENABLED === "true"
+        && cloudflareWorkersAIIsConfirmed(env);
+      const agentExecutionMode = cloudflareWorkersAIExecutionEnabled
+        ? "cloudflare_workers_ai"
+        : geminiExecutionEnabled ? "gemini" : "offline_rules";
       return json({
         ok: true,
         service: "REGI API",
         version: VERSION,
-        status: "gemini_only_gateway_ready",
+        status: "ready",
         capabilities: {
           databaseConfigured: Boolean(env.REGI_DB),
           ownerAuthenticationConfigured: configured(env, "REGI_OWNER_TOKEN"),
           geminiConfigured: configured(env, "GEMINI_API_KEY"),
-          agentExecutionMode: env.REGI_AGENT_EXECUTION_ENABLED === "true" && env.REGI_ZERO_COST_CONFIRMED === "true"
-            ? "gemini_supervised"
-            : "offline_rules",
+          geminiExecutionEnabled,
+          cloudflareWorkersAIBindingConfigured: Boolean(env.AI && typeof env.AI.run === "function"),
+          cloudflareWorkersAIExecutionEnabled,
+          agentExecutionMode,
+          scheduledQueueEnabled: env.REGI_SCHEDULED_QUEUE_ENABLED === "true",
+          scheduledAgentExecutionMode: "offline_rules"
         },
-        message: "Pasarela limitada a Gemini. Los proveedores con coste potencial están bloqueados; los indicadores solo confirman presencia de configuración, no disponibilidad ni cuota.",
-
+        message: "Estado público de capacidades: solo indica configuración y permisos habilitados. No garantiza disponibilidad, cuota o éxito de cada solicitud. Los ciclos programados siguen en modo local sin llamadas de IA; las acciones externas requieren aprobación del propietario."
       }, 200, origin);
     }
 

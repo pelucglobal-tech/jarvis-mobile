@@ -24,12 +24,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   scene.add(ambient);
   const key = new THREE.DirectionalLight(0xffd5a0, 2.2);
   key.position.set(-12, 22, 10);
-  key.castShadow = true;
+  key.castShadow = false;
   scene.add(key);
-  const cyanLight = new THREE.PointLight(0x19bfff, 95, 48, 2);
+  const cyanLight = new THREE.PointLight(0x19bfff, 48, 48, 2);
   cyanLight.position.set(0, 6, 0);
   scene.add(cyanLight);
-  const violetLight = new THREE.PointLight(0x8c55ff, 65, 36, 2);
+  const violetLight = new THREE.PointLight(0x8c55ff, 32, 36, 2);
   violetLight.position.set(-13, 5, -8);
   scene.add(violetLight);
 
@@ -58,10 +58,24 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     parent.add(mesh);
     return mesh;
   };
-  const box = (w,h,d,mat,x,y,z,parent=scene) => make(new THREE.BoxGeometry(w,h,d),mat,x,y,z,parent);
-  const cylinder = (r1,r2,h,mat,x,y,z,segments=64,parent=scene) => make(new THREE.CylinderGeometry(r1,r2,h,segments),mat,x,y,z,parent);
+  // Reuse immutable geometry for repeated architectural modules.
+  const geometryCache = new Map();
+  const cachedGeometry = (key, factory) => {
+    let geometry = geometryCache.get(key);
+    if (!geometry) { geometry = factory(); geometryCache.set(key, geometry); }
+    return geometry;
+  };
+  const box = (w,h,d,mat,x,y,z,parent=scene) => {
+    const key = "box:" + [w,h,d].map(v=>Number(v).toFixed(4)).join(":");
+    return make(cachedGeometry(key,()=>new THREE.BoxGeometry(w,h,d)),mat,x,y,z,parent);
+  };
+  const cylinder = (r1,r2,h,mat,x,y,z,segments=64,parent=scene) => {
+    const key = "cylinder:" + [r1,r2,h,segments].map(v=>Number(v).toFixed(4)).join(":");
+    return make(cachedGeometry(key,()=>new THREE.CylinderGeometry(r1,r2,h,segments)),mat,x,y,z,parent);
+  };
   const torus = (r,t,mat,x,y,z,rx=0,parent=scene) => {
-    const mesh=make(new THREE.TorusGeometry(r,t,12,120),mat,x,y,z,parent);
+    const key = "torus:" + [r,t,12,120].map(v=>Number(v).toFixed(4)).join(":");
+    const mesh=make(cachedGeometry(key,()=>new THREE.TorusGeometry(r,t,12,120)),mat,x,y,z,parent);
     mesh.rotation.x=rx;
     return mesh;
   };
@@ -221,10 +235,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     const radius=34+(i%3)*1.8;
     const height=4+(i*7%11);
     const width=1.3+(i%4)*.42;
-    const building=box(width,height,width*.8,new THREE.MeshStandardMaterial({
-      color:i%4===0?0x29466c:0x122844,metalness:.55,roughness:.38,
-      emissive:i%5===0?0x0a3672:0x071326,emissiveIntensity:.55
-    }),Math.sin(a)*radius,height/2-1,Math.cos(a)*radius);
+    const building=box(width,height,width*.8,cityMaterials[i%cityMaterials.length],Math.sin(a)*radius,height/2-1,Math.cos(a)*radius);
     building.rotation.y=-a;
     for(let w=0;w<3;w++){
       const strip=box(width*.7,.045,.025,mats.cyan,building.position.x,height*(w+1)/4-1,building.position.z);
@@ -320,7 +331,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     }
     const sign=box(2.45,.42,.08,mats.dark,0,2.25,-2.35,room);
     box(1.7,.045,.025,accent,0,2.26,-2.29,room);
-    const beacon=new THREE.PointLight(studio.color,3.2,8,2);beacon.position.set(0,2.5,0);room.add(beacon);
+    // Emissive studio accents provide the visual beacon without extra real-time lights.
   });
 
   // Tall architectural columns around the ring and suspended information panels.
@@ -381,7 +392,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     const a=i/16*Math.PI*2, x=Math.sin(a)*8.1, z=Math.cos(a)*8.1;
     const pendant=make(new THREE.CylinderGeometry(.035,.035,1.15,8),brushedMetal,x,11.65,z);
     const lamp=make(new THREE.SphereGeometry(.16,12,10),warmLight,x,11.05,z);
-    if(i%4===0){const glow=new THREE.PointLight(0xffc77d,.9,6,2);glow.position.set(x,10.95,z);scene.add(glow);}
+    // Warm emissive fixtures avoid expensive per-pendant point lights.
   }
   // Premium executive seating clusters: curved lounge tables, armchairs and warm floor lamps.
   const loungeCount=window.innerWidth<620?4:7;
@@ -441,8 +452,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     const rib=box(.22,1.05,.42,mats.gold,x,13.95,z);
     rib.rotation.y=a;
     const beacon=cylinder(.12,.12,.08,mats.cyan,x,14.52,z,12);
-    const beaconGlow=new THREE.PointLight(0x36cfff,1.6,4,2);
-    beaconGlow.position.set(x,14.6,z);scene.add(beaconGlow);
+    // The cyan beacon mesh is emissive; no extra point light is needed.
   }
   torus(23.8,.12,mats.gold,0,14.05,0);
   torus(22.9,.045,mats.cyan,0,14.16,0);
@@ -474,7 +484,6 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     const g=new THREE.Group();
     const body=make(new THREE.SphereGeometry(.16,16,12),mats.white,0,0,0,g);
     const halo=torus(.28,.025,mats.cyan,0,0,0,Math.PI/2,g);
-    const lamp=new THREE.PointLight(0x45dfff,2,5,2);g.add(lamp);
     scene.add(g);drones.push({group:g,phase:i*Math.PI/3,radius:8.6+(i%2)*1.5,height:7.2+(i%3)*.65});
   }
 

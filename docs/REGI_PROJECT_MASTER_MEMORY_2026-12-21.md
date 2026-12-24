@@ -234,3 +234,9 @@ Al empezar una nueva sesión, leer esta memoria maestra, el registro de automati
 - Commits: `2603d148c2e961dfc06b5d9641dfbea412aa4a05` (script), `80461065b84ea587d426e7a29b7244fb13108961` (tests iniciales), `ecdead19d3085dcc52537ede065e789f20a28a4a` (ajuste de cobertura esperada), `4f0d82ac9b7373bc0dd1b52c020e71066adc4db7` (integración en workflow).
 - Este cambio crea coordinación y visibilidad compartida, no concede permisos, no activa los 66 perfiles y no convierte el mapa en ejecución autónoma. Los handlers internos existentes siguen siendo el único trabajo ejecutable; 0 llamadas a IA externa, 0 acciones externas y 0 €.
 - La primera ejecución del nuevo job y sus pruebas queda pendiente de confirmación en GitHub Actions; no declarar el mapa validado en CI hasta ver el resultado.
+
+
+### Corrección de CI del mapa transversal — 24/12/2026 13:27 UTC
+- La primera ejecución del dispatcher con el mapa (run `51594503773`) detectó un error de validación de tipo: `OWNER_GATED` es un diccionario y la comprobación intentaba usar `issubset` directamente. El fallo quedó localizado en las pruebas del mapa; los otros dos jobs del dispatcher (worker de contenido y ejecutor interno) terminaron en success.
+- Se corrigió la comprobación a partir del conjunto de claves del diccionario en commit `c49d02a8011276f9de14c8625d692b130c497b09` y se añadieron ambos archivos del mapa a los filtros push del workflow en commit `4d0355d1b32ba02fa15ff240ff3eccd016283a9d`.
+- Nueva ejecución del dispatcher run `51594623883` quedó en estado `queued` al registrar esta nota. Pendiente comprobar resultado y corregir cualquier fallo adicional antes de dar el mapa por validado.

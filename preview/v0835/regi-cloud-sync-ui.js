@@ -57,6 +57,9 @@
     let revision = null;
     let cloudSnapshot = null;
     let expiryTimer = null;
+    // Refresh tokens rotate on every use. Share one in-flight refresh across
+    // concurrent UI actions so two tabs/actions cannot invalidate each other.
+    let refreshInFlight = null;
     const SESSION_STORAGE_KEY = "regi.owner.device-session.v1";
 
     function persistSession() {
@@ -85,14 +88,24 @@
     async function activeToken() {
       if (!refreshToken) throw new Error("Inicia sesión para acceder a la nube.");
       if (!session || Date.now() >= expiresAt - 60000) {
-        try {
-          const renewed = await client.refreshSession(refreshToken);
-          installSession(renewed);
-        } catch (error) {
-          clearSession("La sesión de este dispositivo ha caducado o no se pudo renovar. Inicia sesión de nuevo.");
-          throw error;
+        if (!refreshInFlight) {
+          const tokenBeingRotated = refreshToken;
+          refreshInFlight = client.refreshSession(tokenBeingRotated).then(function (renewed) {
+            // A logout or new login may have happened while the request was in flight.
+            if (refreshToken !== tokenBeingRotated) throw new Error("session_changed_during_refresh");
+            installSession(renewed);
+          }).catch(function (error) {
+            if (refreshToken === tokenBeingRotated) {
+              clearSession("La sesión de este dispositivo ha caducado o no se pudo renovar. Inicia sesión de nuevo.");
+            }
+            throw error;
+          }).finally(function () {
+            refreshInFlight = null;
+          });
         }
+        await refreshInFlight;
       }
+      if (!session) throw new Error("Inicia sesión para acceder a la nube.");
       return session;
     }
     function selectedCategories() {

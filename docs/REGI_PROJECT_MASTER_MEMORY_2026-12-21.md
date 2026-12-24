@@ -385,3 +385,13 @@ Al empezar una nueva sesión, leer esta memoria maestra, el registro de automati
 - Se añadieron pruebas para ambos casos de omisión segura y se habilitó el workflow de pruebas para push a `main`, además de pull requests.
 - Estos cambios no amplían la autorización de IA manual a inferencias programadas. Los cuatro roles con IA siguen siendo invocables manualmente y bajo revisión; el ciclo programado no consumirá Neurons.
 - Los despliegues y QA de los commits `592edf373412ebfbbe880edea27b6138f89a4f5c`, `b1ef624dc387d57ce389b228ca161d4846be6b06`, `70986198b6e403086bc921dd80171de6b07a4c7e`, `4e0731e957cfd4c26c852956fe8973bcccabee76` y `d6433dde39286c3e9521421fc89205f1a6bf159d` quedan sujetos a sus workflows; no marcar como publicado o validado hasta revisar los resultados finales.
+
+
+### Resultados finales de las validaciones — 24/12/2026, 15:12 UTC
+- Service worker y precache de 19 scripts locales publicados en GitHub Pages: Pages run `51612095740` **success**. La caché anterior se reemplaza por `regi-mobile-v0.8.54`.
+- Pruebas de sincronización/PWA, incluido el chequeo de que todos los scripts locales se precargan: run `51611876219` **success**; pruebas de cola de tareas: run `51611876191` **success**.
+- Pruebas del ciclo Aula Digital y guardas para saltar inferencia programada cuando Workers AI/Gemini son solo manuales: run `51612098430` **success**.
+- Worker supervisado: run `51612098285` **success**. Verificado en logs: 24 guiones comprobados en 6 lotes, 28/28 tareas internas acotadas completadas y el ciclo IA de Aula Digital se omitió explícitamente por `manual_only_provider_enabled`; no creó trabajos, no llamó a proveedores y no realizó acciones externas. La investigación de fuentes públicas encontró 9/13 fuentes accesibles en ese ciclo.
+- La ejecución anterior fallida `51612033559` fue corregida: los fixtures de prueba ahora modelan explícitamente `cloudflareWorkersAIExecutionEnabled=false` y `scheduledQueueWorker.mode=offline_rules`. La nueva suite pasó.
+- Enlace a la publicación: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51612095740
+- Enlace a worker supervisado: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51612098285

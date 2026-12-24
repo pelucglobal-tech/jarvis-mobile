@@ -24,6 +24,8 @@ test("internal team runner accepts only owner-triggered local or confirmed Cloud
   assert.match(ui, /results\.some\(item => item\?\.mode !== execution\.mode/);
   assert.match(ui, /runtimeProfiles\.some\(profile => !profile\?\.id \|\| profile\.status !== "active_limited"\)/);
   assert.match(ui, /execution\.externalActions\s*!==\s*false/);
+  assert.match(ui, /Al ejecutar, el servidor selecciona Workers AI solo si confirma el modo gratuito/);
+  assert.doesNotMatch(ui, /Los cuatro roles trabajan en modo local;/);
   assert.doesNotMatch(ui, /\/api\/ai\/chat/);
   assert.doesNotMatch(ui, /GEMINI_API_KEY|REGI_OWNER_TOKEN\s*=/);
 });

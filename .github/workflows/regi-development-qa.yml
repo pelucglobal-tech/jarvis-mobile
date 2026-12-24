@@ -44,6 +44,7 @@ jobs:
         run: |
           node --check cloudflare/worker.js
           node --check preview/v0835/regi-agent-team-client.js
+          node scripts/test_regi_mobile_inline_scripts.mjs
       - name: Run all Worker tests without external provider calls
         run: node --test cloudflare/test-*.mjs
       - name: Verify zero-cost and external-action guardrails

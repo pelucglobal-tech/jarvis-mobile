@@ -417,3 +417,13 @@ Al empezar una nueva sesión, leer esta memoria maestra, el registro de automati
 - Cloud Sync Client Safety Tests run `51632666301`: success. REGI Task Queue Tests run `51632666303`: tests principales de Node pasaron; última fase Python del monitor de fuentes todavía pendiente al cierre.
 - La confirmación de publicación Pages del último cambio de UI/cache debe comprobarse por separado. Tras actualizar, abrir la app con `?v=0.8.38` y permitir que el service worker instale el caché 0.8.55.
 - Se mantiene: Workers AI solo en chat y tareas manuales iniciadas por el propietario; los ciclos programados siguen `offline_rules`; Gemini desactivado; presupuesto 0 EUR; sin acciones externas ni aprendizaje automático de reglas. Los cuatro roles runtime tienen estado `active_limited`; los otros perfiles del catálogo de 42 departamentos no se consideran activados por este cambio.
+
+
+## Mejora de integridad del equipo de agentes — 24/12/2026 18:25 CET
+
+- Se reforzó `preview/v0835/regi-agent-team-client.js` para no mostrar una misión como completada si la respuesta del servidor no contiene exactamente los cuatro resultados esperados y sus cuatro perfiles runtime `active_limited`. Valida orden/identidad de roles (coordinator, researcher, content, quality), texto no vacío, modo y proveedor coherentes en cada resultado, llamadas exactas (4 con Workers AI; 0 en reglas locales) y `externalActions=false`.
+- Cambios: commit `496e88ac2f0ebf5459723c0fcb2596cc4cc186ac`; pruebas reforzadas en `cloudflare/test-agent-team-ui.mjs`, commit `411502487a4cb0e9a1c1a60506c611f8333cef99`.
+- QA de equipo run `51633101015`: success. Development and QA Gate run `51633101068`: success. Wrangler compatibility run `51633101059`: success. El test de equipo y Worker utiliza mocks, no consume cuota real.
+- Caché PWA actualizado a `regi-mobile-v0.8.56` en commit `da95d5a8b6983dcb09dee67cc93e6ed115fb1441`; prueba de integración actualizada en commit `2aaa28ba4babc1b2c6bc68ef7651ebad594986a8`.
+- REGI Task Queue Tests run `51633127350`: success. Cloud Sync Client Safety Tests run `51633127395`: pendiente al registrar esta actualización. GitHub Pages build/deployment run `51633125166`: pendiente al registrar esta actualización. Deploy REGI API run `51633100972`: en curso; los pasos de tests, migración aditiva D1, despliegue Worker y smoke de rutas públicas/privadas ya aparecen success; verificación autenticada posterior todavía en curso.
+- La mejora solo refuerza la validación del resultado; no amplía permisos, no activa los 66 perfiles de directorio, no cambia el ciclo programado offline, ni habilita acciones externas. Chat y tareas manuales usan el motor Workers AI solo cuando el backend confirma las puertas; Gemini sigue bloqueado por la regla de cuota gratuita.

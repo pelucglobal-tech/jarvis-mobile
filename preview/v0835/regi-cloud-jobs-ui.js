@@ -32,8 +32,12 @@
   if(!jobs.length){host.innerHTML='<p class="small">La cola remota está vacía.</p>';return;}
   host.innerHTML=jobs.map(job=>{
    const id=esc(job.job_id),revision=Number(job.revision);
+   const updatedAt=Date.parse(job.updated_at||"");
+   const staleRunning=job.status==="running"&&job.scope==="internal"&&Number.isFinite(updatedAt)&&(Date.now()-updatedAt)>=300000;
    let actions="";
    if(job.status==="queued")actions+='<button type="button" class="secondary" data-cloud-jobs="pause" data-id="'+id+'" data-revision="'+revision+'">Pausar</button>';
+   if(staleRunning)actions+='<button type="button" class="secondary" data-cloud-jobs="recover" data-id="'+id+'">Recuperar tarea bloqueada</button><p class="small">Sin actividad durante al menos cinco minutos. La recuperación solo la pausa y registra el evento; nunca la reejecuta automáticamente.</p>';
+   else if(job.status==="running")actions+='<p class="small">En ejecución reciente. La recuperación manual aparecerá si supera cinco minutos sin actualización.</p>';
    if(job.status==="queued"&&job.scope==="internal")actions+='<div class="actions"><select id="regiCloudAgentType_'+id+'" aria-label="Agente IA"><option value="coordinator">Coordinador</option><option value="researcher">Investigación</option><option value="content">Contenido</option><option value="quality">Calidad</option></select><button type="button" class="primary" data-cloud-jobs="run-agent" data-id="'+id+'">Ejecutar agente interno</button></div><p class="small">El servidor selecciona el modo permitido (reglas locales o Workers AI autorizado). No llama a Gemini ni publica contenido.</p>';
    if(job.status==="queued"&&job.scope==="internal")actions+='<button type="button" class="primary" data-cloud-jobs="run-team" data-id="'+id+'">Ejecutar equipo de 4 agentes</button><p class="small">Coordinación, investigación, contenido y calidad. El servidor informa del proveedor realmente utilizado; Gemini y acciones externas permanecen bloqueados.</p>';
    if(job.status==="paused")actions+='<button type="button" class="primary" data-cloud-jobs="resume" data-id="'+id+'" data-revision="'+revision+'">Reanudar</button>';
@@ -83,6 +87,11 @@
     const data=await client().detail(id),job=data.job,host=byId("regiCloudJobDetail_"+id);
     if(host){const steps=job.payload?.steps||[];const events=job.events||[];const agent=job.payload?.agentExecution;host.innerHTML='<p>Descripción: '+esc(job.payload?.description||"Sin descripción")+'</p><p>Pasos: '+steps.map(s=>esc(s.title)+" ("+esc(s.status)+")").join(" · ")+'</p>'+(agent?'<p><strong>Borrador del agente '+esc(agent.agentType)+' · '+esc(agent.model)+' · '+esc(agent.mode||'gemini')+'</strong></p><pre class="small" style="white-space:pre-wrap">'+esc(agent.text)+'</pre>':"")+(Array.isArray(job.payload?.agentExecutions)?job.payload.agentExecutions.map(a=>'<p><strong>'+esc(a.agentType)+' · '+esc(a.model)+' · '+esc(a.mode)+'</strong></p><pre class="small" style="white-space:pre-wrap">'+esc(a.text)+'</pre>').join(''):"")+'<p>Historial: '+events.map(e=>esc(e.event_type)+" · "+esc(e.created_at)).join(" | ")+'</p>';}
     status("Detalle e historial cargados desde D1.");return;
+   }
+   if(action==="recover"){
+    if(!root.confirm("¿Recuperar esta tarea interna sin actividad durante al menos cinco minutos? Se pausará y quedará registrada para revisión. No se volverá a ejecutar automáticamente."))return;
+    const result=await client().recover(id);
+    status("Tarea recuperada y pausada · "+String(result.status||"paused")+". No se ha reejecutado.");await refresh();return;
    }
    const revision=Number(button.dataset.revision);
    if(action==="cancel"&&!root.confirm("¿Cancelar este trabajo de la nube? La operación no borra la tarea original."))return;

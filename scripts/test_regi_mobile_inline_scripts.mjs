@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 const path = new URL("../preview/v0835/index.html", import.meta.url);
 const html = await readFile(path, "utf8");
 assert.match(html, /value="cloudflare_workers_ai"/);
-assert.match(html, /data\\.cloudflareWorkersAIEnabled===true/);
+assert.match(html, /data\.cloudflareWorkersAIEnabled===true/);
 assert.match(html, /REGI está preparando tu respuesta/);
 assert.match(html, /provider:selectedProvider/);
 

@@ -563,3 +563,20 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Informe descargable conservado como artefacto `regi-internal-agent-execution-51685069448`.
 - [x] Aula Digital: 3 productos con comprobaciones estructurales completas (kit práctico de IA, calendario editorial de 30 días y procesos para pequeños negocios); siguen sin aprobación editorial/comercial y sin ventas.
 - [ ] Próximo paso: revisión semántica IA en ejecución manual explícita, con puerta de cuota Workers AI y salida de borradores; no habilitar inferencia IA programada hasta demostrar límites gratuitos y pausa automática ante cuota agotada.
+
+
+## Orden operativa del propietario — siguiente sprint supervisado (2026-12-25)
+
+Objetivo: acercar REGI a una colaboración útil entre roles sin habilitar autonomía externa, gasto ni inferencia programada no verificada.
+
+- [x] Coordinator: ampliar la planificación para encadenar autor, revisor independiente, coordinador y revisión del propietario; exigir artefacto versionado, aceptación y evidencias en cada traspaso.
+- [x] Quality: incorporar una rúbrica de revisión semántica para exactitud, contradicciones, pasos omitidos, claridad y utilidad; separar sus hallazgos de los tests deterministas.
+- [x] Runtime: sincronizar las instrucciones canónicas de coordinator y quality con el bundle que consume Workers AI en las ejecuciones manuales.
+- [x] QA: ampliar el test de skills para comprobar que la revisión semántica, la integridad de versión y la alternativa offline de coste cero están documentadas.
+- [ ] Confirmar CI de estos cambios y revisar que el bundle coincide con las skills canónicas.
+- [ ] Probar una ejecución manual supervisada de los roles con Workers AI solo después de comprobar en Cloudflare el nivel gratuito/cuota efectiva; si no puede verificarse, mantener el modo offline.
+- [ ] Mantener los ciclos programados sin llamadas LLM hasta disponer de límite de uso medible, pausa automática ante cuota agotada y evidencia de coste cero.
+
+Asignación de trabajo: researcher prepara evidencia técnica de cuota y límites; content mejora un borrador de Aula Digital; quality revisa semántica y seguridad de ese borrador; coordinator consolida dependencias y presenta el paquete al propietario. Esta asignación es una orden de planificación para la siguiente ejecución supervisada, no prueba de que esos cuatro trabajos ya se hayan ejecutado.
+
+Límites invariables: 0 €, Gemini OFF, microtareas fuera de prioridad, sin publicación/contactos/compras/despliegues ni cambios de permisos sin aprobación expresa. Ningún agente puede declararse autónomo por tener una skill o una tarea asignada.

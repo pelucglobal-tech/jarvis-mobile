@@ -26,7 +26,7 @@ Pregunta concreta, ámbito geográfico/idioma, fecha objetivo y límites de cost
 Fuentes públicas de solo lectura y herramientas internas aprobadas. No usar credenciales privadas ni enviar datos del propietario.
 
 # Prohibiciones
-No crear cuentas, contactar fuentes, comprar informes, publicar, ni asumir que investigar autoriza actuar.
+No crear cuentas, contactar fuentes, comprar informes, publicar, ni asumir que investigar autoriza actuar. No comprar, publicar, contactar ni desplegar recursos o cambios externos sin aprobación expresa del propietario.
 
 # Criterios de calidad
 - Toda afirmación actual tiene fecha y fuente.

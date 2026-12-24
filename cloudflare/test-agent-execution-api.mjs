@@ -410,6 +410,7 @@ test("individual agent uses Cloudflare Workers AI only with both owner-confirmed
         assert.deepEqual(input.chat_template_kwargs, { enable_thinking: false, clear_thinking: true });
         assert.equal(input.max_completion_tokens, 700);
         assert.match(input.messages[0].content, /agente interno limitado/);
+        assert.match(input.messages[0].content, /Crear materiales didácticos útiles/);
         return { response: "Borrador interno asistido por Cloudflare AI." };
       }
     }
@@ -426,9 +427,10 @@ test("individual agent uses Cloudflare Workers AI only with both owner-confirmed
   assert.equal(saved.provider, "cloudflare_workers_ai");
 });
 
-test("four-agent team uses Cloudflare Workers AI only after explicit free-tier confirmation", async () => {
+test("four-agent team uses each role-specific portable skill with Cloudflare Workers AI", async () => {
   const s = store();
   let calls = 0;
+  const prompts = [];
   const env = {
     ...makeEnv(s, false),
     REGI_AGENT_EXECUTION_ENABLED: "true",
@@ -437,6 +439,7 @@ test("four-agent team uses Cloudflare Workers AI only after explicit free-tier c
     AI: {
       async run(model, input) {
         calls++;
+        prompts.push(input.messages[0].content);
         assert.equal(model, "@cf/zai-org/glm-4.7-flash");
         assert.deepEqual(input.chat_template_kwargs, { enable_thinking: false, clear_thinking: true });
         assert.equal(input.max_completion_tokens, 700);
@@ -455,6 +458,10 @@ test("four-agent team uses Cloudflare Workers AI only after explicit free-tier c
   assert.equal(calls, 4);
   assert.equal(body.results.length, 4);
   assert.ok(body.results.every(item => item.mode === "cloudflare_workers_ai" && item.permissions.useAI === true));
+  assert.ok(prompts.some(prompt => prompt.includes("Convertir objetivos aprobados")));
+  assert.ok(prompts.some(prompt => prompt.includes("Producir investigación útil")));
+  assert.ok(prompts.some(prompt => prompt.includes("Crear materiales didácticos útiles")));
+  assert.ok(prompts.some(prompt => prompt.includes("Detectar fallos de exactitud")));
   const saved = JSON.parse(s.jobs.get(jobId).payload_json).agentExecutions;
   assert.equal(saved.length, 4);
   assert.ok(saved.every(item => item.provider === "cloudflare_workers_ai"));

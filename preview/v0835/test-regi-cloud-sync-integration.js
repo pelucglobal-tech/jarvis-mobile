@@ -197,3 +197,12 @@ test("cloud upload warns that selected categories are replaced as complete snaps
   assert.match(ui, /Si otro dispositivo tiene cambios distintos dentro de esas mismas categorías/);
   assert.match(ui, /Compara primero si no estás seguro/);
 });
+
+
+test("cloud session refresh is single-flight and ignores a refresh completed after logout", () => {
+  assert.match(ui, /let refreshInFlight = null/);
+  assert.match(ui, /if \(!refreshInFlight\) \{/);
+  assert.match(ui, /const tokenBeingRotated = refreshToken/);
+  assert.match(ui, /refreshToken !== tokenBeingRotated/);
+  assert.match(ui, /\.finally\(function \(\) \{\s*refreshInFlight = null/);
+});

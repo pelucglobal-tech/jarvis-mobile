@@ -10,7 +10,7 @@ API_DEFAULT = "https://regi-api.pelucglobal.workers.dev"
 ROLES = ("coordinator", "researcher", "content", "quality")
 AGENT_CONCURRENCY = 3  # Bounded parallelism; keep Worker/API load predictable.
 REPO_ROOT = Path(__file__).resolve().parents[1]
-MANIFEST = REPO_ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-24-07.json"
+MANIFEST = REPO_ROOT / "video-production/aula-digital/SHORTS_BATCH_2026-12-24-07.json"  # Fresh four-Short batch; role jobs are idempotent per batch/day.
 OUT = REPO_ROOT / "output/regi-aula-digital-agent-cycle.json"
 
 def extract_script_section(source: str, item_id: str) -> str:

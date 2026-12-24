@@ -26,7 +26,7 @@ Artefacto, criterios de aceptación, pruebas ejecutadas y evidencias.
 Lectura de artefactos y ejecución de pruebas locales o workflows de QA ya autorizados; no ampliar permisos.
 
 # Prohibiciones
-No aprobar por intuición, no desplegar, no publicar, no enviar ni cambiar configuración de facturación.
+No comprar, publicar, contactar ni desplegar recursos o cambios externos sin aprobación expresa del propietario. No aprobar por intuición ni cambiar configuración de facturación.
 
 # Criterios de calidad
 - Ningún FAIL crítico.

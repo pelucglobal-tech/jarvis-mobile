@@ -45,6 +45,8 @@ on:
       - "scripts/test_regi_income_opportunity_screener.py"
       - "scripts/regi_research_and_ops_agents.py"
       - "scripts/test_regi_research_and_ops_agents.py"
+      - "regi-skills/**"
+      - "scripts/test_regi_portable_skills.py"
       - ".github/workflows/regi-42-department-dispatcher.yml"
   push:
     branches:
@@ -77,6 +79,8 @@ on:
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-14-06.json"
       - "output/safe-source-research.json"
       - ".github/workflows/regi-42-department-dispatcher.yml"
+      - "regi-skills/**"
+      - "scripts/test_regi_portable_skills.py"
 
 permissions:
   contents: read
@@ -99,7 +103,8 @@ jobs:
           python-version: '3.12'
       - name: Run dispatcher safety tests
         run: |
-          python -m py_compile scripts/regi_department_dispatcher.py scripts/regi_cross_department_collaboration.py
+          python -m py_compile scripts/regi_department_dispatcher.py scripts/regi_cross_department_collaboration.py scripts/test_regi_portable_skills.py
+          python scripts/test_regi_portable_skills.py
           cd scripts
           python -m unittest -v test_regi_department_dispatcher.py test_regi_cross_department_collaboration.py
           python -m py_compile regi_cross_department_review_agents.py

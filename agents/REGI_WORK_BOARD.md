@@ -526,3 +526,13 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [x] Todas las entradas quedaron `prepared_not_executed`; son una cola de revisión registrada, no una ejecución automática del rol receptor.
 - [x] Supervisión Aula Digital y validación de skills también finalizaron success.
 - [ ] Siguiente mejora: ejecutar una revisión cruzada determinista de la cola (integridad, evidencia y bloqueos) antes de presentar el paquete al propietario. No convertir la cola en llamadas LLM programadas sin comprobar límites y autorización.
+
+
+## Auditoría automática de la cola de handoffs — nueva iteración
+
+- [x] Añadido `audit_handoff_queue()`: compara todos los resultados completados con los traspasos generados.
+- [x] Detecta tareas duplicadas, cobertura incompleta, rol de origen/destino incorrecto, traspasos ejecutados automáticamente y pérdida de la revisión del propietario.
+- [x] El ejecutor se detiene con error si la auditoría de handoffs no devuelve `handoff_queue_validated`.
+- [x] Tests positivos y negativos para cobertura completa, duplicados, tareas ausentes y ejecución indebida.
+- [ ] CI pendiente para el último cambio: dispatcher run `51684854460`, supervised worker run `51684854373`.
+- [ ] Aunque la cola y su auditoría ya están implementadas, el receptor sigue sin ejecutar IA automáticamente; la cola solo prepara el paso siguiente para revisión.

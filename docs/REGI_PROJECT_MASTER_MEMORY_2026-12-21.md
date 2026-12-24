@@ -240,3 +240,11 @@ Al empezar una nueva sesión, leer esta memoria maestra, el registro de automati
 - La primera ejecución del dispatcher con el mapa (run `51594503773`) detectó un error de validación de tipo: `OWNER_GATED` es un diccionario y la comprobación intentaba usar `issubset` directamente. El fallo quedó localizado en las pruebas del mapa; los otros dos jobs del dispatcher (worker de contenido y ejecutor interno) terminaron en success.
 - Se corrigió la comprobación a partir del conjunto de claves del diccionario en commit `c49d02a8011276f9de14c8625d692b130c497b09` y se añadieron ambos archivos del mapa a los filtros push del workflow en commit `4d0355d1b32ba02fa15ff240ff3eccd016283a9d`.
 - Nueva ejecución del dispatcher run `51594623883` quedó en estado `queued` al registrar esta nota. Pendiente comprobar resultado y corregir cualquier fallo adicional antes de dar el mapa por validado.
+
+
+### Validación CI completada del mapa transversal — 24/12/2026 13:27 UTC
+- Dispatcher run `51594623883`: **success** en los tres jobs: auditoría y mapa, ejecutor interno acotado y worker de Aula Digital.
+- Las pruebas del dispatcher y del mapa transversal pasaron; el paso `Build cross-department collaboration map` terminó correctamente y el artefacto `regi-42-department-report-51594623883` se guardó con el JSON del mapa junto al informe de 42 departamentos (retención hasta 31/12/2026).
+- La suite confirmó 42 departamentos comprobados, 39 vinculados a seis equipos, 8 puertas de revisión (algunas se superponen con equipos), D13 excluido y cero perfiles activados/permisos cambiados/acciones externas/gasto.
+- Los otros jobs del mismo ciclo terminaron también en success; esto mantiene las 28 tareas internas existentes y la producción/revisión interna de Aula Digital dentro de los límites ya definidos. No significa que los 66 perfiles estén activos ni que haya ejecución persistente 24/7.
+- Run verificado: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51594623883

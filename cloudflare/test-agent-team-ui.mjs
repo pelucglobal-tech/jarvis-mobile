@@ -90,3 +90,10 @@ test("cloud jobs panel does not mislabel Workers AI execution as deterministic l
   assert.doesNotMatch(cloudJobsUi, /modo local determinista sin coste/i);
   assert.doesNotMatch(cloudJobsUi, /0 llamadas a proveedores/);
 });
+
+
+test("team execution confirmation accurately describes server-selected provider mode", () => {
+  assert.match(cloudJobsUi, /El servidor seleccionará el modo permitido/);
+  assert.match(cloudJobsUi, /proveedor y las llamadas realizadas/);
+  assert.doesNotMatch(cloudJobsUi, /Trabajarán en modo local determinista, sin llamadas a IA/);
+});

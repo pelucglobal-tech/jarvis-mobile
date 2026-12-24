@@ -335,3 +335,12 @@ Material: [programa de aprendizaje aplicado y comunicación](REGI_APPLIED_LEARNI
 - [ ] Validación funcional real de escritura y lectura en la nube desde Android y PC; todavía no declarar sincronización bidireccional completada.
 - [ ] Recuperación de trabajos interrumpidos: diseñar primero idempotencia, leases y límite de reintentos antes de activar reejecución automática.
 - [ ] Validación visual física de la sede 3D en Android y PC.
+
+
+## Transparencia de ejecución de agentes — 2026-12-24 (22:19 UTC)
+- [x] El panel cloud informa del modo y del número de llamadas que devuelve el servidor; ya no afirma que todas las ejecuciones sean locales y sin coste.
+- [x] El diálogo de confirmación de los cuatro roles explica que el servidor selecciona el modo permitido; Gemini, acciones externas y publicaciones siguen bloqueados.
+- [x] Añadidas pruebas para evitar que vuelva el texto incorrecto y para validar el diálogo.
+- [x] QA previo del panel y del agente superado en ejecuciones 51677067516 y 51677040795; API y Wrangler del commit 549a110 superados en 51677040683 y 51677040772.
+- [ ] Validar los cambios finales del commit 6ef6826 en CI y Pages antes de considerarlos publicados.
+- [ ] La cola D1 aún no implementa leases ni recuperación automática de jobs running; no cambiar estados automáticamente hasta añadir idempotencia y protección contra doble ejecución.

@@ -369,7 +369,16 @@ async function handleJobs(request, env, origin, jobId = null, approvalAction = f
     const rows = await env.REGI_DB.prepare(
       "SELECT job_id, title, scope, status, approval, revision, created_at, updated_at FROM regi_jobs ORDER BY updated_at DESC LIMIT 100"
     ).all();
-    return json({ ok: true, jobs: rows.results || [] }, 200, origin);
+    const now = Date.now();
+    const jobs = (rows.results || []).map(row => {
+      const updatedAtMs = Date.parse(row.updated_at);
+      return {
+        ...row,
+        staleRunning: row.scope === "internal" && row.status === "running"
+          && Number.isFinite(updatedAtMs) && now - updatedAtMs >= STALE_RUNNING_JOB_MS
+      };
+    });
+    return json({ ok: true, jobs }, 200, origin);
   }
   if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
 

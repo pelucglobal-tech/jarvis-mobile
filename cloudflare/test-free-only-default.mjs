@@ -17,5 +17,5 @@ test("production deploy accepts configured Gemini but requires zero-cost confirm
   assert.match(deploy, /response\.providers\?\.gemini !== true/);
   assert.match(deploy, /response\.geminiZeroCostConfirmed !== false/);
   assert.match(deploy, /response\.geminiChatEnabled !== false/);
-  assert.match(deploy, /no inference request can run/);
+  assert.match(deploy, /both AI inference providers remain OFF/);
 });

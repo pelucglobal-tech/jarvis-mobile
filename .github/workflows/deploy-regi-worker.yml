@@ -129,45 +129,28 @@ jobs:
             if (response.ok !== true || response.ownerAuthenticationConfigured !== true ||
                 response.providers?.gemini !== true || response.geminiZeroCostConfirmed !== false ||
                 response.geminiChatEnabled !== false || response.providers?.cloudflareWorkersAI !== true ||
-                response.cloudflareWorkersAIEnabled !== false) process.exit(1);
-            console.log("Owner auth, Gemini key and Workers AI binding verified; both AI inference providers remain OFF until owner confirms zero-cost eligibility.");
+                typeof response.cloudflareWorkersAIEnabled !== "boolean") process.exit(1);
+            console.log("Owner auth, Gemini OFF, Workers AI binding and configured enablement state verified; no inference request made.");
           '
 
-      - name: Verify all four production offline agents and D1 persistence (no provider calls)
+      - name: Verify owner-authenticated agent status without consuming AI quota
         env:
           REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
         run: |
           set +x
           test -n "$REGI_OWNER_TOKEN"
-          auth=(-H "Authorization: Bearer $REGI_OWNER_TOKEN" -H "Content-Type: application/json")
-          mode=$(curl -fsS "${auth[@]}" https://regi-api.pelucglobal.workers.dev/api/agents/status)
-          node -e 'const x=JSON.parse(process.argv[1]); if(x.ok!==true || x.executionMode!=="offline_rules" || x.geminiExecutionEnabled!==false || x.cloudflareWorkersAIExecutionEnabled!==false) process.exit(1); console.log("Production agent mode confirmed: offline_rules; no provider request will be made.")' "$mode"
-          for agent in coordinator researcher content quality; do
-            created=$(curl -fsS -X POST "${auth[@]}" -d "{\"title\":\"REGI production ${agent} smoke test\",\"description\":\"Internal verification of local deterministic ${agent} execution; no external actions.\",\"scope\":\"internal\",\"steps\":[{\"id\":\"smoke\",\"title\":\"Complete an internal agent verification\"}],\"metadata\":{\"source\":\"github-actions-production-smoke\",\"agent\":\"$agent\"}}" https://regi-api.pelucglobal.workers.dev/api/jobs)
-            job_id=$(node -e 'const x=JSON.parse(process.argv[1]); if(x.ok!==true || !x.job?.id) process.exit(1); process.stdout.write(x.job.id)' "$created")
-            result=$(curl -fsS -X POST "${auth[@]}" -d "{\"jobId\":\"$job_id\",\"agentType\":\"$agent\"}" https://regi-api.pelucglobal.workers.dev/api/agents/run)
-            node -e 'const x=JSON.parse(process.argv[1]); if(x.ok!==true || x.mode!=="offline_rules" || x.provider!=="local" || x.job?.status!=="completed" || typeof x.draft!=="string" || x.draft.length<80) process.exit(1); console.log("Production agent completed:", x.job.id)' "$result"
-            detail=$(curl -fsS "${auth[@]}" "https://regi-api.pelucglobal.workers.dev/api/jobs/$job_id")
-            node -e 'const x=JSON.parse(process.argv[1]); const a=x.job?.payload?.agentExecution; if(x.ok!==true || x.job?.status!=="completed" || x.job?.job_id!==process.argv[2] || a?.agentType!==process.argv[3] || a?.mode!=="offline_rules" || a?.provider!=="local" || typeof a?.text!=="string" || a.text.length<80 || typeof a?.completedAt!=="string") process.exit(1); console.log("D1 persistence confirmed for:", x.job.job_id, "agent:", a.agentType, "characters:", a.text.length)' "$detail" "$job_id" "$agent"
-          done
-          echo "All four internal agent roles completed in production without provider calls."
-          
-      - name: Verify coordinated four-agent team execution in production (offline only)
-        env:
-          REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
-        run: |
-          set +x
-          test -n "$REGI_OWNER_TOKEN"
-          auth=(-H "Authorization: Bearer $REGI_OWNER_TOKEN" -H "Content-Type: application/json")
-          created=$(curl -fsS -X POST "${auth[@]}" -d '{"title":"REGI production four-agent team smoke test","description":"Verify coordinated coordinator, researcher, content and quality roles on a bounded internal task. No external actions.","scope":"internal","steps":[{"id":"team-smoke","title":"Complete coordinated internal review"}],"metadata":{"source":"github-actions-production-team-smoke"}}' https://regi-api.pelucglobal.workers.dev/api/jobs)
-          job_id=$(node -e 'const x=JSON.parse(process.argv[1]); if(x.ok!==true || !x.job?.id) process.exit(1); process.stdout.write(x.job.id)' "$created")
-          result=$(curl -fsS -X POST "${auth[@]}" -d "{\"jobId\":\"$job_id\"}" https://regi-api.pelucglobal.workers.dev/api/agents/team-run)
-          node -e 'const x=JSON.parse(process.argv[1]); const expected=["coordinator","researcher","content","quality"]; if(x.ok!==true || x.mode!=="offline_rules" || x.provider!=="local" || x.providerCalls!==0 || x.externalActions!==false || x.job?.status!=="completed" || JSON.stringify(x.agents)!==JSON.stringify(expected) || !Array.isArray(x.results) || x.results.length!==4 || x.results.some(a=>typeof a.text!=="string" || a.text.length<80)) process.exit(1); console.log("Production team-run passed:", x.job.id, "agents:", x.agents.join(","))' "$result"
-          detail=$(curl -fsS "${auth[@]}" "https://regi-api.pelucglobal.workers.dev/api/jobs/$job_id")
-          node -e 'const x=JSON.parse(process.argv[1]); const a=x.job?.payload?.agentExecutions; if(x.ok!==true || x.job?.status!=="completed" || x.job?.job_id!==process.argv[2] || !Array.isArray(a) || a.length!==4 || a.some(v=>v.mode!=="offline_rules" || v.provider!=="local" || typeof v.text!=="string" || v.text.length<80)) process.exit(1); console.log("D1 team persistence confirmed:", x.job.job_id, "four results")' "$detail" "$job_id"
+          status=$(curl -fsS -H "Authorization: Bearer $REGI_OWNER_TOKEN" https://regi-api.pelucglobal.workers.dev/api/agents/status)
+          node -e '
+            const x=JSON.parse(process.argv[1]);
+            if(x.ok!==true || typeof x.cloudflareWorkersAIExecutionEnabled!=="boolean") process.exit(1);
+            if(x.cloudflareWorkersAIExecutionEnabled !== (x.executionMode==="cloudflare_workers_ai")) process.exit(1);
+            if(x.geminiExecutionEnabled!==false) process.exit(1);
+            console.log("Agent status verified without live inference; mode:", x.executionMode);
+          ' "$status"
 
-      - name: Confirm deployment does not trigger paid or unverified AI work
+      - name: Confirm deployment performs no live AI inference or external actions
         run: |
-          echo "Deployment performs no Gemini inference calls."
-          echo "The production smoke test verifies offline_rules mode before executing; Gemini requires both REGI_AGENT_EXECUTION_ENABLED=true and REGI_ZERO_COST_CONFIRMED=true."
-          echo "Neither flag is set by this workflow; all external actions remain blocked."
+          echo "Deployment and smoke tests make no Gemini or Workers AI inference calls."
+          echo "Workers AI is enabled only by the owner-confirmed Free-tier configuration in wrangler.toml."
+          echo "Scheduled queue execution remains offline_rules; agent outputs remain internal drafts."
+          echo "Publishing, purchases, external contact, hiring, spending and commitments remain blocked."

@@ -8,6 +8,9 @@ const deploy = await readFile(new URL("../.github/workflows/deploy-regi-worker.y
 test("Gemini zero-cost confirmation defaults to OFF in production config", () => {
   assert.match(config, /REGI_ZERO_COST_CONFIRMED\s*=\s*"false"/);
   assert.doesNotMatch(config, /REGI_ZERO_COST_CONFIRMED\s*=\s*"true"/);
+  assert.match(config, /REGI_CLOUDFLARE_AI_ENABLED\s*=\s*"false"/);
+  assert.match(config, /REGI_CLOUDFLARE_AI_FREE_CONFIRMED\s*=\s*"false"/);
+  assert.match(config, /binding\s*=\s*"AI"/);
 });
 
 test("production deploy accepts configured Gemini but requires zero-cost confirmation to remain OFF", () => {

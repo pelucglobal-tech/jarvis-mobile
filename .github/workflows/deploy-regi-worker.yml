@@ -26,7 +26,7 @@ jobs:
       - name: Test REGI cloud sync client, snapshots, workflow, and API gates
         run: |
           node --check preview/v0835/regi-cloud-sync-ui.js
-          node --test cloudflare/test-health-endpoint.mjs cloudflare/test-sync-endpoint.mjs cloudflare/test-job-queue-api.mjs cloudflare/test-agent-execution-api.mjs preview/v0835/test-regi-cloud-sync-client.js preview/v0835/test-regi-cloud-sync-preview.js preview/v0835/test-regi-cloud-sync-snapshot.js preview/v0835/test-regi-cloud-sync-workflow.js preview/v0835/test-regi-cloud-sync-integration.js
+          node --test cloudflare/test-health-endpoint.mjs cloudflare/test-sync-endpoint.mjs cloudflare/test-job-queue-api.mjs cloudflare/test-agent-execution-api.mjs cloudflare/test-cloudflare-ai-chat.mjs cloudflare/test-free-only-default.mjs preview/v0835/test-regi-cloud-sync-client.js preview/v0835/test-regi-cloud-sync-preview.js preview/v0835/test-regi-cloud-sync-snapshot.js preview/v0835/test-regi-cloud-sync-workflow.js preview/v0835/test-regi-cloud-sync-integration.js
 
       - name: Test durable job queue schema constraints (SQLite)
         run: python -m unittest cloudflare/test_d1_job_queue_schema.py -v
@@ -128,8 +128,9 @@ jobs:
             const response = JSON.parse(fs.readFileSync("/tmp/regi-ai-status.json", "utf8"));
             if (response.ok !== true || response.ownerAuthenticationConfigured !== true ||
                 response.providers?.gemini !== true || response.geminiZeroCostConfirmed !== false ||
-                response.geminiChatEnabled !== false) process.exit(1);
-            console.log("Owner authentication and Gemini key presence verified; zero-cost confirmation remains OFF, so no inference request can run.");
+                response.geminiChatEnabled !== false || response.providers?.cloudflareWorkersAI !== true ||
+                response.cloudflareWorkersAIEnabled !== false) process.exit(1);
+            console.log("Owner auth, Gemini key and Workers AI binding verified; both AI inference providers remain OFF until owner confirms zero-cost eligibility.");
           '
 
       - name: Verify all four production offline agents and D1 persistence (no provider calls)

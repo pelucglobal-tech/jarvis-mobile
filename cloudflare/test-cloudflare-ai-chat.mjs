@@ -74,6 +74,8 @@ test("Workers AI runs only after both explicit zero-cost flags and binding are p
   assert.equal(received.model, "@cf/zai-org/glm-4.7-flash");
   assert.equal(received.input.messages[1].content, "Hola REGI");
   assert.match(received.input.messages[0].content, /Convertir objetivos aprobados/);
+  assert.ok(received.input.messages[0].content.includes("\n\nSKILL OPERATIVA REGI"));
+  assert.ok(!received.input.messages[0].content.includes("\\\\n\\\\nSKILL OPERATIVA REGI"));
   assert.match(received.input.messages[0].content, /No gastar, comprar, publicar, contactar/);
   assert.equal(received.input.max_completion_tokens, 700);
   assert.deepEqual(received.input.chat_template_kwargs, { enable_thinking: false, clear_thinking: true });

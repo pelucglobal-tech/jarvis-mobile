@@ -59,6 +59,10 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertEqual(report["skills_registered"],
                          ["plan_work", "spec_project", "test_change"])
         self.assertEqual(report["skills_callable"], 3)
+        self.assertEqual(report["portable_skills_loaded"],
+                         ["content", "coordinator", "quality", "researcher"])
+        self.assertEqual(report["portable_skill_count"], 4)
+        self.assertFalse(report["portable_skills_execution_authorized"])
         self.assertEqual(report["planner_status"], "plan_validated")
         self.assertEqual(report["validated_plan_order"], [
             "department_catalog_review", "project_status_review",

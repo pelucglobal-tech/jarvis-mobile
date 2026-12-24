@@ -15,13 +15,14 @@
     }
   }
 
-  function showResults(results, jobId, runtimeProfiles) {
+  function showResults(results, jobId, runtimeProfiles, executionMeta) {
     const host = byId("regiAgentTeamResults");
     if (!host) return;
     host.replaceChildren();
     const heading = document.createElement("p");
     heading.className = "small";
-    heading.textContent = "Trabajo interno completado · ID " + jobId + " · modo local sin IA externa.";
+    const mode = executionMeta?.mode === "cloudflare_workers_ai" ? "Cloudflare Workers AI" : "reglas locales";
+    heading.textContent = "Trabajo interno completado · ID " + jobId + " · " + mode + " · " + Number(executionMeta?.providerCalls || 0) + " llamadas de proveedor.";
     host.appendChild(heading);
 
     const profilesHeading = document.createElement("h3");
@@ -65,9 +66,10 @@
         schemaVersion: 1,
         exportedAt: new Date().toISOString(),
         jobId: String(jobId),
-        executionMode: "offline_rules",
+        executionMode: executionMeta?.mode === "cloudflare_workers_ai" ? "cloudflare_workers_ai" : "offline_rules",
+        provider: executionMeta?.provider === "cloudflare_workers_ai" ? "cloudflare_workers_ai" : "local",
         externalActions: false,
-        providerCalls: 0,
+        providerCalls: Number(executionMeta?.providerCalls || 0),
         runtimeProfiles: Array.isArray(runtimeProfiles) ? runtimeProfiles : [],
         results: (Array.isArray(results) ? results : []).map(result => ({
           agentType: String(result.agentType || ""),
@@ -189,7 +191,11 @@
         status: item.profileStatus,
         permissions: item.permissions
       }));
-      showResults(executions, jobId, profiles);
+      showResults(executions, jobId, profiles, {
+        mode: executions[0]?.mode,
+        provider: executions[0]?.provider,
+        providerCalls: executions.filter(item => item?.provider === "cloudflare_workers_ai").length
+      });
       showMessage("Misión recuperada desde el historial privado D1. No se ha vuelto a ejecutar ni se han realizado acciones externas.", "success");
       window.regiLastAgentTeamJob = jobId;
       try { localStorage.setItem(LAST_JOB_KEY, jobId); } catch { /* recovery remains available for this page session */ }
@@ -366,7 +372,7 @@
     }
     button.disabled = true;
     button.textContent = "Ejecutando equipo…";
-    showMessage("REGI está creando una tarea interna y coordinando los cuatro roles. No se llamará a Gemini ni se realizarán acciones externas.");
+    showMessage("REGI está creando una tarea interna y coordinando los cuatro roles. Se utilizará el motor autorizado que confirme el servidor; no se realizarán acciones externas.");
     try {
       const token = await window.getRegiAiSession();
       const created = await api("/api/jobs", token, {
@@ -374,20 +380,26 @@
         description,
         scope: "internal",
         steps: [{ id: "team_review", title: "Análisis coordinado y revisión interna" }],
-        metadata: { source: "regi-owner-ui", executionPolicy: "offline_internal_only" }
+        metadata: { source: "regi-owner-ui", executionPolicy: "owner_triggered_internal_only" }
       });
       const jobId = created.job?.id;
       if (typeof jobId !== "string" || !jobId) throw new Error("El servidor no devolvió el identificador de la tarea.");
       const execution = await api("/api/agents/team-run", token, { jobId });
-      if (execution.mode !== "offline_rules" || execution.providerCalls !== 0 || execution.externalActions !== false) {
-        throw new Error("La respuesta no cumple el modo local seguro esperado. Revisa el estado de la tarea " + jobId + ".");
+      if (!["offline_rules", "cloudflare_workers_ai"].includes(execution.mode)
+          || !Number.isSafeInteger(execution.providerCalls)
+          || execution.providerCalls < 0 || execution.providerCalls > 4
+          || (execution.mode === "offline_rules" && execution.providerCalls !== 0)
+          || (execution.mode === "cloudflare_workers_ai" && execution.providerCalls !== 4)
+          || execution.externalActions !== false) {
+        throw new Error("La respuesta del servidor no cumple los límites de ejecución autorizados. Revisa la tarea " + jobId + ".");
       }
       showResults(
         Array.isArray(execution.results) ? execution.results : [],
         jobId,
-        Array.isArray(execution.runtimeProfiles) ? execution.runtimeProfiles : []
+        Array.isArray(execution.runtimeProfiles) ? execution.runtimeProfiles : [],
+        { mode: execution.mode, provider: execution.provider, providerCalls: execution.providerCalls }
       );
-      showMessage("Completado: coordinador, investigador, contenido y calidad han trabajado en modo local. Resultado guardado en la cola privada D1. Requiere revisión del propietario.", "success");
+      showMessage("Completado: los cuatro roles han trabajado en " + (execution.mode === "cloudflare_workers_ai" ? "Cloudflare Workers AI" : "reglas locales") + ". Resultado guardado en D1; sin acciones externas y pendiente de tu revisión.", "success");
       window.regiLastAgentTeamJob = jobId;
       try { localStorage.setItem(LAST_JOB_KEY, jobId); } catch { /* recovery remains available for this page session */ }
     } catch (error) {

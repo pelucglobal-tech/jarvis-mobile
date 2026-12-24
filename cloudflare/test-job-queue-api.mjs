@@ -48,6 +48,25 @@ function jobsDb() {
           return { results: [] };
         },
         async run() {
+          if (sql.startsWith("UPDATE regi_jobs SET status = 'paused'")) {
+            const [updated_at, job_id, expected_revision, expected_updated_at] = values;
+            const row = jobs.get(job_id);
+            if (!row || row.scope !== "internal" || row.status !== "running" ||
+                row.revision !== expected_revision || row.updated_at !== expected_updated_at) {
+              return { success: true, meta: { changes: 0 } };
+            }
+            jobs.set(job_id, { ...row, status: "paused", updated_at, revision: row.revision + 1 });
+            return { success: true, meta: { changes: 1 } };
+          }
+          if (sql.includes("owner_recovered_stale_running") && sql.includes("SELECT ?, job_id")) {
+            const [event_id, details_json, created_at, job_id, revision] = values;
+            const row = jobs.get(job_id);
+            if (row && row.status === "paused" && row.revision === revision) {
+              events.push({ event_id, job_id, event_type: "owner_recovered_stale_running", details_json, created_at });
+              return { success: true, meta: { changes: 1 } };
+            }
+            return { success: true, meta: { changes: 0 } };
+          }
           if (sql.startsWith("INSERT INTO regi_jobs")) {
             const [job_id, title, scope, approval, payload_json, created_at, updated_at] = values;
             if (jobs.has(job_id)) return { success: false, meta: { changes: 0 } };
@@ -283,4 +302,38 @@ test("concurrent duplicate insert race returns the winner instead of a server er
   assert.equal(body.job.id, "00000000-0000-4000-8000-000000000009");
   assert.equal(store.jobs.size, 1);
   store.db.batch = originalBatch;
+});
+
+
+test("owner can safely recover a stale running job by pausing it for review", async () => {
+  const store = jobsDb();
+  const created = await worker.fetch(req("/api/jobs", "POST", task()), env(store));
+  const id = (await created.json()).job.id;
+  const row = store.jobs.get(id);
+  store.jobs.set(id, { ...row, status: "running", revision: 2, updated_at: "2020-01-01T00:00:00.000Z" });
+  const recovered = await worker.fetch(req("/api/jobs/" + id + "/recover", "POST", {}), env(store));
+  const body = await recovered.json();
+  assert.equal(recovered.status, 200);
+  assert.equal(body.status, "paused");
+  assert.equal(body.automaticRetry, false);
+  assert.equal(store.jobs.get(id).status, "paused");
+  assert.equal(store.events.at(-1).event_type, "owner_recovered_stale_running");
+});
+
+test("stale job recovery refuses fresh running work", async () => {
+  const store = jobsDb();
+  const created = await worker.fetch(req("/api/jobs", "POST", task()), env(store));
+  const id = (await created.json()).job.id;
+  const row = store.jobs.get(id);
+  store.jobs.set(id, { ...row, status: "running", revision: 2, updated_at: new Date().toISOString() });
+  const recovered = await worker.fetch(req("/api/jobs/" + id + "/recover", "POST", {}), env(store));
+  assert.equal(recovered.status, 409);
+  assert.equal((await recovered.json()).error, "job_not_stale");
+  assert.equal(store.jobs.get(id).status, "running");
+});
+
+test("stale job recovery requires owner authentication", async () => {
+  const store = jobsDb();
+  const recovered = await worker.fetch(req("/api/jobs/00000000-0000-4000-8000-000000000001/recover", "POST", {}, false), env(store));
+  assert.equal(recovered.status, 401);
 });

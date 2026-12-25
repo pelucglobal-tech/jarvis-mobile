@@ -1221,3 +1221,13 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [ ] No se ha ejecutado todavía el flujo en un navegador desechable real; tampoco prueba Android-PC. El ledger permanece 7/11 y `backup_restore_verified=false`.
 - [ ] PR #182 continúa siendo una propuesta separada para endurecer la restauración cloud; no fusionar ninguno sin revisión y aceptación.
 - **Restricciones:** 0 €, Gemini OFF, sin inferencia live, secretos, publicación, venta ni acciones externas; microtareas/D13 excluidas.
+
+
+## Integración de UI aislada — PR #184 (25-12-2026)
+- [x] Se añadió `preview/v0835/test-regi-backup-import-ui.js`, que extrae y ejecuta el `importBackup()` real de `index.html` en Node VM con DOM/FileReader/localStorage sintéticos.
+- [x] Cubre seis casos: importación allowlisted, cancelación, schema inválido, fallo parcial con rollback, escritura silenciosamente corrupta y rollback no verificable.
+- [x] El workflow Cloud Sync Client Safety ejecutó el nuevo harness: **132/132 pruebas, 0 fallos** (run 51780126761).
+- [x] PR #184 es draft y está apilado sobre PR #183 para aislar el harness; no merge ni deploy.
+- [ ] El harness no sustituye la aceptación en un navegador real/perfil desechable; gate `backup_restore_verified` permanece false.
+- [ ] La prueba Android-PC y los gates de cuota/inferencia siguen pendientes; readiness 7/11.
+- **Coste y permisos:** 0 €, Gemini OFF, no inferencia live, no publicación/ventas/contactos, D13/microtareas excluidas.

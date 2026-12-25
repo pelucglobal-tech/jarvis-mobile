@@ -1,6 +1,12 @@
 name: REGI - Live API Health Check
 
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - "cloudflare/worker.js"
+      - ".github/workflows/regi-live-api-health.yml"
   schedule:
     - cron: "17 */6 * * *"
   workflow_dispatch:

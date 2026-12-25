@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-25T08:43:00Z",
+  "generated_at_utc": "2026-12-25T12:15:00Z",
   "evidence_policy": "Only controls supported by successful CI/API deployment evidence are marked verified. A CI pass proves the tested code path, not uninterrupted operation or user-device acceptance.",
   "gates": {
     "live_model_quota_verified": {
@@ -59,9 +59,12 @@
     },
     "backup_restore_verified": {
       "verified": false,
-      "evidence_ref": "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51757129107",
+      "evidence_ref": [
+        "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51779833308",
+        "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51780451234"
+      ],
       "verified_at": null,
-      "reason": "Dispatcher run 51757129107 passed 23/23 isolated tests: prior snapshot/read-only UI checks plus 7 transactional helper tests for allowlist, sensitive keys, duplicates, partial-write rollback, absent-key rollback and fail-closed behavior. Helper is not yet integrated into browser UI or accepted in a disposable browser profile; gate remains false."
+      "reason": "The draft PR #183 now connects the actual local importBackup() UI path to restoreLegacyBackup() and the verified transactional adapter, including allowlist/schema checks, read-back verification and fail-closed rollback. Its Cloud Sync Client Safety suite passed 126/126. Stacked draft PR #184 adds VM-based execution of the actual importBackup() handler and passes 146/146, including schema 4/7, cancellation, invalid versions, partial-write rollback, silent-write detection and unverified-rollback handling. Both PRs remain unmerged and undeployed; no real disposable-browser acceptance has been performed. Therefore this gate remains false."
     },
     "android_pc_sync_verified": {
       "verified": false,

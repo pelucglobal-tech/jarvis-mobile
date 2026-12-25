@@ -898,7 +898,7 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] `scripts/regi_autonomy_readiness.py` ahora exige timestamps ISO con zona horaria, rechaza evidencia con más de 30 días y fechas futuras superiores a 5 minutos.
 - [x] Añadidas regresiones para timestamp sin zona, evidencia caducada, fecha futura y reloj de auditoría sin zona horaria.
 - [x] Skill quality y bundle `cloudflare/regi-agent-skills.js` instruyen al rol quality a rechazar evidencias antiguas/futuras y a no confundir una auditoría offline con activación autónoma.
-- [ ] Verificar en artefacto del dispatcher la salida exacta de las nuevas pruebas; no atribuirlas a una revisión semántica IA.
+- [x] Dispatcher run 51705526701: pruebas de ejecutor/autonomía 57 OK + digest 2 OK; pruebas de skills portables 4 OK; trabajador de contenido 22 OK + AULA-025 4 OK + AULA-026 3 OK. Las pruebas nuevas de evidencia caducada/futura/sin zona horaria se ejecutaron correctamente.
 
 ### Ejecución supervisada de REGI — dispatcher 51705526701
 - [x] 28/28 operaciones internas completadas, 0 fallos.

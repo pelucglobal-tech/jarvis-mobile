@@ -162,3 +162,26 @@ Ningún rol puede convertir una tarea preparada en completada sin artefacto veri
 
 ### Criterio de aceptación
 El test de solo lectura pasó en run 51756008539; esto protege la acción de verificación, pero no prueba restauración integrada. No elevar el ledger por encima de 7/11 sin evidencia de navegador, cuenta o dos dispositivos reales.
+
+
+## Sexta ronda — órdenes paralelas emitidas tras run 51757129107 (25-12-2026)
+
+### coordinator
+- Revisar los resultados del dispatcher 51757129107 y convertir el siguiente ciclo en entregables pequeños, con responsable y criterio de aceptación. Mantener el estado de cada handoff explícito; no marcar receptores como ejecutados si solo se preparó la entrega.
+- Priorizar continuidad Android-PC, restauración integrada aislada y reducción de bloqueos. Mantener fuera del plan D13/microtareas.
+
+### researcher
+- Entregar una guía reproducible de verificación de cuota Workers AI desde el panel de cuenta: qué plan, cuota, consumo y comportamiento al agotarse deben quedar visibles para certificar 0 €; no realizar inferencias ni activar facturación.
+- Reintentar solo fuentes oficiales de Aula Digital que estaban inaccesibles, anotando fecha, URL, código de respuesta y afirmaciones no verificables. No estimar ingresos.
+
+### content
+- Convertir el paquete AULA-027 en una matriz de revisión humana: 31 bloques, 62 subtítulos, locución/pronunciación, fuentes por afirmación, derechos y claridad. No renderizar, publicar, vender ni abrir un nuevo lote.
+- Preparar un índice de revisión de los tres productos existentes, manteniéndolos como borradores.
+
+### quality
+- Mantener 23/23 pruebas unitarias del helper transaccional y diseñar el siguiente nivel: integración en navegador desechable con almacenamiento aislado, fallo parcial, rollback verificado y preservación de claves no seleccionadas.
+- Antes de conectar el helper a la UI, revisar el contrato de snapshot, confirmación exacta del propietario, allowlist por categoría, copia previa y bloqueo por defecto. No modificar datos reales.
+- Mantener `backup_restore_verified=false` hasta ejecutar y registrar esa integración; no elevar otros gates por evidencia simulada u offline.
+
+### Criterio de aceptación
+Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agentes autónomos por ejecutar handlers offline. El ledger permanece 7/11 mientras falten cuota e inferencia reales, restauración integrada y aceptación Android-PC.

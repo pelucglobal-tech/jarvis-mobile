@@ -669,3 +669,14 @@ Límites de esta orden: presupuesto 0 €, Gemini OFF, microtareas/D13 fuera de 
 - [ ] Preparar AULA-026 como borrador original después de cerrar QA estructural de AULA-025.
 
 **Límites:** ejecutor offline sin inferencia IA, 0 acciones externas y 0 €. La revisión determinista no equivale a revisión semántica IA ni a aprobación editorial. Workers AI requiere comprobación independiente de cuota gratuita efectiva.
+
+ 
+## Incidencia y corrección de QA — 2026-12-25
+- [x] Run dispatcher `51698545045`: auditoría de departamentos, ejecutor de 28 tareas y validación de skills finalizaron en success.
+- [ ] El trabajador de contenido falló en el test AULA-025 por una diferencia literal entre el texto real del borrador (`No publicado, no vendido, sin gasto`) y la frase que esperaba el test (`No publicada, no vendida, sin gasto`). No era un fallo de contenido ni de sincronización de subtítulos.
+- [x] Corregida la aserción para reflejar el texto real del documento, sin alterar el contenido de la lección. Commit `7a3ef724a11b6dc0ce789a887e49de2e935975ac`.
+- [ ] Pendiente comprobar la ejecución CI disparada por ese commit; no marcar el arreglo como validado hasta obtener el resultado.
+- [ ] Tras CI, quality debe revisar el contenido y el propietario la voz, los derechos y la aprobación editorial.
+- [ ] Workers AI sigue sin inferencia programada; comprobar el contador real de Neurons antes de cualquier prueba manual.
+
+**Límites:** el ciclo fallido no se presenta como éxito global. 0 €; sin publicaciones, contactos ni acciones externas. Gemini OFF; microtareas fuera de prioridad.

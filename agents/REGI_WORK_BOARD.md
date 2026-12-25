@@ -1187,3 +1187,14 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Último dispatcher main comprobado: 51761380785, cinco jobs success; las 28 tareas offline, auditoría departamental y worker de contenido siguen siendo ejecución determinista/supervisada, no autonomía.
 - **Ledger:** se mantiene 7/11. No se acredita cuota gratuita, inferencia live, restauración integrada ni Android-PC.
 - **Límites:** 0 €, Gemini OFF, sin secretos, sin inferencia live, sin publicación/venta/contacto externo; D13/microtareas excluidas.
+
+
+## Actualización del propietario — integración de backup y pruebas UI (25-12-2026)
+- [x] En ramas de trabajo, el importador REGI v0.8.38 se conectó al helper transaccional; schema 4 legacy y schema 7 actual aceptados, versiones ausentes/no válidas rechazadas.
+- [x] PR draft #183: https://github.com/pelucglobal-tech/jarvis-mobile/pull/183
+- [x] PR draft apilado #184: https://github.com/pelucglobal-tech/jarvis-mobile/pull/184
+- [x] Cloud Sync Client Safety run 51780286497 sobre SHA e06fc4439c2eba97c1c5081471e39b7a78eabf4: **146/146 pruebas, 0 fallos**, incluyendo harness del manejador real importBackup() con almacenamiento simulado.
+- [!] Dispatcher run 51780279337 falló sin jobs por YAML de paths mal formado; corregido en la rama del PR #184 (commit c60ed43a15ced32fd4b2bf30f1b70f86f4f87875), pendiente nueva ejecución verificable.
+- [ ] Los cambios de PR #183/#184 no están fusionados ni desplegados. El harness VM no es aceptación de navegador real.
+- [ ] Aceptación real navegador desechable y Android-PC siguen pendientes. Readiness sigue 7/11; autonomía false.
+- **Coste y permisos:** 0 €, Gemini OFF, no inferencia live, sin publicación, ventas ni contactos externos; D13/microtareas excluidas.

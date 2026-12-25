@@ -72,3 +72,12 @@ Estas órdenes complementan la asignación anterior. Cada rol debe devolver arte
 - Resultado por rol: `completed`, `blocked` o `prepared_not_executed`; incluir commit, workflow, pruebas, limitaciones y coste.
 - Prohibido: microtareas/D13, Gemini, inferencia live antes de validar cuota, facturación, publicar, vender, enviar mensajes, contratar o compartir datos.
 - El éxito del workflow horario no autoriza a describir a REGI como autónoma 24/7.
+
+
+### Nueva tarea prioritaria — quality + coordinator: restauración integrada
+- Leer `REGI_BACKUP_RESTORE_INTEGRATION_GAP_2026-12-25.md` y tratarlo como bloqueo confirmado, no como fallo de las 15 pruebas unitarias.
+- coordinator: proponer un contrato único de backup para UI principal y nube, con versión y allowlists explícitas; no modificar la interfaz hasta revisión.
+- quality: diseñar tests de integración para importación local real, incluyendo fallo de escritura y fallo de rollback; comprobar que no se filtran token ni perfil de dispositivo.
+- researcher: revisar compatibilidad de formatos y estrategia de migración sin tocar datos reales.
+- content: no requiere acción en esta tarea; continuar únicamente revisión AULA-027.
+- Entrega requerida: PR o propuesta técnica revisable, pruebas automatizadas y aceptación en perfil de navegador desechable. Mantener `backup_restore_verified=false` hasta completar todo lo anterior.

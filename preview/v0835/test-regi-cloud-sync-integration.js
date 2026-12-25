@@ -27,6 +27,11 @@ test("reviewed cloud knowledge is exposed to REGI's knowledge search without aut
   assert.match(html, /Evidencia pendiente de revisión/);
 });
 
+test("PWA checks for a newer service worker when REGI opens", () => {
+  assert.match(html, /await registration\.update\(\)/);
+  assert.match(html, /Keep the current active worker when offline/);
+});
+
 test("published REGI page loads cloud-sync dependencies in safe order", () => {
   const files = [
     "regi-cloud-sync-snapshot.js",

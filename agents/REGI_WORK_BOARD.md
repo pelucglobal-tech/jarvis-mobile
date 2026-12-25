@@ -745,3 +745,14 @@ Límites de esta orden: presupuesto 0 €, Gemini OFF, microtareas/D13 fuera de 
 - [ ] Dispatcher `51700050684`, activado tras actualizar la ficha de investigación AULA-026, sigue ejecutándose; pendiente verificar sus cuatro jobs y artefacto.
 - [ ] La locución final de AULA-026 no se ha grabado ni medido. 5:10 es duración de guion/subtítulos, no duración de vídeo final.
 - [ ] La unidad AULA-026 sigue en borrador, sin render, publicación ni ventas; revisión humana y aprobación del propietario pendientes.
+
+
+## Auditoría final de coordinación — run 51700050684
+- [x] Dispatcher completado en `success`; los cuatro jobs en verde.
+- [x] Artefacto inspeccionado: 28/28 tareas internas, 0 fallos; coordinator 9/9, researcher 6/6, content 6/6, quality 7/7.
+- [x] Revisión cruzada: 28/28 revisiones validadas, 0 errores. Handoffs preparados para revisión, no ejecutados automáticamente.
+- [x] Auditoría organizativa: 42 departamentos revisados y 66 perfiles registrados; **0 perfiles declarados activos**. D13 sigue excluida del foco.
+- [x] Auditoría de evidencias: 19 handlers con evidencia en repositorio, 23 departamentos no ejecutables por diseño/revisión o integración pendiente; no se declara éxito de runtime por mera presencia de archivos.
+- [x] Aula Digital: 6 lotes y 24 guiones completos estructuralmente; 0 vídeos renderizados, 0 publicados, 0 ingresos.
+- [x] En esta ronda: 0 llamadas IA, 0 acciones externas y 0 €.
+- [ ] La ejecución programada sigue siendo trabajo interno supervisado; no activa perfiles ni proporciona autonomía persistente 24/7.

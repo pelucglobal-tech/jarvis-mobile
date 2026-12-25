@@ -41,7 +41,7 @@
    if(job.status==="queued"&&job.scope==="internal")actions+='<button type="button" class="primary" data-cloud-jobs="run-team" data-id="'+id+'">Ejecutar equipo de 4 agentes</button><p class="small">Coordinación, investigación, contenido y calidad. El servidor informa del proveedor realmente utilizado; Gemini y acciones externas permanecen bloqueados.</p>';
    if(job.status==="paused")actions+='<button type="button" class="primary" data-cloud-jobs="resume" data-id="'+id+'" data-revision="'+revision+'">Reanudar</button>';
    if(job.status==="failed")actions+='<button type="button" class="secondary" data-cloud-jobs="retry" data-id="'+id+'" data-revision="'+revision+'">Reintentar</button>';
-   if(["queued","paused","blocked","failed"].includes(job.status))actions+='<button type="button" class="secondary" data-cloud-jobs="cancel" data-id="'+id+'" data-revision="'+revision+'">Cancelar</button>';
+   if(["queued","paused"].includes(job.status))actions+='<button type="button" class="secondary" data-cloud-jobs="cancel" data-id="'+id+'" data-revision="'+revision+'">Cancelar</button>';
    return '<article class="item" style="margin-top:8px"><strong>'+esc(job.title)+'</strong><p class="small">'+esc(labels[job.status]||job.status)+' · '+esc(job.scope)+' · revisión '+revision+'</p><button type="button" class="secondary" data-cloud-jobs="detail" data-id="'+id+'">Ver historial y pasos</button><div class="actions">'+actions+'</div><div class="small" id="regiCloudJobDetail_'+id+'"></div></article>';
   }).join("");
  }

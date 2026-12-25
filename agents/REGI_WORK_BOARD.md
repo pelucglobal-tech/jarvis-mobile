@@ -1060,3 +1060,14 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [ ] Pendiente revisión humana de lectura real, locución y renderizado en Android/PC; el material sigue BORRADOR, sin publicación ni ventas.
 - [ ] Órdenes de roles actualizadas a 62 cues; dispatcher/supervised worker nuevos siguen pendientes de finalización. Los fallos previos fueron aserciones de texto desalineadas con el mandato; se han corregido incluyendo backup/restauración y revisión del propietario.
 - **Restricciones:** 0 €, no locución/render/publicación hasta aprobación, Gemini OFF, microtareas/D13 excluidas.
+
+
+## Ejecución verificada de cuatro roles — 25-12-2026
+- [x] Dispatcher run `51746631986`: **success**, cuatro jobs completados: ejecutor interno, trabajador de contenido, validación de skills y auditoría de departamentos.
+- [x] Artefacto `regi-internal-agent-execution-51746631986.zip` descargado e inspeccionado: **28/28 tareas internas completadas, 0 fallos**.
+- [x] Reparto confirmado: coordinator 9/9; researcher 6/6; content 6/6; quality 7/7.
+- [x] Handoffs 28/28 y revisiones independientes deterministas 28/28 validadas; los roles receptores no se autoejecutaron y el propietario sigue siendo el último aprobador.
+- [x] Auditoría del artefacto: 0 llamadas IA, 0 acciones externas, 0 €; 24 guiones estructuralmente completos, 0 vídeos renderizados/publicados y 0 ingresos en ese ciclo.
+- [x] El mismo artefacto mantiene autonomía `blocked`: 7/11 gates con evidencia registrada, 4 bloqueados; `autonomy_enabled=false`, `agents_activated=false`.
+- [x] El trabajador interno no publica, no contacta, no compra, no crea cuentas y no usa secretos; la investigación automática de fuentes en ese ciclo fue 0, por lo que la documentación AEPD registrada sigue siendo investigación documental separada.
+- **Próximo paso:** completar aceptación manual Android-PC y perfil real aislado para backup/restore; revisar visual/locución de AULA-027 antes de renderizar. No activar IA real ni acciones externas.

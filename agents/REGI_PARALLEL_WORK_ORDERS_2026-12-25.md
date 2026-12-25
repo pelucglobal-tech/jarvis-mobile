@@ -375,3 +375,29 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 ### Criterio común
 - Cada resultado incluye ruta, SHA/run, evidencia y limitaciones; distinguir CI/simulación de prueba real.
 - 0 €, Gemini OFF, sin acciones externas, D13/microtareas excluidas.
+
+
+## Decimoctava ronda — órdenes paralelas tras run 51819841246 (25-12-2026)
+
+### coordinator — diagnóstico de integración
+- Confirmar run 51819841246 5/5 y artefactos asociados.
+- Preparar tabla de conflictos de PR #183 frente a main (19 ahead/16 behind) y PR #184 (12 commits sobre base #183). Revisar los siete archivos del diff y clasificar cambios funcionales frente a documentación/workflow.
+- Proponer secuencia de integración reversible y CI exigido por SHA; NO crear rama, modificar PR, rebase, merge, force-push ni deploy.
+
+### researcher — autonomía sin coste
+- Actualizar el protocolo de comprobación Workers AI con fuente oficial vigente, distinguiendo límite público de cuota efectiva de la cuenta y cualquier riesgo de overage; lectura solamente.
+- Definir prueba Android-PC de extremo a extremo con un registro sintético y una sola categoría, incluyendo criterios de consistencia, conflicto, logout y limpieza; no usar datos reales ni secretos.
+
+### content — tres productos existentes
+- Recuperar los tres paquetes del último artefacto del worker y entregar un anexo de revisión por producto: kit IA (25 casos de prueba ficticios), calendario (un ejemplo completo más checklist de 29 ideas) y procesos (tres fichas SOP completas y corrección de alcance del resto).
+- No inventar títulos concretos de plantillas que no estén en el paquete; referenciar cada una por ID/título real.
+- Mantener BORRADOR; sin nuevos lotes, render, publicación, distribución ni venta.
+
+### quality — verificación independiente
+- Revisar cada anexo contra los archivos fuente reales; detectar afirmaciones no respaldadas, problemas de privacidad, derechos, accesibilidad y lenguaje comercial.
+- Registrar defectos reproducibles y criterios de aceptación; no dar aprobación editorial ni comercial.
+- Mantener los cuatro gates pendientes y autonomy_enabled=false.
+
+### Criterio común
+- Entregar rutas, SHA, run, resultados y límites. No tratar éxito del workflow como ejecución LLM ni autonomía 24/7.
+- 0 €, Gemini OFF, sin acciones externas, D13/microtareas excluidas.

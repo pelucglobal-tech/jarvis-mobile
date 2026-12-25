@@ -10,7 +10,7 @@ SRT = ROOT / "products/aula-digital/lecciones/AULA-025-PEDIR-MEJOR-VERIFICAR.srt
 
 
 def normalize_caption(value):
-    return re.sub(r"\\s+", " ", value).strip()
+    return re.sub(r"\s+", " ", value).strip()
 
 
 def timestamp_ms(hours, minutes, seconds, milliseconds):
@@ -39,14 +39,14 @@ class AulaLessonPackTests(unittest.TestCase):
         lesson_text = LESSON.read_text(encoding="utf-8")
         script = lesson_text.split("# Guion principal", 1)[1].split("## Tres clips derivados", 1)[0]
         narration = re.findall(
-            r"^### (\\d{2}):(\\d{2})–(\\d{2}):(\\d{2}) · [^\\n]+\\n\\n(.*?)(?=\\n\\n### |\\Z)",
+            r"^### (\d{2}):(\d{2})–(\d{2}):(\d{2}) · [^\n]+\n\n(.*?)(?=\n\n### |\Z)",
             script,
             re.M | re.S,
         )
         self.assertEqual(len(narration), 31, "Expected 31 timed narration blocks")
 
         subtitle_text = SRT.read_text(encoding="utf-8").strip()
-        blocks = re.split(r"\\n\\s*\\n", subtitle_text)
+        blocks = re.split(r"\n\s*\n", subtitle_text)
         self.assertEqual(len(blocks), len(narration))
         previous_end = -1
 
@@ -54,8 +54,8 @@ class AulaLessonPackTests(unittest.TestCase):
             lines = block.splitlines()
             self.assertEqual(lines[0], str(expected))
             match = re.fullmatch(
-                r"(\\d{2}):(\\d{2}):(\\d{2}),(\\d{3}) --> "
-                r"(\\d{2}):(\\d{2}):(\\d{2}),(\\d{3})",
+                r"(\d{2}):(\d{2}):(\d{2}),(\d{3}) --> "
+                r"(\d{2}):(\d{2}):(\d{2}),(\d{3})",
                 lines[1],
             )
             self.assertIsNotNone(match, f"Invalid SRT timestamp in cue {expected}")

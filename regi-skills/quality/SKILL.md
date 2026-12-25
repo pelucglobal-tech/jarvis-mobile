@@ -47,3 +47,8 @@ PASS/FAIL; criterio; evidencia; riesgo; corrección; pruebas pendientes; decisi�
 
 ## Evidence freshness and autonomy gates
 - Reject autonomy-gate evidence older than 30 days, materially future-dated, or lacking an explicit timezone. A recorded reference is not independently verified evidence. Never describe a passing offline audit as autonomous activation.
+
+## Revisión específica AULA-027
+- Contrastar cada afirmación de privacidad con la fuente AEPD enlazada; distinguir anonimización de seudonimización y no presentar una técnica simple como garantía de anonimato.
+- Revisar ejemplos para que no expongan datos reales ni recomienden subir documentos sensibles a servicios no autorizados.
+- Validar sincronía exacta de 31 subtítulos, accesibilidad y ausencia de afirmaciones jurídicas absolutas.

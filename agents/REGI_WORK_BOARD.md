@@ -627,3 +627,16 @@ Límites: presupuesto 0 €, Gemini OFF, sin llamadas IA programadas, sin public
 - [x] Supervised Cloud Worker run `51697363655` success; el ciclo fue offline, sin llamadas IA, gasto, publicación ni contactos.
 
 Siguiente bloqueo principal: comprobar el contador de Neurons de Cloudflare en la cuenta y ejecutar una sola prueba manual, supervisada y de coste cero. Hasta entonces, los ciclos programados siguen sin inferencia IA. La revisión semántica IA del contenido aún no se ha ejercitado.
+
+
+## Nueva unidad educativa AULA-025 — 2026-12-25
+
+- [x] Creado `products/aula-digital/lecciones/AULA-025-PEDIR-MEJOR-VERIFICAR.md`: lección original de 663 palabras narradas, objetivo 5:10, tres clips derivados, ejercicio, solución, glosario y fuentes.
+- [x] Creado `products/aula-digital/lecciones/AULA-025-PEDIR-MEJOR-VERIFICAR.srt`: 31 cues, tiempos 00:00–05:10, texto sincronizado con los 31 bloques de locución.
+- [x] Añadido `scripts/test_aula_lesson_pack.py` y conectado al job de seguridad del trabajador de contenido en `.github/workflows/regi-42-department-dispatcher.yml`.
+- [x] El test estructural de la lección pasó en el primer intento; el test SRT detectó una expectativa de duración incorrecta (5:00 en vez de 5:10). Corregida la aserción a 310 segundos y añadida comprobación del texto inicial y de los metadatos de locución.
+- [ ] Reejecución CI de AULA-025 pendiente: dispatcher run `51697852164` está en cola; no marcar el preflight como aprobado hasta que el job termine.
+- [x] La unidad incluye fuentes OpenAI Help Center y NIST para la recomendación de verificar respuestas generativas. Esto no sustituye la revisión editorial del propietario.
+- [ ] Revisión humana del guion, ritmo de voz, sincronización final, licencias de audio/imagen y autorización de publicación pendientes.
+
+Estado: borrador local en el repositorio, no renderizado, no publicado, no vendido, 0 €.

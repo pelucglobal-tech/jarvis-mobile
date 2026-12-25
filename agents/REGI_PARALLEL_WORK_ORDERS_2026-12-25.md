@@ -401,3 +401,30 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 ### Criterio común
 - Entregar rutas, SHA, run, resultados y límites. No tratar éxito del workflow como ejecución LLM ni autonomía 24/7.
 - 0 €, Gemini OFF, sin acciones externas, D13/microtareas excluidas.
+
+
+## Decimonovena ronda — órdenes paralelas tras run 51820041551 (25-12-2026)
+
+### coordinator — reconciliación de estados y PR
+- Revisar el artefacto `regi-internal-execution-summary.json`: las 28 operaciones por rol figuran completadas en el resumen, pero la cola de handoff muestra `prepared_not_executed`. Documentar con precisión qué handler produjo cada resultado y qué traspaso no ocurrió; no declarar colaboración secuencial real sin evidencia.
+- Analizar los siete archivos divergentes del PR #183 frente a main y preparar una matriz por archivo con base SHA, cambios de main, cambios del PR, riesgo y orden seguro de resolución. PR #184 permanece apilado.
+- No modificar ramas, PR, historial ni producción.
+
+### researcher — cerrar bloqueos con pruebas reproducibles
+- Preparar protocolo de aceptación de restauración en navegador aislado, con datos sintéticos, backup previo, importación, read-back, rollback, cancelación y limpieza; no usar datos personales.
+- Preparar prueba Android-PC de un solo registro sintético: login independiente, escritura desde A, lectura en B, edición concurrente, conflicto, logout y verificación de no filtración. Indicar exactamente qué debe hacer el propietario en cada dispositivo.
+- Para Workers AI, separar cuota pública del saldo/cupo real de la cuenta y no habilitar llamadas hasta que exista verificación de coste cero/no overage.
+
+### content — mejorar los tres productos con fuente real
+- Inspeccionar los ZIP de borrador y generar anexos que citen los IDs/títulos reales: 25 casos ficticios para las plantillas IA; ejemplo editorial completo y checklist de las 29 ideas restantes; tres SOP completas y corrección de alcance para los 17 mapas restantes.
+- Cada caso debe incluir objetivo, entrada sintética, salida esperada y criterio de evaluación; no inventar títulos ni afirmar que son SOP completas cuando no lo son.
+- No crear nuevos productos, locutar, renderizar, publicar ni vender.
+
+### quality — control independiente
+- Comprobar trazabilidad de cada anexo contra los archivos fuente, privacidad, derechos, accesibilidad y claims.
+- Verificar que el reporte no confunda 66 perfiles registrados con agentes activos (actualmente 0), ni 19 handlers con éxito operativo de 42 departamentos.
+- Mantener ledger 7/11 y autonomy_enabled=false hasta pruebas reales y revisión del propietario.
+
+### Criterio común
+- Adjuntar ruta, SHA, run, prueba y limitación; distinguir CI, handlers deterministas, handoffs preparados y ejecución real.
+- Presupuesto 0 €, Gemini OFF, no inferencia live, sin acciones externas, D13/microtareas excluidas.

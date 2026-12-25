@@ -14,6 +14,7 @@ Personas principiantes que usan asistentes de IA para organizarse, escribir, apr
 - Guía C-T-F-L para formular instrucciones.
 - 25 plantillas originales en cinco bloques temáticos.
 - Hoja de práctica para adaptar y evaluar cada instrucción.
+- Un ejemplo completo, con instrucción rellenada, respuesta ilustrativa y criterios de comprobación.
 - Recomendaciones de privacidad y verificación.
 
 ## Propuesta de valor verificable

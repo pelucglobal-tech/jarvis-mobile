@@ -912,3 +912,28 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - **Límites mantenidos:** Gemini OFF; Workers AI sin inferencia en este ciclo; presupuesto 0 €; sin publicaciones, contactos, compras ni acciones externas.
 
 - [x] La ronda de QA y despliegue del commit 170130f4 quedó cerrada: Development QA, Wrangler compatibility, Cloud Agent Executor QA, Pages y API deploy, todos success.
+
+
+## 2026-12-25 — AULA-027 y reparto de tareas supervisado
+
+### Encargo a los cuatro roles
+- **Coordinator:** coordinar AULA-027 y los bloqueos técnicos de autonomía; separar pruebas documentales de pruebas reales.
+- **Researcher:** documentar fuentes primarias AEPD sobre minimización, datos sensibles y de terceros, anonimización/seudonimización y metadatos.
+- **Content:** preparar lección original en español, tres clips, ejercicio, solución, glosario y 31 subtítulos sincronizados.
+- **Quality:** revisar exactitud frente a fuentes AEPD, privacidad, derechos, accesibilidad y correspondencia exacta de subtítulos.
+- Las instrucciones se actualizaron en las cuatro skills portables y en `cloudflare/regi-agent-skills.js`; el cambio de runtime requiere deploy API y sus comprobaciones.
+
+### Entregables AULA-027
+- [x] `products/aula-digital/lecciones/AULA-027-PROTEGE-DATOS-IA.md`: 654 palabras narradas, objetivo 5:10, tres clips, ejercicio, solución y glosario.
+- [x] `products/aula-digital/lecciones/AULA-027-PROTEGE-DATOS-IA.srt`: 31 bloques de 10 segundos.
+- [x] `products/aula-digital/research/AULA-027-PRIVACIDAD-IA.md`: matriz de afirmaciones y cuatro fuentes primarias AEPD.
+- [x] `scripts/test_aula_027_lesson_pack.py`: comprobación de metadatos, fuentes, 31 subtítulos y alineación textual exacta.
+- [x] Workflow dispatcher actualizado para compilar y ejecutar la prueba AULA-027.
+- [ ] CI del dispatcher y deploy API para las instrucciones runtime: pendiente de conclusión en el último chequeo.
+- [ ] Revisión editorial humana, locución, render, publicación y validación comercial: pendientes; no autorizados.
+- **Límites:** 0 €, borrador, sin datos reales, sin publicaciones ni ventas.
+
+### Infraestructura / despliegues previos
+- [x] Pages run 51705693267 completado success.
+- [x] API deploy run 51705548364 completado success para la versión previa a AULA-027.
+- [ ] Los cambios de AULA-027 deben superar su propio ciclo CI y deploy antes de declararse activos en runtime.

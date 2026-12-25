@@ -873,3 +873,11 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] REGI Task Queue Tests `51705174435`: completed / success. Syntax checks, producción, revisión de subtareas, cola, torre 3D, integración cloud sync, planificador y monitor seguro offline finalizaron correctamente.
 - [x] Service worker ahora usa caché `regi-mobile-v0.8.58`; al abrir REGI se solicita explícitamente comprobar actualizaciones, manteniendo el worker activo si el teléfono está offline.
 - [ ] Sigue pendiente verificar en el teléfono que el nuevo worker se instala y activa realmente. CI no sustituye la prueba manual.
+
+
+## Resultado final de validación móvil — 2026-12-25
+- [x] Cloud Sync Client Safety Tests `51705174476`: success sobre commit `ad7446b`; incluyó la nueva comprobación de actualización del service worker y la regresión de sincronización.
+- [x] REGI Task Queue Tests `51705174435`: success sobre `ad7446b`; integración de cloud sync, torre 3D, cola y módulos relacionados aprobados.
+- [x] Development QA `51705170172`, Job Engine QA `51705170142` y Gemini Status Tests `51705170167`: success para el commit `dde95bf`; Gemini continúa OFF y no se autoriza inferencia por estos tests.
+- [ ] Pages deployment del cambio visual no confirmado: run `51705172513` cancelado; el build `51705250313` seguía queued al registrar este estado. No declarar la nueva interfaz publicada.
+- [ ] Prueba física en Android y sincronización Android–PC siguen pendientes del propietario.

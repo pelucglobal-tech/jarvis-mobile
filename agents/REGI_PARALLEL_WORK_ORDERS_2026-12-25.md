@@ -238,3 +238,29 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 - PR #183 no se fusiona ni despliega automáticamente.
 - Ledger sigue 7/11 mientras cuota, inferencia live, restauración integrada y Android-PC no estén demostrados.
 - 0 €, Gemini OFF, sin acciones externas; microtareas/D13 excluidas.
+
+
+## Novena ronda — revisión y aceptación supervisada (25-12-2026)
+
+### coordinator
+- Mantener PR #183 y PR #182 en borrador hasta revisión técnica y aceptación del propietario. No fusionar, desplegar ni cambiar producción.
+- Coordinar la preparación de un perfil temporal de navegador, con datos ficticios y limpieza al terminar. Mantener el estado de cada prueba como CI, simulación o aceptación real.
+
+### researcher
+- Investigar desde documentación oficial el panel de cuota Workers AI y redactar una guía visual de verificación sin inferencia, sin consumir cuota y sin activar facturación.
+- Completar la guía PASS/FAIL Android-PC, sin solicitar credenciales y sin considerar sincronización confirmada hasta prueba de dos dispositivos.
+
+### content
+- Cerrar la matriz editorial de AULA-027 (31 bloques/62 subtítulos) y lista de revisión de los tres productos. Mantener todos los materiales como borradores, sin render ni publicación.
+
+### quality
+- Revisar el adaptador de backup schema 7 y sus pruebas; comprobar compatibilidad de datos existentes, settings, allowlist, claves sensibles y fallo de rollback.
+- Preparar test de navegador desechable que ejercite el botón de importación real, confirmación, lectura de archivo, escritura, rollback y preservación de claves no seleccionadas. No usar datos reales.
+- Verificar que el helper de backup está precargado por service worker v0.8.59 y que la actualización PWA no rompe el modo offline.
+- Mantener `backup_restore_verified=false` hasta que la integración real pase la aceptación aislada.
+
+### Criterio de aceptación
+- CI de PR #183: 28/28 backup safety y 126/126 cloud sync client safety aprobadas; seis workflows success en el SHA registrado.
+- La aceptación manual en navegador y Android-PC sigue pendiente.
+- No marcar autonomía ni activar agentes persistentes por resultados de handlers offline.
+- Presupuesto 0 €, Gemini OFF, sin acciones externas; microtareas/D13 excluidas.

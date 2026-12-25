@@ -269,3 +269,31 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 - Informar artefacto, commit, run, resultado y limitaciones.
 - Etiquetar las ejecuciones offline como deterministas/supervisadas; no afirmar agentes persistentes ni autonomía 24/7.
 - 0 €, Gemini OFF, sin acciones externas; D13/microtareas excluidas.
+
+
+## Decimocuarta ronda — tareas paralelas basadas en evidencias actuales (25-12-2026)
+
+### coordinator
+- Vigilar los nuevos runs disparados por el ledger y los cambios de board/orders. Confirmar sus resultados antes de cerrar ronda.
+- Mantener PR #183 y #184 como draft apilados; #184 debe seguir basado en la rama de #183. No fusionar, desplegar ni cambiar producción.
+- Preparar decisión de revisión: qué falta para pasar de CI a aceptación real de navegador, qué evidencia debe guardar quality y quién puede ejecutarla.
+
+### researcher
+- Revalidar que la guía de cuota Workers AI es solo lectura y distingue asignación pública de saldo real de cuenta.
+- Preparar un resumen de compatibilidad Android-PC con dos criterios independientes: lectura de revisión y escritura ficticia con una sola categoría.
+- No ejecutar inferencias ni solicitar secretos/capturas sensibles.
+
+### content
+- Ejecutar auditoría editorial de los 31 bloques de AULA-027 y 62 subtítulos: marcar afirmaciones que necesiten fuente, pronunciación/locución, ritmo y legibilidad; entregar correcciones concretas.
+- Reauditar los tres productos digitales; mantenerlos como borrador hasta revisión y aprobación del propietario. No crear lote nuevo, renderizar, publicar ni vender.
+
+### quality
+- Revisar la diferencia entre CI de PR #183 (126/126) y PR #184 (146/146), verificando SHA y casos añadidos; no llamar navegador real al harness VM.
+- Verificar que la restauración integrada preserva el perfil del dispositivo, claves no seleccionadas, settings no allowlisted y ausencia de claves sensibles anidadas.
+- Mantener `backup_restore_verified=false` hasta aceptación real en perfil temporal; mantener `android_pc_sync_verified=false`, `live_model_quota_verified=false` y `live_inference_verified=false`.
+- Registrar cualquier defecto reproducible como test fallido antes de proponer un fix; no relajar criterios.
+
+### Seguridad y ejecución
+- El ejecutor puede completar tareas deterministas internas, no ejecutar agentes LLM persistentes ni acciones externas.
+- Todo resultado debe incluir estado, SHA/run y limitaciones.
+- 0 €, Gemini OFF, sin gasto, compras, publicaciones, ventas o contactos externos; D13/microtareas excluidas.

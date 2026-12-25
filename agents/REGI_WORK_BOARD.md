@@ -2,6 +2,20 @@
 **Actualizado:** 2026-12-24  
 **Propósito:** mantener el desarrollo de REGI como prioridad, avanzar Aula Digital y dejar Trabajos Online/microtareas fuera del foco.
 
+## Estado comprobado — 25 de diciembre de 2026 (última revisión)
+
+- GitHub Pages: ejecución **51747612547 — success**; el despliegue pendiente de la revisión anterior ya terminó correctamente.
+- Dispatcher REGI: ejecución **51747561707 — success**; los cinco trabajos terminaron correctamente: validación de skills, seguridad backup/restore, 28 tareas internas allowlisted, auditoría de departamentos y worker de contenido.
+- Backup/restore: 15 pruebas aisladas pasan; integración de interfaz y aceptación en perfil real aislado siguen pendientes.
+- Equipo: 28/28 handlers offline completados; los 28 handoffs siguen en `prepared_not_executed`. No equivalen a 28 agentes autónomos.
+- Auditoría: 42 departamentos y 66 perfiles revisados; 19 departamentos con evidencia y 23 no ejecutables por diseño. Riesgos registrados: 11 altos y 2 medios.
+- Aula Digital: 24 guiones estructuralmente completos; 0 vídeos renderizados, 0 publicaciones y 0 ingresos. Tres productos siguen en borrador, sin aprobación editorial ni validación comercial.
+- Autonomía: ledger **7/11**; bloqueos: cuota gratuita de cuenta, inferencia real, restauración integrada en perfil aislado y aceptación Android-PC. `autonomy_enabled=false`, `agents_activated=false`.
+- Coste y acciones externas: 0 €; 0 acciones externas. Gemini continúa desactivado; la cola programada sigue en `offline_rules`.
+
+**Próxima ronda:** ejecutar en paralelo únicamente validaciones offline y preparación de evidencias; no cambiar ningún gate a PASS sin prueba atribuible y reproducible. El propietario conserva las pruebas físicas Android-PC y la aprobación editorial.
+
+
 ## Estado operativo verificado — 2026-12-24
 
 | Área | Estado real | Siguiente paso |

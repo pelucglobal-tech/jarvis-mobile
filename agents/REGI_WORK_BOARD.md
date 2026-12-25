@@ -1039,3 +1039,14 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [ ] No hay botón ni ruta UI de restauración. El helper no se ha probado aún con datos reales ni en una sesión aislada del navegador; no marcar `backup_restore_verified`.
 - [ ] Próximo paso técnico: entorno aislado con storage temporal, exportar → restaurar → comparar → provocar fallo → verificar rollback; después revisión de seguridad independiente antes de considerar exponer la función.
 - **Seguridad:** sin inferencia IA, sin subida a nube, sin modificación de datos reales, 0 €.
+
+
+## Nueva ronda de pruebas y corrección de órdenes — 25-12-2026
+- [x] Diagnóstico de los fallos anteriores: los dos workflows de roles fallaron por una aserción de texto que esperaba literalmente “Aula Digital” en la orden de coordinator; las tareas internas y la validación de skills sí terminaron correctamente.
+- [x] Corregida la orden de coordinator en `scripts/regi_internal_executor.py` y el bundle runtime; las skills portables y el bundle runtime de researcher/content/quality también quedaron alineados con las órdenes paralelas actuales.
+- [x] Añadida prueba aislada de ida y vuelta exportar → validar → restaurar con almacenamiento en memoria, preservación de categorías no seleccionadas y fallo cerrado cuando el rollback también falla.
+- [x] Cloud Sync Client Safety run `51746006140`: **125 pruebas aprobadas, 0 fallos**. Job Engine QA `51746006148`: success.
+- [x] Cloud Agent Executor QA `51745979480`: success; Deploy REGI API `51745979504`: success; Development QA `51745979391`: success para el commit `36cb0d1`.
+- [ ] El gate `backup_restore_verified` permanece bloqueado: el test es de almacenamiento simulado en memoria, no de integración real con perfil del navegador ni de recuperación en dispositivo. El ledger conserva 7/11 y registra esta nueva evidencia sin convertirla en PASS de producción.
+- [ ] Dispatcher run `51746047499` y `51746060300`, así como los workflows del commit `63515c1`, siguen pendientes/en ejecución en el último chequeo; no se declaran aprobados hasta finalización.
+- **Restricciones:** 0 €, Gemini OFF, no inferencia nueva, sin acciones externas ni publicación; D13/microtareas excluidas.

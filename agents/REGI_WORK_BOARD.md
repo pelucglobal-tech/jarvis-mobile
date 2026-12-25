@@ -858,3 +858,11 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [ ] CI del commit de caché y prueba de actualización real en Android pendientes; no afirmar que el móvil ya descargó la nueva caché.
 - **Órdenes:** coordinator vigila CI y despliegue; researcher revisa el ciclo install/activate y riesgos de caché; content prepara instrucciones sencillas de actualización; quality comprueba que solo se borren cachés bajo el prefijo `regi-mobile-`.
 - **Límites:** 0 €, Gemini OFF, sin inferencia IA ni acciones externas. La autonomía persistente sigue pendiente.
+
+
+## Guía de actualización Android — 2026-12-25
+- [x] Añadida `agents/REGI_ANDROID_UPDATE_GUIDE.md` con pasos para actualizar PWA sin borrar datos locales ni credenciales.
+- [x] Separada versión visible `v0.8.38` de versión interna de caché `v0.8.58` para evitar confusión.
+- [x] Definidos criterios PASS/PENDIENTE/FAIL y acciones de parada ante pantalla vacía, módulos ausentes o pérdida de datos.
+- [ ] Comprobación visual en el Android del propietario pendiente; no declarar que el teléfono ya está actualizado.
+- **Órdenes:** coordinator coordina la prueba; researcher distingue versión web/caché/sesión; content entrega instrucciones claras; quality revisa que no se borren datos ni secretos.

@@ -246,8 +246,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Test export, validation, selective restore and rollback
-        run: node --test preview/v0835/test-regi-cloud-sync-snapshot.js
+      - name: Test export, validation, selective restore, rollback and read-only UI verification
+        run: node --test preview/v0835/test-regi-cloud-sync-snapshot.js preview/v0835/test-regi-cloud-sync-ui-backup-readonly.js
 
   bounded-internal-executor:
     name: Execute REGI's twenty-eight allowlisted internal tasks

@@ -1066,7 +1066,7 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Dispatcher run `51746631986`: **success**, cuatro jobs completados: ejecutor interno, trabajador de contenido, validación de skills y auditoría de departamentos.
 - [x] Artefacto `regi-internal-agent-execution-51746631986.zip` descargado e inspeccionado: **28/28 tareas internas completadas, 0 fallos**.
 - [x] Reparto confirmado: coordinator 9/9; researcher 6/6; content 6/6; quality 7/7.
-- [x] Handoffs 28/28 y revisiones independientes deterministas 28/28 validadas; los roles receptores no se autoejecutaron y el propietario sigue siendo el último aprobador.
+- [x] Se generaron 28 handoffs con resultado adjunto y revisión requerida; su estado es `prepared_not_executed` (no se ejecutaron los roles receptores). No equivale a 28 revisiones independientes completadas.
 - [x] Auditoría del artefacto: 0 llamadas IA, 0 acciones externas, 0 €; 24 guiones estructuralmente completos, 0 vídeos renderizados/publicados y 0 ingresos en ese ciclo.
 - [x] El mismo artefacto mantiene autonomía `blocked`: 7/11 gates con evidencia registrada, 4 bloqueados; `autonomy_enabled=false`, `agents_activated=false`.
 - [x] El trabajador interno no publica, no contacta, no compra, no crea cuentas y no usa secretos; la investigación automática de fuentes en ese ciclo fue 0, por lo que la documentación AEPD registrada sigue siendo investigación documental separada.
@@ -1087,3 +1087,13 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Health Check público run `51747076231`: success; API `/api/health` devuelve `ready`, DB y autenticación owner configuradas, Workers AI binding y ejecución habilitados, Gemini execution OFF, cola programada habilitada pero en `offline_rules`.
 - [ ] Dispatcher run `51747372467` y Pages run `51747371345` aún se estaban ejecutando al registrar esta actualización. El nuevo job de restauración aparece en el dispatcher siguiente `51747413934`; esperar sus resultados antes de certificar.
 - **No cambia el gate:** los tests aislados no prueban recuperación de perfil real. Android-PC manual sigue pendiente; cuota real de Workers AI y primera inferencia real no verificadas. 0 €, Gemini OFF, no acciones externas.
+
+
+## Nueva ejecución de roles y productos — run 51747372467
+- [x] Dispatcher run `51747372467`: success; los cuatro jobs de auditoría de departamentos, ejecutor de 28 operaciones, validación de skills y trabajador de contenido finalizaron correctamente.
+- [x] Artefacto inspeccionado: coordinator 9/9, researcher 6/6, content 6/6, quality 7/7; total 28/28 handlers offline completados, 0 fallos. Las 28 entregas están adjuntas a una cola `prepared_not_executed`; la revisión final de los roles receptores/propietario no se declara completada.
+- [x] El trabajador interno revisó 24 guiones de Shorts: los 24 tienen estructura completa; 0 vídeos renderizados, 0 publicados, 0 ingresos.
+- [x] Los tres productos digitales mantienen integridad estructural completa y preflight aprobado para revisión: kit IA 25 plantillas, calendario 30 días y procesos pequeños negocios 20 procesos. Los tres siguen sin aprobación editorial, sin validación comercial y sin ventas.
+- [x] Paquetes ZIP recreados en el artefacto con checksums SHA-256; publicación, ventas y gasto deshabilitados.
+- [ ] El job dedicado `cloud-sync-snapshot-safety` se ha añadido al workflow, pero su run `51747413934` estaba en cola esperando disponibilidad del runner; no se atribuye todavía PASS a este job.
+- **Restricciones:** ejecución determinista offline; 0 llamadas IA, 0 acciones externas, 0 €; Gemini OFF; microtareas/D13 excluidas.

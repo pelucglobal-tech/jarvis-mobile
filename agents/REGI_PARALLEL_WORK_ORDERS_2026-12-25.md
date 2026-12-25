@@ -212,6 +212,60 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 - Presupuesto 0 €, Gemini OFF, sin acciones externas; D13/microtareas excluidas.
 
 
+## Octava ronda — órdenes paralelas para integración y aceptación (25-12-2026)
+
+### coordinator
+- Coordinar PR #183 y sus seis workflows. Confirmar que todas las suites finalizan antes de pedir revisión; mantenerlo en borrador y no fusionar/desplegar.
+- Preparar una prueba aislada de navegador que use un perfil temporal vacío y datos sintéticos, con pasos de exportación, importación, verificación y limpieza del perfil desechable. No usar perfil real.
+
+### researcher
+- Convertir los dos bloqueos externos en procedimientos verificables:
+  1. Cuota Workers AI: plan, cuota diaria restante y comportamiento al agotarse, sin realizar inferencias ni activar facturación.
+  2. Android-PC: login independiente, lectura comparada, prueba de escritura con registro sintético y restauración/limpieza, solo después de autorización del propietario.
+- No solicitar tokens ni contraseñas; documentar qué evidencia puede compartirse sin secretos.
+
+### content
+- Mantener AULA-027 y los tres productos digitales como borradores. Preparar matriz de revisión de 31 bloques y 62 subtítulos, y lista de comprobación editorial/comercial; no renderizar, publicar ni vender.
+
+### quality
+- Revisar PR #183 en detalle: schema 7, aplicación/versionado, allowlist, categorías, preferencias, protección del perfil de dispositivo, escritura silenciosa y rollback.
+- Exigir CI verde para `regi-backup-transaction.js`, `test-regi-backup-transaction.js`, integración cloud-sync y verificación de precarga PWA v0.8.59.
+- Diseñar prueba con almacenamiento falso que falle al escribir, falle silenciosamente y falle durante rollback; preservar todas las claves no seleccionadas.
+- Mantener `backup_restore_verified=false` hasta que exista aceptación de navegador aislado con evidencia.
+
+### Criterio de aceptación
+- Todos los resultados deben incluir run/commit y diferenciar CI de prueba manual.
+- PR #183 no se fusiona ni despliega automáticamente.
+- Ledger sigue 7/11 mientras cuota, inferencia live, restauración integrada y Android-PC no estén demostrados.
+- 0 €, Gemini OFF, sin acciones externas; microtareas/D13 excluidas.
+
+
+## Novena ronda — revisión y aceptación supervisada (25-12-2026)
+
+### coordinator
+- Mantener PR #183 y PR #182 en borrador hasta revisión técnica y aceptación del propietario. No fusionar, desplegar ni cambiar producción.
+- Coordinar la preparación de un perfil temporal de navegador, con datos ficticios y limpieza al terminar. Mantener el estado de cada prueba como CI, simulación o aceptación real.
+
+### researcher
+- Investigar desde documentación oficial el panel de cuota Workers AI y redactar una guía visual de verificación sin inferencia, sin consumir cuota y sin activar facturación.
+- Completar la guía PASS/FAIL Android-PC, sin solicitar credenciales y sin considerar sincronización confirmada hasta prueba de dos dispositivos.
+
+### content
+- Cerrar la matriz editorial de AULA-027 (31 bloques/62 subtítulos) y lista de revisión de los tres productos. Mantener todos los materiales como borradores, sin render ni publicación.
+
+### quality
+- Revisar el adaptador de backup schema 7 y sus pruebas; comprobar compatibilidad de datos existentes, settings, allowlist, claves sensibles y fallo de rollback.
+- Preparar test de navegador desechable que ejercite el botón de importación real, confirmación, lectura de archivo, escritura, rollback y preservación de claves no seleccionadas. No usar datos reales.
+- Verificar que el helper de backup está precargado por service worker v0.8.59 y que la actualización PWA no rompe el modo offline.
+- Mantener `backup_restore_verified=false` hasta que la integración real pase la aceptación aislada.
+
+### Criterio de aceptación
+- CI de PR #183: 28/28 backup safety y 126/126 cloud sync client safety aprobadas; seis workflows success en el SHA registrado.
+- La aceptación manual en navegador y Android-PC sigue pendiente.
+- No marcar autonomía ni activar agentes persistentes por resultados de handlers offline.
+- Presupuesto 0 €, Gemini OFF, sin acciones externas; microtareas/D13 excluidas.
+
+
 ## Duodécima ronda — órdenes para el dispatcher de REGI (25-12-2026)
 
 > Estas órdenes quedan registradas en main para que el dispatcher programado pueda recogerlas. Sus ejecuciones deterministas/offline deben etiquetarse como tales; no equivalen a agentes autónomos persistentes.

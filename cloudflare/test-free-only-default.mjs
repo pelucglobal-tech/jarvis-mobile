@@ -12,8 +12,9 @@ test("Gemini stays OFF and Cloudflare AI flags are consistently owner-confirmed"
   const enabled = config.match(/REGI_CLOUDFLARE_AI_ENABLED\s*=\s*"(true|false)"/)?.[1];
   const free = config.match(/REGI_CLOUDFLARE_AI_FREE_CONFIRMED\s*=\s*"(true|false)"/)?.[1];
   assert.ok(agent === "true" || agent === "false");
-  assert.equal(enabled, free, "Cloudflare AI enablement and free-tier confirmation must match");
-  assert.equal(agent, enabled, "manual agent AI execution must match the confirmed provider gate");
+  assert.equal(enabled, "false", "Cloudflare AI must stay disabled until account-level free quota is verified");
+  assert.equal(free, "false", "free-tier confirmation must remain false until independently verified");
+  assert.equal(agent, "false", "manual provider execution must remain disabled until the free-tier gate is verified");
   assert.match(config, /binding\s*=\s*"AI"/);
 });
 

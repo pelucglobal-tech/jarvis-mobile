@@ -39,7 +39,7 @@ class AulaLessonPackTests(unittest.TestCase):
         lesson_text = LESSON.read_text(encoding="utf-8")
         script = lesson_text.split("# Guion principal", 1)[1].split("## Tres clips derivados", 1)[0]
         narration = re.findall(
-            r"^### (\d{2}):(\d{2})–(\d{2}):(\d{2}) · [^\n]+\n\n(.*?)(?=\n\n### |\Z)",
+            r"^### (\d{2}):(\d{2})–(\d{2}):(\d{2}) · [^\n]+\n+(.*?)(?=\n\n### |\Z)",
             script,
             re.M | re.S,
         )

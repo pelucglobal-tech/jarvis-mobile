@@ -1198,3 +1198,16 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [ ] Los cambios de PR #183/#184 no están fusionados ni desplegados. El harness VM no es aceptación de navegador real.
 - [ ] Aceptación real navegador desechable y Android-PC siguen pendientes. Readiness sigue 7/11; autonomía false.
 - **Coste y permisos:** 0 €, Gemini OFF, no inferencia live, sin publicación, ventas ni contactos externos; D13/microtareas excluidas.
+
+
+## Decimotercera ronda — ciclo paralelo y guías de aceptación (25-12-2026)
+- [x] Dispatcher main run **51780539892**: cinco jobs success. Auditoría: **42/42 departamentos comprobados**, 66 perfiles detectados y todos inactivos; seis workstreams cubren 39 departamentos, ocho owner-gated y uno excluido.
+- [x] Ejecutor interno: **28/28 tareas allowlisted completadas**. Es una ejecución determinista/supervisada; no significa 28 agentes autónomos.
+- [x] Worker de contenido: tres productos digitales con integridad completa; **0 aprobados editorialmente, 0 validados comercialmente, 0 ventas y 0 €**. AULA-027 mantiene 62 subtítulos coincidentes con la narración y requiere revisión humana.
+- [x] Quality backup en dispatcher: **23/23 tests**, 0 fallos.
+- [x] PR #183: seis workflows asociados success en el head `ea343cbf0222337d8910fdc8fa107a728f210dbf`; incluye 126/126 client safety y 28/28 backup safety en los runs validados. Draft, no merge/deploy.
+- [x] PR #184: dispatcher run `51780451226` y Cloud Sync Client Safety run `51780451234` success; draft apilado sobre PR #183. El harness VM no sustituye navegador real.
+- [x] Guía de solo lectura de cuota Workers AI: `agents/REGI_WORKERS_AI_FREE_QUOTA_OWNER_CHECKLIST.md`.
+- [x] Plan de aceptación de restauración en navegador temporal: `agents/REGI_BROWSER_BACKUP_ACCEPTANCE_PLAN.md`.
+- [ ] Cuota real de la cuenta, inferencia live, aceptación real de restauración y Android-PC siguen pendientes. Ledger permanece 7/11; autonomía false.
+- **Restricciones:** 0 €, Gemini OFF, no inferencia live, sin acciones externas, publicación, ventas ni contratación; D13/microtareas excluidas.

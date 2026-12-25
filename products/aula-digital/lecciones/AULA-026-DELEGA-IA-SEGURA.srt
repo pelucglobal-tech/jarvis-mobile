@@ -1,0 +1,123 @@
+1
+00:00:00,000 --> 00:00:10,000
+¿Te gustaría que una IA te ayudara con tareas mientras haces otras cosas? Delegar puede ahorrar tiempo, pero también exige límites.
+
+2
+00:00:10,000 --> 00:00:20,000
+Un asistente que responde ofrece información. Un agente puede consultar herramientas y realizar acciones. Por eso el riesgo cambia cuando pasa de hablar a actuar.
+
+3
+00:00:20,000 --> 00:00:30,000
+La idea de esta lección es sencilla: el agente prepara, tú revisas y tú apruebas. No confundas rapidez con permiso ilimitado.
+
+4
+00:00:30,000 --> 00:00:40,000
+Antes de delegar, pregunta qué información puede ver. Dale acceso solo a los datos imprescindibles para esa tarea concreta.
+
+5
+00:00:40,000 --> 00:00:50,000
+Pregunta qué puede recordar. Revisa qué información guarda, durante cuánto tiempo y si puedes consultar o borrar esa memoria.
+
+6
+00:00:50,000 --> 00:01:00,000
+Pregunta qué puede hacer en tu nombre. Leer un calendario no significa que también deba enviar invitaciones o cambiar citas.
+
+7
+00:01:00,000 --> 00:01:10,000
+Pregunta dónde se envían tus datos. Comprueba qué proveedor procesa la información y qué aplicaciones o servicios reciben acceso.
+
+8
+00:01:10,000 --> 00:01:20,000
+Pregunta si la tarea afecta a otras personas. Un correo puede incluir datos de clientes, compañeros o familiares que no han autorizado ese uso.
+
+9
+00:01:20,000 --> 00:01:30,000
+Empieza con permisos de solo lectura cuando sean suficientes. No concedas acceso general a cuentas, archivos o contactos por comodidad.
+
+10
+00:01:30,000 --> 00:01:40,000
+Evita opciones como permitir siempre si no comprendes su alcance. Una autorización permanente puede convertir una tarea pequeña en una capacidad demasiado amplia.
+
+11
+00:01:40,000 --> 00:01:50,000
+Exige confirmación antes de enviar mensajes, publicar, compartir archivos, borrar información, pagar, contratar o aceptar condiciones.
+
+12
+00:01:50,000 --> 00:02:00,000
+Antes de confirmar, comprueba destinatario, contenido, importe, fecha y archivos adjuntos. No apruebes una acción solo porque el resumen parezca correcto.
+
+13
+00:02:00,000 --> 00:02:10,000
+Una web, un correo o un PDF pueden contener órdenes ocultas para intentar desviar al agente. El contenido que lee no debe convertirse automáticamente en una orden.
+
+14
+00:02:10,000 --> 00:02:20,000
+Ninguna medida elimina por completo ese riesgo. La defensa práctica es limitar permisos y evitar que el agente pueda ejecutar acciones sensibles sin confirmación.
+
+15
+00:02:20,000 --> 00:02:30,000
+Evita combinar en una sola tarea contenido desconocido, acceso a información privada y capacidad de actuar. Divide el trabajo y revisa cada paso.
+
+16
+00:02:30,000 --> 00:02:40,000
+No compartas más datos personales de otras personas de los necesarios. Si puedes, sustituye nombres, direcciones y cifras reales por ejemplos ficticios.
+
+17
+00:02:40,000 --> 00:02:50,000
+Delegar no es desentenderse. Revisa el historial de actividad y comprueba también en las aplicaciones qué cambios se han producido.
+
+18
+00:02:50,000 --> 00:03:00,000
+Antes de activar una tarea programada, aprende cómo detenerla y cómo retirar sus accesos. Comprueba que puedes hacerlo sin depender del propio agente.
+
+19
+00:03:00,000 --> 00:03:10,000
+Limita cuánto dura una tarea periódica, qué información utiliza y qué puede hacer mientras no estás presente. Elimina las tareas que ya no necesites.
+
+20
+00:03:10,000 --> 00:03:20,000
+Protege las cuentas conectadas con contraseñas únicas y verificación en dos pasos. Instala solo conectores y complementos de origen conocido.
+
+21
+00:03:20,000 --> 00:03:30,000
+Imagina que quieres ordenar facturas. Puedes pedir al agente que clasifique copias ficticias y te entregue una tabla, sin enviar nada ni modificar archivos originales.
+
+22
+00:03:30,000 --> 00:03:40,000
+Después revisas la tabla, corriges errores y decides si quieres continuar. La primera fase es análisis; cualquier cambio real requiere permiso separado.
+
+23
+00:03:40,000 --> 00:03:50,000
+En cambio, pedir que lea correos desconocidos, encuentre facturas y pague automáticamente mezcla datos privados, contenido no confiable y una acción económica.
+
+24
+00:03:50,000 --> 00:04:00,000
+Divide ese encargo: primero prepara una lista sin pagar; después verifica proveedor e importe; por último, decide tú si realizas el pago fuera del agente.
+
+25
+00:04:00,000 --> 00:04:10,000
+Recuerda las cinco preguntas: qué puede ver, qué puede recordar, qué puede hacer, dónde envía los datos y a quién puede afectar.
+
+26
+00:04:10,000 --> 00:04:20,000
+Antes de delegar, define objetivo, datos permitidos, acciones prohibidas, duración, confirmación necesaria y forma de detener el proceso.
+
+27
+00:04:20,000 --> 00:04:30,000
+Detén la tarea, desconecta el acceso afectado y revisa qué información se consultó o compartió. Cambia credenciales si sospechas que se han comprometido.
+
+28
+00:04:30,000 --> 00:04:40,000
+Un agente puede equivocarse o ser engañado. Las instrucciones escritas ayudan, pero no sustituyen controles técnicos de permisos, registros y confirmaciones.
+
+29
+00:04:40,000 --> 00:04:50,000
+Los proveedores también deben ofrecer permisos claros, historial de actividad, confirmaciones para acciones importantes y una forma inmediata de detener el agente.
+
+30
+00:04:50,000 --> 00:05:00,000
+Elige una tarea sencilla. Escribe qué puede consultar, qué debe preparar, qué no puede hacer y en qué momento debe pedirte aprobación.
+
+31
+00:05:00,000 --> 00:05:10,000
+La autonomía útil no significa carta blanca. Empieza con tareas pequeñas y reversibles, mide los resultados y conserva siempre el control de las decisiones importantes.

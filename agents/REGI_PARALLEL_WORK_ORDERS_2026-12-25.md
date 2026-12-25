@@ -454,3 +454,29 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 ### Criterio común
 - Entregar rutas, SHA, run, evidencia reproducible y limitaciones. Los handlers offline y las revisiones deterministas no son autonomía 24/7.
 - 0 €, Gemini OFF, no inferencia live, sin acciones externas, D13/microtareas excluidas.
+
+
+## Vigésimo primera ronda — órdenes paralelas (25-12-2026)
+
+### coordinator
+- Diseñar especificación de handoff verificable: `prepared` → `claimed` → `reviewed` → `completed` o `rejected`; receptor debe registrar actor/rol, task_id, hash de entrada, salida, timestamps y evento auditable. Si no hay invocación del handler receptor, estado final no puede ser completed.
+- Preparar matriz no destructiva de los 7 archivos divergentes del PR #183, comparando main y rama; no rebase ni fusionar.
+
+### researcher
+- Redactar protocolo reproducible de backup/restore en navegador desechable con datos sintéticos, backup previo, importación, read-back, cancelación, rollback y limpieza; separar pruebas CI/VM de aceptación real.
+- Redactar protocolo Android-PC con un único registro sintético, login separado, lectura cruzada, edición concurrente, conflicto, logout y criterios de éxito; no marcar gate hasta ejecución manual.
+- No afirmar saldo gratuito de cuenta a partir de límites publicados; Workers AI sigue sin llamada live.
+
+### content
+- Preparar hoja de revisión por cada uno de los 24 guiones: afirmación verificable, fuente primaria requerida, riesgo, subtítulos, accesibilidad y revisión humana; sin inventar fuentes.
+- Para los tres productos, crear matriz de pruebas de uso con entradas sintéticas y resultados esperados. Distinguir los 25/30/20 elementos estructurales de contenido validado y mantener Procesos como mapas si no hay SOP completas.
+- No renderizar, publicar, vender ni abrir nuevos lotes.
+
+### quality
+- Auditar handoff_queue y journal del run 51820462604; detectar cualquier discrepancia entre resultados adjuntos, estados preparados y revisión del receptor.
+- Mantener ledger 7/11 y perfiles activos 0 hasta evidencia verificable; confirmar que ninguna prueba altera datos reales.
+- Revisar derechos, privacidad, exactitud y claims como pendientes si no hay fuentes.
+
+### Regla común
+- Entregar artefactos con SHA, run, prueba y limitaciones. No simular colaboración, LLM, agentes activos ni autonomía 24/7.
+- 0 €, Gemini OFF, sin acciones externas, D13/microtareas excluidas.

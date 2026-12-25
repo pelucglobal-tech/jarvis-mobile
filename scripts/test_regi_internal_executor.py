@@ -35,6 +35,13 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertIn("62 subtítulos", ROLE_MANDATES["content"])
         self.assertIn("62 subtítulos", ROLE_MANDATES["quality"])
         self.assertIn("Android-PC", ROLE_MANDATES["coordinator"])
+        self.assertIn("inferencia real", ROLE_MANDATES["coordinator"])
+        self.assertIn("cuota gratuita", ROLE_MANDATES["coordinator"])
+        self.assertIn("cada ciclo", ROLE_MANDATES["coordinator"])
+        self.assertIn("estado HTTP", ROLE_MANDATES["researcher"])
+        self.assertNotIn("51827556081", ROLE_MANDATES["coordinator"])
+        self.assertNotIn("19 ahead/30 behind", ROLE_MANDATES["coordinator"])
+        self.assertNotIn("51825015127", ROLE_MANDATES["researcher"])
 
     def test_every_internal_operation_has_one_allowlisted_agent_role(self):
         self.assertEqual(set(ROLE_OWNERSHIP), set(HANDLERS))

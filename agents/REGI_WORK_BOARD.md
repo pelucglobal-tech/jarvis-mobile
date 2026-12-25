@@ -831,3 +831,12 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [ ] No iniciar restauraciones ni borrar datos de producción como parte de esta prueba.
 - [ ] Mantener Workers AI sin inferencia hasta verificar cuota gratuita efectiva; Gemini OFF; 0 € y sin acciones externas.
 - [ ] Mantener microtareas fuera de prioridad; continuar Aula Digital como borrador revisable.
+
+
+## 2026-12-25 — Protección de sesiones durante renovación
+- [x] Detectado riesgo de carrera: el callback de expiración de una sesión antigua podía limpiar una sesión nueva si la renovación terminaba después de un nuevo login.
+- [x] Corregido en preview/v0835/regi-cloud-sync-ui.js: cada callback captura el refresh token al instalarse y solo puede cerrar esa misma sesión.
+- [x] Añadida regresión en preview/v0835/test-regi-cloud-sync-integration.js para exigir la comprobación de identidad de sesión.
+- [ ] CI y despliegue Pages/API posteriores al fix pendientes de verificación; no afirmar publicación hasta confirmar el workflow.
+- **Órdenes:** coordinator vigila el hito de sincronización; researcher revisa carreras y rotación de sesión; content prepara instrucciones claras; quality valida que una sesión obsoleta no pueda borrar una nueva.
+- **Límites:** sin escritura de datos, sin inferencia IA, Gemini OFF, 0 €, sin acciones externas.

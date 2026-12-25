@@ -57,15 +57,6 @@ function jobsDb() {
             jobs.set(job_id, { ...row, status: next_status, updated_at, revision: row.revision + 1 });
             return { success: true, meta: { changes: 1 } };
           }
-          if (sql.includes("owner_job_") && sql.includes("SELECT ?, job_id")) {
-            const [event_id, event_type, details_json, created_at, select_job_id, status, revision] = values;
-            const row = jobs.get(select_job_id);
-            if (row && row.status === status && row.revision === revision) {
-              events.push({ event_id, job_id: select_job_id, event_type, details_json, created_at });
-              return { success: true, meta: { changes: 1 } };
-            }
-            return { success: true, meta: { changes: 0 } };
-          }
           if (sql.startsWith("UPDATE regi_jobs SET status = 'cancelled'")) {
             const [updated_at, job_id, expected_status, expected_revision] = values;
             const row = jobs.get(job_id);
@@ -125,6 +116,15 @@ function jobsDb() {
             return { success: true, meta: { changes: 1 } };
           }
           if (sql.includes(" SELECT ?, job_id, ?,") && sql.includes("FROM regi_jobs")) {
+            if (values.length === 7) {
+              const [event_id, event_type, details_json, created_at, job_id, status, revision] = values;
+              const row = jobs.get(job_id);
+              if (row && row.status === status && row.revision === revision) {
+                events.push({ event_id, job_id, event_type, details_json, created_at });
+                return { success: true, meta: { changes: 1 } };
+              }
+              return { success: true, meta: { changes: 0 } };
+            }
             const [event_id, event_type, created_at, job_id, revision] = values;
             const row = jobs.get(job_id);
             if (row && row.revision === revision) {

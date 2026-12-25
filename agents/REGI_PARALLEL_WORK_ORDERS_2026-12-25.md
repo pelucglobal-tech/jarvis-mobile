@@ -42,3 +42,33 @@
 - Un fallo detiene la tarea; no hay reintentos de escritura automáticos.
 - No se activa inferencia real, Gemini, facturación, permisos, agentes persistentes ni acciones externas.
 - Solo el propietario puede realizar la aceptación manual Android-PC y aprobar contenido.
+
+
+## Segunda ronda de órdenes — 25 de diciembre de 2026
+
+Estas órdenes complementan la asignación anterior. Cada rol debe devolver artefactos y pruebas reproducibles; no debe ejecutar acciones externas ni ampliar permisos.
+
+### coordinator — cerrar dependencias técnicas
+- Preparar una matriz de cierre con los cuatro gates pendientes: cuota, inferencia, backup/restore integrado y Android-PC.
+- Para cada gate, identificar exactamente qué evidencia falta, quién puede producirla y el criterio de aceptación; no convertir documentación o CI en prueba de cuenta/dispositivo.
+- Revisar el estado de Pages y del dispatcher; registrar el resultado de las ejecuciones 51747612547 y 51747561707.
+
+### researcher — verificar límites y alternativas gratuitas
+- Revalidar únicamente documentación oficial sobre cuota Workers AI y comportamiento al agotarse el límite; mantener separado el límite público del consumo real de la cuenta.
+- Preparar una prueba de inferencia que sea estrictamente opt-in, con límite de una solicitud, sin fallback de pago y con parada ante cualquier indicio de facturación. No ejecutarla hasta verificar el panel de cuota gratuita.
+- Investigar alternativas locales gratuitas para renderizar AULA-027 sin subir datos a terceros.
+
+### content — cerrar AULA-027 sin ampliar el lote
+- Entregar una lista de revisión editorial por afirmación, fuente, clip y subtítulo; conservar los archivos como BORRADOR.
+- Comprobar coherencia entre los 31 bloques narrativos, 62 subtítulos y los tres clips; no afirmar revisión humana de voz o vídeo.
+- Mantener los tres productos digitales existentes congelados hasta revisión del propietario.
+
+### quality — auditar evidencia y regresiones
+- Recalcular el informe de readiness y comparar sus 11 gates con el ledger; informar cualquier discrepancia sin modificar los estados por conveniencia.
+- Revisar los 15 tests de backup/restore y proponer la integración de perfil aislado con snapshot previo y rollback, sin tocar datos reales.
+- Auditar los 11 riesgos altos y 2 medios: separar riesgo mitigado, riesgo abierto y falso positivo con evidencia concreta; no reducir recuentos sin justificación.
+
+### Regla común de entrega
+- Resultado por rol: `completed`, `blocked` o `prepared_not_executed`; incluir commit, workflow, pruebas, limitaciones y coste.
+- Prohibido: microtareas/D13, Gemini, inferencia live antes de validar cuota, facturación, publicar, vender, enviar mensajes, contratar o compartir datos.
+- El éxito del workflow horario no autoriza a describir a REGI como autónoma 24/7.

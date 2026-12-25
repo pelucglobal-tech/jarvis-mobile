@@ -9,6 +9,11 @@ on:
       - main
     paths:
       - "products/aula-digital/**"
+      - "agents/REGI_WORK_BOARD.md"
+      - "agents/REGI_PARALLEL_WORK_ORDERS_2026-12-25.md"
+      - "agents/REGI_ANDROID_PC_ACCEPTANCE_CHECKLIST.md"
+      - "agents/REGI_BACKUP_RESTORE_INTEGRATION_GAP_2026-12-25.md"
+      - "agents/REGI_AULA_DIGITAL_SOURCE_ACCESS_REPORT_2026-12-25.md"
       - "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json"
       - "preview/v0835/regi-org-catalog-v1.json"
       - "scripts/regi_department_dispatcher.py"
@@ -66,6 +71,11 @@ on:
       - main
     paths:
       - "products/aula-digital/**"
+      - "agents/REGI_WORK_BOARD.md"
+      - "agents/REGI_PARALLEL_WORK_ORDERS_2026-12-25.md"
+      - "agents/REGI_ANDROID_PC_ACCEPTANCE_CHECKLIST.md"
+      - "agents/REGI_BACKUP_RESTORE_INTEGRATION_GAP_2026-12-25.md"
+      - "agents/REGI_AULA_DIGITAL_SOURCE_ACCESS_REPORT_2026-12-25.md"
       - "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json"
       - "preview/v0835/regi-org-catalog-v1.json"
       - "scripts/regi_department_dispatcher.py"

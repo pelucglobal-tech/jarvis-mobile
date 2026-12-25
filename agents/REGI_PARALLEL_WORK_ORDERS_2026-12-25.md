@@ -324,3 +324,28 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 - Cada rol registra estado, artefacto, commit/SHA, run, pruebas y límites.
 - No activar los 66 perfiles catalogados ni declarar autonomía 24/7 a partir de handlers offline.
 - 0 €, Gemini OFF, sin acciones externas, D13/microtareas excluidas.
+
+
+## Decimosexta ronda — auditoría de productos y cadena de PR (25-12-2026)
+
+### coordinator
+- Registrar el run 51818853030 como 5/5 success y la revisión editorial independiente publicada en `agents/REGI_AULA_DIGITAL_EDITORIAL_REVIEW_2026-12-25.md`.
+- Coordinar la cadena PR #183 → PR #184. #183 está divergido de main; #184 puede aparecer mergeable respecto a su base apilada, pero no es integrable de forma independiente mientras su base esté sin reconciliar.
+- No fusionar, desplegar, force-push ni cerrar PR. Preparar un plan de reconciliación no destructivo y pedir revisión sobre SHA exacto después de CI completo.
+
+### researcher
+- Revisar solo afirmaciones factuales del material Aula Digital y añadir fuente primaria, URL, fecha y alcance cuando proceda. No inventar fuentes ni convertir consejos generales en afirmaciones con apariencia de evidencia.
+- Completar procedimiento de cuota Workers AI sin inferencia ni cambios de facturación y checklist Android-PC solo con pasos no sensibles.
+
+### content
+- Aplicar el informe editorial: kit IA, casos ficticios de prueba para las 25 plantillas; calendario, un ejemplo completo desarrollado; kit de procesos, tres fichas completas y propuesta de alcance/nombre honesta.
+- Mantener todos los cambios como borrador; no crear lote nuevo, renderizar, publicar, vender ni distribuir muestras.
+
+### quality
+- Contrastar cada ficha comercial con el contenido real. En particular, no permitir que el kit de procesos se describa como 20 SOP completos si solo contiene 20 títulos y una plantilla maestra.
+- Revisar consistencia, privacidad, derechos, accesibilidad y ausencia de promesas de resultados. Mantener editorial_approved=false hasta aprobación humana del propietario.
+- Mantener los cuatro gates pendientes del ledger sin elevarlos por CI offline.
+
+### Criterio común
+- Entregar hallazgos reproducibles con ruta, SHA, run y criterio PASS/FAIL.
+- 0 €, Gemini OFF, sin acciones externas; D13/microtareas excluidas.

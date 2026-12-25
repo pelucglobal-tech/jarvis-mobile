@@ -26,7 +26,7 @@
 
 ### quality — Revisión independiente
 - Comparar cada afirmación con la fuente citada y comprobar que la huella del archivo coincide con lo revisado.
-- Validar los 31 bloques SRT: orden, tiempos de 10 segundos, ausencia de huecos/solapes y texto exacto.
+- Validar los 62 subtítulos de 5 segundos, máximo dos líneas de 42 caracteres: orden, tiempos de 10 segundos, ausencia de huecos/solapes y texto exacto.
 - Revisar privacidad, derechos, accesibilidad y claridad.
 - Distinguir prueba determinista, revisión editorial, prueba simulada y prueba real.
 

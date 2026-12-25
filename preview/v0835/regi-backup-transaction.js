@@ -26,6 +26,10 @@
     const previous = entries.map(({ key }) => ({ key, value: storage.getItem(key) }));
     try {
       for (const entry of entries) storage.setItem(entry.key, entry.value);
+      // Verify inside the transaction so a silent write failure also triggers rollback.
+      for (const entry of entries) {
+        if (storage.getItem(entry.key) !== entry.value) throw new Error("backup_write_verification_failed");
+      }
     } catch (writeError) {
       let rollbackFailed = false;
       for (const item of [...previous].reverse()) {
@@ -43,11 +47,6 @@
       const error = new Error("backup_apply_failed_rolled_back");
       error.cause = writeError;
       throw error;
-    }
-    for (const entry of entries) {
-      if (storage.getItem(entry.key) !== entry.value) {
-        throw new Error("backup_write_verification_failed");
-      }
     }
     return { restoredKeys: entries.map(({ key }) => key), rollbackVerified: false };
   }

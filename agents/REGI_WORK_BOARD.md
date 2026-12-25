@@ -1132,3 +1132,11 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Auditoría de riesgos: 11 altos, 2 medios, 0 bajos. El informe no leyó secretos, no llamó IA, no realizó acciones externas y no gastó.
 - [x] El informe no afirma éxito runtime de los 19 handlers solo por encontrar sus archivos/triggers. D13 permanece excluida.
 - **Interpretación:** tener 66 perfiles registrados no significa que existan 66 agentes autónomos activos. La auditoría es inventario y evidencia del repositorio, no activación.
+
+
+## Continuidad verificada — actualización posterior del 25-12-2026
+- GitHub Pages run **51748702467 — success**, commit `a04eef0ec3bdf102937d4aa52fb012397ef0bab2`. La publicación de Pages ya no está pendiente.
+- El estado de autonomía se mantiene en **7/11**; los cuatro gates pendientes siguen siendo cuota real, inferencia live, restauración integrada en perfil aislado y aceptación Android-PC.
+- La auditoría de restauración sigue vigente: el helper transaccional está probado de forma aislada, pero la interfaz de nube solo verifica/exporta y la ruta legacy de importación no verifica el rollback. No usar la restauración en el perfil real.
+- Se ha emitido una tercera ronda de órdenes a los cuatro roles, centrada en producir propuesta de integración, pruebas de perfil aislado, revisión AULA-027 y evidencia de fuentes. La emisión de órdenes no equivale a su ejecución.
+- Límites mantenidos: 0 €, Gemini OFF, inferencia de producción no ejecutada, cero publicaciones/ventas/contactos, microtareas y D13 excluidos.

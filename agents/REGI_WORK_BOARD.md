@@ -1078,3 +1078,12 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] El propio workflow confirma que el despliegue no realizó ninguna inferencia; la cola programada sigue en `offline_rules` y las salidas siguen siendo borradores internos.
 - [ ] Cuota diaria real de la cuenta y consumo actual no verificados; gate de cuota sigue bloqueado. El gate de inferencia también sigue bloqueado porque no se hizo una llamada de producción.
 - **Seguridad:** Gemini OFF; no inferencia nueva; 0 €; publicación, compras, contactos, contratación y compromisos siguen bloqueados.
+
+
+## Calidad de CI y restauración — nueva ronda 25-12-2026
+- [x] Revisados los filtros del workflow `regi-42-department-dispatcher.yml`: reconstruidos los triggers `push` completos para evitar que la deduplicación de rutas quitara accidentalmente entradas; corregida la ruta de pruebas de skills en `pull_request`.
+- [x] Añadidas rutas de disparo para `regi-cloud-sync-snapshot.js`, sus pruebas y el cliente de sincronización, además del test de subtítulos AULA-027.
+- [x] Añadido job independiente `cloud-sync-snapshot-safety`, Node.js 22, que ejecuta `node --test preview/v0835/test-regi-cloud-sync-snapshot.js`; así el código de exportación/restauración/rollback queda probado por CI en cada cambio relevante.
+- [x] Health Check público run `51747076231`: success; API `/api/health` devuelve `ready`, DB y autenticación owner configuradas, Workers AI binding y ejecución habilitados, Gemini execution OFF, cola programada habilitada pero en `offline_rules`.
+- [ ] Dispatcher run `51747372467` y Pages run `51747371345` aún se estaban ejecutando al registrar esta actualización. El nuevo job de restauración aparece en el dispatcher siguiente `51747413934`; esperar sus resultados antes de certificar.
+- **No cambia el gate:** los tests aislados no prueban recuperación de perfil real. Android-PC manual sigue pendiente; cuota real de Workers AI y primera inferencia real no verificadas. 0 €, Gemini OFF, no acciones externas.

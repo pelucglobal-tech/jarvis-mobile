@@ -21,6 +21,7 @@ class AulaLessonPackTests(unittest.TestCase):
         self.assertIn("sales_enabled: false", text)
         self.assertIn("spending_eur: 0", text)
         self.assertIn("owner_review_required: true", text)
+        self.assertIn("narration_word_count: 663", text)
         self.assertGreaterEqual(len(re.findall(r"^### 0[0-5]:", text, re.M)), 30)
         self.assertIn("help.openai.com/es-es/articles/8313428-does-chatgpt-tell-the-truth", text)
         self.assertIn("NIST.AI.600-1.pdf", text)

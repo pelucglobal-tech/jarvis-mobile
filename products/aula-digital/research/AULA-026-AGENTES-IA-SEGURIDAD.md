@@ -16,8 +16,10 @@ Explicar la diferencia entre pedir una respuesta y delegar una acción, enseñar
 5. La protección de datos por defecto implica limitar cantidad, alcance, conservación y accesibilidad de los datos a lo necesario.
 
 ## Fuentes primarias
-- Portal de Administración Electrónica / AEPD, «El decálogo de la AEPD para delegar tareas a la IA sin perder el control sobre los datos personales», 29-10-2026: https://administracionelectronica.gob.es/actualidad/noticias/2026/octubre/noticia-2026-10-29-decalogo-aepd-delegar-tareas-ia-sin-perder-control-datos
-- AEPD, «Protección de datos por defecto», actualizado 05-01-2026: https://www.aepd.es/derechos-y-deberes/cumple-tus-deberes/medidas-de-cumplimiento/proteccion-de-datos-por-defecto
+- AEPD / Portal de Administración Electrónica, «El decálogo de la AEPD para delegar tareas a la IA sin perder el control sobre los datos personales», 29-10-2026: https://administracionelectronica.gob.es/actualidad/noticias/2026/octubre/noticia-2026-10-29-decalogo-aepd-delegar-tareas-ia-sin-perder-control-datos
+- AEPD, «Asistentes y agentes de IA: Decálogo para personas usuarias», apartados 5, 6, 7 y 10: https://www.aepd.es/guias/decalogo-usuarios-asistentes-agentes-ia.pdf
+
+**Verificación documental:** se contrastaron el resumen institucional y los apartados del PDF sobre límites, confirmación previa, instrucciones ocultas, supervisión y parada. Fecha de consulta: 25-12-2026.
 
 ## Límites y matices
 - No afirmar que una lista de instrucciones sustituye a los controles técnicos de permisos.

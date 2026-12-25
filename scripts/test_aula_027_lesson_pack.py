@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""AULA-027 content and exact subtitle alignment tests."""
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+LESSON = ROOT / "products/aula-digital/lecciones/AULA-027-PROTEGE-DATOS-IA.md"
+SRT = ROOT / "products/aula-digital/lecciones/AULA-027-PROTEGE-DATOS-IA.srt"
+
+
+class Aula027Tests(unittest.TestCase):
+    def test_metadata_sources_and_safety(self):
+        text = LESSON.read_text(encoding="utf-8")
+        for item in (
+            "id: AULA-027", "publishing_authorized: false", "sales_enabled: false",
+            "spending_eur: 0", "owner_review_required: true", "editorial_approved: false",
+            "aepd.es/infografias/recomendaciones-ia-info.pdf",
+            "aepd.es/guias/decalogo-usuarios-asistentes-agentes-ia.pdf",
+            "## Tres clips derivados", "## Ejercicio práctico", "## Solución orientativa", "## Glosario",
+        ):
+            self.assertIn(item, text)
+        self.assertIn("anonimizar", text.lower())
+        self.assertIn("seudonimizar", text.lower())
+        self.assertIn("datos ficticios", text.lower())
+
+    def test_31_subtitles_match_every_narration_block(self):
+        text = LESSON.read_text(encoding="utf-8")
+        script = text.split("## Guion principal", 1)[1].split("## Tres clips derivados", 1)[0]
+        narration = re.findall(
+            r"^### (\d{2}):(\d{2})–(\d{2}):(\d{2}) · Bloque \d+\n+(.+?)(?=\n\n### |\Z)",
+            script, re.M | re.S,
+        )
+        self.assertEqual(len(narration), 31)
+        blocks = re.split(r"\n\s*\n", SRT.read_text(encoding="utf-8").strip())
+        self.assertEqual(len(blocks), 31)
+        previous_end = -1
+        for index, (block, expected) in enumerate(zip(blocks, narration), 1):
+            lines = block.splitlines()
+            self.assertEqual(lines[0], str(index))
+            match = re.fullmatch(
+                r"(\d{2}):(\d{2}):(\d{2}),(\d{3}) --> (\d{2}):(\d{2}):(\d{2}),(\d{3})",
+                lines[1],
+            )
+            self.assertIsNotNone(match)
+            values = list(map(int, match.groups()))
+            start = (((values[0]*60)+values[1])*60+values[2])*1000+values[3]
+            end = (((values[4]*60)+values[5])*60+values[6])*1000+values[7]
+            self.assertGreaterEqual(start, previous_end)
+            self.assertEqual(end-start, 10000)
+            self.assertEqual(" ".join(lines[2:]), " ".join(expected[4].split()))
+            self.assertEqual(start, (index-1)*10000)
+            previous_end = end
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

@@ -68,7 +68,8 @@ on:
       - "preview/v0835/regi-cloud-sync-ui.js"
       - "preview/v0835/test-regi-cloud-sync-ui-backup-readonly.js"
       - "preview/v0835/regi-backup-transaction.js"
-      - "preview/v0835/test-regi-backup-transaction.js"
+      - "preview/v0835/test-regi-backup-transaction.js",
+      "preview/v0835/test-regi-backup-import-ui.js"
   push:
     branches:
       - main
@@ -132,7 +133,8 @@ on:
       - "preview/v0835/regi-cloud-sync-ui.js"
       - "preview/v0835/test-regi-cloud-sync-ui-backup-readonly.js"
       - "preview/v0835/regi-backup-transaction.js"
-      - "preview/v0835/test-regi-backup-transaction.js"
+      - "preview/v0835/test-regi-backup-transaction.js",
+      "preview/v0835/test-regi-backup-import-ui.js"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13.json"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13-02.json"
       - "video-production/aula-digital/SHORTS_BATCH_2026-12-13-03.json"
@@ -251,7 +253,7 @@ jobs:
         with:
           node-version: '22'
       - name: Test export, validation, selective restore, rollback and read-only UI verification
-        run: node --test preview/v0835/test-regi-cloud-sync-snapshot.js preview/v0835/test-regi-cloud-sync-ui-backup-readonly.js preview/v0835/test-regi-backup-transaction.js
+        run: node --test preview/v0835/test-regi-cloud-sync-snapshot.js preview/v0835/test-regi-cloud-sync-ui-backup-readonly.js preview/v0835/test-regi-backup-transaction.js preview/v0835/test-regi-backup-import-ui.js
 
   bounded-internal-executor:
     name: Execute REGI's twenty-eight allowlisted internal tasks

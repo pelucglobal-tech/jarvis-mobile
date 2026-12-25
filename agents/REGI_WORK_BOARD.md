@@ -937,3 +937,19 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Pages run 51705693267 completado success.
 - [x] API deploy run 51705548364 completado success para la versión previa a AULA-027.
 - [ ] Los cambios de AULA-027 deben superar su propio ciclo CI y deploy antes de declararse activos en runtime.
+
+
+### Cierre de CI / ejecución de AULA-027 — 25-12-2026
+- [x] Dispatcher run 51706123687: success en los cuatro jobs; 28/28 tareas internas completadas.
+- [x] Auditoría de departamentos: 42/42 perfiles/departamentos revisados.
+- [x] Pruebas ejecutor/autonomía: 57 + 2 tests OK; skills portables: 4 tests OK.
+- [x] Content worker: 22 tests base, 4 AULA-025, 3 AULA-026 y 2 AULA-027; todos OK.
+- [x] AULA-027: test `test_31_subtitles_match_every_narration_block` OK y test `test_metadata_sources_and_safety` OK; 31 subtítulos alineados exactamente con la narración.
+- [x] Aula Digital Product Pack QA run 51706123586: success.
+- [x] Development QA run 51706099958: success.
+- [x] Wrangler compatibility run 51706099995: success.
+- [x] Cloud Agent Executor QA run 51706100075: success.
+- [x] API deploy run 51706100011: success; diagnóstico Workers AI configurado como proveedor de ejecución, Gemini desactivado; no se hizo ninguna inferencia durante el despliegue. La cola programada sigue en `offline_rules`.
+- [x] GitHub Pages run 51706136675: build, deploy y reporte completados en success; incluye el borrador AULA-027 y su documentación.
+- [x] 0 €; sin publicaciones, ventas, compras, contactos externos ni acciones externas.
+- **Límite importante:** 28 tareas internas completadas no equivale a 28 agentes autónomos. 66 perfiles declarados; 0 agentes persistentes 24/7 confirmados. La ejecución programada sigue siendo offline_rules y la cuota efectiva de Workers AI no se verificó con inferencia en este ciclo.

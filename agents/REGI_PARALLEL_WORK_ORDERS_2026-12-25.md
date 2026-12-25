@@ -428,3 +428,29 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 ### Criterio común
 - Adjuntar ruta, SHA, run, prueba y limitación; distinguir CI, handlers deterministas, handoffs preparados y ejecución real.
 - Presupuesto 0 €, Gemini OFF, no inferencia live, sin acciones externas, D13/microtareas excluidas.
+
+
+## Vigésima ronda — órdenes paralelas tras run 51820293600 (25-12-2026)
+
+### coordinator — ejecución trazable
+- Revisar resumen, journal, handoff queue y peer-review queue del artefacto. Para cada task_id documentar: handler invocado, resultado, fingerprint, reviewer, estado de revisión y si el receptor ejecutó algo. No marcar handoff como ejecutado cuando sea solo preparado.
+- Proponer un diseño de handoff de solo lectura y aprobación explícita: recepción, validación de hash, revisión por rol, resultado adjunto, evento auditable y estado terminal; no activar llamadas externas ni LLM.
+
+### researcher — pruebas reales pendientes
+- Preparar guion de aceptación del backup en navegador aislado, con datos sintéticos y comprobación de rollback; separar lo que el CI ya demuestra de lo que debe probar el propietario.
+- Preparar guion de sincronización Android-PC con un registro sintético y criterios observables; no afirmar sincronización hasta que se complete en ambos dispositivos.
+- Mantener la cuota Workers AI sin verificar y el modelo live apagado mientras no exista prueba de coste cero/no overage.
+
+### content — calidad de Aula Digital
+- Usar únicamente los títulos/IDs reales de AULA-001-S a AULA-024-S y los tres paquetes de productos existentes. Preparar una tabla de riesgos de exactitud, fuente, privacidad, derechos, accesibilidad y duración.
+- Registrar que 24 guiones tienen estructura completa, no que estén aprobados; investigación pública del último worker fue 0 fuentes y no hay render ni publicación.
+- Mantener borradores, no crear nuevos lotes ni publicar/vender.
+
+### quality — verificación independiente
+- Comprobar el cálculo de 28 operaciones y 28 resultados; auditar fingerprints y reviewer roles; buscar estados que pudieran dar una falsa impresión de ejecución real.
+- Revisar los 42 departamentos y mantener la diferencia entre pipeline existente, auditoría programada, revisión manual y bloqueos; 66 perfiles no son 66 agentes activos.
+- No cambiar los cuatro gates del ledger sin pruebas reales fechadas y atribuibles.
+
+### Criterio común
+- Entregar rutas, SHA, run, evidencia reproducible y limitaciones. Los handlers offline y las revisiones deterministas no son autonomía 24/7.
+- 0 €, Gemini OFF, no inferencia live, sin acciones externas, D13/microtareas excluidas.

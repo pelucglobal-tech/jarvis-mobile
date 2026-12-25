@@ -185,3 +185,28 @@ El test de solo lectura pasó en run 51756008539; esto protege la acción de ver
 
 ### Criterio de aceptación
 Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agentes autónomos por ejecutar handlers offline. El ledger permanece 7/11 mientras falten cuota e inferencia reales, restauración integrada y aceptación Android-PC.
+
+
+## Séptima ronda — órdenes paralelas tras PR #182 (25-12-2026)
+
+### coordinator
+- Coordinar cierre técnico del PR #182 y abrir una tarea separada para integración en navegador aislado. Mantener el PR en borrador hasta revisión; no fusionar ni desplegar. Actualizar dependencias y estado real de cada handoff.
+- Priorizar continuidad Android-PC y restauración segura; no abrir frentes de microtareas/D13.
+
+### researcher
+- Preparar evidencia reproducible para los bloqueos de cuota Workers AI y Android-PC: pasos exactos, evidencia que debe observarse y criterios PASS/FAIL. No ejecutar inferencias, no habilitar facturación y no pedir secretos.
+- Reintentar fuentes oficiales de Aula Digital inaccesibles y documentar códigos/fecha; no estimar ingresos.
+
+### content
+- Mantener AULA-027 y los tres productos como borradores. Preparar matriz compacta de revisión humana (locución, subtítulos, fuentes, derechos y claridad), sin renderizar, publicar ni vender.
+
+### quality
+- Revisar PR #182: CI 25/25, escrituras silenciosas, verificación de rollback y fail-closed. Diseñar y ejecutar el siguiente test de integración con DOM y almacenamiento de navegador desechable, sin perfiles/datos reales.
+- Exigir confirmación literal, selección exacta, snapshot previo y preservación de claves fuera de selección. Si falla rollback, la UI debe detenerse y mostrar estado de recuperación no verificada; no continuar ni reintentar automáticamente.
+- Mantener `backup_restore_verified=false` hasta que el flujo integrado pase pruebas y aceptación de perfil desechable.
+
+### Criterio de aceptación
+- Cada rol entrega un artefacto con commit/SHA, pruebas y límites explícitos.
+- PR #182 no se fusiona ni se despliega por el mero hecho de pasar CI.
+- El ledger permanece 7/11; no se marca autonomía ni agentes activados por handlers offline.
+- Presupuesto 0 €, Gemini OFF, sin acciones externas; D13/microtareas excluidas.

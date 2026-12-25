@@ -1350,3 +1350,19 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [!] No se encontraron runs de GitHub Actions asociados al commit 57dfd831 en evento push ni en la consulta predeterminada; el cambio de mandatos aún no tiene CI confirmado.
 - [ ] Siguiente: ejecutar/validar el test de mandatos y revisar si el workflow de validación puede dispararse por un commit de código; después abordar claim/review del receptor sin convertir el filtro offline en revisión real.
 - Restricciones intactas: 0 €, Gemini OFF, sin inferencia live, sin publicación/contacto/ventas, sin acciones externas, D13/microtareas excluidas.
+
+
+## Vigésimo quinto ciclo — verificación y bloqueos actuales (25-12-2026)
+- [x] Dispatcher run 51833267831: 5/5 jobs success; incluye comprobación aislada de backup/restore, auditoría departamental, worker de contenido, 28 tareas internas y skills.
+- [x] Dispatcher run 51833306594: 5/5 jobs success; incluye las mismas cinco áreas de validación.
+- [x] Supervised Cloud Worker run 51833306538: job de investigación completado success; la verificación de prioridades fue skipped por diseño.
+- [x] Los cuatro roles completaron 28/28 tareas internas (coordinator 9/9, researcher 6/6, content 6/6, quality 7/7); 0 acciones externas y 0 €.
+- [!] Los 28 handoffs están íntegros y su auditoría es válida, pero `receiving_roles_executed=false`; los estados siguen `prepared_not_executed`. El filtro determinista no es revisión real entre agentes.
+- [x] Readiness actual: 7/11 evidencias; 4 gates bloqueados (cuota real, inferencia real, aceptación de backup/restauración en navegador, sincronización Android-PC). `autonomy_enabled=false`, `agents_activated=false`.
+- [x] Estado organizativo: 42 departamentos, 66 perfiles registrados, 0 activos; 7 scheduled_audit, 12 existing_pipeline, 16 manual_review, 2 blocked_owner_decision, 1 blocked_owner_approval, 3 integration_pending, 1 blocked_integration.
+- [x] Aula Digital: 24/24 guiones completos estructuralmente; 0 vídeos renderizados/publicados; 3 productos con preflight estructural correcto, 0 aprobación editorial/comercial y 0 ventas.
+- [x] La verificación aislada del workflow pasó, pero no sustituye la aceptación manual de restauración en navegador ni prueba Android-PC; mantener ambos gates bloqueados.
+- [!] PR #183 compare actual: 19 commits ahead / 44 behind main; status diverged. PR #184: 12 commits ahead sobre la rama #183, apilado. No merge/rebase/force-push.
+- [x] Mandatos actualizados en 57dfd831 y pruebas de no regresión en 02f34b9d; dispatcher run 51833306594 y supervised worker run 51833306538 success.
+- [ ] Siguiente: diseñar una validación de receptor separada del filtro de seguridad, con estado explícito, fingerprint, concurrencia, idempotencia y auditoría; no etiquetar como peer review real si no hay ejecución del receptor. Mantener el trabajo de navegador y Android-PC con datos sintéticos y aceptación manual.
+- Restricciones: 0 €, Gemini OFF, no inferencia live, sin publicación/contacto/ventas, sin permisos nuevos, D13/microtareas excluidas.

@@ -551,3 +551,28 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 
 ### Regla común
 - 0 €, Gemini OFF, 0 inferencia live, 0 acciones externas. No habilitar permisos, publicar ni contactar terceros. D13/microtareas excluidas.
+
+
+## Vigésimo quinto ciclo — órdenes paralelas (25-12-2026)
+
+### coordinator
+- Registrar 51833267831 y 51833306594 (dispatcher 5/5) y 51833306538 (supervised worker success); revisar el resumen de 28 tareas sin confundirlo con revisión del receptor.
+- Preparar diseño de validación de receptor: claim atómico, fingerprint verificado, estado de validación independiente, idempotencia, concurrencia y evento auditable. El filtro determinista actual no debe cambiarse de nombre ni presentarse como revisión entre agentes.
+- Comparar PR #183/#184 con datos frescos en cada ciclo; snapshot actual #183 19 ahead/44 behind, #184 12 commits apilados. Sin mutar ramas.
+
+### researcher
+- Mantener cuota gratuita de cuenta e inferencia real como no verificadas. No consumir Neurons, no activar Gemini ni facturación.
+- Mantener protocolo de aceptación de backup/restauración con perfil de navegador aislado y sincronización Android-PC con dos dispositivos/datos sintéticos; una prueba cloud aislada exitosa no sustituye estas aceptaciones.
+- Fuentes públicas: registrar URLs, fechas, estados HTTP y extractos recuperables; no extrapolar requisitos o tarifas de fuentes bloqueadas.
+
+### content
+- Verificar los 24 guiones y tres productos actuales; mantener borradores y 0 aprobaciones editoriales/comerciales. No crear más unidades ni renderizar/publicar/vender.
+- Seguir preparando matriz de afirmación-fuente, derechos, privacidad, accesibilidad y subtítulos de AULA-027.
+
+### quality
+- Verificar 28 handoffs, fingerprints y estado prepared_not_executed; comprobar que receiving_roles_executed=false siga explícito.
+- Mantener readiness 7/11, 4 gates bloqueados, 42 departamentos, 66 perfiles y 0 activos.
+- Separar pruebas CI/aisladas de aceptación manual de navegador y móvil.
+
+### Regla común
+- Paralelizar tareas independientes, pero no lanzar ciclos redundantes ni carreras de commits. Entregar evidencia y límites. 0 €, Gemini OFF, sin inferencia live ni acciones externas. D13/microtareas excluidas.

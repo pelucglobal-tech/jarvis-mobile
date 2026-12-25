@@ -11,9 +11,9 @@
     },
     "live_inference_verified": {
       "verified": false,
-      "evidence_ref": null,
+      "evidence_ref": "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51746531313",
       "verified_at": null,
-      "reason": "No current production inference was performed; AI calls remain disabled."
+      "reason": "Production deployment diagnostics confirm Workers AI provider execution is configured/enabled and Gemini is disabled; the deployment explicitly made no inference request. No current live production inference has been verified, so this gate remains false."
     },
     "durable_queue_verified": {
       "verified": true,

@@ -989,3 +989,13 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [ ] Revisión editorial del propietario antes de locutar/renderizar/publicar o vender los materiales de Aula Digital.
 
 **Conclusión:** existen ciclos programados y trabajo interno acotado que se ejecuta con éxito. REGI todavía no es autónoma: los perfiles no están activos como agentes persistentes, no se ha verificado inferencia IA gratuita en producción y faltan pruebas manuales entre Android y PC. Presupuesto 0 €; Gemini OFF; sin acciones externas.
+
+## Registro de evidencias de autonomía — 2026-12-25
+- Se añadió `agents/REGI_AUTONOMY_EVIDENCE_LEDGER.json` y el generador `scripts/regi_autonomy_evidence_report.py`.
+- El ledger registra **7 de 11 controles con evidencia de CI/API** y deja **4 bloqueados**:
+  - Evidencia de código/CI registrada: cola durable, recuperación de tareas interrumpidas, cancelación/control de cola, auditoría de eventos, mínimo privilegio/autenticación, puerta de aprobación del propietario e idempotencia.
+  - Bloqueados: cuota gratuita efectiva, inferencia real actual, restauración completa de backup y prueba funcional Android-PC.
+- El informe marca `readiness_status=blocked`; nunca activa autonomía ni perfiles, no cambia permisos y no ejecuta acciones externas.
+- Importante: las referencias apuntan a ejecuciones y pruebas de CI; el auditor no autentica por sí mismo la veracidad del entorno externo ni demuestra operación continua.
+- El workflow horario del despachador ejecutará las pruebas del ledger y publicará `output/regi-autonomy-readiness.json` como artefacto.
+- Presupuesto 0 €, Gemini OFF, microtareas excluidas, owner review requerido.

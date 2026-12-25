@@ -805,3 +805,18 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [ ] Pendiente comprobar resultado final del deploy API, dry-run Wrangler, Pages y nuevo monitor de salud.
 
 **Límites:** el ciclo programado sigue offline_rules; no inference calls en QA/deploy; 0 €, Gemini OFF, no acciones externas.
+
+
+## Cierre verificado de la ronda de controles — 2026-12-25
+- [x] Development QA `51701471940`: success; 120 pruebas y guardrails de seguridad aprobados.
+- [x] Cloud Agent Executor QA `51701471957`: success.
+- [x] Wrangler 4 compatibility `51701471851`: success.
+- [x] Deploy REGI API `51701471919`: success. Las regresiones de Worker, cliente de sincronización, esquema D1 y migración remota pasaron antes del despliegue.
+- [x] Live API Health Check `51701557876`: success con la política actualizada: API ready, Gemini ejecución desactivada y cola programada en offline_rules.
+- [x] Pages build para commit `7ba07c7`: build success; el job de publicación estaba en curso al actualizar este registro.
+- [x] Corrección de la prueba de eventos D1 incluida en `02e5ffd`; las pruebas del control de estados y la auditoría general terminaron success.
+- [ ] No se ha hecho una prueba manual de cancelar desde Android; depende de iniciar sesión en la pantalla Cola persistente.
+- [ ] No se ha validado sincronización real Android-PC ni ejecución IA de los agentes en esta ronda.
+- [ ] 24/7 autónomo sigue pendiente: el programador ejecuta reglas locales cada 15 minutos, máximo dos trabajos, no inferencia IA.
+ 
+**Resultado operativo:** controles de cola disponibles en API desplegada; interfaz ajustada y build de Pages correcto. No declarar publicación de Pages hasta que el job deploy figure success. Sin inferencias IA en QA/deploy, sin gasto, Gemini OFF y acciones externas bloqueadas.

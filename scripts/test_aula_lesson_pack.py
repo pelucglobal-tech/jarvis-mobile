@@ -86,7 +86,7 @@ class AulaLessonPackTests(unittest.TestCase):
         clips = text.split("## Tres clips derivados", 1)[1].split("## Ejercicio práctico", 1)[0]
         for clip_number in (1, 2, 3):
             section = re.search(
-                rf"### Clip {clip_number} · .*?(?=\n### Clip {clip_number + 1} · |\\Z)",
+                rf"### Clip {clip_number} · .*?(?=\n### Clip {clip_number + 1} · |\Z)",
                 clips,
                 re.S,
             )
@@ -106,8 +106,8 @@ class AulaLessonPackTests(unittest.TestCase):
             "Revisión del propietario:** obligatoria",
         ):
             self.assertIn(safeguard, text)
-        self.assertRegex(text, r"https://help\\.openai\\.com/")
-        self.assertRegex(text, r"https://nvlpubs\\.nist\\.gov/")
+        self.assertRegex(text, r"https://help\.openai\.com/")
+        self.assertRegex(text, r"https://nvlpubs\.nist\.gov/")
 
 
 if __name__ == "__main__":

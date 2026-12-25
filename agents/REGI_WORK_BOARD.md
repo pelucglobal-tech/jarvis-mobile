@@ -1153,3 +1153,11 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Riesgos: 11 altos, 2 medios, 0 bajos. No se rebajan por pasar auditorías.
 - [x] Readiness continúa **blocked, 7/11**, autonomy false y agents_activated false.
 - **Restricciones:** 0 €, 0 llamadas IA, Gemini OFF, sin secretos leídos, sin permisos cambiados, sin publicaciones ni ventas; D13/microtareas excluidas.
+
+
+## Refuerzo de seguridad UI — 25-12-2026
+- [x] Añadido `preview/v0835/test-regi-cloud-sync-ui-backup-readonly.js`: comprueba que «Verificar copia seleccionada» lee/valida el archivo y no invoca `restoreSnapshot`, no escribe/elimina localStorage y no realiza fetch/upload.
+- [x] Añadido el test al job dedicado de seguridad del workflow.
+- [x] Dispatcher run **51756008539 — success**, cinco jobs completados. Job de backup/restore: **16/16 pruebas, 0 fallos**, incluyendo el nuevo guard de solo lectura.
+- [ ] No se ha implementado restauración en la interfaz. El gate `backup_restore_verified` permanece false hasta integración y aceptación en perfil aislado real.
+- [ ] El perfil de usuario real no se ha usado ni modificado.

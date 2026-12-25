@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-25T12:15:00Z",
+  "generated_at_utc": "2026-12-25T19:14:00Z",
   "evidence_policy": "Only controls supported by successful CI/API deployment evidence are marked verified. A CI pass proves the tested code path, not uninterrupted operation or user-device acceptance.",
   "gates": {
     "live_model_quota_verified": {
@@ -13,7 +13,7 @@
       "verified": false,
       "evidence_ref": "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51746531313",
       "verified_at": null,
-      "reason": "Production deployment diagnostics confirm Workers AI provider execution is configured/enabled and Gemini is disabled; the deployment explicitly made no inference request. No current live production inference has been verified, so this gate remains false."
+      "reason": "Live provider inference is intentionally disabled in cloudflare/wrangler.toml: REGI_AGENT_EXECUTION_ENABLED=false, REGI_CLOUDFLARE_AI_ENABLED=false, REGI_CLOUDFLARE_AI_FREE_CONFIRMED=false, REGI_ZERO_COST_CONFIRMED=false. No inference request was made. Keep this gate false until account-level free quota/no-overage is independently verified and a separately approved controlled inference test is completed."
     },
     "durable_queue_verified": {
       "verified": true,

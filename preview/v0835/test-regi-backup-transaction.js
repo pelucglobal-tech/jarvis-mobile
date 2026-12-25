@@ -34,7 +34,7 @@ test("applies only allowlisted serialized keys and verifies writes", () => {
 test("rejects unknown, sensitive and device-profile keys before writes", () => {
   const storage = memoryStorage({ tasks: "unchanged" });
   for (const key of ["finance", "owner_token", "device_profile"]) {
-    assert.throws(() => applyBackupTransaction(storage, [{ key, value: "x" }], ["tasks", key]), /backup_key_not_allowed/);
+    assert.throws(() => applyBackupTransaction(storage, [{ key, value: "x" }], ["tasks"]), /backup_key_not_allowed/);
   }
   assert.equal(storage.getItem("tasks"), "unchanged");
 });

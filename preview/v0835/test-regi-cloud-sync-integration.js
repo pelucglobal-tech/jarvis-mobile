@@ -112,7 +112,7 @@ test("organizational catalog validates the approved 61 new agent profiles", () =
 
 test("PWA precaches the internal agent panel and advances its owned cache version", () => {
   assert.match(html, /src="\.\/regi-agent-team-client\.js"/);
-  assert.match(serviceWorker, /regi-mobile-v0\.8\.57/);
+  assert.match(serviceWorker, /regi-mobile-v0\.8\.58/);
   assert.match(serviceWorker, /"\.\/regi-agent-team-client\.js"/);
   assert.match(html, /regi-department-command-center\.js/);
   assert.match(serviceWorker, /"\.\/regi-department-command-center\.js"/);
@@ -138,7 +138,7 @@ test("PWA precaches every local script loaded by the app for offline operation",
   const coreAssets = [...serviceWorker.matchAll(/"\.\/([^"]+)"/g)].map(match => match[1]);
   const missing = localScripts.filter(src => !coreAssets.includes(src));
   assert.deepEqual(missing, [], "every first-party app script must be included in the offline precache");
-  assert.match(serviceWorker, /const CACHE_NAME = "regi-mobile-v0\.8\.57"/);
+  assert.match(serviceWorker, /const CACHE_NAME = "regi-mobile-v0\.8\.58"/);
 });
 
 test("service worker removes only caches owned by REGI", () => {

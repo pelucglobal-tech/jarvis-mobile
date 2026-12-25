@@ -174,7 +174,7 @@ La solución es orientativa: puede adaptarse al dispositivo y al objetivo real d
 
 ## Revisión editorial pendiente
 
-- [ ] Revisión humana del español, ritmo y duración narrada.
+- [ ] Revisión humana del español, ritmo y duración narrada; el tiempo real dependerá de la locución final y debe medirse antes de renderizar.
 - [ ] Verificar que cada subtítulo coincide con la locución final.
 - [ ] Comprobar enlaces y fuentes antes de producir.
 - [ ] Revisar derechos de recursos visuales y audio.

@@ -1,0 +1,70 @@
+const test = require("node:test");
+const assert = require("node:assert/strict");
+const { applyBackupTransaction } = require("./regi-backup-transaction.js");
+
+function memoryStorage(initial = {}, options = {}) {
+  const values = { ...initial };
+  let writeFailed = false;
+  return {
+    values,
+    getItem(key) { return Object.hasOwn(values, key) ? values[key] : null; },
+    setItem(key, value) {
+      if (options.failWriteKey === key && !writeFailed) {
+        writeFailed = true;
+        throw new Error("simulated_write_failure");
+      }
+      if (options.failEveryWriteKey === key) throw new Error("persistent_write_failure");
+      values[key] = String(value);
+    },
+    removeItem(key) {
+      if (options.failRemoveKey === key) throw new Error("simulated_remove_failure");
+      delete values[key];
+    }
+  };
+}
+
+test("applies only allowlisted serialized keys and verifies writes", () => {
+  const storage = memoryStorage({ tasks: "old", memory: "private" });
+  const result = applyBackupTransaction(storage, [{ key: "tasks", value: '[{"id":"fixture"}]' }], ["tasks", "memory"]);
+  assert.deepEqual(result, { restoredKeys: ["tasks"], rollbackVerified: false });
+  assert.equal(storage.getItem("tasks"), '[{"id":"fixture"}]');
+  assert.equal(storage.getItem("memory"), "private");
+});
+
+test("rejects unknown, sensitive and device-profile keys before writes", () => {
+  const storage = memoryStorage({ tasks: "unchanged" });
+  for (const key of ["finance", "owner_token", "device_profile"]) {
+    assert.throws(() => applyBackupTransaction(storage, [{ key, value: "x" }], ["tasks", key]), /backup_key_not_allowed/);
+  }
+  assert.equal(storage.getItem("tasks"), "unchanged");
+});
+
+test("rejects duplicate keys and non-string values", () => {
+  const storage = memoryStorage();
+  assert.throws(() => applyBackupTransaction(storage, [{ key: "tasks", value: "a" }, { key: "tasks", value: "b" }], ["tasks"]), /backup_duplicate_key/);
+  assert.throws(() => applyBackupTransaction(storage, [{ key: "tasks", value: { id: 1 } }], ["tasks"]), /backup_value_must_be_serialized/);
+});
+
+test("rolls back a partial write and verifies every previous value", () => {
+  const storage = memoryStorage({ tasks: "old-task", memory: "old-memory" }, { failWriteKey: "memory" });
+  assert.throws(() => applyBackupTransaction(storage, [{ key: "tasks", value: "new-task" }, { key: "memory", value: "new-memory" }], ["tasks", "memory"]), /backup_apply_failed_rolled_back/);
+  assert.equal(storage.getItem("tasks"), "old-task");
+  assert.equal(storage.getItem("memory"), "old-memory");
+});
+
+test("restores absent keys to absent during rollback", () => {
+  const storage = memoryStorage({ tasks: "old" }, { failWriteKey: "memory" });
+  assert.throws(() => applyBackupTransaction(storage, [{ key: "tasks", value: "new" }, { key: "memory", value: "new-memory" }], ["tasks", "memory"]), /backup_apply_failed_rolled_back/);
+  assert.equal(storage.getItem("tasks"), "old");
+  assert.equal(storage.getItem("memory"), null);
+});
+
+test("fails closed when rollback cannot be verified", () => {
+  const storage = memoryStorage({ tasks: "old-task", memory: "old-memory" }, { failWriteKey: "memory", failEveryWriteKey: "tasks" });
+  assert.throws(() => applyBackupTransaction(storage, [{ key: "tasks", value: "new-task" }, { key: "memory", value: "new-memory" }], ["tasks", "memory"]), /backup_rollback_unverified/);
+});
+
+test("requires explicit entries and storage methods", () => {
+  assert.throws(() => applyBackupTransaction({}, [{ key: "tasks", value: "x" }], ["tasks"]), /backup_storage_unavailable/);
+  assert.throws(() => applyBackupTransaction(memoryStorage(), [], ["tasks"]), /backup_entries_and_allowlist_required/);
+});

@@ -48,6 +48,25 @@ function jobsDb() {
           return { results: [] };
         },
         async run() {
+          if (sql.startsWith("UPDATE regi_jobs SET status = 'cancelled'")) {
+            const [updated_at, job_id, expected_status, expected_revision] = values;
+            const row = jobs.get(job_id);
+            if (!row || row.scope !== "internal" || row.status !== expected_status ||
+                !["queued", "paused"].includes(row.status) || row.revision !== expected_revision) {
+              return { success: true, meta: { changes: 0 } };
+            }
+            jobs.set(job_id, { ...row, status: "cancelled", updated_at, revision: row.revision + 1 });
+            return { success: true, meta: { changes: 1 } };
+          }
+          if (sql.includes("owner_cancelled_internal_job") && sql.includes("SELECT ?, job_id")) {
+            const [event_id, details_json, created_at, job_id, revision] = values;
+            const row = jobs.get(job_id);
+            if (row && row.status === "cancelled" && row.revision === revision) {
+              events.push({ event_id, job_id, event_type: "owner_cancelled_internal_job", details_json, created_at });
+              return { success: true, meta: { changes: 1 } };
+            }
+            return { success: true, meta: { changes: 0 } };
+          }
           if (sql.startsWith("UPDATE regi_jobs SET status = 'paused'")) {
             const [updated_at, job_id, expected_revision, expected_updated_at] = values;
             const row = jobs.get(job_id);
@@ -304,6 +323,47 @@ test("concurrent duplicate insert race returns the winner instead of a server er
   store.db.batch = originalBatch;
 });
 
+
+
+test("owner can cancel a queued internal job before it executes", async () => {
+  const store = jobsDb();
+  const created = await worker.fetch(req("/api/jobs", "POST", task()), env(store));
+  const id = (await created.json()).job.id;
+  const cancelled = await worker.fetch(req("/api/jobs/" + id + "/cancel", "POST", {}), env(store));
+  const body = await cancelled.json();
+  assert.equal(cancelled.status, 200);
+  assert.equal(body.status, "cancelled");
+  assert.equal(body.automaticRetry, false);
+  assert.equal(store.jobs.get(id).status, "cancelled");
+  assert.equal(store.events.at(-1).event_type, "owner_cancelled_internal_job");
+});
+
+test("owner can cancel a paused internal job but cannot cancel running or external jobs", async () => {
+  const store = jobsDb();
+  const queued = await worker.fetch(req("/api/jobs", "POST", task()), env(store));
+  const queuedId = (await queued.json()).job.id;
+  const queuedRow = store.jobs.get(queuedId);
+  store.jobs.set(queuedId, { ...queuedRow, status: "paused", revision: 2 });
+  const pausedCancel = await worker.fetch(req("/api/jobs/" + queuedId + "/cancel", "POST", {}), env(store));
+  assert.equal(pausedCancel.status, 200);
+  const running = await worker.fetch(req("/api/jobs", "POST", task()), env(store));
+  const runningId = (await running.json()).job.id;
+  store.jobs.set(runningId, { ...store.jobs.get(runningId), status: "running" });
+  const runningCancel = await worker.fetch(req("/api/jobs/" + runningId + "/cancel", "POST", {}), env(store));
+  assert.equal(runningCancel.status, 409);
+  assert.equal((await runningCancel.json()).error, "job_not_cancellable");
+  const external = await worker.fetch(req("/api/jobs", "POST", task("external")), env(store));
+  const externalId = (await external.json()).job.id;
+  const externalCancel = await worker.fetch(req("/api/jobs/" + externalId + "/cancel", "POST", {}), env(store));
+  assert.equal(externalCancel.status, 409);
+  assert.equal(store.jobs.get(externalId).status, "queued");
+});
+
+test("internal job cancellation requires owner authentication", async () => {
+  const store = jobsDb();
+  const response = await worker.fetch(req("/api/jobs/00000000-0000-4000-8000-000000000001/cancel", "POST", {}, false), env(store));
+  assert.equal(response.status, 401);
+});
 
 test("owner can safely recover a stale running job by pausing it for review", async () => {
   const store = jobsDb();

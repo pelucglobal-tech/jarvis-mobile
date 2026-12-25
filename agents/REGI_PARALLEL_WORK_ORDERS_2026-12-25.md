@@ -81,3 +81,10 @@ Estas órdenes complementan la asignación anterior. Cada rol debe devolver arte
 - researcher: revisar compatibilidad de formatos y estrategia de migración sin tocar datos reales.
 - content: no requiere acción en esta tarea; continuar únicamente revisión AULA-027.
 - Entrega requerida: PR o propuesta técnica revisable, pruebas automatizadas y aceptación en perfil de navegador desechable. Mantener `backup_restore_verified=false` hasta completar todo lo anterior.
+
+
+### Evidencia nueva del monitor — researcher + quality
+- Revisar `REGI_AULA_DIGITAL_SOURCE_ACCESS_REPORT_2026-12-25.md` y mantener bloqueadas las afirmaciones que dependen de páginas con HTTP 302/403/429.
+- No estimar ingresos, elegibilidad ni tarifas con páginas inaccesibles. Reintentar fuentes oficiales en ciclos posteriores sin eludir controles de acceso.
+- Registrar separadamente fuente accesible, fuente no disponible, fuente secundaria y afirmación no verificada.
+- Mantener 24 guiones como borradores estructurales; no renderizar ni publicar sin revisión editorial del propietario.

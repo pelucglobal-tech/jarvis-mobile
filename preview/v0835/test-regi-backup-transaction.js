@@ -107,3 +107,45 @@ test("fails closed when silent write failure is followed by unverified rollback"
     { key: "memory", value: "new-memory" }
   ], ["tasks", "memory"]), /backup_rollback_unverified/);
 });
+
+
+test("restores a REGI MOBILE schema-7 backup through category and settings allowlists", () => {
+  const values = { tasks: "old-tasks", memory: "old-memory", profile: "keep-profile" };
+  const storage = {
+    getItem(key) { return Object.hasOwn(values, key) ? values[key] : null; },
+    setItem(key, value) { values[key] = String(value); },
+    removeItem(key) { delete values[key]; }
+  };
+  const result = require("./regi-backup-transaction.js").restoreLegacyBackup(storage, {
+    app: "REGI MOBILE",
+    schemaVersion: 7,
+    data: { tasks: [{ id: "restored" }], memory: [] },
+    settings: { regi_voice_rate_v1: 1.1, ignored_setting: "must-not-write" }
+  }, { tasks: "tasks", memory: "memory" }, ["regi_voice_rate_v1"]);
+  assert.deepEqual(result.restoredKeys, ["tasks", "memory", "regi_voice_rate_v1"]);
+  assert.equal(values.tasks, '[{"id":"restored"}]');
+  assert.equal(values.memory, "[]");
+  assert.equal(values.regi_voice_rate_v1, "1.1");
+  assert.equal(values.profile, "keep-profile");
+  assert.equal(values.ignored_setting, undefined);
+});
+
+test("rejects malformed or future REGI backups before touching storage", () => {
+  const values = { tasks: "unchanged" };
+  const storage = {
+    getItem(key) { return Object.hasOwn(values, key) ? values[key] : null; },
+    setItem(key, value) { values[key] = String(value); },
+    removeItem(key) { delete values[key]; }
+  };
+  const keys = { tasks: "tasks" };
+  assert.throws(() => require("./regi-backup-transaction.js").restoreLegacyBackup(storage, {
+    app: "REGI MOBILE", schemaVersion: 8, data: { tasks: [] }
+  }, keys, []), /backup_version_too_new/);
+  assert.throws(() => require("./regi-backup-transaction.js").restoreLegacyBackup(storage, {
+    app: "OTHER", schemaVersion: 7, data: { tasks: [] }
+  }, keys, []), /backup_app_mismatch/);
+  assert.throws(() => require("./regi-backup-transaction.js").restoreLegacyBackup(storage, {
+    app: "REGI MOBILE", schemaVersion: 7, data: { tasks: "not-an-array" }
+  }, keys, []), /backup_category_invalid/);
+  assert.equal(values.tasks, "unchanged");
+});

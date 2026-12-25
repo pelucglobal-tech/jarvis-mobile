@@ -58,6 +58,9 @@ on:
       - "scripts/regi_skill_loader.py"
       - "scripts/test_regi_skill_loader.py"
       - ".github/workflows/regi-42-department-dispatcher.yml"
+      - "preview/v0835/regi-cloud-sync-snapshot.js"
+      - "preview/v0835/test-regi-cloud-sync-snapshot.js"
+      - "preview/v0835/regi-cloud-sync-ui.js"
   push:
     branches:
       - main
@@ -219,6 +222,20 @@ jobs:
             output/aula-digital-drafts/**
           retention-days: 7
           if-no-files-found: error
+
+  cloud-sync-snapshot-safety:
+    name: Verify isolated cloud backup and restore safety
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Test export, validation, selective restore and rollback
+        run: node --test preview/v0835/test-regi-cloud-sync-snapshot.js
 
   bounded-internal-executor:
     name: Execute REGI's twenty-eight allowlisted internal tasks

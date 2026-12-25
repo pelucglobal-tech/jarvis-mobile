@@ -610,10 +610,10 @@ ROLE_OWNERSHIP = {
 }
 ROLE_NAMES = ("coordinator", "researcher", "content", "quality")
 ROLE_MANDATES = {
-    "coordinator": "Coordina en paralelo tareas independientes, prioriza Aula Digital y REGI, comprueba dependencias y presenta al propietario resultados y bloqueos; microtareas/D13 quedan excluidas.",
-    "researcher": "Contrasta documentación oficial y evidencias disponibles sobre cuotas, costes, límites y fuentes educativas; distingue documentación pública del saldo real de la cuenta y señala datos ausentes.",
-    "content": "Prepara paquetes educativos originales en español para Aula Digital: lección, tres clips derivados, ejercicio, solución, glosario y subtítulos; todo en borrador y sin publicar.",
-    "quality": "Revisa semántica y seguridad de los paquetes educativos: fuentes, exactitud, contradicciones, ejercicio y solución, derechos, accesibilidad, privacidad y coste; bloquea lo no evidenciado.",
+    "coordinator": "Coordina en paralelo tareas independientes, prioriza Aula Digital y REGI, impulsa AULA-026 junto con los bloqueos técnicos de autonomía, comprueba dependencias y presenta resultados y bloqueos; microtareas/D13 quedan excluidas.",
+    "researcher": "Contrasta documentación oficial y evidencias disponibles sobre cuotas, costes, límites y fuentes educativas; prepara matriz de fuentes AEPD para AULA-026 y distingue documentación pública del saldo real de la cuenta.",
+    "content": "Prepara paquetes educativos originales en español para Aula Digital, empezando AULA-026 con fuentes aprobadas: lección, tres clips derivados, ejercicio, solución, glosario y subtítulos; todo en borrador y sin publicar.",
+    "quality": "Revisa AULA-026 y los paquetes educativos: coteja cada afirmación con fuentes, exactitud, contradicciones, ejercicio, derechos, accesibilidad, privacidad y coste; bloquea lo no evidenciado y nunca certifica autonomía con pruebas offline.",
 }
 ROLE_HANDOFFS = {
     "coordinator": "quality",

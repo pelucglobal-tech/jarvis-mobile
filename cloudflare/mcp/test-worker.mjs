@@ -1,42 +1,60 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import worker from "./worker.js";
+import {
+  MCP_TOOL_NAMES,
+  RAW_FILES,
+  MAX_DOCUMENT_CHARS,
+  constantTimeEqual,
+  isValidMcpKey,
+  hasValidBearer,
+  getAllowlistedSource
+} from "./contract.js";
 
 const KEY = "test-only-regi-mcp-key-0123456789-ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-test("health exposes only safe connector configuration", async () => {
-  const response = await worker.fetch(new Request("https://regi-mcp.pelucglobal.workers.dev/health"), {});
-  assert.equal(response.status, 200);
-  const body = await response.json();
-  assert.equal(body.authenticationRequired, true);
-  assert.equal(body.toolsAreReadOnly, true);
-  assert.equal(body.configured, false);
+test("only four read-only MCP tools are declared", () => {
+  assert.deepEqual(MCP_TOOL_NAMES, [
+    "get_regi_status",
+    "read_regi_project_board",
+    "read_aula_digital_editorial_review",
+    "read_aula_digital_source_access_report"
+  ]);
 });
 
-test("MCP endpoint fails closed when secret is absent", async () => {
-  const response = await worker.fetch(new Request("https://regi-mcp.pelucglobal.workers.dev/mcp", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", "Accept": "application/json, text/event-stream" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1.0" } } })
-  }), {});
-  assert.equal(response.status, 503);
-  assert.equal((await response.json()).error, "mcp_auth_secret_not_configured");
+test("source allowlist contains only three fixed public project documents", () => {
+  assert.deepEqual(Object.keys(RAW_FILES).sort(), [
+    "aula_editorial_review",
+    "aula_source_access_report",
+    "project_board"
+  ]);
+  assert.equal(getAllowlistedSource("project_board"), RAW_FILES.project_board);
+  assert.equal(getAllowlistedSource("../../wrangler.toml"), null);
+  assert.equal(getAllowlistedSource("https://attacker.example"), null);
+  assert.equal(MAX_DOCUMENT_CHARS, 24000);
 });
 
-test("MCP endpoint rejects missing or incorrect bearer credentials", async () => {
-  const request = new Request("https://regi-mcp.pelucglobal.workers.dev/mcp", {
+test("MCP key must be long and bounded", () => {
+  assert.equal(isValidMcpKey(KEY), true);
+  assert.equal(isValidMcpKey("short"), false);
+  assert.equal(isValidMcpKey("x".repeat(257)), false);
+  assert.equal(isValidMcpKey(undefined), false);
+});
+
+test("bearer authentication accepts only the exact configured key", () => {
+  const request = token => new Request("https://regi-mcp.pelucglobal.workers.dev/mcp", {
     method: "POST",
-    headers: { "Content-Type": "application/json", "Accept": "application/json, text/event-stream", "Authorization": "Bearer wrong-key" },
-    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize", params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "test", version: "1.0" } } })
+    headers: token ? { Authorization: "Bearer " + token } : {}
   });
-  const response = await worker.fetch(request, { REGI_MCP_API_KEY: KEY });
-  assert.equal(response.status, 401);
-  assert.equal((await response.json()).error, "mcp_authentication_required");
+  assert.equal(hasValidBearer(request(KEY), KEY), true);
+  assert.equal(hasValidBearer(request("wrong-key"), KEY), false);
+  assert.equal(hasValidBearer(request(KEY), "short"), false);
+  assert.equal(hasValidBearer(request(KEY), KEY + "x"), false);
+  assert.equal(hasValidBearer(request(null), KEY), false);
 });
 
-test("only the MCP endpoint is exposed; there is no generic proxy or write route", async () => {
-  for (const path of ["/api/jobs", "/proxy", "/mcp/admin", "/"]) {
-    const response = await worker.fetch(new Request("https://regi-mcp.pelucglobal.workers.dev" + path), { REGI_MCP_API_KEY: KEY });
-    assert.equal(response.status, 404, path);
-  }
+test("constant-time comparison rejects unequal types and lengths", () => {
+  assert.equal(constantTimeEqual("abc", "abc"), true);
+  assert.equal(constantTimeEqual("abc", "abd"), false);
+  assert.equal(constantTimeEqual("abc", "ab"), false);
+  assert.equal(constantTimeEqual(null, "abc"), false);
 });

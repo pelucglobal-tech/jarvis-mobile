@@ -138,3 +138,44 @@ test("restore rejects sensitive or unknown snapshot content before any write", (
   ), /sensitive_fields_blocked/);
   assert.equal(target.getItem(CATEGORY_KEYS.tasks), '[{"id":"safe"}]');
 });
+
+
+test("isolated export-to-restore round trip reproduces only selected data", () => {
+  const { restoreSnapshot, validateSnapshot } = require("./regi-cloud-sync-snapshot.js");
+  const source = mutableStorage({
+    [CATEGORY_KEYS.tasks]: JSON.stringify([{ id: "fixture-1", title: "Test only" }]),
+    [CATEGORY_KEYS.memory]: JSON.stringify({ keepLocal: true })
+  });
+  const backup = buildSnapshot(source, ["tasks"]);
+  assert.deepEqual(validateSnapshot(backup), backup);
+  const target = mutableStorage({
+    [CATEGORY_KEYS.tasks]: JSON.stringify([{ id: "old" }]),
+    [CATEGORY_KEYS.memory]: JSON.stringify({ privateLocal: "unchanged" })
+  });
+  restoreSnapshot(target, backup, ["tasks"], "RESTORE_REGI_BACKUP");
+  assert.deepEqual(JSON.parse(target.getItem(CATEGORY_KEYS.tasks)), [{ id: "fixture-1", title: "Test only" }]);
+  assert.deepEqual(JSON.parse(target.getItem(CATEGORY_KEYS.memory)), { privateLocal: "unchanged" });
+});
+
+test("restore fails closed when rollback itself cannot write", () => {
+  const { restoreSnapshot } = require("./regi-cloud-sync-snapshot.js");
+  const values = {
+    [CATEGORY_KEYS.tasks]: '[{"id":"old-task"}]',
+    [CATEGORY_KEYS.memory]: '{"old":"memory"}'
+  };
+  const target = {
+    getItem(key) { return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : null; },
+    setItem(key, value) {
+      if (key === CATEGORY_KEYS.memory) throw new Error("persistent_storage_failure");
+      values[key] = String(value);
+    },
+    removeItem(key) { delete values[key]; }
+  };
+  assert.throws(
+    () => restoreSnapshot(target, {
+      schemaVersion: 1,
+      categories: { tasks: [{ id: "new-task" }], memory: { new: "memory" } }
+    }, ["tasks", "memory"], "RESTORE_REGI_BACKUP"),
+    /restore_rollback_failed/
+  );
+});

@@ -706,3 +706,13 @@ Límites de esta orden: presupuesto 0 €, Gemini OFF, microtareas/D13 fuera de 
 - [x] La puerta exige evidencia fechada para 11 controles, pero no verifica la evidencia de forma independiente ni activa autonomía.
 - [ ] Cambios posteriores de mandatos específicos AULA-026 en las cuatro skills, ejecutor y bundle runtime: CI/QA pendiente para el commit final.
 - [ ] El cambio del bundle runtime entra en los workflows automáticos de QA y despliegue por el filtro de rutas Cloudflare; el despliegue sigue pendiente de estado. No confundir workflow en cola con despliegue completado.
+
+
+## Ejecución final de los cuatro roles — 2026-12-25
+- [x] Dispatcher run `51699296786`: los cuatro jobs en success tras actualizar los mandatos AULA-026 de coordinator, researcher, content y quality.
+- [x] Artefacto inspeccionado: 28/28 tareas completadas; coordinator 9/9, researcher 6/6, content 6/6 y quality 7/7.
+- [x] Handoffs entre roles: 28/28 validados, sin errores; receptores no ejecutaron automáticamente las tareas.
+- [x] Revisión cruzada determinista: 28/28 validadas, 0 hallazgos y 0 errores de integridad; no equivale a revisión semántica IA.
+- [x] 0 llamadas IA, 0 acciones externas y 0 € en esa ronda.
+- [x] Development QA `51699302811`, Cloud Agent Executor QA `51699302777` y Wrangler compatibility `51699302833`: success para el bundle runtime y los mandatos actualizados.
+- [ ] Deploy API `51699302790`: en curso al registrar esta actualización; no declarar despliegue completado hasta comprobar su resultado y smoke tests.

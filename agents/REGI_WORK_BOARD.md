@@ -1335,3 +1335,18 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Correcciones de mandatos/tests: commits 33d1843, 7163b36, c3d854d, 2a094d0 y 3b62c7f. Los dos ciclos anteriores fallaron por assertions de texto de mandatos; último head 3b62c7f ejecutó 5/5 jobs del dispatcher y worker con success.
 - [ ] Siguiente: diseñar claim/review real del receptor con handler allowlisted y prueba de concurrencia; revisar protocolo de navegador aislado y Android-PC; verificar si el ciclo programado puede guardar aprendizaje no duplicado sin autoaplicar; actualizar PR conflict matrix sin mutar ramas.
 - Restricciones intactas: 0 €, Gemini OFF, no inferencia live, sin publicación/contacto/ventas, sin acciones externas, D13/microtareas excluidas.
+
+
+## Vigésimo cuarto ciclo — verificación adicional y actualización de mandatos (25-12-2026)
+- [x] Dispatcher run 51828276649: 5/5 jobs completados correctamente; artefactos descargados e inspeccionados.
+- [x] Segundo dispatcher run 51828281254: 5/5 jobs completados correctamente; artefactos descargados e inspeccionados.
+- [x] En ambos ciclos los cuatro roles sumaron 28/28 tareas internas (coordinator 9/9, researcher 6/6, content 6/6, quality 7/7); handlers fijos offline/read-only, 0 llamadas IA, 0 acciones externas y 0 €.
+- [!] Los 28 handoffs de cada informe siguen `prepared_not_executed`; el filtro de seguridad es determinista, no una revisión humana ni una ejecución del receptor. No declarar colaboración autónoma.
+- [x] Reconfirmado: 42 departamentos registrados; 66 perfiles; 0 activos. Modos: 7 scheduled_audit, 12 existing_pipeline, 2 blocked_owner_decision, 16 manual_review, 1 blocked_owner_approval, 3 integration_pending, 1 blocked_integration.
+- [x] Aula Digital: 24/24 guiones estructuralmente completos; 0 vídeos renderizados, 0 publicados. Tres productos en borrador, 0 aprobación editorial/comercial y 0 ventas.
+- [!] Ledger de autonomía permanece 7/11; cuatro gates siguen bloqueados: cuota gratis de cuenta, inferencia real, backup/restauración aceptado en navegador y sincronización Android-PC aceptada en dos dispositivos. `autonomy_enabled=false`, `agents_activated=false`.
+- [!] PR #183 compare actual: 19 ahead / 40 behind main, divergido. PR #184: 12 commits ahead sobre la rama de PR #183, apilado. Sin merge, rebase, force-push ni deploy.
+- [x] Commit 57dfd8314368169bcb4898c2c5e194313d0925eb actualizó los mandatos de coordinator/researcher para eliminar IDs de CI y cifras de divergencia obsoletos; exige comparar ramas con datos actuales y prioriza los cuatro gates reales.
+- [!] No se encontraron runs de GitHub Actions asociados al commit 57dfd831 en evento push ni en la consulta predeterminada; el cambio de mandatos aún no tiene CI confirmado.
+- [ ] Siguiente: ejecutar/validar el test de mandatos y revisar si el workflow de validación puede dispararse por un commit de código; después abordar claim/review del receptor sin convertir el filtro offline en revisión real.
+- Restricciones intactas: 0 €, Gemini OFF, sin inferencia live, sin publicación/contacto/ventas, sin acciones externas, D13/microtareas excluidas.

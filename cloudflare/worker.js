@@ -640,6 +640,49 @@ function inspectSrtTrack(value, durationSeconds) {
 
 const STALE_RUNNING_JOB_MS = 5 * 60 * 1000;
 
+async function handleJobControl(request, env, origin, jobId) {
+  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+  if (!await authorized(request, env)) return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
+  if (!env.REGI_DB || typeof env.REGI_DB.prepare !== "function") return json({ ok: false, error: "job_storage_not_configured" }, 503, origin);
+  let body;
+  try { body = await request.json(); } catch { return json({ ok: false, error: "invalid_json" }, 400, origin); }
+  if (!body || Object.keys(body).length !== 2 ||
+      !["pause", "resume", "cancel", "retry"].includes(body.action) ||
+      !Number.isSafeInteger(body.expectedRevision) || body.expectedRevision < 1) {
+    return json({ ok: false, error: "invalid_job_control" }, 400, origin);
+  }
+  const current = await env.REGI_DB.prepare(
+    "SELECT job_id, scope, status, revision FROM regi_jobs WHERE job_id = ?"
+  ).bind(jobId).first();
+  if (!current) return json({ ok: false, error: "job_not_found" }, 404, origin);
+  if (current.scope !== "internal") return json({ ok: false, error: "internal_job_only" }, 409, origin);
+  const transitions = {
+    pause: { from: ["queued"], to: "paused" },
+    resume: { from: ["paused"], to: "queued" },
+    cancel: { from: ["queued", "paused"], to: "cancelled" },
+    retry: { from: ["failed"], to: "queued" }
+  };
+  const transition = transitions[body.action];
+  if (current.revision !== body.expectedRevision) return json({ ok: false, error: "job_revision_conflict" }, 409, origin);
+  if (!transition.from.includes(current.status)) {
+    return json({ ok: false, error: "job_control_not_allowed", status: current.status }, 409, origin);
+  }
+  const timestamp = new Date().toISOString();
+  const nextRevision = current.revision + 1;
+  const details = JSON.stringify({ action: body.action, previousStatus: current.status, status: transition.to, automaticExecution: false });
+  const results = await env.REGI_DB.batch([
+    env.REGI_DB.prepare(
+      "UPDATE regi_jobs SET status = ?, revision = revision + 1, updated_at = ? WHERE job_id = ? AND scope = 'internal' AND status = ? AND revision = ?"
+    ).bind(transition.to, timestamp, jobId, current.status, current.revision),
+    env.REGI_DB.prepare(
+      "INSERT INTO regi_job_events(event_id, job_id, event_type, details_json, created_at) SELECT ?, job_id, ?, ?, ? FROM regi_jobs WHERE job_id = ? AND status = ? AND revision = ?"
+    ).bind(crypto.randomUUID(), jobId, "owner_job_" + body.action, details, timestamp, jobId, transition.to, nextRevision)
+  ]);
+  if (!results?.[0]?.success || results[0].meta?.changes !== 1) return json({ ok: false, error: "job_revision_conflict" }, 409, origin);
+  return json({ ok: true, jobId, action: body.action, status: transition.to, revision: nextRevision,
+    automaticExecution: false }, 200, origin);
+}
+
 async function handleCancelInternalJob(request, env, origin, jobId) {
   if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
   if (!await authorized(request, env)) return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
@@ -1184,6 +1227,12 @@ export default {
     if (url.pathname === "/api/jobs") {
       try { return await handleJobs(request, env, origin); }
       catch { return json({ ok: false, error: "job_storage_unavailable" }, 503, origin); }
+    }
+
+    const controlMatch = url.pathname.match(new RegExp("^/api/jobs/([a-f0-9-]{36})/control$", "i"));
+    if (controlMatch) {
+      try { return await handleJobControl(request, env, origin, controlMatch[1]); }
+      catch { return json({ ok: false, error: "job_control_unavailable" }, 503, origin); }
     }
 
     const cancelMatch = url.pathname.match(new RegExp("^/api/jobs/([a-f0-9-]{36})/cancel$", "i"));

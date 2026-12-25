@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from regi_internal_executor import execute, PLAN, ROLE_OWNERSHIP, ROLE_NAMES, HANDLERS
 
+# These assertions distinguish deterministic policy screening from real role-to-role execution.
 class InternalExecutorTests(unittest.TestCase):
     def test_default_plan_contains_twenty_eight_bounded_internal_audits(self):
         operations = {item["operation"] for item in PLAN}

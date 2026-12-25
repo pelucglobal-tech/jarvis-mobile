@@ -1302,3 +1302,12 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [!] PR #183 19 ahead/22 behind main, divergido en 7 archivos; PR #184 12 commits ahead sobre base #183. Sin merge/rebase/force-push/deploy.
 - [ ] Nueva ronda: convertir handoff en estados honestos y pruebas de receptor; redactar protocolos de navegador y Android-PC; ampliar validación editorial con casos de prueba trazables y sin inventar fuentes.
 - Restricciones: 0 €, Gemini OFF, no inferencia live, sin publicaciones/ventas/contactos, D13/microtareas excluidas.
+
+
+## Vigésimo segundo ciclo — precisión de revisión y CI en marcha (25-12-2026)
+- [x] Auditoría del artefacto 51820462604 confirmó que los cuatro roles ejecutan handlers fijos offline/read-only, no inferencia LLM.
+- [x] Hallazgo: el campo `peer_review_passed` etiquetaba un chequeo determinista de política como si fuera revisión de otro agente. Se corrigió la terminología para que el resultado sea `deterministic_safety_screen_passed/blocked`; el handoff sigue explícitamente `prepared_not_executed`.
+- [x] Código actualizado: `scripts/regi_internal_executor.py` commit `c819131867ef50a8d4ee7dc351c0390176e42260`; pruebas actualizadas `scripts/test_regi_internal_executor.py` commit `b6d77e96e49a8edad450104042cdce139d7957a6`.
+- [~] CI disparado por push: dispatcher run 51820713446 y supervised worker run 51820713532; al registrar esta nota siguen en progreso/cola, no declarar éxito todavía.
+- [ ] Tras CI, comprobar artefacto nuevo, que los estados reflejan la terminología honesta y que no se alteraron límites 0 €, Gemini OFF, no acciones externas.
+- [!] Los handoffs no ejecutan el rol receptor; 7/11 controles siguen vigentes, autonomy_enabled=false.

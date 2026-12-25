@@ -264,3 +264,57 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 - La aceptación manual en navegador y Android-PC sigue pendiente.
 - No marcar autonomía ni activar agentes persistentes por resultados de handlers offline.
 - Presupuesto 0 €, Gemini OFF, sin acciones externas; microtareas/D13 excluidas.
+
+
+## Décima ronda — órdenes paralelas para aceptación de UI y autonomía (25-12-2026)
+
+### coordinator
+- Coordinar la dependencia PR #183 → PR #184. Mantener ambos en draft; comprobar que PR #184 apunta al head actualizado de PR #183 y que los CI verdes corresponden al SHA correcto.
+- Preparar el plan de aceptación real en navegador desechable; separar claramente test VM simulado, navegador real y aceptación del propietario.
+- No fusionar, desplegar ni cambiar producción.
+
+### researcher
+- Preparar una guía de comprobación de cuota Workers AI en el dashboard, solo lectura: plan Free, cuota disponible/consumida, límite diario y qué sucede al agotarse. No ejecutar inferencia, no activar facturación y no pedir capturas con datos sensibles.
+- Revisar la guía Android-PC y condensarla en una prueba de lectura y una de escritura con un único registro ficticio; no pedir tokens ni contraseñas.
+
+### content
+- Completar la matriz editorial de AULA-027 (31 bloques y 62 subtítulos), indicando fuente por afirmación, pronunciación/locución y derechos pendientes.
+- Mantener 24 guiones y tres productos como BORRADOR. No renderizar, publicar, vender ni abrir un nuevo lote.
+
+### quality
+- Revisar el nuevo harness de importación UI: confirma, cancela, valida schema, permite solo categorías/settings allowlisted, preserva el perfil del dispositivo, revierte fallo parcial y detiene ante rollback no verificable.
+- Verificar los resultados de PR #184 y que las pruebas ejecutadas son sobre el SHA exacto de la rama; no describir VM shim como navegador real.
+- Preparar la secuencia de navegador real con perfil temporal limpio, copia sintética y limpieza final. Mantener `backup_restore_verified=false` hasta que esa aceptación ocurra.
+- Mantener `android_pc_sync_verified=false`, `live_model_quota_verified=false` y `live_inference_verified=false` hasta evidencia real de cuenta/dispositivos.
+
+### Entrega común
+- Cada rol registra artefacto, commit, run, resultado y limitaciones.
+- No activar agentes persistentes ni declarar autonomía 24/7 por handlers offline.
+- 0 €, Gemini OFF, sin gasto ni acciones externas; D13/microtareas fuera de alcance.
+
+
+## Undécima ronda — seguimiento de CI y pruebas de aceptación (25-12-2026)
+
+### coordinator
+- Vigilar PR #183 y PR #184 como cambios apilados. Confirmar que la base de PR #184 coincide con el head de PR #183 antes de cualquier revisión final.
+- Comprobar la próxima ejecución del dispatcher tras corregir YAML en `c60ed43a15ced32fd4b2bf30f1b70f86f4f87875`; registrar el fallo previo y el nuevo resultado por separado.
+- Mantener ambos PR en borrador y no fusionar/desplegar.
+
+### researcher
+- Preparar guía de verificación visual de cuota Workers AI sin inferencia ni cambios de plan.
+- Revisar la documentación de sesión y sincronización; entregar un procedimiento PASS/FAIL para PC y Android que no exponga claves ni datos personales.
+
+### content
+- Cerrar la matriz de revisión humana de AULA-027 y los tres productos digitales ya existentes. Marcar cada afirmación sin fuente, pronunciación pendiente, derechos y calidad de subtítulos.
+- Mantener todo como borrador; no publicar, renderizar ni vender.
+
+### quality
+- Confirmar 146/146 pruebas del run 51780286497 y que incluyen ambas suites de backup.
+- Verificar YAML del dispatcher corregido en `c60ed43...`; no marcarlo verde hasta que haya una ejecución con jobs terminados success.
+- Preparar aceptación real en perfil de navegador desechable; el harness VM no sustituye navegador real.
+- Mantener backup, Android-PC, cuota e inferencia como gates pendientes hasta evidencia real.
+
+### Criterio común
+- Evidencia vinculada al SHA y al run exactos.
+- No declarar autonomía 24/7 ni agentes persistentes por handlers deterministas.
+- 0 €, Gemini OFF, sin acciones externas; D13/microtareas excluidas.

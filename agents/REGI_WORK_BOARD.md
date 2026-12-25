@@ -1221,3 +1221,21 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [ ] No se ha ejecutado todavía el flujo en un navegador desechable real; tampoco prueba Android-PC. El ledger permanece 7/11 y `backup_restore_verified=false`.
 - [ ] PR #182 continúa siendo una propuesta separada para endurecer la restauración cloud; no fusionar ninguno sin revisión y aceptación.
 - **Restricciones:** 0 €, Gemini OFF, sin inferencia live, secretos, publicación, venta ni acciones externas; microtareas/D13 excluidas.
+
+
+## Integración de UI aislada — PR #184 (25-12-2026)
+- [x] Se añadió `preview/v0835/test-regi-backup-import-ui.js`, que extrae y ejecuta el `importBackup()` real de `index.html` en Node VM con DOM/FileReader/localStorage sintéticos.
+- [x] Cubre seis casos: importación allowlisted, cancelación, schema inválido, fallo parcial con rollback, escritura silenciosamente corrupta y rollback no verificable.
+- [x] El workflow Cloud Sync Client Safety ejecutó el nuevo harness: **132/132 pruebas, 0 fallos** (run 51780126761).
+- [x] PR #184 es draft y está apilado sobre PR #183 para aislar el harness; no merge ni deploy.
+- [ ] El harness no sustituye la aceptación en un navegador real/perfil desechable; gate `backup_restore_verified` permanece false.
+- [ ] La prueba Android-PC y los gates de cuota/inferencia siguen pendientes; readiness 7/11.
+- **Coste y permisos:** 0 €, Gemini OFF, no inferencia live, no publicación/ventas/contactos, D13/microtareas excluidas.
+
+
+### Revalidación ampliada de backup — PR #184
+- [x] Cloud Sync Client Safety run **51780286497** sobre el código del commit `e06fc4439c2eba97c1c5081471e39b7a78eabf4b`: **146/146 pruebas, 0 fallos**.
+- [x] Incluye el harness de UI `test-regi-backup-import-ui.js` y la suite transaccional `test-regi-backup-transaction.js`; se validan schema 4 legacy, schema 7 actual y rechazo de versiones ausentes/no enteras/no positivas.
+- [!] Dispatcher run `51780279337` falló antes de ejecutar jobs por una lista YAML mal formada. La lista se corrigió en commit `c60ed43a15ced32fd4b2bf30f1b70f86f4f87875`; todavía no hay una nueva ejecución que confirme el workflow completo. No ocultar este fallo intermedio.
+- [ ] Aceptación real en navegador/perfil desechable y prueba Android-PC pendientes. Ledger sigue 7/11; autonomía false.
+- [ ] PR #183 y PR #184 siguen en borrador, sin merge/deploy.

@@ -196,9 +196,10 @@ jobs:
           python-version: '3.12'
       - name: Test bounded executor safety and coordination
         run: |
-          python -m py_compile scripts/regi_internal_executor.py scripts/regi_skill_loader.py scripts/regi_multi_area_agents.py scripts/regi_content_safety_agents.py scripts/test_regi_content_safety_agents.py scripts/regi_autonomy_readiness.py scripts/test_regi_autonomy_readiness.py
+          python -m py_compile scripts/regi_internal_executor.py scripts/regi_skill_loader.py scripts/regi_multi_area_agents.py scripts/regi_content_safety_agents.py scripts/test_regi_content_safety_agents.py scripts/regi_autonomy_readiness.py scripts/test_regi_autonomy_readiness.py scripts/regi_autonomy_evidence_report.py scripts/test_regi_autonomy_evidence_report.py
           cd scripts
-          python -m unittest -v test_regi_multi_area_agents.py test_regi_internal_executor.py test_regi_content_safety_agents.py test_regi_autonomy_readiness.py
+          python -m unittest -v test_regi_multi_area_agents.py test_regi_internal_executor.py test_regi_content_safety_agents.py test_regi_autonomy_readiness.py test_regi_autonomy_evidence_report.py
+          python regi_autonomy_evidence_report.py --output ../output/regi-autonomy-readiness.json
           python -m py_compile regi_project_status_digest.py
           python -m unittest -v test_regi_project_status_digest.py
           cd ..
@@ -212,6 +213,7 @@ jobs:
             output/regi-internal-execution-summary.json
             output/regi-internal-execution-journal.jsonl
             output/regi-project-status-digest.json
+            output/regi-autonomy-readiness.json
             output/regi-risk-blocker-audit.json
             output/regi-registry-evidence-audit.json
             output/regi-department-automation-report.json

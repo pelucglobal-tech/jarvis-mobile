@@ -1050,3 +1050,13 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [ ] El gate `backup_restore_verified` permanece bloqueado: el test es de almacenamiento simulado en memoria, no de integración real con perfil del navegador ni de recuperación en dispositivo. El ledger conserva 7/11 y registra esta nueva evidencia sin convertirla en PASS de producción.
 - [ ] Dispatcher run `51746047499` y `51746060300`, así como los workflows del commit `63515c1`, siguen pendientes/en ejecución en el último chequeo; no se declaran aprobados hasta finalización.
 - **Restricciones:** 0 €, Gemini OFF, no inferencia nueva, sin acciones externas ni publicación; D13/microtareas excluidas.
+
+
+## AULA-027 — mejora de subtítulos para móvil — 25-12-2026
+- [x] Reorganizados los subtítulos SRT: **62 cues de 5 segundos**, máximo dos líneas por cue y máximo 42 caracteres por línea.
+- [x] Se conserva exactamente el texto de los 31 bloques narrativos; duración total 05:10, sin huecos ni solapes.
+- [x] Test `scripts/test_aula_027_lesson_pack.py` actualizado para verificar 62 cues, duración, continuidad, límites de línea y coincidencia textual exacta.
+- [x] `REGI - Aula Digital Product Pack QA` run `51746349760`: success tras el cambio SRT.
+- [ ] Pendiente revisión humana de lectura real, locución y renderizado en Android/PC; el material sigue BORRADOR, sin publicación ni ventas.
+- [ ] Órdenes de roles actualizadas a 62 cues; dispatcher/supervised worker nuevos siguen pendientes de finalización. Los fallos previos fueron aserciones de texto desalineadas con el mandato; se han corregido incluyendo backup/restauración y revisión del propietario.
+- **Restricciones:** 0 €, no locución/render/publicación hasta aprobación, Gemini OFF, microtareas/D13 excluidas.

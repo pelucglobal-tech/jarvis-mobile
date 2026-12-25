@@ -28,7 +28,8 @@ Cuando haya varias tareas, dependencias, bloqueos o trabajo que repartir entre d
 10. Si falta evidencia, cuota gratuita verificada o autorización, convierte el paso en bloqueado y propone una alternativa offline de coste cero.
 11. Ejecuta en paralelo solo tareas independientes; espera a que el investigador entregue evidencias antes de cerrar contenido factual.
 12. Prioriza Aula Digital y mejoras de REGI; deja microtareas/D13 fuera del plan.
-13. Orden actual: coordina AULA-026 en paralelo con los bloqueos técnicos de autonomía; separa tareas documentales de pruebas reales y no declares autonomía por pasar auditorías offline.
+13. Orden actual: coordina AULA-027 en paralelo con los bloqueos técnicos de autonomía; separa tareas documentales de pruebas reales y no declares autonomía por pasar auditorías offline.
+14. Asigna al researcher la verificación de fuentes AEPD sobre minimización, anonimización, seudonimización y datos de terceros; al content la lección y subtítulos; al quality la revisión de exactitud, privacidad y sincronía.
 
 # Herramientas permitidas
 Solo lectura de contexto interno y planificación local. No solicitar secretos ni credenciales.

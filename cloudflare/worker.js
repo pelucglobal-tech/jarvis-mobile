@@ -640,6 +640,33 @@ function inspectSrtTrack(value, durationSeconds) {
 
 const STALE_RUNNING_JOB_MS = 5 * 60 * 1000;
 
+async function handleCancelInternalJob(request, env, origin, jobId) {
+  if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
+  if (!await authorized(request, env)) return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
+  if (!env.REGI_DB || typeof env.REGI_DB.prepare !== "function") return json({ ok: false, error: "job_storage_not_configured" }, 503, origin);
+  const current = await env.REGI_DB.prepare(
+    "SELECT job_id, scope, status, revision FROM regi_jobs WHERE job_id = ?"
+  ).bind(jobId).first();
+  if (!current) return json({ ok: false, error: "job_not_found" }, 404, origin);
+  if (current.scope !== "internal" || !["queued", "paused"].includes(current.status)) {
+    return json({ ok: false, error: "job_not_cancellable", status: current.status }, 409, origin);
+  }
+  const timestamp = new Date().toISOString();
+  const nextRevision = current.revision + 1;
+  const details = JSON.stringify({ reason: "owner_cancelled_before_execution", previousStatus: current.status, automaticRetry: false });
+  const results = await env.REGI_DB.batch([
+    env.REGI_DB.prepare(
+      "UPDATE regi_jobs SET status = 'cancelled', revision = revision + 1, updated_at = ? WHERE job_id = ? AND scope = 'internal' AND status = ? AND revision = ?"
+    ).bind(timestamp, jobId, current.status, current.revision),
+    env.REGI_DB.prepare(
+      "INSERT INTO regi_job_events(event_id, job_id, event_type, details_json, created_at) SELECT ?, job_id, 'owner_cancelled_internal_job', ?, ? FROM regi_jobs WHERE job_id = ? AND status = 'cancelled' AND revision = ?"
+    ).bind(crypto.randomUUID(), details, timestamp, jobId, nextRevision)
+  ]);
+  if (!results?.[0]?.success || results[0].meta?.changes !== 1) return json({ ok: false, error: "job_cancel_conflict" }, 409, origin);
+  return json({ ok: true, jobId, status: "cancelled", automaticRetry: false,
+    note: "Trabajo interno cancelado antes de su ejecución; no se ha reencolado." }, 200, origin);
+}
+
 async function handleRecoverStaleJob(request, env, origin, jobId) {
   if (request.method !== "POST") return json({ ok: false, error: "method_not_allowed" }, 405, origin);
   if (!await authorized(request, env)) return json({ ok: false, error: "owner_authentication_required" }, 401, origin);
@@ -1157,6 +1184,12 @@ export default {
     if (url.pathname === "/api/jobs") {
       try { return await handleJobs(request, env, origin); }
       catch { return json({ ok: false, error: "job_storage_unavailable" }, 503, origin); }
+    }
+
+    const cancelMatch = url.pathname.match(new RegExp("^/api/jobs/([a-f0-9-]{36})/cancel$", "i"));
+    if (cancelMatch) {
+      try { return await handleCancelInternalJob(request, env, origin, cancelMatch[1]); }
+      catch { return json({ ok: false, error: "job_cancellation_unavailable" }, 503, origin); }
     }
 
     const recoverMatch = url.pathname.match(new RegExp("^/api/jobs/([a-f0-9-]{36})/recover$", "i"));

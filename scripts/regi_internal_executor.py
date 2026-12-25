@@ -670,7 +670,7 @@ def build_peer_review_queue(events: list[dict]) -> list[dict]:
             "reviewer_role": reviewer,
             "result_sha256": _result_fingerprint(result) if isinstance(result, dict) else None,
             "findings": findings,
-            "status": "peer_review_passed" if not findings else "peer_review_blocked",
+            "status": "deterministic_safety_screen_passed" if not findings else "deterministic_safety_screen_blocked",
             "review_mode": "deterministic_offline_safety_review",
             "llm_inference_used": False,
             "owner_review_required": True,
@@ -702,12 +702,12 @@ def audit_peer_review_queue(events: list[dict], queue: list[dict]) -> dict:
         expected_findings = _review_result_safety(result)
         if item.get("findings") != expected_findings:
             errors.append("peer_review_findings_mismatch")
-        expected_status = "peer_review_passed" if not expected_findings else "peer_review_blocked"
+        expected_status = "deterministic_safety_screen_passed" if not expected_findings else "deterministic_safety_screen_blocked"
         if item.get("status") != expected_status:
             errors.append("peer_review_status_mismatch")
         if item.get("reviewer_role") != PEER_REVIEWERS.get(event.get("agent_role")):
             errors.append("peer_reviewer_role_mismatch")
-        if item.get("status") not in {"peer_review_passed", "peer_review_blocked"}:
+        if item.get("status") not in {"deterministic_safety_screen_passed", "deterministic_safety_screen_blocked"}:
             errors.append("peer_review_status_invalid")
         if item.get("llm_inference_used") is not False:
             errors.append("peer_review_must_be_offline")
@@ -716,7 +716,7 @@ def audit_peer_review_queue(events: list[dict], queue: list[dict]) -> dict:
         if item.get("external_actions") != 0 or item.get("spending_eur") != 0:
             errors.append("peer_review_cost_or_external_action")
     return {
-        "status": "peer_review_queue_validated" if not errors else "peer_review_queue_blocked",
+        "status": "deterministic_safety_screen_validated" if not errors else "deterministic_safety_screen_blocked",
         "completed_tasks": len(completed),
         "reviews_checked": len(queue),
         "errors": sorted(set(errors)),
@@ -928,7 +928,7 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
         raise RuntimeError("internal_handoff_audit_failed")
     peer_review_queue = build_peer_review_queue(events)
     peer_review_audit = audit_peer_review_queue(events, peer_review_queue)
-    if peer_review_audit["status"] != "peer_review_queue_validated":
+    if peer_review_audit["status"] != "deterministic_safety_screen_validated":
         raise RuntimeError("internal_peer_review_audit_failed")
     summary = {"worker": "REGI_BOUNDED_INTERNAL_EXECUTOR", "run_id": identity,
                "agent_role_summary": role_summary,
@@ -938,7 +938,7 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
                "handoff_audit": handoff_audit,
                "peer_review_queue": peer_review_queue,
                "peer_review_audit": peer_review_audit,
-               "peer_review_status": "deterministic_offline_safety_review",
+               "deterministic_safety_screen_status": "deterministic_offline_policy_check_only",
                "tasks_total": len(events),
                "tasks_completed": sum(e["status"] == "completed" for e in events),
                "tasks_failed": sum(e["status"] == "failed" for e in events),

@@ -1071,3 +1071,10 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] El mismo artefacto mantiene autonomía `blocked`: 7/11 gates con evidencia registrada, 4 bloqueados; `autonomy_enabled=false`, `agents_activated=false`.
 - [x] El trabajador interno no publica, no contacta, no compra, no crea cuentas y no usa secretos; la investigación automática de fuentes en ese ciclo fue 0, por lo que la documentación AEPD registrada sigue siendo investigación documental separada.
 - **Próximo paso:** completar aceptación manual Android-PC y perfil real aislado para backup/restore; revisar visual/locución de AULA-027 antes de renderizar. No activar IA real ni acciones externas.
+
+
+## Diagnóstico de proveedor IA en producción — 25-12-2026
+- [x] Deploy REGI API run `51746531313`: success. Smoke check autenticado en `/api/agents/status` confirmó `executionMode=cloudflare_workers_ai`, `cloudflareWorkersAIExecutionEnabled=true` y `geminiExecutionEnabled=false`.
+- [x] El propio workflow confirma que el despliegue no realizó ninguna inferencia; la cola programada sigue en `offline_rules` y las salidas siguen siendo borradores internos.
+- [ ] Cuota diaria real de la cuenta y consumo actual no verificados; gate de cuota sigue bloqueado. El gate de inferencia también sigue bloqueado porque no se hizo una llamada de producción.
+- **Seguridad:** Gemini OFF; no inferencia nueva; 0 €; publicación, compras, contactos, contratación y compromisos siguen bloqueados.

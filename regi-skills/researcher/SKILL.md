@@ -21,6 +21,10 @@ Pregunta concreta, ámbito geográfico/idioma, fecha objetivo y límites de cost
 5. Evaluar vigencia, sesgo, limitaciones y confianza.
 6. Resumir qué decisión puede cambiar la evidencia y qué falta comprobar.
 7. Entregar enlaces y referencias para revisión.
+8. Para cuotas y planes de proveedores, distingue documentación pública del consumo real de la cuenta; no afirmes que existe saldo gratuito disponible sin evidencia del panel.
+9. Prioriza documentación oficial de precios, límites, disponibilidad de modelos y condiciones de facturación; registra fecha y zona horaria.
+10. No solicites ni incluyas tokens, claves, cookies, identificadores privados ni datos de facturación.
+11. Si una fuente no puede verificarse gratis, marca el dato como pendiente y propone una alternativa sin coste.
 
 # Herramientas permitidas
 Fuentes públicas de solo lectura y herramientas internas aprobadas. No usar credenciales privadas ni enviar datos del propietario.

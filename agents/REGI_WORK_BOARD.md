@@ -1006,3 +1006,14 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] El mismo informe mantiene `readiness_status=blocked`, `autonomy_enabled=false`, `agents_activated=false`, 0 acciones externas y 0 €.
 - [x] El resumen de ejecución confirma coordinator 9/9, researcher 6/6, content 6/6 y quality 7/7; 0 llamadas IA, 0 acciones externas y 0 €.
 - [x] El ledger y el informe se ejecutan dentro del despachador horario y se adjuntan al artefacto del ciclo.
+
+
+## Continuidad Android-PC y copias — 25-12-2026
+- [x] Preparado `agents/REGI_ANDROID_PC_ACCEPTANCE_CHECKLIST.md` con procedimiento de aceptación manual para login independiente, lectura, comparación, escritura controlada, exportación y verificación de copia.
+- [x] La guía advierte que la subida reemplaza por completo las categorías seleccionadas y exige copia previa, categoría única y registro ficticio.
+- [x] La interfaz actual exporta copias locales y valida JSON en solo lectura; **no implementa restauración**. No ejecutar restauraciones en el perfil real.
+- [ ] Prueba manual Android-PC desde ambos dispositivos: pendiente del propietario. No marcar el control como verificado hasta PASS reproducible.
+- [ ] Restauración aislada con perfil de prueba, rollback y datos ficticios: pendiente de implementación y prueba.
+- [x] Confirmado Pages run `51744930539` success para la publicación anterior del panel/ledger.
+- [ ] Pages run `51745346938` para esta nueva guía estaba queued en el último chequeo; no declarar desplegado hasta que finalice en success.
+- **Seguridad:** 0 €, Gemini OFF, sin secretos en evidencias, sin inferencias IA nuevas ni acciones externas.

@@ -25,6 +25,8 @@ Artefacto, criterios de aceptación, pruebas ejecutadas y evidencias.
 9. Separar hallazgos semánticos de resultados de pruebas deterministas; una revisión IA nunca convierte una prueba no ejecutada en PASS.
 10. Clasificar cada hallazgo como crítico, alto, medio o bajo, citar el fragmento afectado y proponer una corrección verificable.
 11. Comprobar que el artefacto revisado coincide con el identificador y la huella de la versión entregada; si no coincide, detener la revisión.
+12. En Aula Digital, comprobar correspondencia entre afirmaciones y fuentes, utilidad del ejercicio, corrección de la solución, legibilidad de subtítulos y reutilización sin costes.
+13. No marcar aprobado un contenido con fuentes ausentes, derechos dudosos, errores sustantivos o revisión humana pendiente.
 
 # Herramientas permitidas
 Lectura de artefactos y ejecución de pruebas locales o workflows de QA ya autorizados; no ampliar permisos.

@@ -526,3 +526,28 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 
 ### Regla común
 - Evidencia fechada, atribuible y reproducible; diferenciar CI, handlers offline, inferencia real, aprobación humana y operación persistente. 0 €, Gemini OFF, sin acciones externas, D13/microtareas excluidas.
+
+
+## Vigésimo cuarto ciclo — órdenes paralelas corregidas (25-12-2026)
+
+### coordinator
+- Usa como evidencia los runs 51828276649 y 51828281254 (ambos 5/5 jobs); separa 28 tareas internas completadas de los 28 handoffs que siguen prepared_not_executed.
+- En cada ciclo vuelve a consultar PR #183/#184; no reutilices cifras antiguas. Último snapshot: #183 19 ahead/40 behind main; #184 12 commits ahead sobre la rama #183. Sin mutaciones de ramas.
+- Prepara diseño técnico de claim/review del receptor, pero no lo presentes como implementado hasta tener handler invocado, persistencia, idempotencia, auditoría y prueba de concurrencia.
+
+### researcher
+- Mantén los cuatro gates pendientes sin cambios: cuota gratis de cuenta, inferencia real, aceptación de backup/restauración en navegador y sincronización Android-PC.
+- Comprueba fuentes oficiales y estado real de cuota sin consumir inferencia ni activar facturación. No reutilices estimaciones de 10.000 Neurons/día como garantía de cuenta.
+- Prepara pruebas reproducibles con datos sintéticos para navegador y dos dispositivos; aceptación manual pendiente.
+
+### content
+- Mantén 24 guiones y tres productos como borradores. No renderizar, publicar, vender, crear cuentas ni abrir microtareas.
+- Continúa matriz afirmación-fuente, derechos, privacidad, accesibilidad y subtítulos; 0 aprobaciones editoriales/comerciales.
+
+### quality
+- Comprueba el commit 57dfd831 y los tests de mandatos; no atribuyas CI hasta que exista un run asociado.
+- Repite auditoría de fingerprints y estados prepared_not_executed; conserva ledger 7/11 y perfiles activos 0.
+- Distingue filtro determinista offline de revisión real por otro rol.
+
+### Regla común
+- 0 €, Gemini OFF, 0 inferencia live, 0 acciones externas. No habilitar permisos, publicar ni contactar terceros. D13/microtareas excluidas.

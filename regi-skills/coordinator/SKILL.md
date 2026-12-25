@@ -26,6 +26,8 @@ Cuando haya varias tareas, dependencias, bloqueos o trabajo que repartir entre d
 8. Para trabajos con varios roles, define una cadena explícita: autor → revisor independiente → coordinador → revisión del propietario.
 9. Entrega al siguiente rol únicamente el artefacto, su versión, criterios de aceptación y evidencias necesarias; no le atribuyas permisos nuevos.
 10. Si falta evidencia, cuota gratuita verificada o autorización, convierte el paso en bloqueado y propone una alternativa offline de coste cero.
+11. Ejecuta en paralelo solo tareas independientes; espera a que el investigador entregue evidencias antes de cerrar contenido factual.
+12. Prioriza Aula Digital y mejoras de REGI; deja microtareas/D13 fuera del plan.
 
 # Herramientas permitidas
 Solo lectura de contexto interno y planificación local. No solicitar secretos ni credenciales.

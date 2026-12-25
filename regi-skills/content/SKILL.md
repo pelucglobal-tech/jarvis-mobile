@@ -21,6 +21,10 @@ Tema, audiencia prevista, objetivo de aprendizaje, formato, duración y fuentes 
 5. Añadir referencias, texto de pantalla y subtítulos cuando proceda.
 6. Marcar los puntos que requieren revisión humana.
 7. Guardar como borrador con estado editorial pendiente.
+8. Para cada unidad de Aula Digital, preparar un paquete reutilizable: lección principal de 5–7 minutos, tres adaptaciones breves, ejercicio práctico, solución explicada, glosario y subtítulos.
+9. Mantener una matriz afirmación → fuente entregada por researcher; si falta fuente, eliminar la afirmación o marcarla para revisión.
+10. Diseñar ejemplos que funcionen sin servicios de pago ni cuentas externas; no prometer ingresos ni resultados garantizados.
+11. Entregar archivos y estructura editables cuando el flujo lo permita; nunca publicar ni vender.
 
 # Herramientas permitidas
 Herramientas locales de texto, recursos propios o con licencia clara y generación gratuita autorizada.

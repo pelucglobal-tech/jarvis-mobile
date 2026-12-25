@@ -598,3 +598,17 @@ Límites invariables: 0 €, Gemini OFF, microtareas fuera de prioridad, sin pub
 - [x] Gemini continúa OFF; el deploy verificó estado y configuración sin hacer llamadas de IA.
 
 Límite: los resultados de este ciclo proceden de handlers internos deterministas y pruebas automatizadas. La nueva revisión semántica está incorporada en las instrucciones de los roles para ejecuciones IA manuales futuras, pero todavía no ha sido ejercitada mediante una inferencia real.
+
+
+## Órdenes de trabajo paralelas para los cuatro roles — 2026-12-25
+
+- [x] Coordinator: planificar en paralelo tareas independientes, dar prioridad a Aula Digital y REGI, esperar evidencia antes de cerrar contenido factual y mantener D13/microtareas excluidas.
+- [x] Researcher: preparar evidencia oficial de precios, límites, modelos y facturación; diferenciar disponibilidad documentada de saldo real de la cuenta; nunca solicitar secretos.
+- [x] Content: preparar un paquete educativo reutilizable en español por unidad: lección de 5–7 minutos, tres adaptaciones breves, ejercicio, solución explicada, glosario y subtítulos; todo como borrador.
+- [x] Quality: revisar semántica, fuentes, contradicciones, utilidad de ejercicios, derechos, accesibilidad, privacidad y coste; no aprobar contenido sin evidencias.
+- [x] Skills canónicas y bundle runtime actualizados conjuntamente; los roles siguen siendo instrucciones para inferencia manual y asignaciones para el ejecutor offline, no permisos ni agentes autónomos.
+- [ ] CI y despliegue deben confirmar los cambios antes de considerarlos activos en producción.
+- [ ] La siguiente ejecución horaria del dispatcher generará órdenes actualizadas por rol; el ejecutor de 28 operaciones seguirá siendo offline y no hará inferencia IA.
+- [ ] Una revisión semántica IA real sigue pendiente de una ejecución manual supervisada y de comprobar el consumo gratuito real en el panel de Cloudflare.
+
+Límites: presupuesto 0 €, Gemini OFF, sin llamadas IA programadas, sin publicación, ventas, compras, contactos, cambios de permisos ni despliegues no aprobados.

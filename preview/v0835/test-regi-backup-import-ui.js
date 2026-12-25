@@ -18,18 +18,20 @@ function harness({ backup, initial, confirmResult = true, storageOptions = {} })
   const logs = [];
   let reloads = 0;
   let confirms = 0;
-  let memoryWrites = 0;
+  const writeCounts = Object.create(null);
   const storage = {
     getItem(key) { return Object.hasOwn(values, key) ? values[key] : null; },
     setItem(key, value) {
-      if (storageOptions.silentCorruptKey === key && memoryWrites++ === 0) {
+      const count = (writeCounts[key] || 0) + 1;
+      writeCounts[key] = count;
+      if (storageOptions.silentCorruptKey === key && count === 1) {
         values[key] = "corrupted-by-storage";
         return;
       }
-      if (storageOptions.failOnceKey === key && memoryWrites++ === 0) {
+      if (storageOptions.failOnceKey === key && count === 1) {
         throw new Error("simulated_storage_write_failure");
       }
-      if (storageOptions.failRollbackKey === key && memoryWrites++ > 0) {
+      if (storageOptions.failRollbackKey === key && count > 1) {
         throw new Error("simulated_rollback_failure");
       }
       values[key] = String(value);
@@ -47,6 +49,7 @@ function harness({ backup, initial, confirmResult = true, storageOptions = {} })
     FileReader: FakeFileReader,
     localStorage: storage,
     REGI_BACKUP_TRANSACTION: transaction,
+    window: { REGI_BACKUP_TRANSACTION: transaction },
     KEYS: { tasks: "peluc_jarvis_tasks_v03", memory: "peluc_jarvis_memory_v06" },
     BACKUP_SETTING_KEYS: ["regi_voice_rate_v1"],
     confirm() { confirms += 1; return confirmResult; },

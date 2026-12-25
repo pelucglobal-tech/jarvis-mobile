@@ -73,11 +73,12 @@ test("validateSnapshot accepts object and array category values", () => {
 
 function mutableStorage(initial, failOnWriteKey) {
   const values = { ...initial };
+  let failureTriggered = false;
   return {
     values,
     getItem(key) { return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : null; },
     setItem(key, value) {
-      if (key === failOnWriteKey) throw new Error("simulated_storage_write_failure");
+      if (key === failOnWriteKey && !failureTriggered) { failureTriggered = true; throw new Error("simulated_storage_write_failure"); }
       values[key] = String(value);
     },
     removeItem(key) { delete values[key]; }

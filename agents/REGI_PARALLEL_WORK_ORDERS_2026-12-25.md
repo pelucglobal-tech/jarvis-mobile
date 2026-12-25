@@ -501,3 +501,28 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 
 ### Regla común
 - Entregar run, commit, SHA, artefacto y limitaciones. 0 €, Gemini OFF, sin inferencia live, sin acciones externas, D13/microtareas excluidas.
+
+
+## Vigésimo tercer ciclo — órdenes paralelas actualizadas (25-12-2026)
+
+### coordinator
+- Tomar como referencia dispatcher 51828118286 y worker 51828118236; confirmar 5/5 jobs y 28/28 operaciones internas, pero mantener los 28 handoffs como prepared_not_executed.
+- Diseñar el flujo receptor claim → verify fingerprint → review → completed/rejected, con claim atómico, idempotencia, evento auditable y prueba de concurrencia. No ejecutar el receptor ni cambiar permisos en esta ronda.
+- Revisar PR #183 (19 ahead / 38 behind, draft y divergido) y PR #184 (draft apilado); preparar matriz de conflictos por archivo sin merge/rebase/force-push.
+
+### researcher
+- Conservar el informe de 10/13 fuentes; las cuatro fallidas son Comisión Europea 429, Payhip pricing 403, Payhip FAQ 403 y Ko-fi fee breakdown 403. Buscar alternativas oficiales solo si se pueden recuperar sin autenticación ni gasto; registrar URL, fecha y limitaciones.
+- Preparar protocolo de lectura de cuota Workers AI sin inferencia, sin consumir cuota y sin habilitar facturación. No confundir la estimación pública de 10.000 Neurons/día con cuota garantizada de la cuenta.
+- Preparar checklist reproducible de backup/restauración en perfil temporal y prueba Android-PC con datos sintéticos; ambas requieren aceptación manual del propietario.
+
+### content
+- Mantener AULA-027, 24 guiones y los tres productos como borradores. No renderizar, publicar, vender ni crear cuentas.
+- Preparar matriz afirmación-fuente y revisión de derechos/privacidad/subtítulos; indicar explícitamente 0 vídeos renderizados, 0 publicaciones y 0 aprobaciones editoriales/comerciales.
+
+### quality
+- Verificar 28 fingerprints, integridad de handoffs y separación entre filtro determinista y revisión real del receptor.
+- Mantener 42 departamentos auditados, 66 perfiles registrados, 0 perfiles activos y permisos externos desactivados; los campos heredados desconocidos siguen bloqueados.
+- Mantener ledger 7/11 hasta pruebas reales de cuota, inferencia, navegador y Android-PC. Comprobar aprendizaje: 9 candidatos, 0 persistidos, no atribuir aprendizaje autónomo.
+
+### Regla común
+- Evidencia fechada, atribuible y reproducible; diferenciar CI, handlers offline, inferencia real, aprobación humana y operación persistente. 0 €, Gemini OFF, sin acciones externas, D13/microtareas excluidas.

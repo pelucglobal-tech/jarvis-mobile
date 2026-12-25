@@ -210,3 +210,33 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 - PR #182 no se fusiona ni se despliega por el mero hecho de pasar CI.
 - El ledger permanece 7/11; no se marca autonomía ni agentes activados por handlers offline.
 - Presupuesto 0 €, Gemini OFF, sin acciones externas; D13/microtareas excluidas.
+
+
+## Duodécima ronda — órdenes para el dispatcher de REGI (25-12-2026)
+
+> Estas órdenes quedan registradas en main para que el dispatcher programado pueda recogerlas. Sus ejecuciones deterministas/offline deben etiquetarse como tales; no equivalen a agentes autónomos persistentes.
+
+### coordinator
+- Revisar PR #183 y PR #184 como propuestas draft. Mantener sin merge/deploy y comprobar dependencia: #184 está apilado sobre la rama de #183.
+- Preparar una tabla de bloqueos para cada gate del ledger, con evidencia exacta que falta y responsable.
+- Registrar el fallo del dispatcher run 51780279337 y la corrección YAML propuesta en PR #184. No marcar el workflow como reparado hasta un nuevo run verde.
+
+### researcher
+- Preparar guía paso a paso, solo lectura, para que el propietario verifique plan/cuota/consumo Workers AI y comportamiento al agotarse el límite; no realizar inferencias ni habilitar facturación.
+- Revisar y resumir el procedimiento Android-PC de aceptación, sin pedir claves, tokens ni capturas sensibles.
+- Mantener separado el límite público de Workers AI del estado real de cuota de la cuenta.
+
+### content
+- Completar la matriz de revisión humana de AULA-027: 31 bloques, 62 subtítulos, fuentes por afirmación, locución/pronunciación y derechos.
+- Mantener los 24 guiones y los tres productos digitales como BORRADOR. No renderizar, publicar, vender ni abrir un lote nuevo.
+
+### quality
+- Verificar el informe de 146/146 tests del run 51780286497 y comprobar que el test harness usa datos sintéticos y almacenamiento aislado.
+- Revisar la corrección YAML de PR #184 y exigir una ejecución real del dispatcher antes de marcarla PASS.
+- Preparar plan de aceptación en navegador desechable para ejecutar el flujo UI completo; no tocar perfil real.
+- Mantener `backup_restore_verified=false`, `android_pc_sync_verified=false`, `live_model_quota_verified=false` y `live_inference_verified=false` hasta evidencia real.
+
+### Entrega y seguridad
+- Cada rol registra `completed`, `blocked` o `prepared_not_executed`, con SHA, run, prueba y limitaciones.
+- No declarar agentes persistentes ni autonomía 24/7 por handlers deterministas.
+- 0 €, Gemini OFF, sin gasto ni acciones externas; D13/microtareas excluidas.

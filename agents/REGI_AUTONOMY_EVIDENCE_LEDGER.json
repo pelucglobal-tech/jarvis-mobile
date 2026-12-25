@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "generated_at_utc": "2026-12-25T07:03:28Z",
+  "evidence_policy": "Only controls supported by successful CI/API deployment evidence are marked verified. A CI pass proves the tested code path, not uninterrupted operation or user-device acceptance.",
+  "gates": {
+    "live_model_quota_verified": {
+      "verified": false,
+      "evidence_ref": null,
+      "verified_at": null,
+      "reason": "No verified account-level free quota or no-overage guarantee."
+    },
+    "live_inference_verified": {
+      "verified": false,
+      "evidence_ref": null,
+      "verified_at": null,
+      "reason": "No current production inference was performed; AI calls remain disabled."
+    },
+    "durable_queue_verified": {
+      "verified": true,
+      "evidence_ref": "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51744210186",
+      "verified_at": "2026-12-25T07:03:28Z",
+      "reason": "Production migration and queue/API regression suite passed."
+    },
+    "crash_recovery_verified": {
+      "verified": true,
+      "evidence_ref": "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51744210186",
+      "verified_at": "2026-12-25T07:03:28Z",
+      "reason": "Owner-only stale-job recovery and fail-closed regression tests passed in API regression suite."
+    },
+    "cancellation_verified": {
+      "verified": true,
+      "evidence_ref": "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51744210186",
+      "verified_at": "2026-12-25T07:03:28Z",
+      "reason": "Owner-only pause/resume/cancel/retry state-transition regression tests passed."
+    },
+    "audit_log_verified": {
+      "verified": true,
+      "evidence_ref": "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51744210186",
+      "verified_at": "2026-12-25T07:03:28Z",
+      "reason": "Append-only job event logging and API regression tests passed."
+    },
+    "least_privilege_verified": {
+      "verified": true,
+      "evidence_ref": "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51744210186",
+      "verified_at": "2026-12-25T07:03:28Z",
+      "reason": "Owner authentication, internal scope restrictions and unauthenticated-route checks passed."
+    },
+    "owner_approval_gate_verified": {
+      "verified": true,
+      "evidence_ref": "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51744210259",
+      "verified_at": "2026-12-25T07:03:28Z",
+      "reason": "Safety/guardrail QA passed; external actions and spending remain blocked."
+    },
+    "idempotency_verified": {
+      "verified": true,
+      "evidence_ref": "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51744210186",
+      "verified_at": "2026-12-25T07:03:28Z",
+      "reason": "Duplicate source-task handling and queue concurrency regression tests passed."
+    },
+    "backup_restore_verified": {
+      "verified": false,
+      "evidence_ref": null,
+      "verified_at": null,
+      "reason": "No isolated end-to-end backup and restore acceptance test has been completed."
+    },
+    "android_pc_sync_verified": {
+      "verified": false,
+      "evidence_ref": null,
+      "verified_at": null,
+      "reason": "Manual two-device acceptance test has not been completed."
+    }
+  }
+}

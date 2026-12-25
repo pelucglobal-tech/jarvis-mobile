@@ -113,11 +113,19 @@
     }));
     try {
       for (const category of unique) {
-        storage.setItem(CATEGORY_KEYS[category], JSON.stringify(snapshot.categories[category]));
+        const key = CATEGORY_KEYS[category];
+        storage.setItem(key, JSON.stringify(snapshot.categories[category]));
       }
-    } catch {
+      // A storage implementation may silently reject or truncate a write.
+      // Treat a read-back mismatch exactly like a thrown write failure.
+      for (const category of unique) {
+        const key = CATEGORY_KEYS[category];
+        const expected = JSON.stringify(snapshot.categories[category]);
+        if (storage.getItem(key) !== expected) throw new Error("restore_write_verification_failed");
+      }
+    } catch (applyError) {
       let rollbackFailed = false;
-      for (const item of previous.reverse()) {
+      for (const item of [...previous].reverse()) {
         try {
           if (item.value === null || item.value === undefined) storage.removeItem(item.key);
           else storage.setItem(item.key, item.value);
@@ -125,8 +133,18 @@
           rollbackFailed = true;
         }
       }
-      if (rollbackFailed) throw new Error("restore_rollback_failed");
-      throw new Error("restore_apply_failed_rolled_back");
+      // Verify the complete pre-restore state, not just that rollback calls returned.
+      for (const item of previous) {
+        try {
+          if (storage.getItem(item.key) !== item.value) rollbackFailed = true;
+        } catch {
+          rollbackFailed = true;
+        }
+      }
+      if (rollbackFailed) throw new Error("restore_rollback_unverified");
+      const error = new Error("restore_apply_failed_rolled_back");
+      error.cause = applyError;
+      throw error;
     }
     return { restoredCategories: [...unique], rollbackApplied: false };
   }

@@ -117,7 +117,7 @@ test("organizational catalog validates the approved 61 new agent profiles", () =
 
 test("PWA precaches the internal agent panel and advances its owned cache version", () => {
   assert.match(html, /src="\.\/regi-agent-team-client\.js"/);
-  assert.match(serviceWorker, /regi-mobile-v0\.8\.58/);
+  assert.match(serviceWorker, /regi-mobile-v0\.8\.59/);
   assert.match(serviceWorker, /"\.\/regi-agent-team-client\.js"/);
   assert.match(html, /regi-department-command-center\.js/);
   assert.match(serviceWorker, /"\.\/regi-department-command-center\.js"/);
@@ -143,7 +143,7 @@ test("PWA precaches every local script loaded by the app for offline operation",
   const coreAssets = [...serviceWorker.matchAll(/"\.\/([^"]+)"/g)].map(match => match[1]);
   const missing = localScripts.filter(src => !coreAssets.includes(src));
   assert.deepEqual(missing, [], "every first-party app script must be included in the offline precache");
-  assert.match(serviceWorker, /const CACHE_NAME = "regi-mobile-v0\.8\.58"/);
+  assert.match(serviceWorker, /const CACHE_NAME = "regi-mobile-v0\.8\.59"/);
 });
 
 test("service worker removes only caches owned by REGI", () => {
@@ -217,4 +217,13 @@ test("an expiry callback from an older device session cannot clear a newer owner
   assert.match(ui, /const tokenForExpiry = refreshToken/);
   assert.match(ui, /if \(refreshToken === tokenForExpiry\)\s*\{\s*clearSession\("La sesión ha caducado/);
   assert.match(ui, /A timer created for an older session must never clear a newer login/);
+});
+
+
+test("REGI backup import uses the verified transaction adapter and its PWA asset is precached", () => {
+  assert.match(html, /src="\.\/regi-backup-transaction\.js"/);
+  assert.match(html, /REGI_BACKUP_TRANSACTION\.restoreLegacyBackup\(localStorage,obj,KEYS,BACKUP_SETTING_KEYS\)/);
+  assert.match(html, /REGI verificará cada escritura y revertirá los cambios/);
+  assert.match(serviceWorker, /"\.\/regi-backup-transaction\.js"/);
+  assert.match(serviceWorker, /regi-mobile-v0\.8\.59/);
 });

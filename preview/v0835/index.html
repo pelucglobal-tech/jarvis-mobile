@@ -2721,25 +2721,9 @@ function importBackup(){
    if(!obj||!obj.data||typeof obj.data!=='object'||Array.isArray(obj.data))throw Error('Formato inválido');
    if(obj.app&&!['REGI MOBILE','JARVIS MOBILE'].includes(obj.app))throw Error('El archivo no pertenece a REGI');
    if(Number(obj.schemaVersion)>7)throw Error('La copia pertenece a una versión más reciente de REGI. Actualiza esta vista antes de restaurarla.');
-   const entries=[];
-   const allowedKeys=[...Object.values(KEYS),...BACKUP_SETTING_KEYS];
-   for(const [name,key] of Object.entries(KEYS)){
-    if(Object.prototype.hasOwnProperty.call(obj.data,key)){
-     if(!Array.isArray(obj.data[key]))throw Error('Una categoría de datos no es válida: '+name);
-     entries.push({key,value:JSON.stringify(obj.data[key])});
-    }
-   }
-   const settings=obj.settings&&typeof obj.settings==='object'&&!Array.isArray(obj.settings)?obj.settings:{};
-   for(const key of BACKUP_SETTING_KEYS){
-    if(Object.prototype.hasOwnProperty.call(settings,key)){
-     const value=settings[key];
-     entries.push({key,value:typeof value==='string'?value:JSON.stringify(value)});
-    }
-   }
-   if(!entries.length)throw Error('No hay datos compatibles');
-   if(!window.REGI_BACKUP_TRANSACTION||typeof window.REGI_BACKUP_TRANSACTION.applyBackupTransaction!=='function')throw Error('Falta el módulo de restauración segura. Actualiza REGI y vuelve a intentarlo.');
+   if(!window.REGI_BACKUP_TRANSACTION||typeof window.REGI_BACKUP_TRANSACTION.restoreLegacyBackup!=='function')throw Error('Falta el módulo de restauración segura. Actualiza REGI y vuelve a intentarlo.');
    if(!confirm('¿Restaurar la copia del '+(obj.exportedAt?new Date(obj.exportedAt).toLocaleString():'fecha desconocida')+'? Se reemplazarán solo las categorías y preferencias incluidas. REGI verificará cada escritura y revertirá los cambios si detecta un fallo. La clave privada y el perfil de este dispositivo no se modificarán.'))return;
-   const result=window.REGI_BACKUP_TRANSACTION.applyBackupTransaction(localStorage,entries,allowedKeys);
+   const result=window.REGI_BACKUP_TRANSACTION.restoreLegacyBackup(localStorage,obj,KEYS,BACKUP_SETTING_KEYS);
    log('Copia de seguridad restaurada',result.restoredKeys.length+' claves verificadas');
    alert('Copia restaurada y verificada. REGI se actualizará ahora.');
    location.reload();

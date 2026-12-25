@@ -24,6 +24,7 @@ on:
       - "scripts/test_regi_aula_draft_packager.py"
       - "scripts/test_aula_lesson_pack.py"
       - "scripts/test_aula_026_lesson_pack.py"
+      - "scripts/test_aula_027_lesson_pack.py"
       - "scripts/test_regi_aula_digital_editorial_preflight.py"
       - "scripts/test_regi_aula_digital_product_audit.py"
       - "scripts/test_regi_background_worker.py"
@@ -152,12 +153,13 @@ jobs:
           python-version: '3.12'
       - name: Run worker safety tests
         run: |
-          python -m py_compile scripts/regi_background_worker.py scripts/regi_aula_digital_product_audit.py scripts/regi_aula_digital_editorial_preflight.py scripts/regi_aula_draft_packager.py scripts/test_aula_lesson_pack.py
+          python -m py_compile scripts/regi_background_worker.py scripts/regi_aula_digital_product_audit.py scripts/regi_aula_digital_editorial_preflight.py scripts/regi_aula_draft_packager.py scripts/test_aula_lesson_pack.py scripts/test_aula_027_lesson_pack.py
           cd scripts
           python -m unittest -v test_regi_background_worker.py test_regi_aula_digital_product_audit.py test_regi_aula_digital_editorial_preflight.py test_regi_aula_draft_packager.py
           cd ..
           python scripts/test_aula_lesson_pack.py
           python scripts/test_aula_026_lesson_pack.py
+          python scripts/test_aula_027_lesson_pack.py
       - name: Process internal drafts and public-source records
         run: python scripts/regi_background_worker.py
       - name: Audit Aula Digital product files for owner review

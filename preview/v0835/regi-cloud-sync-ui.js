@@ -72,8 +72,14 @@
       expiresAt = Date.now() + created.expiresIn * 1000;
       persistSession();
       if (expiryTimer) clearTimeout(expiryTimer);
+      const tokenForExpiry = refreshToken;
       expiryTimer = setTimeout(function () {
-        activeToken().catch(function () { clearSession("La sesión ha caducado. Inicia sesión de nuevo."); });
+        activeToken().catch(function () {
+          // A timer created for an older session must never clear a newer login.
+          if (refreshToken === tokenForExpiry) {
+            clearSession("La sesión ha caducado. Inicia sesión de nuevo.");
+          }
+        });
       }, Math.max(1000, created.expiresIn * 1000 - 60000));
     }
     function clearSession(message) {

@@ -210,3 +210,31 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 - PR #182 no se fusiona ni se despliega por el mero hecho de pasar CI.
 - El ledger permanece 7/11; no se marca autonomía ni agentes activados por handlers offline.
 - Presupuesto 0 €, Gemini OFF, sin acciones externas; D13/microtareas excluidas.
+
+
+## Octava ronda — órdenes paralelas para integración y aceptación (25-12-2026)
+
+### coordinator
+- Coordinar PR #183 y sus seis workflows. Confirmar que todas las suites finalizan antes de pedir revisión; mantenerlo en borrador y no fusionar/desplegar.
+- Preparar una prueba aislada de navegador que use un perfil temporal vacío y datos sintéticos, con pasos de exportación, importación, verificación y limpieza del perfil desechable. No usar perfil real.
+
+### researcher
+- Convertir los dos bloqueos externos en procedimientos verificables:
+  1. Cuota Workers AI: plan, cuota diaria restante y comportamiento al agotarse, sin realizar inferencias ni activar facturación.
+  2. Android-PC: login independiente, lectura comparada, prueba de escritura con registro sintético y restauración/limpieza, solo después de autorización del propietario.
+- No solicitar tokens ni contraseñas; documentar qué evidencia puede compartirse sin secretos.
+
+### content
+- Mantener AULA-027 y los tres productos digitales como borradores. Preparar matriz de revisión de 31 bloques y 62 subtítulos, y lista de comprobación editorial/comercial; no renderizar, publicar ni vender.
+
+### quality
+- Revisar PR #183 en detalle: schema 7, aplicación/versionado, allowlist, categorías, preferencias, protección del perfil de dispositivo, escritura silenciosa y rollback.
+- Exigir CI verde para `regi-backup-transaction.js`, `test-regi-backup-transaction.js`, integración cloud-sync y verificación de precarga PWA v0.8.59.
+- Diseñar prueba con almacenamiento falso que falle al escribir, falle silenciosamente y falle durante rollback; preservar todas las claves no seleccionadas.
+- Mantener `backup_restore_verified=false` hasta que exista aceptación de navegador aislado con evidencia.
+
+### Criterio de aceptación
+- Todos los resultados deben incluir run/commit y diferenciar CI de prueba manual.
+- PR #183 no se fusiona ni despliega automáticamente.
+- Ledger sigue 7/11 mientras cuota, inferencia live, restauración integrada y Android-PC no estén demostrados.
+- 0 €, Gemini OFF, sin acciones externas; microtareas/D13 excluidas.

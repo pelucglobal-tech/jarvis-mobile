@@ -892,7 +892,7 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Development QA run 51705548347: success.
 - [x] Wrangler compatibility run 51705548406: success.
 - [x] Cloud Agent Executor QA run 51705548458: success.
-- [ ] Deploy API run 51705548364 seguía ejecutándose al registrar esta nota; verificar conclusión antes de declararlo desplegado.
+- [x] Deploy API run 51705548364: completed / success; el bundle actualizado de skills quedó desplegado. El workflow confirmó estado de Gemini y agentes sin solicitar inferencia IA.
 
 ### Auditoría de autonomía endurecida
 - [x] `scripts/regi_autonomy_readiness.py` ahora exige timestamps ISO con zona horaria, rechaza evidencia con más de 30 días y fechas futuras superiores a 5 minutos.
@@ -910,3 +910,5 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Hitos siguen pendientes: sincronización real entre dispositivos, proveedor IA con cuota gratis verificada y validación móvil; autonomía de agentes bloqueada hasta autorización separada.
 - **Órdenes de rol:** coordinator mantiene el orden de hitos; researcher contrasta evidencia primaria y vigencia; content prepara Aula Digital como borrador; quality aplica frescura de evidencia, revisión humana y controles de coste.
 - **Límites mantenidos:** Gemini OFF; Workers AI sin inferencia en este ciclo; presupuesto 0 €; sin publicaciones, contactos, compras ni acciones externas.
+
+- [x] La ronda de QA y despliegue del commit 170130f4 quedó cerrada: Development QA, Wrangler compatibility, Cloud Agent Executor QA, Pages y API deploy, todos success.

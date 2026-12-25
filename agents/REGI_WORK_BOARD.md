@@ -1161,3 +1161,17 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Dispatcher run **51756008539 — success**, cinco jobs completados. Job de backup/restore: **16/16 pruebas, 0 fallos**, incluyendo el nuevo guard de solo lectura.
 - [ ] No se ha implementado restauración en la interfaz. El gate `backup_restore_verified` permanece false hasta integración y aceptación en perfil aislado real.
 - [ ] El perfil de usuario real no se ha usado ni modificado.
+
+
+## Sexta ronda — restauración transaccional y ejecución supervisada (25-12-2026)
+- [x] Dispatcher run **51757129107 — success**: cinco jobs completados (auditoría de 42 departamentos, worker de contenido, seguridad backup/restore, 28 tareas internas y skills portables).
+- [x] Pages run **51757127853 — success**: build, reporte y deploy completados.
+- [x] El job de backup/restore ejecutó **23 pruebas, 23 aprobadas, 0 fallos**. Incluye los 16 casos previos y 7 pruebas nuevas del helper transaccional: allowlist, exclusión de claves sensibles, duplicados, rollback parcial, restauración de claves ausentes y fallo de rollback.
+- [x] Se añadió `preview/v0835/regi-backup-transaction.js`; el helper valida claves allowlisted, captura valores previos, aplica escrituras y verifica los valores. Si una escritura falla, revierte y comprueba la reversión; si no puede verificarla, falla de forma cerrada.
+- [x] Se corrigió un fixture de prueba que había causado un fallo en la ejecución anterior. La nueva ejecución confirma 23/23.
+- [x] Ejecutor interno: **28/28 tareas deterministas offline**, sin inferencia IA ni acciones externas. La salida de readiness vuelve a indicar **blocked, 7/11**, autonomy false, agents false.
+- [x] Auditoría: **42/42 departamentos**; 66 perfiles catalogados y **todos inactivos**.
+- [x] Aula Digital: 24 guiones estructuralmente completos; 3 productos con integridad/preflight estructural; 0 aprobaciones editoriales, 0 validaciones comerciales, 0 ventas y 0 €.
+- [ ] El helper transaccional todavía no está conectado a la UI ni probado en perfil real desechable. El gate `backup_restore_verified` permanece false.
+- [ ] Cuota real de Workers AI, inferencia live y aceptación Android-PC siguen pendientes; gates 4/11 bloqueados.
+- **Restricciones:** presupuesto 0 €, Gemini OFF, sin secretos leídos, sin facturación, sin publicaciones/ventas/contactos, D13/microtareas excluidas.

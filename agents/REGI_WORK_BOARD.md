@@ -1140,3 +1140,16 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - La auditoría de restauración sigue vigente: el helper transaccional está probado de forma aislada, pero la interfaz de nube solo verifica/exporta y la ruta legacy de importación no verifica el rollback. No usar la restauración en el perfil real.
 - Se ha emitido una tercera ronda de órdenes a los cuatro roles, centrada en producir propuesta de integración, pruebas de perfil aislado, revisión AULA-027 y evidencia de fuentes. La emisión de órdenes no equivale a su ejecución.
 - Límites mantenidos: 0 €, Gemini OFF, inferencia de producción no ejecutada, cero publicaciones/ventas/contactos, microtareas y D13 excluidos.
+
+
+## Ejecución verificada 51749302289 — actualización 25-12-2026 09:31 CET
+- [x] Dispatcher **51749302289 — success**: los cinco jobs finalizaron correctamente: trabajador interno supervisado, auditoría organizativa, validación de skills, seguridad backup/restore y ejecución de tareas internas.
+- [x] Pages **51749300809 — success**: build, report-build-status y deploy completados.
+- [x] Cuatro roles internos: coordinator 9/9, researcher 6/6, content 6/6 y quality 7/7. Total **28/28 handlers deterministas offline**, sin llamadas IA, secretos, acciones externas ni gasto.
+- [x] Cola de handoffs: 28/28 comprobados sin errores, pero estado `prepared_not_executed`; los roles receptores no se ejecutaron. Las 28 revisiones son verificaciones deterministas offline, no revisiones humanas ni inferencia IA.
+- [x] Backup/restore: repetición de **15/15 pruebas aisladas** aprobadas. El gate permanece false porque la interfaz aún no conecta el helper a un flujo de restauración en navegador y falta aceptación en perfil desechable.
+- [x] Auditoría organizativa: 42 departamentos revisados; 66 perfiles catalogados, **0 activos y 66 registrados no activos**; 39 departamentos cubiertos por mapa de colaboración; 19 handlers con evidencia de repositorio y 23 no ejecutables por diseño.
+- [x] Aula Digital: 24/24 guiones con estructura completa; 0 vídeos renderizados, 0 publicaciones. Tres productos íntegros estructuralmente, 0 aprobaciones editoriales/comerciales y 0 ventas.
+- [x] Riesgos: 11 altos, 2 medios, 0 bajos. No se rebajan por pasar auditorías.
+- [x] Readiness continúa **blocked, 7/11**, autonomy false y agents_activated false.
+- **Restricciones:** 0 €, 0 llamadas IA, Gemini OFF, sin secretos leídos, sin permisos cambiados, sin publicaciones ni ventas; D13/microtareas excluidas.

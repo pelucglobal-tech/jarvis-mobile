@@ -48,6 +48,24 @@ function jobsDb() {
           return { results: [] };
         },
         async run() {
+          if (sql.startsWith("UPDATE regi_jobs SET status = ?")) {
+            const [next_status, updated_at, job_id, expected_status, expected_revision] = values;
+            const row = jobs.get(job_id);
+            if (!row || row.scope !== "internal" || row.status !== expected_status || row.revision !== expected_revision) {
+              return { success: true, meta: { changes: 0 } };
+            }
+            jobs.set(job_id, { ...row, status: next_status, updated_at, revision: row.revision + 1 });
+            return { success: true, meta: { changes: 1 } };
+          }
+          if (sql.includes("owner_job_") && sql.includes("SELECT ?, job_id")) {
+            const [event_id, job_id, event_type, details_json, created_at, select_job_id, status, revision] = values;
+            const row = jobs.get(select_job_id);
+            if (row && row.status === status && row.revision === revision) {
+              events.push({ event_id, job_id, event_type, details_json, created_at });
+              return { success: true, meta: { changes: 1 } };
+            }
+            return { success: true, meta: { changes: 0 } };
+          }
           if (sql.startsWith("UPDATE regi_jobs SET status = 'cancelled'")) {
             const [updated_at, job_id, expected_status, expected_revision] = values;
             const row = jobs.get(job_id);
@@ -324,6 +342,54 @@ test("concurrent duplicate insert race returns the winner instead of a server er
 });
 
 
+
+
+test("owner controls queued internal jobs with revision checks and event history", async () => {
+  const store = jobsDb();
+  const created = await worker.fetch(req("/api/jobs", "POST", task()), env(store));
+  const id = (await created.json()).job.id;
+  const paused = await worker.fetch(req("/api/jobs/" + id + "/control", "POST", { action: "pause", expectedRevision: 1 }), env(store));
+  assert.equal(paused.status, 200);
+  assert.deepEqual(await paused.json(), { ok: true, jobId: id, action: "pause", status: "paused", revision: 2, automaticExecution: false });
+  const cancelled = await worker.fetch(req("/api/jobs/" + id + "/control", "POST", { action: "cancel", expectedRevision: 2 }), env(store));
+  assert.equal(cancelled.status, 200);
+  assert.equal((await cancelled.json()).status, "cancelled");
+  assert.deepEqual(store.events.slice(-2).map(event => event.event_type), ["owner_job_pause", "owner_job_cancel"]);
+});
+
+test("owner controls resume and retry only their allowed internal states", async () => {
+  const store = jobsDb();
+  const pausedJob = await worker.fetch(req("/api/jobs", "POST", task()), env(store));
+  const pausedId = (await pausedJob.json()).job.id;
+  store.jobs.set(pausedId, { ...store.jobs.get(pausedId), status: "paused", revision: 2 });
+  const resumed = await worker.fetch(req("/api/jobs/" + pausedId + "/control", "POST", { action: "resume", expectedRevision: 2 }), env(store));
+  assert.equal(resumed.status, 200);
+  assert.equal((await resumed.json()).status, "queued");
+  const failedJob = await worker.fetch(req("/api/jobs", "POST", task()), env(store));
+  const failedId = (await failedJob.json()).job.id;
+  store.jobs.set(failedId, { ...store.jobs.get(failedId), status: "failed", revision: 2 });
+  const retried = await worker.fetch(req("/api/jobs/" + failedId + "/control", "POST", { action: "retry", expectedRevision: 2 }), env(store));
+  assert.equal(retried.status, 200);
+  assert.equal((await retried.json()).status, "queued");
+});
+
+test("job controls reject stale revisions, running jobs, external jobs and unauthenticated callers", async () => {
+  const store = jobsDb();
+  const created = await worker.fetch(req("/api/jobs", "POST", task()), env(store));
+  const id = (await created.json()).job.id;
+  const stale = await worker.fetch(req("/api/jobs/" + id + "/control", "POST", { action: "pause", expectedRevision: 9 }), env(store));
+  assert.equal(stale.status, 409);
+  assert.equal((await stale.json()).error, "job_revision_conflict");
+  store.jobs.set(id, { ...store.jobs.get(id), status: "running" });
+  const running = await worker.fetch(req("/api/jobs/" + id + "/control", "POST", { action: "cancel", expectedRevision: 1 }), env(store));
+  assert.equal(running.status, 409);
+  const external = await worker.fetch(req("/api/jobs", "POST", task("external")), env(store));
+  const externalId = (await external.json()).job.id;
+  const externalControl = await worker.fetch(req("/api/jobs/" + externalId + "/control", "POST", { action: "cancel", expectedRevision: 1 }), env(store));
+  assert.equal(externalControl.status, 409);
+  const unauth = await worker.fetch(req("/api/jobs/" + id + "/control", "POST", { action: "pause", expectedRevision: 1 }, false), env(store));
+  assert.equal(unauth.status, 401);
+});
 
 test("owner can cancel a queued internal job before it executes", async () => {
   const store = jobsDb();

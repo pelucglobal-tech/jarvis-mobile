@@ -1,5 +1,5 @@
 # REGI — Panel de trabajo y continuidad
-**Actualizado:** 2026-12-24  
+**Actualizado:** 2026-12-25  
 **Propósito:** mantener el desarrollo de REGI como prioridad, avanzar Aula Digital y dejar Trabajos Online/microtareas fuera del foco.
 
 ## Estado comprobado — 25 de diciembre de 2026 (última revisión)
@@ -12,6 +12,9 @@
 - Aula Digital: 24 guiones estructuralmente completos; 0 vídeos renderizados, 0 publicaciones y 0 ingresos. Tres productos siguen en borrador, sin aprobación editorial ni validación comercial.
 - Autonomía: ledger **7/11**; bloqueos: cuota gratuita de cuenta, inferencia real, restauración integrada en perfil aislado y aceptación Android-PC. `autonomy_enabled=false`, `agents_activated=false`.
 - Coste y acciones externas: 0 €; 0 acciones externas. Gemini continúa desactivado; la cola programada sigue en `offline_rules`.
+
+
+- **Hallazgo adicional de restauración:** el helper `restoreSnapshot` y sus 15 pruebas están aislados; la UI de nube solo verifica el archivo y no invoca la restauración. El importador principal usa otra ruta cuyo rollback no verifica fallos. Gate backup/restore permanece bloqueado. Auditoría: [REGI_BACKUP_RESTORE_INTEGRATION_GAP_2026-12-25.md](REGI_BACKUP_RESTORE_INTEGRATION_GAP_2026-12-25.md).
 
 **Próxima ronda:** ejecutar en paralelo únicamente validaciones offline y preparación de evidencias; no cambiar ningún gate a PASS sin prueba atribuible y reproducible. El propietario conserva las pruebas físicas Android-PC y la aprobación editorial.
 

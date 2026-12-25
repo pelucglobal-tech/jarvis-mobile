@@ -50,5 +50,40 @@
     }
     return { restoredKeys: entries.map(({ key }) => key), rollbackVerified: false };
   }
-  return Object.freeze({ applyBackupTransaction });
+  function restoreLegacyBackup(storage, backup, categoryKeys, settingKeys) {
+    if (!backup || typeof backup !== "object" || Array.isArray(backup)
+        || !backup.data || typeof backup.data !== "object" || Array.isArray(backup.data)) {
+      throw new Error("backup_format_invalid");
+    }
+    if (backup.app && !["REGI MOBILE", "JARVIS MOBILE"].includes(backup.app)) {
+      throw new Error("backup_app_mismatch");
+    }
+    if (Number(backup.schemaVersion) > 7) throw new Error("backup_version_too_new");
+    if (!categoryKeys || typeof categoryKeys !== "object" || Array.isArray(categoryKeys)
+        || !Array.isArray(settingKeys)) throw new Error("backup_allowlist_invalid");
+    const categoryEntries = Object.entries(categoryKeys);
+    const allowedKeys = [...categoryEntries.map(([, key]) => key), ...settingKeys];
+    if (allowedKeys.some(key => typeof key !== "string" || !key)
+        || new Set(allowedKeys).size !== allowedKeys.length) throw new Error("backup_allowlist_invalid");
+    const entries = [];
+    for (const [category, key] of categoryEntries) {
+      if (Object.prototype.hasOwnProperty.call(backup.data, key)) {
+        if (!Array.isArray(backup.data[key])) throw new Error("backup_category_invalid:" + category);
+        entries.push({ key, value: JSON.stringify(backup.data[key]) });
+      }
+    }
+    const settings = backup.settings && typeof backup.settings === "object" && !Array.isArray(backup.settings)
+      ? backup.settings : {};
+    for (const key of settingKeys) {
+      if (Object.prototype.hasOwnProperty.call(settings, key)) {
+        const value = typeof settings[key] === "string" ? settings[key] : JSON.stringify(settings[key]);
+        if (typeof value !== "string") throw new Error("backup_setting_invalid:" + key);
+        entries.push({ key, value });
+      }
+    }
+    if (!entries.length) throw new Error("backup_no_compatible_data");
+    return applyBackupTransaction(storage, entries, allowedKeys);
+  }
+
+  return Object.freeze({ applyBackupTransaction, restoreLegacyBackup });
 });

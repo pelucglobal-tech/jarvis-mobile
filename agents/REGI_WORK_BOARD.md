@@ -1211,3 +1211,16 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Plan de aceptación de restauración en navegador temporal: `agents/REGI_BROWSER_BACKUP_ACCEPTANCE_PLAN.md`.
 - [ ] Cuota real de la cuenta, inferencia live, aceptación real de restauración y Android-PC siguen pendientes. Ledger permanece 7/11; autonomía false.
 - **Restricciones:** 0 €, Gemini OFF, no inferencia live, sin acciones externas, publicación, ventas ni contratación; D13/microtareas excluidas.
+
+
+## Ciclos paralelos confirmados y ledger actualizado — 25-12-2026
+- [x] Dispatcher cycle `51781168220`: cinco jobs success. En logs: 28/28 tareas internas, 42/42 departamentos comprobados, seis workstreams cubren 39 departamentos; 66 perfiles detectados y todos inactivos; 0 perfiles activados.
+- [x] Dispatcher cycle `51781172068`: cinco jobs success con los mismos controles; artefactos `regi-42-department-report-51781168220.zip` y `regi-42-department-report-51781172068.zip`.
+- [x] Content worker en ambos ciclos: tres productos digitales con integridad completa; 3/3 preflight estructural, 0 aprobaciones editoriales, 0 validaciones comerciales, 0 ventas y 0 €; publicación deshabilitada.
+- [x] Backup safety en ambos ciclos: 23/23 pruebas, 0 fallos.
+- [x] PR #183 Cloud Sync Client Safety: 126/126, 0 fallos (run 51779833308); el importador UI usa el adaptador transaccional y el helper se precarga en la PWA.
+- [x] PR #184 Cloud Sync Client Safety: 146/146, 0 fallos (run 51780451234); el harness VM ejecuta el handler real `importBackup()` y cubre schema 4/7, cancelación, fallos parciales/silenciosos y rollback no verificable.
+- [x] Ledger actualizado en main, commit `07e8cd00e820639e026ee324290ca3cb10e88566`: `backup_restore_verified=false` se conserva, pero la razón y referencias reflejan la integración UI y CI actual. Falta navegador real.
+- [ ] PR #183 y #184 siguen draft, no merge/deploy. Aceptación real navegador y Android-PC siguen pendientes.
+- [ ] Cuota real Workers AI e inferencia live siguen sin verificar. Readiness 7/11, autonomy false.
+- **Restricciones:** 0 €, Gemini OFF, no inferencia live, sin publicación/ventas/contactos, D13/microtareas excluidas.

@@ -41,7 +41,9 @@ class AulaLessonPackTests(unittest.TestCase):
             self.assertGreaterEqual(start, previous_end)
             self.assertGreater(end, start)
             previous_end = end
-        self.assertGreaterEqual(previous_end, 5*60*1000)
+        self.assertEqual(previous_end, 5*60*1000)
+        self.assertEqual(len(blocks), 31)
+        self.assertIn("¿Has pedido algo a una IA", blocks[0])
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -680,3 +680,20 @@ Límites de esta orden: presupuesto 0 €, Gemini OFF, microtareas/D13 fuera de 
 - [ ] Workers AI sigue sin inferencia programada; comprobar el contador real de Neurons antes de cualquier prueba manual.
 
 **Límites:** el ciclo fallido no se presenta como éxito global. 0 €; sin publicaciones, contactos ni acciones externas. Gemini OFF; microtareas fuera de prioridad.
+
+
+## Continuidad verificada — 2026-12-25 (cierre AULA-025 y nueva línea de autonomía)
+- [x] Dispatcher run `51698734920` en `success`: los cuatro jobs (trabajador de contenido, auditoría de departamentos, ejecutor de 28 tareas y validación de skills) finalizaron correctamente.
+- [x] La corrección del test AULA-025 en commit `7a3ef724a11b6dc0ce789a887e49de2e935975ac` queda validada por el run `51698734920`; el job del trabajador de contenido ejecutó pruebas, procesó borradores, auditoría de productos y preflight editorial.
+- [x] Los tres productos digitales mantienen integridad estructural y preflight superado: kit práctico de IA (25 unidades), calendario editorial (30 días) y procesos para pequeños negocios (20 procesos).
+- [ ] Los tres productos siguen sin aprobación editorial, validación comercial ni ventas. La ejecución CI no equivale a revisión humana ni a ingresos.
+- [x] Nueva ficha de investigación AULA-026 creada: agentes de IA con seguridad, permisos mínimos, confirmación humana, instrucciones ocultas y control de parada. Fuentes primarias AEPD/Gobierno de España registradas.
+- [x] Nuevo auditor fail-closed `scripts/regi_autonomy_readiness.py`: exige evidencia fechada para 11 puertas (cuota real, inferencia real, cola durable, recuperación, cancelación, auditoría, mínimo privilegio, aprobación del propietario, idempotencia, restauración y sincronización Android-PC).
+- [ ] La nueva auditoría solo evalúa evidencias suministradas: no las verifica de forma independiente, no activa autonomía, no habilita agentes, no cambia permisos ni ejecuta acciones.
+- [ ] El test de la nueva auditoría queda integrado en el workflow dispatcher; pendiente de ejecutar CI tras este commit.
+- [ ] Prueba real de sincronización Android-PC, recuperación y cancelación, y verificación del contador real de Workers AI siguen pendientes.
+- [ ] AULA-026 permanece en ficha de investigación; Content debe convertirla en lección solo después de cerrar la matriz de fuentes y Quality debe revisar afirmación por afirmación.
+
+**Órdenes activas para REGI:** Coordinator coordina AULA-026 y los bloqueos técnicos en paralelo; Researcher contrasta únicamente fuentes oficiales y documenta la fecha; Content prepara borrador educativo en español sin publicar; Quality aplica PASS/FAIL a fuentes, privacidad, derechos, accesibilidad y límites de autonomía. D13/microtareas excluidas.
+
+**Límites inalterados:** 0 €, Gemini OFF, no activar facturación ni servicios de pago, sin publicación/ventas/contactos/compras ni cambios de permisos. Cualquier acción externa y cualquier paso de activación requiere aprobación expresa del propietario.

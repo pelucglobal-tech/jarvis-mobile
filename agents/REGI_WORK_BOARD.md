@@ -840,3 +840,11 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [ ] CI y despliegue Pages/API posteriores al fix pendientes de verificación; no afirmar publicación hasta confirmar el workflow.
 - **Órdenes:** coordinator vigila el hito de sincronización; researcher revisa carreras y rotación de sesión; content prepara instrucciones claras; quality valida que una sesión obsoleta no pueda borrar una nueva.
 - **Límites:** sin escritura de datos, sin inferencia IA, Gemini OFF, 0 €, sin acciones externas.
+
+
+## Verificación posterior — 2026-12-25
+- [x] Cloud Sync Client Safety Tests run 51704872135: completed / success; el job ejecutó las pruebas de cliente y snapshot con éxito.
+- [x] Deploy REGI API run 51704872121: completed / success; migración D1, despliegue Worker, health/sync smoke, lectura autenticada D1 y verificaciones de configuración completadas.
+- [x] Verificación de estado de agentes no consumió cuota IA; el workflow declara explícitamente que no realizó inferencia ni acciones externas.
+- [ ] La publicación visual de Pages tras el cambio del cliente UI no se ha verificado por un run específico.
+- [ ] Prueba física Android–PC sigue pendiente; no declarar sincronización cruzada aceptada todavía.

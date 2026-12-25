@@ -59,9 +59,9 @@
     },
     "backup_restore_verified": {
       "verified": false,
-      "evidence_ref": "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51746006140",
+      "evidence_ref": "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51747413934",
       "verified_at": null,
-      "reason": "Isolated in-memory export/validate/restore round-trip, selected-category preservation, explicit owner confirmation and rollback failure tests passed (125 client safety tests). Gate remains blocked because browser-profile integration, actual file import/export acceptance and recovery on a real isolated profile have not been verified."
+      "reason": "Dedicated CI job passed 15 isolated Node tests covering explicit owner confirmation, exact category selection, selective restore, export/validate/restore round-trip, sensitive-data rejection and rollback failure. Gate remains false until the browser UI/profile integration and an actual isolated profile acceptance test are completed."
     },
     "android_pc_sync_verified": {
       "verified": false,

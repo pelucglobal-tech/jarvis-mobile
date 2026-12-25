@@ -732,3 +732,16 @@ Límites de esta orden: presupuesto 0 €, Gemini OFF, microtareas/D13 fuera de 
 **Órdenes actuales:** Coordinator coordina AULA-026 y los bloqueos técnicos; Researcher contrasta fuentes oficiales; Content prepara la unidad y clips en borrador; Quality revisa afirmaciones, privacidad, derechos, accesibilidad y subtítulos. Las tareas son supervisadas y no habilitan ejecución externa.
 
 **Límites:** presupuesto 0 €, Gemini OFF, microtareas/D13 excluidas, no facturación, no compras, no ventas, no publicaciones, no mensajes externos ni permisos ampliados sin aprobación del propietario.
+
+
+## Evidencia posterior — AULA-026 y despliegue (25-12-2026)
+- [x] Confirmación final: Deploy REGI API `51699302790` terminó en `success`; todos los pasos, incluida migración D1, smoke tests y verificación de Gemini OFF, concluyeron correctamente.
+- [x] Pages build `51699395877` terminó en `success`.
+- [x] Dispatcher `51700046887` terminó en `success`; sus cuatro jobs finalizaron correctamente.
+- [x] El job de contenido de `51700046887` ejecutó la prueba específica de AULA-026: 3/3 tests OK. Los 31 subtítulos coinciden con los 31 bloques narrados, tiempos exactos 5:10 y estructura de los tres clips correcta.
+- [x] En el mismo job: 22 pruebas del trabajador/auditoría/packager, 4 pruebas AULA-025 y 3 pruebas AULA-026 superadas.
+- [x] Worker interno procesó 24 guiones en 6 lotes; 24 completos estructuralmente, 0 secciones ausentes. Esto no equivale a aprobación editorial ni a render de vídeo.
+- [x] Product Pack QA `51700050679` terminó en `success` para los tres paquetes de producto ya existentes.
+- [ ] Dispatcher `51700050684`, activado tras actualizar la ficha de investigación AULA-026, sigue ejecutándose; pendiente verificar sus cuatro jobs y artefacto.
+- [ ] La locución final de AULA-026 no se ha grabado ni medido. 5:10 es duración de guion/subtítulos, no duración de vídeo final.
+- [ ] La unidad AULA-026 sigue en borrador, sin render, publicación ni ventas; revisión humana y aprobación del propietario pendientes.

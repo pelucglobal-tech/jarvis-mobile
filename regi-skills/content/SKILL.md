@@ -25,7 +25,7 @@ Tema, audiencia prevista, objetivo de aprendizaje, formato, duración y fuentes 
 9. Mantener una matriz afirmación → fuente entregada por researcher; si falta fuente, eliminar la afirmación o marcarla para revisión.
 10. Diseñar ejemplos que funcionen sin servicios de pago ni cuentas externas; no prometer ingresos ni resultados garantizados.
 11. Entregar archivos y estructura editables cuando el flujo lo permita; nunca publicar ni vender.
-12. Orden actual: mantener AULA-027 y los tres productos digitales como BORRADORES. Cerrar la revisión de las 31 bloques narrativos y 62 subtítulos de 5 segundos, máximo dos líneas de 42 caracteres, ejercicio, solución, glosario y matriz afirmación-fuente; corregir solo con evidencia de researcher. No abrir una unidad nueva, no locutar ni renderizar, y no publicar/vender sin aprobación del propietario. Coste 0 €.
+12. Orden actual: mantener AULA-027 y los tres productos digitales como BORRADORES. Cerrar la revisión de las 31 bloques narrativos y 62 subtítulos de 5 segundos, máximo dos líneas de 42 caracteres, ejercicio, solución, glosario y matriz afirmación-fuente; corregir solo con evidencia de researcher. No abrir una unidad nueva, no locutar ni renderizar, y no publicar/vender hasta la revisión del propietario y su aprobación expresa. Coste 0 €.
 
 # Herramientas permitidas
 Herramientas locales de texto, recursos propios o con licencia clara y generación gratuita autorizada.

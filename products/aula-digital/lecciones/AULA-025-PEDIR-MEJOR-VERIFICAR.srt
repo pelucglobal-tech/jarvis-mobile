@@ -1,214 +1,173 @@
 1
-00:00:00,000 --> 00:10:00,000
-¿Has pedido algo a una IA y has recibido
-una respuesta que no era lo que
-necesitabas? Muchas veces falta contexto o
-una instrucción clara.
+00:00:00,000 --> 00:00:10,000
+¿Has pedido algo a una IA y has recibido una respuesta que no era lo
+que necesitabas? Muchas veces falta contexto o una instrucción clara.
 
 2
-00:10:00,000 --> 00:20:00,000
-Un asistente de IA puede ayudarte a
-organizar, explicar y redactar. Pero no
-conoce automáticamente tu situación ni
-puede garantizar que cada dato sea
-correcto.
+00:00:10,000 --> 00:00:20,000
+Un asistente de IA puede ayudarte a organizar, explicar y redactar.
+Pero no conoce automáticamente tu situación ni puede garantizar que
+cada dato sea correcto.
 
 3
-00:20:00,000 --> 00:30:00,000
-Para mejorar tus peticiones, utiliza cuatro
-elementos: contexto, tarea, formato y
-límites. Puedes recordarlos con las letras
-C, T, F y L.
+00:00:20,000 --> 00:00:30,000
+Para mejorar tus peticiones, utiliza cuatro elementos: contexto,
+tarea, formato y límites. Puedes recordarlos con las letras C, T, F y
+L.
 
 4
-00:30:00,000 --> 00:40:00,000
-Contexto significa explicar lo necesario
-para entender la situación. Por ejemplo:
-«Estoy preparando una explicación para
-personas que nunca han utilizado una hoja
-de cálculo».
+00:00:30,000 --> 00:00:40,000
+Contexto significa explicar lo necesario para entender la situación.
+Por ejemplo: «Estoy preparando una explicación para personas que nunca
+han utilizado una hoja de cálculo».
 
 5
-00:40:00,000 --> 00:50:00,000
-Tarea es la acción concreta que esperas. En
-lugar de decir «ayúdame con esto», puedes
-pedir «explica cómo ordenar una tabla por
-fecha».
+00:00:40,000 --> 00:00:50,000
+Tarea es la acción concreta que esperas. En lugar de decir «ayúdame
+con esto», puedes pedir «explica cómo ordenar una tabla por fecha».
 
 6
-00:50:00,000 --> 01:00:00,000
-Formato indica cómo quieres recibir el
-resultado: una lista numerada, una tabla,
-un correo en borrador o una explicación
-paso a paso.
+00:00:50,000 --> 00:01:00,000
+Formato indica cómo quieres recibir el resultado: una lista numerada,
+una tabla, un correo en borrador o una explicación paso a paso.
 
 7
-01:00:00,000 --> 01:10:00,000
-Límites aclara qué debe evitar el
-asistente. Por ejemplo: «No inventes
-cifras, conserva los nombres de las
-columnas y señala cualquier dato que
-falte».
+00:01:00,000 --> 00:01:10,000
+Límites aclara qué debe evitar el asistente. Por ejemplo: «No inventes
+cifras, conserva los nombres de las columnas y señala cualquier dato
+que falte».
 
 8
-01:10:00,000 --> 01:20:00,000
-Imagina que escribes: «Hazme un plan». La
-IA no sabe para qué, para quién, cuánto
-tiempo tienes ni qué resultado necesitas.
+00:01:10,000 --> 00:01:20,000
+Imagina que escribes: «Hazme un plan». La IA no sabe para qué, para
+quién, cuánto tiempo tienes ni qué resultado necesitas.
 
 9
-01:20:00,000 --> 01:30:00,000
-Prueba así: «Tengo una hora para estudiar
-un tema básico. Divide el tiempo en bloques
-y termina con cinco preguntas de práctica».
+00:01:20,000 --> 00:01:30,000
+Prueba así: «Tengo una hora para estudiar un tema básico. Divide el
+tiempo en bloques y termina con cinco preguntas de práctica».
 
 10
-01:30:00,000 --> 01:40:00,000
-Puedes mejorarla todavía más: «Devuelve una
-tabla con duración, actividad y objetivo de
-cada bloque». Ahora será más fácil revisar
-y utilizar la respuesta.
+00:01:30,000 --> 00:01:40,000
+Puedes mejorarla todavía más: «Devuelve una tabla con duración,
+actividad y objetivo de cada bloque». Ahora será más fácil revisar y
+utilizar la respuesta.
 
 11
-01:40:00,000 --> 01:50:00,000
-Completa la instrucción: «No supongas que
-conozco términos técnicos. Si falta
-información, pregúntame antes de
-inventarla». Has reducido varias
-ambigüedades.
+00:01:40,000 --> 00:01:50,000
+Completa la instrucción: «No supongas que conozco términos técnicos.
+Si falta información, pregúntame antes de inventarla». Has reducido
+varias ambigüedades.
 
 12
-01:50:00,000 --> 02:00:00,000
-C-T-F-L no garantiza una respuesta
-perfecta. Es una guía para comunicar mejor
-lo que necesitas y para detectar qué
-información falta.
+00:01:50,000 --> 00:02:00,000
+C-T-F-L no garantiza una respuesta perfecta. Es una guía para
+comunicar mejor lo que necesitas y para detectar qué información
+falta.
 
 13
-02:00:00,000 --> 02:10:00,000
-Cuando recibas la respuesta, no la copies
-automáticamente. Léela y compárala con tu
-objetivo, tus datos y las condiciones que
-habías indicado.
+00:02:00,000 --> 00:02:10,000
+Cuando recibas la respuesta, no la copies automáticamente. Léela y
+compárala con tu objetivo, tus datos y las condiciones que habías
+indicado.
 
 14
-02:10:00,000 --> 02:20:00,000
-Si aparecen fechas, cifras, normas, nombres
-o afirmaciones técnicas, comprueba esos
-puntos con fuentes fiables y actuales antes
-de tomar decisiones.
+00:02:10,000 --> 00:02:20,000
+Si aparecen fechas, cifras, normas, nombres o afirmaciones técnicas,
+comprueba esos puntos con fuentes fiables y actuales antes de tomar
+decisiones.
 
 15
-02:20:00,000 --> 02:30:00,000
-Si la respuesta incluye enlaces, estudios o
-citas, abre las referencias y confirma que
-existen y que realmente respaldan lo que se
+00:02:20,000 --> 00:02:30,000
+Si la respuesta incluye enlaces, estudios o citas, abre las
+referencias y confirma que existen y que realmente respaldan lo que se
 afirma.
 
 16
-02:30:00,000 --> 02:40:00,000
-Pide que separe hechos confirmados,
-estimaciones y dudas. Una respuesta útil
-debe poder reconocer cuándo no dispone de
-información suficiente.
+00:02:30,000 --> 00:02:40,000
+Pide que separe hechos confirmados, estimaciones y dudas. Una
+respuesta útil debe poder reconocer cuándo no dispone de información
+suficiente.
 
 17
-02:40:00,000 --> 02:50:00,000
-Puedes escribir: «Revisa tu respuesta.
-Señala tres posibles errores, qué datos no
-has podido verificar y qué debería
-comprobar por mi cuenta».
+00:02:40,000 --> 00:02:50,000
+Puedes escribir: «Revisa tu respuesta. Señala tres posibles errores,
+qué datos no has podido verificar y qué debería comprobar por mi
+cuenta».
 
 18
-02:50:00,000 --> 03:00:00,000
-No introduzcas contraseñas, códigos de
-acceso, datos bancarios ni información
-personal de otras personas. Comparte solo
-el contexto imprescindible.
+00:02:50,000 --> 00:03:00,000
+No introduzcas contraseñas, códigos de acceso, datos bancarios ni
+información personal de otras personas. Comparte solo el contexto
+imprescindible.
 
 19
-03:00:00,000 --> 03:10:00,000
-Si necesitas explicar un proceso, sustituye
-nombres y datos reales por ejemplos
-inventados. Así puedes trabajar la
-estructura sin exponer información privada.
+00:03:00,000 --> 00:03:10,000
+Si necesitas explicar un proceso, sustituye nombres y datos reales por
+ejemplos inventados. Así puedes trabajar la estructura sin exponer
+información privada.
 
 20
-03:10:00,000 --> 03:20:00,000
-Para un trabajo complejo, pide primero un
-esquema. Revisa el esquema y después
-solicita desarrollar una parte cada vez.
+00:03:10,000 --> 00:03:20,000
+Para un trabajo complejo, pide primero un esquema. Revisa el esquema y
+después solicita desarrollar una parte cada vez.
 
 21
-03:20:00,000 --> 03:30:00,000
-Si pides reescribir un texto, indica qué
-puede cambiar y qué debe permanecer igual.
-Por ejemplo: «Mejora la claridad, pero no
-alteres los hechos».
+00:03:20,000 --> 00:03:30,000
+Si pides reescribir un texto, indica qué puede cambiar y qué debe
+permanecer igual. Por ejemplo: «Mejora la claridad, pero no alteres
+los hechos».
 
 22
-03:30:00,000 --> 03:40:00,000
-No hace falta que la IA adivine. Puedes
-decir: «Antes de empezar, hazme las
-preguntas imprescindibles para evitar
-suposiciones».
+00:03:30,000 --> 00:03:40,000
+No hace falta que la IA adivine. Puedes decir: «Antes de empezar,
+hazme las preguntas imprescindibles para evitar suposiciones».
 
 23
-03:40:00,000 --> 03:50:00,000
-Contexto: «Estoy aprendiendo a organizar
-gastos ficticios». Tarea: «Explica cómo
-agruparlos por categoría». Formato: «Usa
-una tabla sencilla».
+00:03:40,000 --> 00:03:50,000
+Contexto: «Estoy aprendiendo a organizar gastos ficticios». Tarea:
+«Explica cómo agruparlos por categoría». Formato: «Usa una tabla
+sencilla».
 
 24
-03:50:00,000 --> 04:00:00,000
-Límites: «No uses datos bancarios reales,
-no calcules impuestos y explica cualquier
-supuesto». Así la respuesta tiene un
-alcance más claro.
+00:03:50,000 --> 00:04:00,000
+Límites: «No uses datos bancarios reales, no calcules impuestos y
+explica cualquier supuesto». Así la respuesta tiene un alcance más
+claro.
 
 25
-04:00:00,000 --> 04:10:00,000
-La IA puede preparar opciones, resúmenes y
-borradores. La decisión final sigue siendo
-tuya, especialmente cuando hay
-consecuencias económicas, legales o
-personales.
+00:04:00,000 --> 00:04:10,000
+La IA puede preparar opciones, resúmenes y borradores. La decisión
+final sigue siendo tuya, especialmente cuando hay consecuencias
+económicas, legales o personales.
 
 26
-04:10:00,000 --> 04:20:00,000
-Una respuesta bien escrita puede contener
-errores. La seguridad con la que está
-redactada no demuestra que sea cierta.
+00:04:10,000 --> 00:04:20,000
+Una respuesta bien escrita puede contener errores. La seguridad con la
+que está redactada no demuestra que sea cierta.
 
 27
-04:20:00,000 --> 04:30:00,000
-Antes de utilizar una respuesta, comprueba:
-¿responde a mi objetivo?, ¿respeta mis
-límites?, ¿puedo verificar los datos
-importantes?
+00:04:20,000 --> 00:04:30,000
+Antes de utilizar una respuesta, comprueba: ¿responde a mi objetivo?,
+¿respeta mis límites?, ¿puedo verificar los datos importantes?
 
 28
-04:30:00,000 --> 04:40:00,000
-Comprueba también: ¿he compartido
-información privada?, ¿hay referencias
-reales?, ¿sé qué partes son hechos y cuáles
-son estimaciones?
+00:04:30,000 --> 00:04:40,000
+Comprueba también: ¿he compartido información privada?, ¿hay
+referencias reales?, ¿sé qué partes son hechos y cuáles son
+estimaciones?
 
 29
-04:40:00,000 --> 04:50:00,000
-Recuerda C-T-F-L: contexto, tarea, formato
-y límites. Después revisa los hechos, las
-fuentes, las dudas y la privacidad.
+00:04:40,000 --> 00:04:50,000
+Recuerda C-T-F-L: contexto, tarea, formato y límites. Después revisa
+los hechos, las fuentes, las dudas y la privacidad.
 
 30
-04:50:00,000 --> 05:00:00,000
-Ahora te toca a ti. Escribe una petición
-sencilla y mejora cada uno de sus cuatro
-elementos antes de enviarla a un asistente.
+00:04:50,000 --> 00:05:00,000
+Ahora te toca a ti. Escribe una petición sencilla y mejora cada uno de
+sus cuatro elementos antes de enviarla a un asistente.
 
 31
-05:00:00,000 --> 05:10:00,000
-Utiliza la IA como apoyo, no como sustituto
-de tu criterio. Pide con claridad, verifica
-lo importante y decide con responsabilidad.
+00:05:00,000 --> 00:05:10,000
+Utiliza la IA como apoyo, no como sustituto de tu criterio. Pide con
+claridad, verifica lo importante y decide con responsabilidad.

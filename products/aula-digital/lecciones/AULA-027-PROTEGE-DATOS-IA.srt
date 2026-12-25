@@ -1,0 +1,123 @@
+1
+00:00:00,000 --> 00:00:10,000
+La inteligencia artificial puede ayudarte a redactar, resumir y organizar información. Pero antes de pegar un texto, piensa qué datos estás compartiendo.
+
+2
+00:00:10,000 --> 00:00:20,000
+Un nombre, un teléfono, una dirección o un documento identificable pueden revelar quién es una persona. No hace falta publicar esos datos para pedir ayuda.
+
+3
+00:00:20,000 --> 00:00:30,000
+La Agencia Española de Protección de Datos recomienda no subir información personal y evitar especialmente datos delicados o sensibles.
+
+4
+00:00:30,000 --> 00:00:40,000
+Por ejemplo, no copies un DNI, una nómina, un informe médico, una contraseña o una conversación privada en una herramienta que no hayas revisado.
+
+5
+00:00:40,000 --> 00:00:50,000
+Tampoco compartas datos de clientes, compañeros, familiares o proveedores solo porque el documento esté en tu correo o en tu ordenador.
+
+6
+00:00:50,000 --> 00:01:00,000
+La información de otras personas merece protección. Tener acceso a un archivo no significa que puedas compartirlo con cualquier servicio.
+
+7
+00:01:00,000 --> 00:01:10,000
+Antes de usar IA, define el objetivo. Si quieres mejorar un texto, quizá baste con pegar un párrafo ficticio y sin nombres.
+
+8
+00:01:10,000 --> 00:01:20,000
+Aplica la minimización: utiliza únicamente los datos necesarios. Si una fecha, dirección o identificador no aporta nada, elimínalo.
+
+9
+00:01:20,000 --> 00:01:30,000
+Cambiar un nombre por una inicial no siempre anonimiza. La combinación de cargo, localidad, fecha y circunstancias puede permitir reconocer a alguien.
+
+10
+00:01:30,000 --> 00:01:40,000
+Revisa también el propio archivo. Un documento puede conservar comentarios, metadatos, nombres de autor o información oculta que no aparece a simple vista.
+
+11
+00:01:40,000 --> 00:01:50,000
+Si necesitas un ejemplo para consultar, inventa personas, empresas, importes y fechas. Indica claramente que son datos ficticios.
+
+12
+00:01:50,000 --> 00:02:00,000
+Antes de elegir una herramienta, comprueba quién la ofrece, qué datos recoge, dónde los procesa y qué explica sobre conservación y privacidad.
+
+13
+00:02:00,000 --> 00:02:10,000
+Lee sus controles de historial y memoria. Comprueba si puedes desactivar usos opcionales de tus datos y gestionar la información guardada.
+
+14
+00:02:10,000 --> 00:02:20,000
+No des por hecho que una herramienta gratuita ofrece las mismas garantías que otra. El precio no sustituye la lectura de sus condiciones.
+
+15
+00:02:20,000 --> 00:02:30,000
+En el trabajo, sigue las normas de tu organización. No introduzcas contratos, expedientes, estrategias o datos de clientes en servicios no autorizados.
+
+16
+00:02:30,000 --> 00:02:40,000
+Si necesitas tratar datos personales por motivos profesionales, consulta a la persona responsable de privacidad o seguridad antes de compartirlos.
+
+17
+00:02:40,000 --> 00:02:50,000
+Recuerda que la respuesta de una IA también puede revelar, completar o inventar información. Comprueba que no incluya datos que no debían aparecer.
+
+18
+00:02:50,000 --> 00:03:00,000
+Si detectas que has compartido información sensible por error, detén el uso y sigue el procedimiento de seguridad de tu organización o proveedor.
+
+19
+00:03:00,000 --> 00:03:10,000
+No pegues contraseñas, códigos de verificación, claves API ni números de tarjeta en un chat. Usa los formularios seguros previstos para ello.
+
+20
+00:03:10,000 --> 00:03:20,000
+Una buena práctica es preparar dos versiones: el documento original, protegido, y una copia de trabajo con los datos innecesarios eliminados.
+
+21
+00:03:20,000 --> 00:03:30,000
+Guarda la copia de trabajo solo donde corresponda y evita duplicarla en servicios personales o dispositivos compartidos sin protección.
+
+22
+00:03:30,000 --> 00:03:40,000
+Si compartes un caso para aprender, cambia detalles no esenciales y evita combinaciones que permitan identificar a una persona real.
+
+23
+00:03:40,000 --> 00:03:50,000
+No confundas seudonimizar con anonimizar. Si existe una clave o contexto que permite volver a identificar, los datos pueden seguir siendo personales.
+
+24
+00:03:50,000 --> 00:04:00,000
+La regla práctica es sencilla: primero reduce los datos, después revisa el servicio y finalmente comprueba la respuesta antes de reutilizarla.
+
+25
+00:04:00,000 --> 00:04:10,000
+Ejercicio: quieres resumir una reclamación de un cliente. El documento incluye nombre, teléfono, dirección, número de pedido y descripción del problema.
+
+26
+00:04:10,000 --> 00:04:20,000
+¿Qué harías? No subas el documento completo automáticamente. Pregunta qué datos necesita realmente el resumen y qué herramienta está autorizada.
+
+27
+00:04:20,000 --> 00:04:30,000
+Una alternativa puede ser redactar un caso ficticio que conserve el tipo de problema, pero elimine identificadores y detalles que no aportan.
+
+28
+00:04:30,000 --> 00:04:40,000
+Después revisa el resumen: comprueba que no haya inventado datos, recuperado identificadores ni añadido información confidencial.
+
+29
+00:04:40,000 --> 00:04:50,000
+Si no puedes confirmar que el uso es adecuado, no compartas el documento. Pide orientación a la persona responsable antes de continuar.
+
+30
+00:04:50,000 --> 00:05:00,000
+Proteger datos no impide aprovechar la IA. Te ayuda a utilizarla con criterio, menos exposición y mejores límites.
+
+31
+00:05:00,000 --> 00:05:10,000
+Quédate con esta pauta: no compartas lo que no sea necesario, protege los datos de los demás y verifica antes de reutilizar.

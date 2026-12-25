@@ -781,3 +781,14 @@ Límites de esta orden: presupuesto 0 €, Gemini OFF, microtareas/D13 fuera de 
 - [ ] El botón de cancelar requiere sesión autenticada del propietario en la pantalla de cola.
 
 **Seguridad sin cambios:** 0 €, Gemini OFF, no acciones externas, no publicaciones, D13/microtareas excluidas.
+
+
+## Corrección de monitorización y cierre de controles — 2026-12-25
+- [x] La revisión de la alerta Live API Health encontró una aserción obsoleta: exigía `gemini_only_gateway_ready` y Gemini configurado como proveedor obligatorio, incompatible con la política vigente de Gemini OFF y el estado real de API `ready`.
+- [x] Workflow de salud actualizado para comprobar `status=ready`, D1 y autenticación, Gemini ejecución `false`, modo de agentes permitido y cola programada siempre `offline_rules`.
+- [x] Detectado un fallo de mock en la prueba de eventos de control; corregido el mapeo de parámetros D1 en test. La ejecución CI posterior debe confirmar.
+- [x] Controles API de cola y ajuste UI commits: Worker `c77e174` + fix bind `2cf1aae`; test `7535c0b` + fix mock `02e5ffd`; UI `e8c0212`.
+- [ ] Pendiente confirmar el conjunto final de CI y despliegue de API después de los commits correctivos.
+- [ ] El monitor de salud actualizado también debe completar su primera ejecución antes de marcarse validado.
+
+No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloqueadas.

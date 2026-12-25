@@ -42,6 +42,16 @@ class RegiPortableSkillTests(unittest.TestCase):
         self.assertIn("huella de la versión", quality)
         self.assertIn("pruebas deterministas", quality)
 
+    def test_research_content_and_quality_have_aula_and_quota_contracts(self):
+        researcher = (ROOT / "regi-skills" / "researcher" / "SKILL.md").read_text(encoding="utf-8")
+        content = (ROOT / "regi-skills" / "content" / "SKILL.md").read_text(encoding="utf-8")
+        quality = (ROOT / "regi-skills" / "quality" / "SKILL.md").read_text(encoding="utf-8")
+        self.assertIn("consumo real de la cuenta", researcher)
+        self.assertIn("no afirmes que existe saldo gratuito disponible", researcher)
+        self.assertIn("tres adaptaciones breves", content)
+        self.assertIn("solución explicada", content)
+        self.assertIn("correspondencia entre afirmaciones y fuentes", quality)
+
     def test_skills_keep_external_actions_explicitly_prohibited(self):
         for folder in SKILLS:
             content = (ROOT / "regi-skills" / folder / "SKILL.md").read_text(encoding="utf-8").casefold()

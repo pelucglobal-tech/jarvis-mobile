@@ -1289,3 +1289,16 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [!] PR #183 sigue divergido; PR #184 apilado. Sin rebase/merge/force-push/deploy.
 - [ ] Siguiente ronda: auditar la cadena de peer-review y los estados de handoff; mejorar trazabilidad de operaciones y estados; preparar pruebas guiadas de navegador y Android-PC; revisar tres productos usando fuentes reales.
 - Restricciones: 0 €, Gemini OFF, no inferencia live, sin publicación/ventas/contactos, D13/microtareas excluidas.
+
+
+## Vigésimo primer ciclo — auditoría de artefactos 51820462604 (25-12-2026)
+- [x] Run 51820462604: 5/5 jobs success; artefactos descargados y examinados.
+- [x] Executor: coordinator 9/9, researcher 6/6, content 6/6, quality 7/7; handlers deterministas offline/read-only, no LLM, external_actions=0, spending_eur=0.
+- [!] Handoffs 28/28 aparecen `prepared_not_executed`; resultados adjuntos no significan que el rol receptor ejecutara/revisara el trabajo. No declarar colaboración real.
+- [x] Aula Digital: 24/24 guiones AULA-001-S a AULA-024-S estructuralmente completos, 0 renderizados, 0 publicados; worker sin IA ni red, investigación pública 0 fuentes.
+- [x] Productos: Kit IA 25/25, Calendario 30/30, Procesos 20/20 superan preflight estructural; 0 aprobados editorialmente, 0 validados comercialmente, 0 ventas. Integridad de ZIP y archivos comprobada, no exactitud/derechos/demanda.
+- [x] Snapshot departamentos: 42 registrados, 66 perfiles, 0 perfiles activos; 19 handlers con evidencia de repositorio, el resto requiere revisión/integración. No equivale a 42 departamentos automatizados.
+- [!] Ledger permanece 7/11; autonomy_enabled=false. Los cuatro gates bloqueados siguen siendo cuota efectiva, inferencia real, restauración navegador y sincronización Android-PC.
+- [!] PR #183 19 ahead/22 behind main, divergido en 7 archivos; PR #184 12 commits ahead sobre base #183. Sin merge/rebase/force-push/deploy.
+- [ ] Nueva ronda: convertir handoff en estados honestos y pruebas de receptor; redactar protocolos de navegador y Android-PC; ampliar validación editorial con casos de prueba trazables y sin inventar fuentes.
+- Restricciones: 0 €, Gemini OFF, no inferencia live, sin publicaciones/ventas/contactos, D13/microtareas excluidas.

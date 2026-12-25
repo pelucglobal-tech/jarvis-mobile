@@ -743,6 +743,7 @@ def build_handoff_queue(events: list[dict]) -> list[dict]:
             "to_role": destination,
             "status": "prepared_not_executed",
             "result_attached": True,
+            "result_sha256": _result_fingerprint(event.get("result")) if isinstance(event.get("result"), dict) else None,
             "owner_review_required": True,
             "external_actions": 0,
             "spending_eur": 0,
@@ -770,6 +771,9 @@ def audit_handoff_queue(events: list[dict], queue: list[dict]) -> dict:
             errors.append("handoff_source_role_mismatch")
         if item.get("to_role") != ROLE_HANDOFFS.get(event.get("agent_role")):
             errors.append("handoff_destination_mismatch")
+        expected_hash = _result_fingerprint(event.get("result")) if isinstance(event.get("result"), dict) else None
+        if item.get("result_sha256") != expected_hash:
+            errors.append("handoff_result_integrity_mismatch")
         if item.get("status") != "prepared_not_executed":
             errors.append("handoff_must_not_auto_execute")
         if item.get("owner_review_required") is not True:

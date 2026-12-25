@@ -881,3 +881,32 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Development QA `51705170172`, Job Engine QA `51705170142` y Gemini Status Tests `51705170167`: success para el commit `dde95bf`; Gemini continúa OFF y no se autoriza inferencia por estos tests.
 - [ ] Pages deployment del cambio visual no confirmado: run `51705172513` cancelado; el build `51705250313` seguía queued al registrar este estado. No declarar la nueva interfaz publicada.
 - [ ] Prueba física en Android y sincronización Android–PC siguen pendientes del propietario.
+
+
+## 2026-12-25 — Ronda de autonomía segura y despliegue móvil
+
+### Publicación y verificación
+- [x] GitHub Pages run 51705298679: build, reporte y deploy completados en success; corresponde a la actualización de caché y comprobación de actualización PWA.
+- [x] GitHub Pages run 51705547126: build, reporte y deploy completados en success para el commit 170130f4 (reglas de revisión de autonomía y bundle de skill quality).
+- [x] Cloud Sync Client Safety Tests run 51705174476: success; Task Queue Tests run 51705174435: success.
+- [x] Development QA run 51705548347: success.
+- [x] Wrangler compatibility run 51705548406: success.
+- [x] Cloud Agent Executor QA run 51705548458: success.
+- [ ] Deploy API run 51705548364 seguía ejecutándose al registrar esta nota; verificar conclusión antes de declararlo desplegado.
+
+### Auditoría de autonomía endurecida
+- [x] `scripts/regi_autonomy_readiness.py` ahora exige timestamps ISO con zona horaria, rechaza evidencia con más de 30 días y fechas futuras superiores a 5 minutos.
+- [x] Añadidas regresiones para timestamp sin zona, evidencia caducada, fecha futura y reloj de auditoría sin zona horaria.
+- [x] Skill quality y bundle `cloudflare/regi-agent-skills.js` instruyen al rol quality a rechazar evidencias antiguas/futuras y a no confundir una auditoría offline con activación autónoma.
+- [ ] Verificar en artefacto del dispatcher la salida exacta de las nuevas pruebas; no atribuirlas a una revisión semántica IA.
+
+### Ejecución supervisada de REGI — dispatcher 51705526701
+- [x] 28/28 operaciones internas completadas, 0 fallos.
+- [x] Roles: coordinator 9/9; researcher 6/6; content 6/6; quality 7/7.
+- [x] Handoffs 28/28 validados; revisiones deterministas 28/28 validadas; 0 errores.
+- [x] 0 llamadas IA, 0 acciones externas y 0 €.
+- [x] 42 departamentos auditados; 66 perfiles declarados, 0 activos.
+- [x] Aula Digital: 6 lotes y 24 guiones estructuralmente completos; 0 vídeos renderizados, 0 publicados y 0 ingresos.
+- [x] Hitos siguen pendientes: sincronización real entre dispositivos, proveedor IA con cuota gratis verificada y validación móvil; autonomía de agentes bloqueada hasta autorización separada.
+- **Órdenes de rol:** coordinator mantiene el orden de hitos; researcher contrasta evidencia primaria y vigencia; content prepara Aula Digital como borrador; quality aplica frescura de evidencia, revisión humana y controles de coste.
+- **Límites mantenidos:** Gemini OFF; Workers AI sin inferencia en este ciclo; presupuesto 0 €; sin publicaciones, contactos, compras ni acciones externas.

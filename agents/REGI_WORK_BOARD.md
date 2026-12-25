@@ -716,3 +716,19 @@ Límites de esta orden: presupuesto 0 €, Gemini OFF, microtareas/D13 fuera de 
 - [x] 0 llamadas IA, 0 acciones externas y 0 € en esa ronda.
 - [x] Development QA `51699302811`, Cloud Agent Executor QA `51699302777` y Wrangler compatibility `51699302833`: success para el bundle runtime y los mandatos actualizados.
 - [ ] Deploy API `51699302790`: en curso al registrar esta actualización; no declarar despliegue completado hasta comprobar su resultado y smoke tests.
+
+
+## Cierre de despliegue y nueva lección AULA-026 — 2026-12-25
+- [x] Deploy API `51699302790` completado en `success`; regresiones API y cliente, prueba SQLite, migración D1, despliegue Worker, health, ruta sync owner-only, lectura D1 autenticada y estado Gemini/agentes completados. El workflow confirmó 0 inferencias IA y 0 acciones externas.
+- [x] Pages build `51699395877` completado en `success` para el commit del board anterior.
+- [x] Investigación AULA-026 contrastada con el decálogo oficial AEPD y su PDF de personas usuarias. Se añadieron referencias a permisos mínimos, confirmación previa, instrucciones ocultas, supervisión y parada.
+- [x] Lección AULA-026 creada en español: 31 bloques narrados, tres clips, ejercicio, solución, glosario y 31 subtítulos SRT sincronizados estructuralmente. Metadata: 678 palabras, objetivo 5:10, 131 palabras/minuto.
+- [x] Prueba específica `scripts/test_aula_026_lesson_pack.py` creada; el dispatcher incluye su ejecución junto a la prueba AULA-025.
+- [ ] CI de AULA-026 pendiente: dispatcher run `51700050684` y workflow de producto `51700050679` en cola al registrar esta actualización.
+- [ ] AULA-026 sigue en borrador: la duración real requiere locución medida, revisión editorial humana y revisión de derechos. No renderizada, publicada ni vendida.
+- [ ] Prueba física Android-PC, recuperación/cancelación extremo a extremo y lectura de cuota real Workers AI siguen pendientes. El despliegue API no demuestra esas capacidades.
+- [ ] La puerta de autonomía es un auditor de evidencia; no activa procesos persistentes ni convierte los 42 departamentos o 66 perfiles en agentes autónomos.
+
+**Órdenes actuales:** Coordinator coordina AULA-026 y los bloqueos técnicos; Researcher contrasta fuentes oficiales; Content prepara la unidad y clips en borrador; Quality revisa afirmaciones, privacidad, derechos, accesibilidad y subtítulos. Las tareas son supervisadas y no habilitan ejecución externa.
+
+**Límites:** presupuesto 0 €, Gemini OFF, microtareas/D13 excluidas, no facturación, no compras, no ventas, no publicaciones, no mensajes externos ni permisos ampliados sin aprobación del propietario.

@@ -953,3 +953,39 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] GitHub Pages run 51706136675: build, deploy y reporte completados en success; incluye el borrador AULA-027 y su documentación.
 - [x] 0 €; sin publicaciones, ventas, compras, contactos externos ni acciones externas.
 - **Límite importante:** 28 tareas internas completadas no equivale a 28 agentes autónomos. 66 perfiles declarados; 0 agentes persistentes 24/7 confirmados. La ejecución programada sigue siendo offline_rules y la cuota efectiva de Workers AI no se verificó con inferencia en este ciclo.
+
+## Estado operativo verificado — 2026-12-25 07:05 UTC
+
+### Ciclos automáticos y órdenes de los cuatro roles
+- [x] Despachador programado ejecutado: GitHub Actions run `51744200665`, resultado `success`; cuatro jobs completados correctamente.
+- [x] Trabajador supervisado ejecutado: run `51744200687`, resultado `success`; informe preparado en modo interno, sin IA ni secretos.
+- [x] Ejecutor interno: 28/28 tareas completadas; coordinator 9/9, researcher 6/6, content 6/6 y quality 7/7.
+- [x] Handoffs: 28/28 preparados y auditados; los roles receptores no ejecutaron los handoffs. Revisión del propietario sigue requerida.
+- [x] Revisión cruzada determinista: 28/28 revisiones verificadas, 0 errores; no es una revisión semántica con IA.
+- [x] Controles de seguridad del ciclo: 0 llamadas IA, 0 acciones externas y 0 €.
+- [x] Catálogo: 42 departamentos y 66 perfiles declarados; 0 perfiles activos. D13/microtareas sigue excluida.
+- [x] Aula Digital: 6 lotes y 24 guiones/shorts estructuralmente completos; 0 vídeos renderizados o publicados.
+- [x] Preflight estructural de tres productos digitales: 3/3; aprobación editorial 0, validación comercial 0, ventas 0, ingresos 0 €.
+
+### Órdenes actuales registradas para REGI
+- **Coordinator:** coordinar REGI y Aula Digital; cerrar AULA-027; convertir los 11 controles de autonomía en tareas con evidencia, responsable y bloqueo; priorizar Android-PC y continuidad.
+- **Researcher:** investigar con fuentes oficiales los 11 controles: cuota gratuita efectiva, inferencia real autorizada, cola durable, recuperación, cancelación, auditoría, mínimo privilegio, aprobación, idempotencia, backup/restauración y sincronización Android-PC.
+- **Content:** mantener AULA-027 y los tres productos como borradores; preparar lista de revisión editorial, fuentes, derechos y subtítulos; no abrir nueva unidad antes de cerrar revisión.
+- **Quality:** revisar AULA-027 y productos; separar evidencia real, simulada y pendiente; no certificar autonomía con auditorías offline.
+
+### Despliegues y validación de los cambios de instrucciones
+- [x] Desarrollo y QA: run `51744210259`, success.
+- [x] Cloud Agent Executor QA: run `51744210255`, success.
+- [x] Wrangler 4 compatibility: run `51744210254`, success.
+- [x] Deploy REGI API / Worker: run `51744210186`, success; health, rutas owner-only, D1 autenticado y estado de agentes verificados sin inferencia real.
+- [x] GitHub Pages: run `51744208234`, build y deploy success.
+- [x] Skills canónicas de los cuatro roles y bundle de prompts runtime actualizados; las instrucciones no amplían permisos ni conceden herramientas.
+
+### Bloqueos que siguen abiertos
+- [ ] Verificar cuota gratuita efectiva y ejecutar una inferencia real solo cuando el límite sin coste esté demostrado y autorizado; Gemini permanece OFF.
+- [ ] Prueba funcional Android-PC de login, lectura, escritura controlada y reconciliación; no confundir backend probado con validación entre dispositivos.
+- [ ] Aportar evidencia real de los 11 controles de autonomía; el auditor offline solo comprueba formato, fechas y referencias declaradas.
+- [ ] Activar cualquier ejecución persistente de agentes solo tras revisión y autorización separada del propietario.
+- [ ] Revisión editorial del propietario antes de locutar/renderizar/publicar o vender los materiales de Aula Digital.
+
+**Conclusión:** existen ciclos programados y trabajo interno acotado que se ejecuta con éxito. REGI todavía no es autónoma: los perfiles no están activos como agentes persistentes, no se ha verificado inferencia IA gratuita en producción y faltan pruebas manuales entre Android y PC. Presupuesto 0 €; Gemini OFF; sin acciones externas.

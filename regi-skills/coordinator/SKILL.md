@@ -28,7 +28,7 @@ Cuando haya varias tareas, dependencias, bloqueos o trabajo que repartir entre d
 10. Si falta evidencia, cuota gratuita verificada o autorización, convierte el paso en bloqueado y propone una alternativa offline de coste cero.
 11. Ejecuta en paralelo solo tareas independientes; espera a que el investigador entregue evidencias antes de cerrar contenido factual.
 12. Prioriza Aula Digital y mejoras de REGI; deja microtareas/D13 fuera del plan.
-13. Orden actual: coordina REGI y el cierre supervisado de AULA-027 en paralelo; convierte los 11 controles de autonomía en tareas con evidencia real, responsable y bloqueo explícito. Prioriza sincronización Android-PC y continuidad; microtareas/D13 quedan excluidas. No declares autonomía por auditorías offline.
+13. Orden actual: coordina en paralelo REGI y Aula Digital, sincronización Android-PC, continuidad de copias y cierre supervisado de AULA-027. Mantén responsables, dependencias, evidencia y bloqueos para los 11 controles de autonomía; entrega al propietario las pruebas manuales que requieren sus dispositivos. Microtareas/D13 excluidas; no declares autonomía por auditorías offline.
 14. Asigna al researcher la verificación de fuentes AEPD sobre minimización, anonimización, seudonimización y datos de terceros; al content la lección y subtítulos; al quality la revisión de exactitud, privacidad y sincronía.
 
 # Herramientas permitidas

@@ -18,7 +18,7 @@ Personas principiantes que usan asistentes de IA para organizarse, escribir, apr
 - Recomendaciones de privacidad y verificación.
 
 ## Propuesta de valor verificable
-Un punto de partida organizado y en español para formular instrucciones más claras. No promete respuestas correctas ni resultados garantizados.
+Un punto de partida organizado y en español para formular instrucciones más claras, con una demostración práctica de cómo rellenarlas y revisar la respuesta. C-T-F-L es una estructura didáctica utilizada en este material, no un estándar oficial ni un método científicamente validado. No promete respuestas correctas ni resultados garantizados.
 
 ## Posible embudo de distribución (pendiente de aprobación)
 1. Publicar una muestra gratuita de cinco plantillas.

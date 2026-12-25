@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""AULA-027 content and exact subtitle alignment tests."""
+"""AULA-027 content and readable subtitle alignment tests."""
 from pathlib import Path
 import re
 import unittest
@@ -24,7 +24,7 @@ class Aula027Tests(unittest.TestCase):
         self.assertIn("seudonimizar", text.lower())
         self.assertIn("datos ficticios", text.lower())
 
-    def test_31_subtitles_match_every_narration_block(self):
+    def test_62_readable_subtitles_match_every_narration_word(self):
         text = LESSON.read_text(encoding="utf-8")
         script = text.split("## Guion principal", 1)[1].split("## Tres clips derivados", 1)[0]
         narration = re.findall(
@@ -33,9 +33,10 @@ class Aula027Tests(unittest.TestCase):
         )
         self.assertEqual(len(narration), 31)
         blocks = re.split(r"\n\s*\n", SRT.read_text(encoding="utf-8").strip())
-        self.assertEqual(len(blocks), 31)
-        previous_end = -1
-        for index, (block, expected) in enumerate(zip(blocks, narration), 1):
+        self.assertEqual(len(blocks), 62)
+        actual_lines = []
+        previous_end = 0
+        for index, block in enumerate(blocks, 1):
             lines = block.splitlines()
             self.assertEqual(lines[0], str(index))
             match = re.fullmatch(
@@ -46,11 +47,19 @@ class Aula027Tests(unittest.TestCase):
             values = list(map(int, match.groups()))
             start = (((values[0]*60)+values[1])*60+values[2])*1000+values[3]
             end = (((values[4]*60)+values[5])*60+values[6])*1000+values[7]
-            self.assertGreaterEqual(start, previous_end)
-            self.assertEqual(end-start, 10000)
-            self.assertEqual(" ".join(lines[2:]), " ".join(expected[4].split()))
-            self.assertEqual(start, (index-1)*10000)
+            self.assertEqual(start, previous_end)
+            self.assertEqual(end-start, 5000)
+            caption_lines = lines[2:]
+            self.assertLessEqual(len(caption_lines), 2)
+            self.assertTrue(caption_lines)
+            for caption_line in caption_lines:
+                self.assertLessEqual(len(caption_line), 42)
+            actual_lines.extend(caption_lines)
             previous_end = end
+        expected = " ".join(" ".join(item[4].split()) for item in narration)
+        actual = " ".join(" ".join(actual_lines).split())
+        self.assertEqual(actual, expected)
+        self.assertEqual(previous_end, 310000)
 
 
 if __name__ == "__main__":

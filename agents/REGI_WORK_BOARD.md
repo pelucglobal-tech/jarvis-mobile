@@ -1097,3 +1097,11 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Paquetes ZIP recreados en el artefacto con checksums SHA-256; publicación, ventas y gasto deshabilitados.
 - [ ] El job dedicado `cloud-sync-snapshot-safety` se ha añadido al workflow, pero su run `51747413934` estaba en cola esperando disponibilidad del runner; no se atribuye todavía PASS a este job.
 - **Restricciones:** ejecución determinista offline; 0 llamadas IA, 0 acciones externas, 0 €; Gemini OFF; microtareas/D13 excluidas.
+
+
+## Resultado de pruebas aisladas de backup/restore — 25-12-2026
+- [x] Dispatcher run `51747413934`: success; job independiente `Verify isolated cloud backup and restore safety` completado.
+- [x] Node.js 22: **15 pruebas aprobadas, 0 fallos**. Cubre exportación selectiva, validación, confirmación exacta del propietario, restauración selectiva, protección de categorías no elegidas, datos sensibles, rollback de escritura parcial y fallo del propio rollback.
+- [x] Actualizada la referencia de evidencia del gate `backup_restore_verified` al run `51747413934`, manteniéndolo en `verified:false`.
+- [ ] Sigue pendiente conectar el helper a un flujo de restauración aislado de navegador y comprobarlo en un perfil de prueba real. No se habilita el botón de restauración en la interfaz.
+- **Restricciones:** 0 €, no modificar perfiles reales, no inferencia, no subida a nube.

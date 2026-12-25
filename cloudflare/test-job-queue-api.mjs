@@ -58,10 +58,10 @@ function jobsDb() {
             return { success: true, meta: { changes: 1 } };
           }
           if (sql.includes("owner_job_") && sql.includes("SELECT ?, job_id")) {
-            const [event_id, job_id, event_type, details_json, created_at, select_job_id, status, revision] = values;
+            const [event_id, event_type, details_json, created_at, select_job_id, status, revision] = values;
             const row = jobs.get(select_job_id);
             if (row && row.status === status && row.revision === revision) {
-              events.push({ event_id, job_id, event_type, details_json, created_at });
+              events.push({ event_id, job_id: select_job_id, event_type, details_json, created_at });
               return { success: true, meta: { changes: 1 } };
             }
             return { success: true, meta: { changes: 0 } };

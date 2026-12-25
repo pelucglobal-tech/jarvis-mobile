@@ -1397,6 +1397,7 @@ npx hyperframes check</code></pre>
 <script src="./regi-job-engine.js"></script>
 <script src="./regi-job-task-bridge.js"></script>
 <script src="./regi-job-task-ui.js"></script>
+<script src="./regi-backup-transaction.js"></script>
 <script>
 const KEYS={finance:'regi_finance_ledger_v1',approvals:'regi_approvals_v1',tasks:'peluc_jarvis_tasks_v03',departments:'peluc_jarvis_departments_v05',agents:'peluc_jarvis_agents_v05',agentProposals:'regi_agent_proposals_v1',memory:'peluc_jarvis_memory_v06',decisions:'peluc_jarvis_decisions_v06',ideas:'peluc_jarvis_ideas_v07',activity:'peluc_jarvis_activity_v07',objectives:'peluc_jarvis_objectives_v01',knowledge:'regi_knowledge_v1'};
 
@@ -2710,7 +2711,46 @@ function startVoice(){const commandEl=document.getElementById('command');const S
 function stopVoice(){stopRegiMicVisualizer();if(recognition){try{recognition.abort()}catch(e){}}if('speechSynthesis' in window){try{window.speechSynthesis.cancel()}catch(e){}}setVoiceStatus('Escucha y reproducción de voz detenidas.')}
 function renderBackupStatus(){const host=document.getElementById('backupStatus');if(!host)return;let last='';try{last=localStorage.getItem('regi_backup_last_export_v1')||''}catch(e){}const stamp=last?new Date(last).toLocaleString():'Todavía no hay una copia registrada en este navegador.';host.innerHTML='<p class="small"><strong>Última copia registrada:</strong> '+esc(stamp)+'</p><p class="small"><strong>Datos incluidos:</strong> '+Object.keys(KEYS).length+' categorías principales y '+BACKUP_SETTING_KEYS.length+' preferencias seguras (motor de trabajos, laboratorio, revisiones de producción y voz).</p><p class="small">La copia se descarga en este dispositivo. La sincronización entre dispositivos sigue siendo manual mediante exportar e importar.</p>'}
 function exportBackup(){log('Copia de seguridad exportada','JSON');const exportedAt=new Date().toISOString(),profile=getDeviceProfile()||{};const data={app:'REGI MOBILE',version:'0.8.38',schemaVersion:7,exportedAt,device:{id:profile.id||'',label:profile.label||''},data:{},settings:{}};Object.keys(KEYS).forEach(k=>data.data[KEYS[k]]=load(k));BACKUP_SETTING_KEYS.forEach(key=>{try{const raw=localStorage.getItem(key);if(raw!==null){try{data.settings[key]=JSON.parse(raw)}catch(e){data.settings[key]=raw}}}catch(e){}});const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='REGI_backup_'+exportedAt.slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);try{localStorage.setItem('regi_backup_last_export_v1',exportedAt)}catch(e){}renderBackupStatus();render()}
-function importBackup(){const file=document.getElementById('backupFile').files[0];if(!file)return alert('Selecciona un archivo JSON.');const reader=new FileReader();reader.onload=()=>{try{const obj=JSON.parse(reader.result);if(!obj||!obj.data||typeof obj.data!=='object'||Array.isArray(obj.data))throw Error('Formato inválido');if(obj.app&&!['REGI MOBILE','JARVIS MOBILE'].includes(obj.app))throw Error('El archivo no pertenece a REGI');if(Number(obj.schemaVersion)>7)throw Error('La copia pertenece a una versión más reciente de REGI. Actualiza esta vista antes de restaurarla.');for(const key of Object.values(KEYS)){if(Object.prototype.hasOwnProperty.call(obj.data,key)&&!Array.isArray(obj.data[key]))throw Error('Una categoría de datos no es válida');}const entries=Object.entries(KEYS).filter(([k,key])=>Array.isArray(obj.data[key]));const settings=obj.settings&&typeof obj.settings==='object'&&!Array.isArray(obj.settings)?Object.entries(obj.settings).filter(([key])=>BACKUP_SETTING_KEYS.includes(key)):[];if(!entries.length&&!settings.length)throw Error('No hay datos compatibles');if(!confirm('¿Restaurar la copia del '+(obj.exportedAt?new Date(obj.exportedAt).toLocaleString():'fecha desconocida')+'? Se reemplazarán solo las categorías y preferencias incluidas. Se recomienda exportar antes una copia actual. La clave privada y el perfil de este dispositivo no se modificarán.'))return;const targetKeys=[...entries.map(([k,key])=>key),...settings.map(([key])=>key)];const previous=targetKeys.map(key=>[key,localStorage.getItem(key)]);try{for(const [k,key] of entries)localStorage.setItem(key,JSON.stringify(obj.data[key]));for(const [key,value] of settings)localStorage.setItem(key,typeof value==='string'?value:JSON.stringify(value));}catch(writeError){for(const [key,value] of previous){try{if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value)}catch(rollbackError){}}throw writeError}alert('Copia restaurada. REGI se actualizará ahora.');location.reload()}catch(e){alert('No se pudo restaurar la copia: '+(e.message||'error de formato o almacenamiento')+'. Los datos anteriores se han conservado siempre que el navegador lo haya permitido.')}};reader.onerror=()=>alert('No se pudo leer el archivo seleccionado.');reader.readAsText(file)}
+function importBackup(){
+ const file=document.getElementById('backupFile').files[0];
+ if(!file)return alert('Selecciona un archivo JSON.');
+ const reader=new FileReader();
+ reader.onload=()=>{
+  try{
+   const obj=JSON.parse(reader.result);
+   if(!obj||!obj.data||typeof obj.data!=='object'||Array.isArray(obj.data))throw Error('Formato inválido');
+   if(obj.app&&!['REGI MOBILE','JARVIS MOBILE'].includes(obj.app))throw Error('El archivo no pertenece a REGI');
+   if(Number(obj.schemaVersion)>7)throw Error('La copia pertenece a una versión más reciente de REGI. Actualiza esta vista antes de restaurarla.');
+   const entries=[];
+   const allowedKeys=[...Object.values(KEYS),...BACKUP_SETTING_KEYS];
+   for(const [name,key] of Object.entries(KEYS)){
+    if(Object.prototype.hasOwnProperty.call(obj.data,key)){
+     if(!Array.isArray(obj.data[key]))throw Error('Una categoría de datos no es válida: '+name);
+     entries.push({key,value:JSON.stringify(obj.data[key])});
+    }
+   }
+   const settings=obj.settings&&typeof obj.settings==='object'&&!Array.isArray(obj.settings)?obj.settings:{};
+   for(const key of BACKUP_SETTING_KEYS){
+    if(Object.prototype.hasOwnProperty.call(settings,key)){
+     const value=settings[key];
+     entries.push({key,value:typeof value==='string'?value:JSON.stringify(value)});
+    }
+   }
+   if(!entries.length)throw Error('No hay datos compatibles');
+   if(!window.REGI_BACKUP_TRANSACTION||typeof window.REGI_BACKUP_TRANSACTION.applyBackupTransaction!=='function')throw Error('Falta el módulo de restauración segura. Actualiza REGI y vuelve a intentarlo.');
+   if(!confirm('¿Restaurar la copia del '+(obj.exportedAt?new Date(obj.exportedAt).toLocaleString():'fecha desconocida')+'? Se reemplazarán solo las categorías y preferencias incluidas. REGI verificará cada escritura y revertirá los cambios si detecta un fallo. La clave privada y el perfil de este dispositivo no se modificarán.'))return;
+   const result=window.REGI_BACKUP_TRANSACTION.applyBackupTransaction(localStorage,entries,allowedKeys);
+   log('Copia de seguridad restaurada',result.restoredKeys.length+' claves verificadas');
+   alert('Copia restaurada y verificada. REGI se actualizará ahora.');
+   location.reload();
+  }catch(e){
+   const message=e&&e.message?e.message:'error de formato o almacenamiento';
+   alert('No se pudo restaurar la copia: '+message+(message==='backup_rollback_unverified'?'. La reversión no pudo verificarse; detén el uso de REGI y conserva el dispositivo para revisión.':''));
+  }
+ };
+ reader.onerror=()=>alert('No se pudo leer el archivo seleccionado.');
+ reader.readAsText(file);
+}
 let regiInstallPrompt=null;
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault();regiInstallPrompt=event;

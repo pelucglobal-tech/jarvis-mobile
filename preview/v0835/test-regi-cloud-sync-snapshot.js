@@ -69,3 +69,71 @@ test("validateSnapshot accepts object and array category values", () => {
     categories: { tasks: [{ id: "T1" }], memory: { notes: [] } }
   }));
 });
+
+
+function mutableStorage(initial, failOnWriteKey) {
+  const values = { ...initial };
+  return {
+    values,
+    getItem(key) { return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : null; },
+    setItem(key, value) {
+      if (key === failOnWriteKey) throw new Error("simulated_storage_write_failure");
+      values[key] = String(value);
+    },
+    removeItem(key) { delete values[key]; }
+  };
+}
+
+test("restore requires an explicit owner confirmation and exact selected categories", () => {
+  const { restoreSnapshot } = require("./regi-cloud-sync-snapshot.js");
+  const target = mutableStorage({ [CATEGORY_KEYS.tasks]: '[{"id":"old"}]' });
+  const snapshot = { schemaVersion: 1, categories: { tasks: [{ id: "restored" }] } };
+  assert.throws(() => restoreSnapshot(target, snapshot, ["tasks"], "no"), /owner_restore_confirmation_required/);
+  assert.throws(() => restoreSnapshot(target, snapshot, ["tasks", "memory"], "RESTORE_REGI_BACKUP"), /restore_category_selection_mismatch/);
+  assert.equal(target.getItem(CATEGORY_KEYS.tasks), '[{"id":"old"}]');
+});
+
+test("restore applies only the exact allowlisted category after confirmation", () => {
+  const { restoreSnapshot } = require("./regi-cloud-sync-snapshot.js");
+  const target = mutableStorage({
+    [CATEGORY_KEYS.tasks]: '[{"id":"old"}]',
+    [CATEGORY_KEYS.memory]: '{"private":"untouched"}'
+  });
+  const result = restoreSnapshot(
+    target,
+    { schemaVersion: 1, categories: { tasks: [{ id: "restored" }] } },
+    ["tasks"],
+    "RESTORE_REGI_BACKUP"
+  );
+  assert.deepEqual(result, { restoredCategories: ["tasks"], rollbackApplied: false });
+  assert.equal(target.getItem(CATEGORY_KEYS.tasks), '[{"id":"restored"}]');
+  assert.equal(target.getItem(CATEGORY_KEYS.memory), '{"private":"untouched"}');
+});
+
+test("restore rolls back every selected category after a partial write failure", () => {
+  const { restoreSnapshot } = require("./regi-cloud-sync-snapshot.js");
+  const target = mutableStorage({
+    [CATEGORY_KEYS.tasks]: '[{"id":"old-task"}]',
+    [CATEGORY_KEYS.memory]: '{"old":"memory"}'
+  }, CATEGORY_KEYS.memory);
+  const snapshot = {
+    schemaVersion: 1,
+    categories: { tasks: [{ id: "new-task" }], memory: { new: "memory" } }
+  };
+  assert.throws(
+    () => restoreSnapshot(target, snapshot, ["tasks", "memory"], "RESTORE_REGI_BACKUP"),
+    /restore_apply_failed_rolled_back/
+  );
+  assert.equal(target.getItem(CATEGORY_KEYS.tasks), '[{"id":"old-task"}]');
+  assert.equal(target.getItem(CATEGORY_KEYS.memory), '{"old":"memory"}');
+});
+
+test("restore rejects sensitive or unknown snapshot content before any write", () => {
+  const { restoreSnapshot } = require("./regi-cloud-sync-snapshot.js");
+  const target = mutableStorage({ [CATEGORY_KEYS.tasks]: '[{"id":"safe"}]' });
+  assert.throws(() => restoreSnapshot(
+    target, { schemaVersion: 1, categories: { tasks: { apiKey: "secret" } } },
+    ["tasks"], "RESTORE_REGI_BACKUP"
+  ), /sensitive_fields_blocked/);
+  assert.equal(target.getItem(CATEGORY_KEYS.tasks), '[{"id":"safe"}]');
+});

@@ -20,9 +20,14 @@ class InternalExecutorTests(unittest.TestCase):
     def test_agent_orders_include_specific_parallel_work_mandates(self):
         from regi_internal_executor import ROLE_MANDATES
         self.assertIn("Aula Digital", ROLE_MANDATES["coordinator"])
-        self.assertIn("saldo real de la cuenta", ROLE_MANDATES["researcher"])
-        self.assertIn("tres clips derivados", ROLE_MANDATES["content"])
-        self.assertIn("contradicciones", ROLE_MANDATES["quality"])
+        self.assertIn("11 controles de autonomía", ROLE_MANDATES["coordinator"])
+        self.assertIn("sincronización Android-PC", ROLE_MANDATES["coordinator"])
+        self.assertIn("estado real de la cuenta", ROLE_MANDATES["researcher"])
+        self.assertIn("backup/restauración", ROLE_MANDATES["researcher"])
+        self.assertIn("AULA-027", ROLE_MANDATES["content"])
+        self.assertIn("revisión del propietario", ROLE_MANDATES["content"])
+        self.assertIn("11 controles", ROLE_MANDATES["quality"])
+        self.assertIn("auditoría offline", ROLE_MANDATES["quality"])
         self.assertIn("D13", ROLE_MANDATES["coordinator"])
 
     def test_every_internal_operation_has_one_allowlisted_agent_role(self):

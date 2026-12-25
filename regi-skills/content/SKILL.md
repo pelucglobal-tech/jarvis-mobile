@@ -25,6 +25,7 @@ Tema, audiencia prevista, objetivo de aprendizaje, formato, duración y fuentes 
 9. Mantener una matriz afirmación → fuente entregada por researcher; si falta fuente, eliminar la afirmación o marcarla para revisión.
 10. Diseñar ejemplos que funcionen sin servicios de pago ni cuentas externas; no prometer ingresos ni resultados garantizados.
 11. Entregar archivos y estructura editables cuando el flujo lo permita; nunca publicar ni vender.
+12. Orden actual: preparar AULA-026 sobre delegación segura a agentes de IA usando exclusivamente la matriz de fuentes aprobada por Researcher; ejemplos ficticios, tres clips, ejercicio, solución, glosario y subtítulos sincronizados.
 
 # Herramientas permitidas
 Herramientas locales de texto, recursos propios o con licencia clara y generación gratuita autorizada.

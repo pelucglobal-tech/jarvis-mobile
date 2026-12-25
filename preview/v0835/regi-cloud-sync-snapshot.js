@@ -86,5 +86,50 @@
     return snapshot;
   }
 
-  return Object.freeze({ CATEGORY_KEYS, MAX_BYTES, hasSensitiveField, buildSnapshot, validateSnapshot });
+  function restoreSnapshot(storage, snapshot, selectedCategories, confirmation) {
+    if (confirmation !== "RESTORE_REGI_BACKUP") throw new Error("owner_restore_confirmation_required");
+    if (!storage || typeof storage.getItem !== "function"
+        || typeof storage.setItem !== "function" || typeof storage.removeItem !== "function") {
+      throw new Error("storage_restore_unavailable");
+    }
+    validateSnapshot(snapshot);
+    if (!Array.isArray(selectedCategories) || selectedCategories.length === 0) {
+      throw new Error("explicit_restore_category_selection_required");
+    }
+    const unique = [...new Set(selectedCategories)];
+    if (unique.length !== selectedCategories.length) throw new Error("duplicate_restore_category");
+    for (const category of unique) {
+      if (!Object.prototype.hasOwnProperty.call(CATEGORY_KEYS, category)) {
+        throw new Error("category_not_syncable:" + category);
+      }
+    }
+    const snapshotNames = Object.keys(snapshot.categories).sort();
+    if (snapshotNames.length === 0 || JSON.stringify(snapshotNames) !== JSON.stringify([...unique].sort())) {
+      throw new Error("restore_category_selection_mismatch");
+    }
+    const previous = unique.map(category => ({
+      key: CATEGORY_KEYS[category],
+      value: storage.getItem(CATEGORY_KEYS[category])
+    }));
+    try {
+      for (const category of unique) {
+        storage.setItem(CATEGORY_KEYS[category], JSON.stringify(snapshot.categories[category]));
+      }
+    } catch {
+      let rollbackFailed = false;
+      for (const item of previous.reverse()) {
+        try {
+          if (item.value === null || item.value === undefined) storage.removeItem(item.key);
+          else storage.setItem(item.key, item.value);
+        } catch {
+          rollbackFailed = true;
+        }
+      }
+      if (rollbackFailed) throw new Error("restore_rollback_failed");
+      throw new Error("restore_apply_failed_rolled_back");
+    }
+    return { restoredCategories: [...unique], rollbackApplied: false };
+  }
+
+  return Object.freeze({ CATEGORY_KEYS, MAX_BYTES, hasSensitiveField, buildSnapshot, validateSnapshot, restoreSnapshot });
 });

@@ -610,7 +610,7 @@ ROLE_OWNERSHIP = {
 }
 ROLE_NAMES = ("coordinator", "researcher", "content", "quality")
 ROLE_MANDATES = {
-    "coordinator": "Coordina en paralelo REGI y el cierre supervisado de AULA-027; convierte los 11 controles de autonomía en tareas con evidencia real, responsable y bloqueo explícito. Prioriza sincronización Android-PC y continuidad; microtareas/D13 quedan excluidas. No declara autonomía por auditorías offline.",
+    "coordinator": "Coordina en paralelo REGI y Aula Digital, empezando por el cierre supervisado de AULA-027; convierte los 11 controles de autonomía en tareas con evidencia real, responsable y bloqueo explícito. Prioriza sincronización Android-PC y continuidad; microtareas/D13 quedan excluidas. No declara autonomía por auditorías offline.",
     "researcher": "Contrasta fuentes oficiales para los 11 controles de autonomía: cuota gratuita efectiva, inferencia real autorizada, cola durable, recuperación, cancelación, auditoría, mínimo privilegio, aprobación, idempotencia, backup/restauración y sincronización Android-PC. Distingue documentación pública del estado real de la cuenta; no usa IA ni secretos para suplir evidencia.",
     "content": "Mantén AULA-027 y los tres productos digitales como borradores pendientes de revisión del propietario. Prepara una lista concreta de revisión editorial, fuentes, derechos y subtítulos; no abras una nueva unidad ni publiques hasta cerrar esa revisión. Coste 0 €.",
     "quality": "Revisa AULA-027 y los productos en borrador; para autonomía comprueba evidencia fechada y atribuible de cada uno de los 11 controles, distingue pruebas simuladas de reales y bloquea cualquier afirmación no demostrada. La auditoría offline nunca acredita por sí sola la autenticidad ni activa autonomía.",

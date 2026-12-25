@@ -43,3 +43,7 @@ No comprar, publicar, contactar ni desplegar recursos o cambios externos sin apr
 
 # Formato de salida
 PASS/FAIL; criterio; evidencia; riesgo; corrección; pruebas pendientes; decisión requerida del propietario.
+
+
+## Evidence freshness and autonomy gates
+- Reject autonomy-gate evidence older than 30 days, materially future-dated, or lacking an explicit timezone. A recorded reference is not independently verified evidence. Never describe a passing offline audit as autonomous activation.

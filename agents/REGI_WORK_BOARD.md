@@ -697,3 +697,12 @@ Límites de esta orden: presupuesto 0 €, Gemini OFF, microtareas/D13 fuera de 
 **Órdenes activas para REGI:** Coordinator coordina AULA-026 y los bloqueos técnicos en paralelo; Researcher contrasta únicamente fuentes oficiales y documenta la fecha; Content prepara borrador educativo en español sin publicar; Quality aplica PASS/FAIL a fuentes, privacidad, derechos, accesibilidad y límites de autonomía. D13/microtareas excluidas.
 
 **Límites inalterados:** 0 €, Gemini OFF, no activar facturación ni servicios de pago, sin publicación/ventas/contactos/compras ni cambios de permisos. Cualquier acción externa y cualquier paso de activación requiere aprobación expresa del propietario.
+
+
+## Validación de puerta de autonomía — 2026-12-25
+- [x] Dispatcher run `51699212411` completado en `success`; los cuatro jobs terminaron correctamente.
+- [x] El ejecutor completó 28/28 operaciones internas. La suite del ejecutor + agentes + nueva puerta de autonomía registró 53 pruebas OK; la suite de estado/riesgos registró 2 pruebas OK.
+- [x] Las seis pruebas de `regi_autonomy_readiness` pasaron: evidencia incompleta bloquea, evidencia completa solo permite candidato a revisión del propietario, y las fechas/referencias inválidas bloquean.
+- [x] La puerta exige evidencia fechada para 11 controles, pero no verifica la evidencia de forma independiente ni activa autonomía.
+- [ ] Cambios posteriores de mandatos específicos AULA-026 en las cuatro skills, ejecutor y bundle runtime: CI/QA pendiente para el commit final.
+- [ ] El cambio del bundle runtime entra en los workflows automáticos de QA y despliegue por el filtro de rutas Cloudflare; el despliegue sigue pendiente de estado. No confundir workflow en cola con despliegue completado.

@@ -26,7 +26,7 @@ function memoryStorage(initial = {}, options = {}) {
 test("applies only allowlisted serialized keys and verifies writes", () => {
   const storage = memoryStorage({ tasks: "old", memory: "private" });
   const result = applyBackupTransaction(storage, [{ key: "tasks", value: '[{"id":"fixture"}]' }], ["tasks", "memory"]);
-  assert.deepEqual(result, { restoredKeys: ["tasks"], rollbackVerified: false });
+  assert.deepEqual(result, { restoredKeys: ["tasks"], rollbackAttempted: false, rollbackVerified: null });
   assert.equal(storage.getItem("tasks"), '[{"id":"fixture"}]');
   assert.equal(storage.getItem("memory"), "private");
 });
@@ -128,6 +128,39 @@ test("restores a REGI MOBILE schema-7 backup through category and settings allow
   assert.equal(values.regi_voice_rate_v1, "1.1");
   assert.equal(values.profile, "keep-profile");
   assert.equal(values.ignored_setting, undefined);
+});
+
+
+test("accepts the known legacy schema-4 backup format", () => {
+  const values = { tasks: "old" };
+  const storage = {
+    getItem(key) { return Object.hasOwn(values, key) ? values[key] : null; },
+    setItem(key, value) { values[key] = String(value); },
+    removeItem(key) { delete values[key]; }
+  };
+  const result = require("./regi-backup-transaction.js").restoreLegacyBackup(storage, {
+    app: "JARVIS MOBILE", schemaVersion: 4, data: { tasks: [{ id: "legacy" }] }
+  }, { tasks: "tasks" }, []);
+  assert.equal(values.tasks, '[{"id":"legacy"}]');
+  assert.equal(result.rollbackAttempted, false);
+  assert.equal(result.rollbackVerified, null);
+});
+
+test("rejects missing, non-integer and non-positive backup schema versions before writes", () => {
+  const values = { tasks: "unchanged" };
+  const storage = {
+    getItem(key) { return Object.hasOwn(values, key) ? values[key] : null; },
+    setItem(key, value) { values[key] = String(value); },
+    removeItem(key) { delete values[key]; }
+  };
+  for (const schemaVersion of [undefined, 0, -1, 1.5, "4", "unknown", null]) {
+    const backup = { app: "REGI MOBILE", data: { tasks: [] } };
+    if (schemaVersion !== undefined) backup.schemaVersion = schemaVersion;
+    assert.throws(() => require("./regi-backup-transaction.js").restoreLegacyBackup(
+      storage, backup, { tasks: "tasks" }, []
+    ), /backup_schema_version_invalid/);
+  }
+  assert.equal(values.tasks, "unchanged");
 });
 
 test("rejects malformed or future REGI backups before touching storage", () => {

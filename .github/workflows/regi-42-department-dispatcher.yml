@@ -23,6 +23,7 @@ on:
       - "scripts/regi_aula_draft_packager.py"
       - "scripts/test_regi_aula_draft_packager.py"
       - "scripts/test_aula_lesson_pack.py"
+      - "scripts/test_aula_027_lesson_pack.py"
       - "scripts/test_aula_026_lesson_pack.py"
       - "scripts/test_aula_027_lesson_pack.py"
       - "scripts/test_regi_aula_digital_editorial_preflight.py"

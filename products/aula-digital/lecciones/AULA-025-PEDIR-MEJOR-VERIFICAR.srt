@@ -1,0 +1,123 @@
+1
+00:00:00,000 --> 00:00:10,000
+¿Has pedido algo a una IA y has recibido una respuesta que no necesitabas?
+
+2
+00:00:10,000 --> 00:00:20,000
+Un asistente puede ayudarte, pero no conoce tu situación ni garantiza cada dato.
+
+3
+00:00:20,000 --> 00:00:30,000
+Utiliza cuatro elementos: contexto, tarea, formato y límites. C, T, F y L.
+
+4
+00:00:30,000 --> 00:00:40,000
+Contexto es explicar lo necesario para entender la situación.
+
+5
+00:00:40,000 --> 00:00:50,000
+Tarea es la acción concreta que esperas del asistente.
+
+6
+00:00:50,000 --> 00:01:00,000
+Formato indica si quieres una lista, tabla o explicación paso a paso.
+
+7
+00:01:00,000 --> 00:01:10,000
+Límites aclara qué debe evitar y qué datos no debe inventar.
+
+8
+00:01:10,000 --> 00:01:20,000
+«Hazme un plan» es demasiado ambiguo: faltan objetivo, tiempo y contexto.
+
+9
+00:01:20,000 --> 00:01:30,000
+Mejora la petición indicando cuánto tiempo tienes y qué quieres conseguir.
+
+10
+00:01:30,000 --> 00:01:40,000
+Pide una tabla con duración, actividad y objetivo de cada bloque.
+
+11
+00:01:40,000 --> 00:01:50,000
+Añade límites: no supongas conocimientos y pregunta si falta información.
+
+12
+00:01:50,000 --> 00:02:00,000
+C-T-F-L no garantiza perfección; ayuda a comunicar y detectar ambigüedades.
+
+13
+00:02:00,000 --> 00:02:10,000
+No copies automáticamente. Compara la respuesta con tu objetivo y tus datos.
+
+14
+00:02:10,000 --> 00:02:20,000
+Comprueba fechas, cifras, normas y afirmaciones técnicas con fuentes fiables.
+
+15
+00:02:20,000 --> 00:02:30,000
+Abre las referencias y confirma que respaldan lo que se afirma.
+
+16
+00:02:30,000 --> 00:02:40,000
+Separa hechos confirmados, estimaciones y dudas.
+
+17
+00:02:40,000 --> 00:02:50,000
+Pide que revise posibles errores y señale lo que no pudo verificar.
+
+18
+00:02:50,000 --> 00:03:00,000
+No introduzcas contraseñas, códigos, datos bancarios ni información personal ajena.
+
+19
+00:03:00,000 --> 00:03:10,000
+Utiliza ejemplos ficticios y comparte solo el contexto imprescindible.
+
+20
+00:03:10,000 --> 00:03:20,000
+Divide los trabajos grandes en partes y revisa cada paso.
+
+21
+00:03:20,000 --> 00:03:30,000
+Indica qué puede cambiar y qué hechos deben permanecer iguales.
+
+22
+00:03:30,000 --> 00:03:40,000
+Si falta contexto, pide preguntas antes de que el asistente adivine.
+
+23
+00:03:40,000 --> 00:03:50,000
+Ejemplo: organiza gastos ficticios y explica cómo agruparlos por categoría.
+
+24
+00:03:50,000 --> 00:04:00,000
+No uses datos bancarios reales ni hagas supuestos que no has autorizado.
+
+25
+00:04:00,000 --> 00:04:10,000
+La IA prepara opciones y borradores. La decisión final sigue siendo tuya.
+
+26
+00:04:10,000 --> 00:04:20,000
+Una respuesta bien escrita también puede contener errores.
+
+27
+00:04:20,000 --> 00:04:30,000
+Comprueba si responde a tu objetivo y respeta tus límites.
+
+28
+00:04:30,000 --> 00:04:40,000
+Revisa privacidad, referencias y diferencia entre hechos y estimaciones.
+
+29
+00:04:40,000 --> 00:04:50,000
+Recuerda C-T-F-L: contexto, tarea, formato y límites.
+
+30
+00:04:50,000 --> 00:05:00,000
+Escribe una petición y mejora sus cuatro elementos antes de enviarla.
+
+31
+00:05:00,000 --> 00:05:10,000
+Utiliza la IA como apoyo. Verifica lo importante y decide con responsabilidad.

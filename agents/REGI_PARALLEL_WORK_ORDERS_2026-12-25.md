@@ -291,3 +291,30 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 - Cada rol registra artefacto, commit, run, resultado y limitaciones.
 - No activar agentes persistentes ni declarar autonomía 24/7 por handlers offline.
 - 0 €, Gemini OFF, sin gasto ni acciones externas; D13/microtareas fuera de alcance.
+
+
+## Undécima ronda — seguimiento de CI y pruebas de aceptación (25-12-2026)
+
+### coordinator
+- Vigilar PR #183 y PR #184 como cambios apilados. Confirmar que la base de PR #184 coincide con el head de PR #183 antes de cualquier revisión final.
+- Comprobar la próxima ejecución del dispatcher tras corregir YAML en `c60ed43a15ced32fd4b2bf30f1b70f86f4f87875`; registrar el fallo previo y el nuevo resultado por separado.
+- Mantener ambos PR en borrador y no fusionar/desplegar.
+
+### researcher
+- Preparar guía de verificación visual de cuota Workers AI sin inferencia ni cambios de plan.
+- Revisar la documentación de sesión y sincronización; entregar un procedimiento PASS/FAIL para PC y Android que no exponga claves ni datos personales.
+
+### content
+- Cerrar la matriz de revisión humana de AULA-027 y los tres productos digitales ya existentes. Marcar cada afirmación sin fuente, pronunciación pendiente, derechos y calidad de subtítulos.
+- Mantener todo como borrador; no publicar, renderizar ni vender.
+
+### quality
+- Confirmar 146/146 pruebas del run 51780286497 y que incluyen ambas suites de backup.
+- Verificar YAML del dispatcher corregido en `c60ed43...`; no marcarlo verde hasta que haya una ejecución con jobs terminados success.
+- Preparar aceptación real en perfil de navegador desechable; el harness VM no sustituye navegador real.
+- Mantener backup, Android-PC, cuota e inferencia como gates pendientes hasta evidencia real.
+
+### Criterio común
+- Evidencia vinculada al SHA y al run exactos.
+- No declarar autonomía 24/7 ni agentes persistentes por handlers deterministas.
+- 0 €, Gemini OFF, sin acciones externas; D13/microtareas excluidas.

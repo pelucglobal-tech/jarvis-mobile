@@ -676,7 +676,7 @@ async function handleJobControl(request, env, origin, jobId) {
     ).bind(transition.to, timestamp, jobId, current.status, current.revision),
     env.REGI_DB.prepare(
       "INSERT INTO regi_job_events(event_id, job_id, event_type, details_json, created_at) SELECT ?, job_id, ?, ?, ? FROM regi_jobs WHERE job_id = ? AND status = ? AND revision = ?"
-    ).bind(crypto.randomUUID(), jobId, "owner_job_" + body.action, details, timestamp, jobId, transition.to, nextRevision)
+    ).bind(crypto.randomUUID(), "owner_job_" + body.action, details, timestamp, jobId, transition.to, nextRevision)
   ]);
   if (!results?.[0]?.success || results[0].meta?.changes !== 1) return json({ ok: false, error: "job_revision_conflict" }, 409, origin);
   return json({ ok: true, jobId, action: body.action, status: transition.to, revision: nextRevision,

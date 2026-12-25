@@ -140,3 +140,25 @@ Cada rol debe dejar un artefacto con fecha, commit, comandos/pruebas ejecutados,
 
 ### Criterio de aceptación
 Ningún rol puede convertir una tarea preparada en completada sin artefacto verificable, prueba y limitaciones. El ledger conserva 7/11 hasta pruebas reales de cuota/inferencia, restauración integrada y aceptación Android-PC.
+
+
+## Quinta ronda — seguridad de la interfaz y cierre de aceptación (25-12-2026)
+
+### quality
+- Incorporar el test `test-regi-cloud-sync-ui-backup-readonly.js` como guard obligatorio del job de backup.
+- Mantener la acción de verificación read-only; cualquier futura acción de restaurar debe ser un control separado, con confirmación exacta, snapshot previo, allowlist y rollback.
+- Preparar prueba de integración en perfil de navegador desechable y documentar por qué aún no se puede certificar.
+
+### coordinator
+- Asegurar que el plan Android-PC tiene una secuencia de solo lectura primero, comparación de registros y criterio PASS/FAIL claro; no solicitar secretos ni tokens.
+- No activar los 66 perfiles catalogados. Los cuatro roles internos del ejecutor tampoco son 66 agentes desplegados.
+
+### researcher
+- Seguir investigando únicamente fuentes oficiales y documentar bloqueos HTTP, sin sortear controles de acceso.
+- Para cuota Workers AI, indicar pasos para que el propietario verifique en su panel el plan/cuota/consumo, sin iniciar llamadas ni habilitar facturación.
+
+### content
+- Mantener los 24 guiones y tres productos en BORRADOR. Preparar índice de revisión del propietario sin render, publicación ni venta.
+
+### Criterio de aceptación
+El test de solo lectura pasó en run 51756008539; esto protege la acción de verificación, pero no prueba restauración integrada. No elevar el ledger por encima de 7/11 sin evidencia de navegador, cuenta o dos dispositivos reales.

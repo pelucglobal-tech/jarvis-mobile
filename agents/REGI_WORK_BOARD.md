@@ -1187,3 +1187,17 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Último dispatcher main comprobado: 51761380785, cinco jobs success; las 28 tareas offline, auditoría departamental y worker de contenido siguen siendo ejecución determinista/supervisada, no autonomía.
 - **Ledger:** se mantiene 7/11. No se acredita cuota gratuita, inferencia live, restauración integrada ni Android-PC.
 - **Límites:** 0 €, Gemini OFF, sin secretos, sin inferencia live, sin publicación/venta/contacto externo; D13/microtareas excluidas.
+
+
+## Octava ronda — integración del importador local y PWA (25-12-2026)
+- [x] PR draft **#183** abierto: https://github.com/pelucglobal-tech/jarvis-mobile/pull/183
+- [x] La ruta real `importBackup()` de REGI v0.8.38 se ha conectado al helper transaccional mediante `restoreLegacyBackup()`; se conserva confirmación explícita y allowlist de categorías/preferencias.
+- [x] Se valida formato, aplicación, versión y que las categorías conocidas sean arrays antes de escribir.
+- [x] La transacción comprueba cada escritura, revierte en orden inverso ante error o escritura silenciosa y verifica los valores anteriores. Si no puede demostrar el rollback, falla con `backup_rollback_unverified`.
+- [x] Se añaden pruebas para backup REGI schema 7, settings permitidos, exclusión de claves fuera de allowlist, formato inválido, versión futura y fallos silenciosos.
+- [x] Service worker actualizado a `regi-mobile-v0.8.59` y nuevo helper añadido a la precarga offline.
+- [ ] CI del PR #183 está en ejecución; no se declara aprobado hasta que terminen las suites.
+- [ ] PR #183 permanece en borrador, sin merge ni despliegue. No se ha usado un perfil real ni datos del propietario.
+- [ ] Pendiente aceptación manual en perfil de navegador desechable y prueba Android-PC.
+- **Ledger:** se mantiene 7/11; integración aún no se acredita hasta CI y prueba aislada de navegador.
+- **Restricciones:** 0 €, Gemini OFF, sin inferencia live, secretos, publicaciones, ventas ni contactos externos; D13/microtareas excluidas.

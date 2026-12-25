@@ -16,6 +16,8 @@ def normalize(value):
 class Aula026Tests(unittest.TestCase):
     def test_metadata_sources_and_editorial_safeguards(self):
         text = LESSON.read_text(encoding="utf-8")
+        self.assertIn("narration_word_count: 678", text)
+        self.assertIn("narration_target_words_per_minute: 131", text)
         for item in ("id: AULA-026", "publishing_authorized: false", "sales_enabled: false",
                      "spending_eur: 0", "owner_review_required: true",
                      "administracionelectronica.gob.es", "aepd.es/guias/decalogo-usuarios-asistentes-agentes-ia.pdf",

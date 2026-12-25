@@ -1029,3 +1029,13 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Pages run `51745366311` completó success para checklist Android-PC/backup.
 - [ ] Pages runs `51745538763` (investigación) y `51745542730` (órdenes) estaban queued en el último chequeo; esperar su resultado.
 - **Mandatos vigentes:** coordinator integra los frentes; researcher aporta fuentes; content cierra AULA-027 sin abrir unidad nueva; quality realiza revisión independiente. Todo permanece supervisado, 0 €, Gemini OFF, sin publicación ni acciones externas.
+
+
+## Restauración transaccional aislada — 25-12-2026
+- [x] Añadido `restoreSnapshot()` a `preview/v0835/regi-cloud-sync-snapshot.js` como helper explícito y no conectado a la interfaz.
+- [x] Precondiciones: confirmación exacta del propietario, allowlist de categorías, selección idéntica al contenido de la copia, validación de esquema/credenciales/tamaño y storage compatible.
+- [x] Si falla una escritura, intenta restaurar todos los valores previos; informa fallo si el rollback tampoco puede completarse.
+- [x] Pruebas Cloud Sync Client Safety run `51745635089`: **123 tests passed, 0 failed**; incluyen confirmación, categoría exacta, restauración selectiva, rollback tras escritura parcial y rechazo de contenido sensible.
+- [ ] No hay botón ni ruta UI de restauración. El helper no se ha probado aún con datos reales ni en una sesión aislada del navegador; no marcar `backup_restore_verified`.
+- [ ] Próximo paso técnico: entorno aislado con storage temporal, exportar → restaurar → comparar → provocar fallo → verificar rollback; después revisión de seguridad independiente antes de considerar exponer la función.
+- **Seguridad:** sin inferencia IA, sin subida a nube, sin modificación de datos reales, 0 €.

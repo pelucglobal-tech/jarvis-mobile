@@ -68,3 +68,42 @@ test("requires explicit entries and storage methods", () => {
   assert.throws(() => applyBackupTransaction({}, [{ key: "tasks", value: "x" }], ["tasks"]), /backup_storage_unavailable/);
   assert.throws(() => applyBackupTransaction(memoryStorage(), [], ["tasks"]), /backup_entries_and_allowlist_required/);
 });
+
+
+test("rolls back a storage write that silently fails verification", () => {
+  const values = { tasks: "old-task", memory: "old-memory" };
+  const storage = {
+    getItem(key) { return Object.hasOwn(values, key) ? values[key] : null; },
+    setItem(key, value) {
+      if (key === "memory") return;
+      values[key] = String(value);
+    },
+    removeItem(key) { delete values[key]; }
+  };
+  assert.throws(() => applyBackupTransaction(storage, [
+    { key: "tasks", value: "new-task" },
+    { key: "memory", value: "new-memory" }
+  ], ["tasks", "memory"]), /backup_apply_failed_rolled_back/);
+  assert.deepEqual(values, { tasks: "old-task", memory: "old-memory" });
+});
+
+test("fails closed when silent write failure is followed by unverified rollback", () => {
+  const values = { tasks: "old-task", memory: "old-memory" };
+  let failRollback = false;
+  const storage = {
+    getItem(key) { return Object.hasOwn(values, key) ? values[key] : null; },
+    setItem(key, value) {
+      if (key === "memory") {
+        if (failRollback) throw new Error("rollback_write_failed");
+        failRollback = true;
+        return;
+      }
+      values[key] = String(value);
+    },
+    removeItem(key) { delete values[key]; }
+  };
+  assert.throws(() => applyBackupTransaction(storage, [
+    { key: "tasks", value: "new-task" },
+    { key: "memory", value: "new-memory" }
+  ], ["tasks", "memory"]), /backup_rollback_unverified/);
+});

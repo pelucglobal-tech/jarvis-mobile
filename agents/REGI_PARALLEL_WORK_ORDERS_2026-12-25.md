@@ -576,3 +576,28 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 
 ### Regla común
 - Paralelizar tareas independientes, pero no lanzar ciclos redundantes ni carreras de commits. Entregar evidencia y límites. 0 €, Gemini OFF, sin inferencia live ni acciones externas. D13/microtareas excluidas.
+
+
+## Vigésimo sexto ciclo — órdenes paralelas (25-12-2026)
+
+### coordinator
+- Registrar run 51833549282 (5/5) y Pages 51833547321 (success). Separar 28/28 operaciones internas de los 28 handoffs preparados; receiving_roles_executed=false.
+- Diseñar puente handoff→D1 job interno con receptor allowlisted, hash SHA-256, sourceTaskId idempotente, claim por revision y eventos append-only. Primera fase sin IA, sin ejecución externa y sin autoaprobación.
+- Comparar PR #183/#184 en cada ciclo; snapshot actual #183 19 ahead/45 behind, #184 12 ahead sobre #183. Sin mutaciones.
+
+### researcher
+- El Worker expone /api/agents/run y /api/agents/team-run bajo owner auth; confirmar configuración de coste cero sin consumir inferencia. No inferir disponibilidad actual por pruebas históricas.
+- Mantener cuota gratis e inferencia real como gates bloqueados. Preparar matriz de prueba de cuota con captura de configuración y política no-overage.
+- Preparar guion de aceptación navegador y Android-PC con datos sintéticos, revision conflicts y rollback; no declarar validación sin ejecución manual.
+
+### content
+- Mantener 24 guiones y 3 productos como borradores, 0 renderizados/publicados/aprobados. Priorizar claim-source, derechos, privacidad, subtítulos y revisión de AULA-027.
+- No abrir unidades nuevas ni microtareas; no renderizar ni vender.
+
+### quality
+- Revisar diseño de puente D1 contra owner auth, internal scope, status transitions, optimistic revision, append-only events, idempotency, duplicate races, crash recovery y no auto-retry.
+- Verificar que claim/ack no se llame peer review ni complete el handoff semántico. Solo un receptor que procese y produzca un resultado identificable podrá acreditar revisión real.
+- Mantener 7/11, cuatro gates bloqueados, 42 departamentos, 66 perfiles y 0 activos.
+
+### Regla común
+- Paralelizar investigación, contenido, QA y coordinación sin carreras de escritura ni ciclos redundantes. 0 €, Gemini OFF, sin inferencia live ni acciones externas. D13/microtareas excluidas.

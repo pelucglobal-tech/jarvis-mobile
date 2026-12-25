@@ -1366,3 +1366,18 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Mandatos actualizados en 57dfd831 y pruebas de no regresión en 02f34b9d; dispatcher run 51833306594 y supervised worker run 51833306538 success.
 - [ ] Siguiente: diseñar una validación de receptor separada del filtro de seguridad, con estado explícito, fingerprint, concurrencia, idempotencia y auditoría; no etiquetar como peer review real si no hay ejecución del receptor. Mantener el trabajo de navegador y Android-PC con datos sintéticos y aceptación manual.
 - Restricciones: 0 €, Gemini OFF, no inferencia live, sin publicación/contacto/ventas, sin permisos nuevos, D13/microtareas excluidas.
+
+
+## Vigésimo sexto ciclo — auditoría de runtime y siguiente integración (25-12-2026)
+- [x] Dispatcher run 51833549282: 5/5 jobs success; incluye executor de 28 operaciones, backup/restore aislado, skills, worker de contenidos y auditoría de 42 departamentos.
+- [x] Pages build/deploy run 51833547321: success.
+- [x] Artefactos del ciclo inspeccionados: 28/28 operaciones (coordinator 9/9, researcher 6/6, content 6/6, quality 7/7); 0 fallos, 0 llamadas IA, 0 acciones externas y 0 €.
+- [!] Handoff audit: 28/28 fingerprints/route checks válidos, 0 errores, pero `receiving_roles_executed=false`; los 28 estados siguen `prepared_not_executed`. El safety screen es `deterministic_offline_policy_check_only`.
+- [x] Registry audit: 42 departamentos; 19 handlers con evidencia de código/trigger, 23 no ejecutables por diseño/revisión; no se afirma runtime success por ese inventario. 66 perfiles registrados, 0 activos.
+- [x] Readiness ledger: 7/11, status blocked; cuota gratis de cuenta, inferencia real, aceptación de backup/restauración en navegador y sincronización Android-PC siguen bloqueados. Autonomía y agentes activos false.
+- [x] El API Worker ya tiene endpoints manuales owner-authenticated `/api/agents/run` y `/api/agents/team-run`, que pueden usar Workers AI solo cuando los flags de ejecución y confirmación de coste cero se satisfacen; los workflows de GitHub actuales no invocan esos endpoints y el modo programado es offline. No activar IA hasta prueba de cuota de cuenta sin sobrecoste.
+- [x] D1 queue actual ofrece jobs internos/external, revision, owner approval, event log append-only, cancel/recover y ejecución manual. El esquema declara expresamente que durable storage no es permiso para ejecutar jobs; falta enlazar los handoffs de 28 operaciones a jobs D1 de receptor con sourceTaskId, hash, claim atómico y estados verificables.
+- [!] PR #183 compare actual: 19 ahead / 45 behind main, diverged (7 files). PR #184: 12 ahead / 0 behind respecto a la rama #183, apilado. Sin merge/rebase/force-push.
+- [ ] Siguiente diseño/implementación: puente controlado de handoff→D1 internal job con hash del resultado, receptor allowlisted, deduplicación, claim optimista por revision y eventos append-only. Primera fase debe limitarse a ingestión/claim, no invocar LLM ni acciones externas; separar claim/ack de revisión semántica real.
+- [ ] Validaciones manuales pendientes: restauración en navegador aislado y sincronización Android-PC en dos dispositivos.
+- Restricciones intactas: 0 €, Gemini OFF, no inferencia live, sin publicación/contacto/ventas, sin permisos generales, D13/microtareas excluidas.

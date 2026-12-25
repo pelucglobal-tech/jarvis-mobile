@@ -128,7 +128,7 @@ jobs:
             console.log("Owner auth, Gemini OFF, Workers AI binding and configured enablement state verified; no inference request made.");
           '
 
-      - name: Verify owner-authenticated agent status without consuming AI quota
+      - name: Verify owner-authenticated agent status remains offline without consuming AI quota
         env:
           REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
         run: |
@@ -142,9 +142,9 @@ jobs:
               cloudflareWorkersAIExecutionEnabled: x.cloudflareWorkersAIExecutionEnabled,
               geminiExecutionEnabled: x.geminiExecutionEnabled
             }));
-            if(x.ok!==true || x.cloudflareWorkersAIExecutionEnabled!==true ||
-               x.executionMode!=="cloudflare_workers_ai" || x.geminiExecutionEnabled!==false) process.exit(1);
-            console.log("Workers AI agent execution is enabled; no inference request made.");
+            if(x.ok!==true || x.cloudflareWorkersAIExecutionEnabled!==false ||
+               x.executionMode!=="offline_rules" || x.geminiExecutionEnabled!==false) process.exit(1);
+            console.log("Workers AI and Gemini execution remain disabled; offline rules mode verified without inference.");
           ' "$status"
 
       - name: Confirm deployment performs no live AI inference or external actions

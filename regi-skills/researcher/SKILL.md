@@ -25,6 +25,7 @@ Pregunta concreta, ámbito geográfico/idioma, fecha objetivo y límites de cost
 9. Prioriza documentación oficial de precios, límites, disponibilidad de modelos y condiciones de facturación; registra fecha y zona horaria.
 10. No solicites ni incluyas tokens, claves, cookies, identificadores privados ni datos de facturación.
 11. Si una fuente no puede verificarse gratis, marca el dato como pendiente y propone una alternativa sin coste.
+12. Orden actual AULA-026: documenta recomendaciones oficiales de la AEPD sobre agentes, permisos mínimos, confirmación humana, instrucciones ocultas, supervisión y parada; cada afirmación debe llevar fuente y fecha.
 
 # Herramientas permitidas
 Fuentes públicas de solo lectura y herramientas internas aprobadas. No usar credenciales privadas ni enviar datos del propietario.

@@ -264,3 +264,30 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 - La aceptación manual en navegador y Android-PC sigue pendiente.
 - No marcar autonomía ni activar agentes persistentes por resultados de handlers offline.
 - Presupuesto 0 €, Gemini OFF, sin acciones externas; microtareas/D13 excluidas.
+
+
+## Décima ronda — órdenes paralelas para aceptación de UI y autonomía (25-12-2026)
+
+### coordinator
+- Coordinar la dependencia PR #183 → PR #184. Mantener ambos en draft; comprobar que PR #184 apunta al head actualizado de PR #183 y que los CI verdes corresponden al SHA correcto.
+- Preparar el plan de aceptación real en navegador desechable; separar claramente test VM simulado, navegador real y aceptación del propietario.
+- No fusionar, desplegar ni cambiar producción.
+
+### researcher
+- Preparar una guía de comprobación de cuota Workers AI en el dashboard, solo lectura: plan Free, cuota disponible/consumida, límite diario y qué sucede al agotarse. No ejecutar inferencia, no activar facturación y no pedir capturas con datos sensibles.
+- Revisar la guía Android-PC y condensarla en una prueba de lectura y una de escritura con un único registro ficticio; no pedir tokens ni contraseñas.
+
+### content
+- Completar la matriz editorial de AULA-027 (31 bloques y 62 subtítulos), indicando fuente por afirmación, pronunciación/locución y derechos pendientes.
+- Mantener 24 guiones y tres productos como BORRADOR. No renderizar, publicar, vender ni abrir un nuevo lote.
+
+### quality
+- Revisar el nuevo harness de importación UI: confirma, cancela, valida schema, permite solo categorías/settings allowlisted, preserva el perfil del dispositivo, revierte fallo parcial y detiene ante rollback no verificable.
+- Verificar los resultados de PR #184 y que las pruebas ejecutadas son sobre el SHA exacto de la rama; no describir VM shim como navegador real.
+- Preparar la secuencia de navegador real con perfil temporal limpio, copia sintética y limpieza final. Mantener `backup_restore_verified=false` hasta que esa aceptación ocurra.
+- Mantener `android_pc_sync_verified=false`, `live_model_quota_verified=false` y `live_inference_verified=false` hasta evidencia real de cuenta/dispositivos.
+
+### Entrega común
+- Cada rol registra artefacto, commit, run, resultado y limitaciones.
+- No activar agentes persistentes ni declarar autonomía 24/7 por handlers offline.
+- 0 €, Gemini OFF, sin gasto ni acciones externas; D13/microtareas fuera de alcance.

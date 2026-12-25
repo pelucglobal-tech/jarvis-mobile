@@ -88,3 +88,29 @@ Estas órdenes complementan la asignación anterior. Cada rol debe devolver arte
 - No estimar ingresos, elegibilidad ni tarifas con páginas inaccesibles. Reintentar fuentes oficiales en ciclos posteriores sin eludir controles de acceso.
 - Registrar separadamente fuente accesible, fuente no disponible, fuente secundaria y afirmación no verificada.
 - Mantener 24 guiones como borradores estructurales; no renderizar ni publicar sin revisión editorial del propietario.
+
+
+## Tercera ronda — tareas paralelas concretas (25 de diciembre de 2026)
+
+### coordinator — contrato de continuidad
+- Preparar una propuesta de contrato versionado común para copias locales y de nube: formato, categorías permitidas, migración explícita, validación completa antes de escribir, snapshot previo y resultado verificable del rollback.
+- Crear una matriz de dependencias con estados `prepared_not_executed`, `blocked` o `completed`; no dar por hecho que otros roles han ejecutado tareas.
+- Mantener separados los gates de backup y Android-PC; un PASS de exportación no significa PASS de restauración.
+
+### researcher — comprobación de evidencias
+- Reintentar, en modo de solo lectura y respetando los límites de acceso, las fuentes oficiales de monetización de YouTube, Comisión Europea y tarifas/FAQ de plataformas que respondieron 302/403/429.
+- Documentar fecha, URL, estado HTTP y qué afirmaciones siguen sin respaldo. No completar lagunas con estimaciones de ingresos.
+- Para Workers AI, mantener separado el límite público del estado de cuota/consumo de la cuenta REGI; no iniciar inferencia ni usar fallback de pago.
+
+### content — cierre editorial AULA-027
+- Preparar una matriz de 31 bloques narrativos, 62 subtítulos y 3 clips: objetivo, afirmación, fuente, duración y criterio de revisión.
+- Marcar explícitamente las frases que requieren comprobación humana de voz, pronunciación, claridad o derechos.
+- Mantener AULA-027 y los tres productos como BORRADOR; no crear lote nuevo, renderizar, publicar ni vender.
+
+### quality — restauración y verificación independiente
+- Añadir/fortalecer pruebas de integración que demuestren que la UI no restaura accidentalmente al verificar un archivo y que la ruta de restauración solo puede operar con confirmación exacta, allowlist y perfil aislado.
+- Diseñar y ejecutar pruebas de almacenamiento desechable para escritura parcial, rollback correcto, rollback fallido y preservación de categorías no seleccionadas; nunca usar el perfil real del propietario.
+- Auditar de nuevo los cuatro gates bloqueados y mantenerlos false si falta evidencia de navegador, cuenta o dispositivo.
+
+### Regla de entrega de esta ronda
+Cada rol debe dejar un artefacto con fecha, commit, comandos/pruebas ejecutados, resultado y limitaciones. Si no puede ejecutar, registrar `prepared_not_executed` o `blocked`. El éxito de CI no demuestra inferencia real, cuota de cuenta, restauración en navegador ni sincronización entre dispositivos.

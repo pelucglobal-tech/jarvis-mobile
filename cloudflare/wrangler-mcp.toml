@@ -1,0 +1,5 @@
+name = "regi-mcp"
+main = "mcp/worker.js"
+compatibility_date = "2026-12-25"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = true

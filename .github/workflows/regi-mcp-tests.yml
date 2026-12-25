@@ -1,0 +1,37 @@
+name: REGI MCP Read-only Connector Tests
+
+on:
+  pull_request:
+    paths:
+      - "cloudflare/mcp/**"
+      - "cloudflare/package.json"
+      - "cloudflare/wrangler-mcp.toml"
+      - ".github/workflows/regi-mcp-tests.yml"
+      - ".github/workflows/deploy-regi-mcp.yml"
+  push:
+    branches: [main]
+    paths:
+      - "cloudflare/mcp/**"
+      - "cloudflare/package.json"
+      - "cloudflare/wrangler-mcp.toml"
+      - ".github/workflows/regi-mcp-tests.yml"
+      - ".github/workflows/deploy-regi-mcp.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned MCP dependencies
+        run: npm install --prefix cloudflare --ignore-scripts --no-audit --no-fund
+      - name: Run read-only and authentication contract tests
+        run: npm run --prefix cloudflare test:mcp
+      - name: Bundle-check isolated MCP Worker
+        working-directory: cloudflare
+        run: npx --yes wrangler@4.173.1 deploy --dry-run --config wrangler-mcp.toml

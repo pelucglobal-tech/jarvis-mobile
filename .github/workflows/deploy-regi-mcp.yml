@@ -1,0 +1,70 @@
+name: Deploy REGI Claude MCP Connector
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cloudflare/mcp/**"
+      - "cloudflare/package.json"
+      - "cloudflare/wrangler-mcp.toml"
+      - ".github/workflows/deploy-regi-mcp.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-regi-mcp
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned MCP dependencies
+        run: npm install --prefix cloudflare --ignore-scripts --no-audit --no-fund
+      - name: Run MCP security tests
+        run: npm run --prefix cloudflare test:mcp
+      - name: Deploy isolated MCP Worker
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: 7c122c64a774cebfbe0debed4f49f5c4
+          workingDirectory: cloudflare
+          wranglerVersion: 4.173.1
+          command: deploy --config wrangler-mcp.toml
+      - name: Configure dedicated MCP bearer secret
+        working-directory: cloudflare
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 7c122c64a774cebfbe0debed4f49f5c4
+          REGI_MCP_API_KEY: ${{ secrets.REGI_MCP_API_KEY }}
+        run: |
+          set +x
+          if [ -n "$REGI_MCP_API_KEY" ]; then
+            if [ "${#REGI_MCP_API_KEY}" -lt 40 ]; then
+              echo "REGI_MCP_API_KEY must contain at least 40 characters."
+              exit 1
+            fi
+            printf '%s' "$REGI_MCP_API_KEY" | npx --yes wrangler@4.173.1 secret put REGI_MCP_API_KEY --config wrangler-mcp.toml
+          else
+            echo "REGI_MCP_API_KEY is not configured; MCP endpoint remains fail-closed with HTTP 503."
+          fi
+      - name: Verify connector health and fail-closed authentication
+        env:
+          REGI_MCP_API_KEY: ${{ secrets.REGI_MCP_API_KEY }}
+        run: |
+          set +x
+          health=$(curl -fsS https://regi-mcp.pelucglobal.workers.dev/health)
+          node -e 'const x=JSON.parse(process.argv[1]); if(x.ok!==true || x.authenticationRequired!==true || x.toolsAreReadOnly!==true) process.exit(1); console.log("REGI MCP health verified; auth required and tools read-only.");' "$health"
+          status=$(curl -sS -o /tmp/regi-mcp-unauth.json -w '%{http_code}' -X POST             -H 'Content-Type: application/json'             -H 'Accept: application/json, text/event-stream'             --data '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"unauth-smoke","version":"1.0"}}}'             https://regi-mcp.pelucglobal.workers.dev/mcp)
+          if [ -n "$REGI_MCP_API_KEY" ]; then
+            test "$status" = "401"
+          else
+            test "$status" = "503"
+          fi
+          echo "Unauthenticated MCP request correctly blocked (HTTP $status)."

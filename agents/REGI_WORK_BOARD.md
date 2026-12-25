@@ -640,3 +640,21 @@ Siguiente bloqueo principal: comprobar el contador de Neurons de Cloudflare en l
 - [ ] Revisión humana del guion, ritmo de voz, sincronización final, licencias de audio/imagen y autorización de publicación pendientes.
 
 Estado: borrador local en el repositorio, no renderizado, no publicado, no vendido, 0 €.
+
+
+## Ciclo verificado y siguiente orden de trabajo — 2026-12-25
+
+- [x] Dispatcher run `51697852164`: los cuatro jobs finalizaron en `success` (skills, ejecutor de 28 tareas, trabajador de contenido y auditoría de departamentos).
+- [x] AULA-025: el preflight estructural y el test inicial de guion/subtítulos finalizaron correctamente en ese run. El test de ese run validó 31 cues ordenados y duración exacta de 5:10; todavía no comparaba el texto de cada cue con su bloque de locución.
+- [x] Trabajador Aula Digital: 24 guiones estructuralmente completos en 6 lotes; 0 secciones ausentes. Auditoría de productos: 3/3 paquetes íntegros; preflight estructural 3/3; 3/3 siguen requiriendo revisión del propietario.
+- [x] Ejecutor: 28/28 tareas internas completadas; las pruebas del ejecutor registraron 47 casos OK y el paquete de contenido 22 casos OK. Sin llamadas LLM, sin acciones externas y 0 €.
+- [x] Los cuatro roles mantienen el reparto coordinator 9, researcher 6, content 6 y quality 7 operaciones internas; esto no acredita autonomía ni ejecución semántica IA.
+- [x] Quality recibió una mejora técnica adicional: el test AULA-025 ahora compara los 31 subtítulos, uno por uno, con el texto y los tiempos exactos de cada bloque narrado, además de validar el orden y la duración total.
+- [ ] CI de la nueva comprobación de correspondencia subtítulo-locución: push run `51698183681` en cola. No dar por superada la nueva comprobación hasta que el run termine.
+- [ ] Coordinator: consolidar los bloqueos del sprint y no marcar ningún departamento como autónomo sin prueba de ejecución, persistencia, supervisión y recuperación.
+- [ ] Researcher: preparar una matriz de afirmaciones y fuentes oficiales para la siguiente unidad educativa; separar hechos documentados, datos no comprobados y límites de cada fuente. Revisar la documentación de cuota Workers AI sin inferir saldo de cuenta.
+- [ ] Content: preparar el siguiente borrador de Aula Digital en español solo después de recibir la matriz de fuentes; incluir lección, tres clips, ejercicio, solución, glosario y subtítulos sincronizados.
+- [ ] Quality: revisar la versión exacta del siguiente paquete, cotejar cada afirmación con su fuente, comprobar subtítulos contra locución y emitir PASS/FAIL por criterio. No sustituir la revisión humana.
+- [ ] REGI runtime: mantener el modo offline en los ciclos programados. Una prueba manual de Workers AI solo podrá hacerse cuando el propietario compruebe el contador real de Neurons en Cloudflare y se pueda detener ante cualquier riesgo de coste.
+
+Límites de esta orden: presupuesto 0 €, Gemini OFF, microtareas/D13 fuera de prioridad, sin facturación, publicación, ventas, compras, contactos, cambios de permisos ni despliegues adicionales. Los handoffs entre roles son preparación interna; toda acción externa sigue requiriendo aprobación del propietario.

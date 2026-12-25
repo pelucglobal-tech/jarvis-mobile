@@ -29,6 +29,11 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertIn("11 controles", ROLE_MANDATES["quality"])
         self.assertIn("auditoría offline", ROLE_MANDATES["quality"])
         self.assertIn("D13", ROLE_MANDATES["coordinator"])
+        self.assertIn("AEPD", ROLE_MANDATES["researcher"])
+        self.assertIn("10.000 Neurons/día", ROLE_MANDATES["researcher"])
+        self.assertIn("31 bloques SRT", ROLE_MANDATES["content"])
+        self.assertIn("31 bloques SRT", ROLE_MANDATES["quality"])
+        self.assertIn("Android-PC", ROLE_MANDATES["coordinator"])
 
     def test_every_internal_operation_has_one_allowlisted_agent_role(self):
         self.assertEqual(set(ROLE_OWNERSHIP), set(HANDLERS))

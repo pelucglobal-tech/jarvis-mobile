@@ -480,3 +480,24 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 ### Regla común
 - Entregar artefactos con SHA, run, prueba y limitaciones. No simular colaboración, LLM, agentes activos ni autonomía 24/7.
 - 0 €, Gemini OFF, sin acciones externas, D13/microtareas excluidas.
+
+
+## Vigésimo segunda ronda — órdenes paralelas (25-12-2026)
+
+### coordinator
+- Comprobar CI de commits c819131 y b6d77e9; inspeccionar el nuevo summary para confirmar que no quedan etiquetas que presenten el chequeo de política como revisión real de otro rol.
+- Mantener la cola handoff como prepared_not_executed; proponer una especificación de ejecución del receptor con handler allowlisted, claim atómico, fingerprint y evento, sin activar LLM ni permisos externos.
+
+### researcher
+- Revisar el artefacto de departamentos y el estado de los cuatro gates; distinguir documentación de cuota pública y estado real de la cuenta.
+- Revisar la matriz PR #183/#184 sin tocar ramas y entregar riesgos por archivo.
+
+### content
+- Verificar los tres productos existentes y los 24 guiones sin crear contenido nuevo; mantener borradores y 0 aprobaciones editoriales/comerciales hasta revisión humana.
+
+### quality
+- Verificar el cambio de nomenclatura, fingerprints y cobertura de pruebas; comprobar que no se cambió ningún permiso ni gate de autonomía.
+- No atribuir una revisión al rol receptor hasta que exista un handler receptor realmente invocado.
+
+### Regla común
+- Entregar run, commit, SHA, artefacto y limitaciones. 0 €, Gemini OFF, sin inferencia live, sin acciones externas, D13/microtareas excluidas.

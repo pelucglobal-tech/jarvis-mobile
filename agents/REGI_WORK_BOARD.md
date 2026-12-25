@@ -1311,3 +1311,10 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [~] CI disparado por push: dispatcher run 51820713446 y supervised worker run 51820713532; al registrar esta nota siguen en progreso/cola, no declarar éxito todavía.
 - [ ] Tras CI, comprobar artefacto nuevo, que los estados reflejan la terminología honesta y que no se alteraron límites 0 €, Gemini OFF, no acciones externas.
 - [!] Los handoffs no ejecutan el rol receptor; 7/11 controles siguen vigentes, autonomy_enabled=false.
+
+
+### Resultado de CI y corrección de la vigésima segunda ronda
+- [!] Dispatcher 51820713446 y supervised worker 51820713532 fallaron en tres assertions del test executor porque el primer run tomó la versión anterior del archivo de pruebas antes del commit de sincronización. No es fallo de las operaciones departamentales, backup, skills ni worker de contenido; esos cuatro jobs del dispatcher pasaron.
+- [x] Se verificó que el archivo de pruebas en main ya contiene los estados nuevos `deterministic_safety_screen_passed/blocked` y `deterministic_safety_screen_validated`; commit correctivo de test `e67c29afc4604f85a94e2e31ded162d44393f9de`.
+- [~] Reejecución automática para ese head: dispatcher run 51820794246 pendiente; supervised worker run 51820794233 en cola. Sin resultado todavía.
+- La nomenclatura nueva solo describe un filtro determinista de política; no ejecuta al rol receptor ni prueba colaboración autónoma. Handoff permanece `prepared_not_executed`.

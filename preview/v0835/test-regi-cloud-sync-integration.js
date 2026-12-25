@@ -206,3 +206,10 @@ test("cloud session refresh is single-flight and ignores a refresh completed aft
   assert.match(ui, /refreshToken !== tokenBeingRotated/);
   assert.match(ui, /\.finally\(function \(\) \{\s*refreshInFlight = null/);
 });
+
+
+test("an expiry callback from an older device session cannot clear a newer owner login", () => {
+  assert.match(ui, /const tokenForExpiry = refreshToken/);
+  assert.match(ui, /if \(refreshToken === tokenForExpiry\)\s*\{\s*clearSession\("La sesión ha caducado/);
+  assert.match(ui, /A timer created for an older session must never clear a newer login/);
+});

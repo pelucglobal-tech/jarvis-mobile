@@ -240,3 +240,32 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 - Cada rol registra `completed`, `blocked` o `prepared_not_executed`, con SHA, run, prueba y limitaciones.
 - No declarar agentes persistentes ni autonomía 24/7 por handlers deterministas.
 - 0 €, Gemini OFF, sin gasto ni acciones externas; D13/microtareas excluidas.
+
+
+## Decimotercera ronda — órdenes paralelas para los cuatro roles REGI (25-12-2026)
+
+### coordinator
+- Coordinar la revisión de PR #183 y #184 sin fusionar ni desplegar. Confirmar dependencia y que los CI verdes corresponden a los SHA exactos.
+- Usar `agents/REGI_BROWSER_BACKUP_ACCEPTANCE_PLAN.md` para preparar la aceptación aislada solo cuando exista entorno temporal que sirva el SHA de PR #183.
+- Mantener lista de bloqueos con evidencia y responsable. No elevar el ledger por pruebas VM.
+
+### researcher
+- Aplicar `agents/REGI_WORKERS_AI_FREE_QUOTA_OWNER_CHECKLIST.md` como procedimiento de solo lectura. No usar Playground, no lanzar inferencia, no cambiar plan, no activar facturación ni créditos.
+- Completar la guía Android-PC existente con una tabla PASS/FAIL de revisión y escritura ficticia. No pedir secretos ni capturas sensibles.
+- Separar la documentación pública de Cloudflare del estado efectivo de la cuenta REGI.
+
+### content
+- Revisar AULA-027: 31 bloques de narración / 62 subtítulos, fuente de cada afirmación, pronunciación, ritmo, legibilidad móvil/desktop y derechos.
+- Mantener 24 guiones y tres productos digitales como BORRADOR. No generar nuevos lotes, renderizar, publicar, vender ni activar monetización.
+- Entregar una lista de correcciones priorizada, no solo una confirmación estructural.
+
+### quality
+- Revisar PR #183: compatibilidad schema 4/7, schema inválido/futuro, allowlist, claves sensibles anidadas, preferencias, preservación de perfil y rollback verificado.
+- Revisar PR #184: harness real de `importBackup()` en VM, seis escenarios y 146/146 client safety tests; indicar explícitamente que no es navegador real.
+- Comprobar el plan de navegador temporal y añadir casos que falten antes de cualquier aceptación.
+- Mantener `backup_restore_verified=false`, `android_pc_sync_verified=false`, `live_model_quota_verified=false` y `live_inference_verified=false` hasta evidencias reales.
+
+### Criterio común
+- Informar artefacto, commit, run, resultado y limitaciones.
+- Etiquetar las ejecuciones offline como deterministas/supervisadas; no afirmar agentes persistentes ni autonomía 24/7.
+- 0 €, Gemini OFF, sin acciones externas; D13/microtareas excluidas.

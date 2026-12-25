@@ -1,7 +1,7 @@
 # Ficha de producto y validación
 
 ## Producto
-Kit de 20 procesos para pequeños negocios: guía editable para documentar tareas repetibles, controles de calidad y límites de automatización.
+20 mapas de procesos + plantilla maestra para pequeños negocios: guía editable para identificar tareas repetibles y desarrollarlas con controles de calidad y límites de automatización.
 
 ## Hipótesis de público
 Personas autónomas y pequeños equipos que necesitan ordenar operaciones y reducir olvidos. Esta hipótesis aún no está validada con compradores.

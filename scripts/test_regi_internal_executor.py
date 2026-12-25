@@ -62,9 +62,9 @@ class InternalExecutorTests(unittest.TestCase):
     def test_handoff_queue_routes_results_without_executing_receiving_roles(self):
         from regi_internal_executor import build_handoff_queue
         events = [
-            {"task_id": "r1", "operation": "research_source_triage", "agent_role": "researcher", "status": "completed"},
-            {"task_id": "c1", "operation": "education_topic_plan", "agent_role": "content", "status": "completed"},
-            {"task_id": "q1", "operation": "privacy_preflight", "agent_role": "quality", "status": "completed"},
+            {"task_id": "r1", "operation": "research_source_triage", "agent_role": "researcher", "status": "completed", "result": {"source_count": 3}},
+            {"task_id": "c1", "operation": "education_topic_plan", "agent_role": "content", "status": "completed", "result": {"drafts": 2}},
+            {"task_id": "q1", "operation": "privacy_preflight", "agent_role": "quality", "status": "completed", "result": {"safe": True}},
             {"task_id": "x1", "operation": "risk_and_blocker_audit", "agent_role": "quality", "status": "failed"},
         ]
         queue = build_handoff_queue(events)
@@ -74,15 +74,16 @@ class InternalExecutorTests(unittest.TestCase):
         ])
         self.assertTrue(all(item["status"] == "prepared_not_executed" for item in queue))
         self.assertTrue(all(item["result_attached"] for item in queue))
+        self.assertTrue(all(isinstance(item["result_sha256"], str) and len(item["result_sha256"]) == 64 for item in queue))
         self.assertTrue(all(item["owner_review_required"] for item in queue))
         self.assertTrue(all(item["external_actions"] == 0 and item["spending_eur"] == 0 for item in queue))
 
     def test_handoff_audit_accepts_complete_safe_queue(self):
         from regi_internal_executor import build_handoff_queue, audit_handoff_queue
         events = [
-            {"task_id": "r1", "operation": "research_source_triage", "agent_role": "researcher", "status": "completed"},
-            {"task_id": "c1", "operation": "education_topic_plan", "agent_role": "content", "status": "completed"},
-            {"task_id": "q1", "operation": "privacy_preflight", "agent_role": "quality", "status": "completed"},
+            {"task_id": "r1", "operation": "research_source_triage", "agent_role": "researcher", "status": "completed", "result": {"source_count": 3}},
+            {"task_id": "c1", "operation": "education_topic_plan", "agent_role": "content", "status": "completed", "result": {"drafts": 2}},
+            {"task_id": "q1", "operation": "privacy_preflight", "agent_role": "quality", "status": "completed", "result": {"safe": True}},
         ]
         queue = build_handoff_queue(events)
         audit = audit_handoff_queue(events, queue)
@@ -102,11 +103,13 @@ class InternalExecutorTests(unittest.TestCase):
         queue = build_handoff_queue(events)
         tampered = [dict(queue[0]), dict(queue[0])]
         tampered[0]["status"] = "executed"
+        tampered[1]["result_sha256"] = "0" * 64
         audit = audit_handoff_queue(events, tampered)
         self.assertEqual(audit["status"], "handoff_queue_blocked")
         self.assertIn("duplicate_handoff_task", audit["errors"])
         self.assertIn("handoff_coverage_mismatch", audit["errors"])
         self.assertIn("handoff_must_not_auto_execute", audit["errors"])
+        self.assertIn("handoff_result_integrity_mismatch", audit["errors"])
 
     def test_peer_review_checks_all_completed_results_and_assigns_reviewers(self):
         from regi_internal_executor import build_peer_review_queue, audit_peer_review_queue

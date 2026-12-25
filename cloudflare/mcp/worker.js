@@ -37,9 +37,34 @@ function createServer() {
       inputSchema: z.object({})
     },
     async () => {
-      const response = await fetch(REGI_HEALTH_URL, { headers: { "Accept": "application/json" }, redirect: "error" });
-      if (!response.ok) throw new Error("regi_health_unavailable_http_" + response.status);
-      const data = await response.json();
+      const healthCandidates = [
+        REGI_HEALTH_URL,
+        "https://regi-api.pelucglobal.workers.dev/"
+      ];
+      let data = null;
+      const failures = [];
+      for (const healthUrl of healthCandidates) {
+        try {
+          const response = await fetch(healthUrl, {
+            headers: { "Accept": "application/json", "Cache-Control": "no-cache" },
+            redirect: "error"
+          });
+          if (!response.ok) {
+            failures.push(new URL(healthUrl).pathname + ":HTTP_" + response.status);
+            continue;
+          }
+          const parsed = await response.json();
+          if (!parsed || typeof parsed !== "object" || parsed.ok !== true) {
+            failures.push(new URL(healthUrl).pathname + ":invalid_health_payload");
+            continue;
+          }
+          data = parsed;
+          break;
+        } catch {
+          failures.push(new URL(healthUrl).pathname + ":fetch_or_json_error");
+        }
+      }
+      if (!data) throw new Error("regi_health_unavailable_" + failures.join("|"));
       const safe = {
         service: data.service,
         version: data.version,

@@ -35,13 +35,17 @@ jobs:
               raise SystemExit("Unexpected service identity")
           if not isinstance(data.get("version"), str) or not data["version"]:
               raise SystemExit("Missing API version")
-          if data.get("status") != "gemini_only_gateway_ready":
-              raise SystemExit("Unexpected provider gateway status")
+          if data.get("status") != "ready":
+              raise SystemExit("Unexpected REGI API status")
           capabilities = data.get("capabilities") or {}
-          for key in ("databaseConfigured", "ownerAuthenticationConfigured", "geminiConfigured"):
+          for key in ("databaseConfigured", "ownerAuthenticationConfigured"):
               if capabilities.get(key) is not True:
                   raise SystemExit(f"REGI API capability is not configured: {key}")
-          if capabilities.get("agentExecutionMode") != "offline_rules":
-              raise SystemExit("Unexpected agent execution mode; expected safe offline_rules")
+          if capabilities.get("geminiExecutionEnabled") is not False:
+              raise SystemExit("Gemini must remain disabled until zero-cost quota is verified")
+          if capabilities.get("agentExecutionMode") not in ("offline_rules", "cloudflare_workers_ai"):
+              raise SystemExit("Unexpected REGI agent execution mode")
+          if capabilities.get("scheduledAgentExecutionMode") != "offline_rules":
+              raise SystemExit("Scheduled agent execution must remain local-only")
           print(f"REGI API healthy: version={data['version']}; capabilities={capabilities}")
           PY

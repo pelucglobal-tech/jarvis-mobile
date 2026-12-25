@@ -610,10 +610,10 @@ ROLE_OWNERSHIP = {
 }
 ROLE_NAMES = ("coordinator", "researcher", "content", "quality")
 ROLE_MANDATES = {
-    "coordinator": "Prioriza el trabajo interno, comprueba dependencias y prepara el resumen para el propietario.",
-    "researcher": "Contrasta registros y evidencias disponibles; identifica datos ausentes sin inventar resultados.",
-    "content": "Revisa materiales de Aula Digital y prepara borradores educativos en español, sin publicarlos.",
-    "quality": "Busca riesgos de privacidad, derechos, accesibilidad, coste y exactitud; bloquea lo que no tenga evidencia.",
+    "coordinator": "Coordina en paralelo tareas independientes, prioriza Aula Digital y REGI, comprueba dependencias y presenta al propietario resultados y bloqueos; microtareas/D13 quedan excluidas.",
+    "researcher": "Contrasta documentación oficial y evidencias disponibles sobre cuotas, costes, límites y fuentes educativas; distingue documentación pública del saldo real de la cuenta y señala datos ausentes.",
+    "content": "Prepara paquetes educativos originales en español para Aula Digital: lección, tres clips derivados, ejercicio, solución, glosario y subtítulos; todo en borrador y sin publicar.",
+    "quality": "Revisa semántica y seguridad de los paquetes educativos: fuentes, exactitud, contradicciones, ejercicio y solución, derechos, accesibilidad, privacidad y coste; bloquea lo no evidenciado.",
 }
 ROLE_HANDOFFS = {
     "coordinator": "quality",

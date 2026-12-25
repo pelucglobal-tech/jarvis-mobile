@@ -349,3 +349,29 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 ### Criterio común
 - Entregar hallazgos reproducibles con ruta, SHA, run y criterio PASS/FAIL.
 - 0 €, Gemini OFF, sin acciones externas; D13/microtareas excluidas.
+
+
+## Decimoséptima ronda — órdenes tras dos ciclos 5/5 (25-12-2026)
+
+### coordinator
+- Registrar los dispatcher runs 51819465235 y 51819469596 como 5/5 success.
+- Analizar PR #183 (19 ahead / 14 behind de main) y PR #184 (12 commits sobre base #183). Entregar inventario de commits/archivos conflictivos y plan de reconciliación no destructivo; no modificar ramas ni reescribir historial.
+- No merge, deploy, force-push ni cierre de PR; conservar dependencia #184 → #183.
+
+### researcher
+- Preparar protocolo de lectura de cuota Workers AI que distinga límite público, saldo/consumo real y comportamiento fail-closed; no inferencias ni cambios de facturación.
+- Refinar checklist Android-PC para una categoría sintética, lectura/escritura y limpieza, sin credenciales ni datos personales.
+
+### content
+- Kit IA: preparar casos ficticios de prueba para las 25 plantillas, con entrada, salida esperada y criterio de evaluación.
+- Calendario: desarrollar una pieza completa y señalar qué falta para convertir las otras 29 ideas en publicaciones listas.
+- Procesos: completar tres fichas piloto con pasos, entradas, salidas, responsable, excepciones y evidencia; corregir el alcance comercial para no prometer 20 SOP completos si son mapas/títulos.
+- Todo sigue BORRADOR; no crear lote nuevo, renderizar, publicar, vender ni distribuir.
+
+### quality
+- Revisar las mejoras editoriales y comprobar que las afirmaciones no excedan el contenido; marcar privacidad, derechos, accesibilidad y fuentes faltantes.
+- Mantener editorial_approved=false y los cuatro gates del ledger bloqueados hasta pruebas reales.
+
+### Criterio común
+- Cada resultado incluye ruta, SHA/run, evidencia y limitaciones; distinguir CI/simulación de prueba real.
+- 0 €, Gemini OFF, sin acciones externas, D13/microtareas excluidas.

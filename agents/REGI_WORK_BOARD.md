@@ -1105,3 +1105,10 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Actualizada la referencia de evidencia del gate `backup_restore_verified` al run `51747413934`, manteniéndolo en `verified:false`.
 - [ ] Sigue pendiente conectar el helper a un flujo de restauración aislado de navegador y comprobarlo en un perfil de prueba real. No se habilita el botón de restauración en la interfaz.
 - **Restricciones:** 0 €, no modificar perfiles reales, no inferencia, no subida a nube.
+
+
+## Auditoría organizativa del último ciclo — 25-12-2026
+- [x] Auditoría de solo lectura: 42 departamentos y 66 perfiles revisados; 19 departamentos con evidencia de handlers existentes/programados y 23 no ejecutables por diseño o sujetos a revisión/integración.
+- [x] Auditoría de riesgos: 11 altos, 2 medios, 0 bajos. El informe no leyó secretos, no llamó IA, no realizó acciones externas y no gastó.
+- [x] El informe no afirma éxito runtime de los 19 handlers solo por encontrar sus archivos/triggers. D13 permanece excluida.
+- **Interpretación:** tener 66 perfiles registrados no significa que existan 66 agentes autónomos activos. La auditoría es inventario y evidencia del repositorio, no activación.

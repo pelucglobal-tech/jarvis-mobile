@@ -792,3 +792,16 @@ Límites de esta orden: presupuesto 0 €, Gemini OFF, microtareas/D13 fuera de 
 - [ ] El monitor de salud actualizado también debe completar su primera ejecución antes de marcarse validado.
 
 No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloqueadas.
+
+
+## Verificación de controles de cola — resultado CI
+- [x] Development QA run `51701471940`: Worker syntax, 120 pruebas y guardrails de 0 € / sin acciones externas, todo `success`.
+- [x] Cloud Agent Executor QA run `51701471957`: `success`; sin inferencia real.
+- [x] Deploy API run `51701471919`: regresión API, cliente cloud sync y esquema D1 superados; migración D1 aplicada; despliegue Worker en curso al registrar esta nota.
+- [x] Wrangler compatibility run `51701471851`: tests API superados y dry-run de Wrangler 4 en curso.
+- [x] La corrección del mock de eventos está incluida en el commit probado `02e5ffd`; el control API de cola ya pasó su conjunto de regresión.
+- [x] Pages build para el commit `b29c9ca` ha terminado build success; publicación todavía pendiente.
+- [x] Monitor de salud ajustado para no exigir estado Gemini-only; añadido trigger push para que se ejecute tras cambios del Worker.
+- [ ] Pendiente comprobar resultado final del deploy API, dry-run Wrangler, Pages y nuevo monitor de salud.
+
+**Límites:** el ciclo programado sigue offline_rules; no inference calls en QA/deploy; 0 €, Gemini OFF, no acciones externas.

@@ -6,6 +6,15 @@
   "use strict";
   const FORBIDDEN_KEY = /token|secret|password|credential|api.?key|authorization|device.?profile/i;
 
+  function hasSensitiveField(value, depth = 0) {
+    if (depth > 12) return true;
+    if (Array.isArray(value)) return value.some(item => hasSensitiveField(item, depth + 1));
+    if (!value || typeof value !== "object") return false;
+    return Object.entries(value).some(([key, child]) =>
+      FORBIDDEN_KEY.test(key) || hasSensitiveField(child, depth + 1)
+    );
+  }
+
   function applyBackupTransaction(storage, entries, allowedKeys) {
     if (!storage || typeof storage.getItem !== "function"
         || typeof storage.setItem !== "function" || typeof storage.removeItem !== "function") {
@@ -21,6 +30,13 @@
           || FORBIDDEN_KEY.test(entry.key)) throw new Error("backup_key_not_allowed");
       if (seen.has(entry.key)) throw new Error("backup_duplicate_key");
       if (typeof entry.value !== "string") throw new Error("backup_value_must_be_serialized");
+      try {
+        const parsed = JSON.parse(entry.value);
+        if (hasSensitiveField(parsed)) throw new Error("backup_sensitive_fields_blocked");
+      } catch (error) {
+        if (error && error.message === "backup_sensitive_fields_blocked") throw error;
+        // Plain string settings are allowed; malformed JSON remains a string.
+      }
       seen.add(entry.key);
     }
     const previous = entries.map(({ key }) => ({ key, value: storage.getItem(key) }));

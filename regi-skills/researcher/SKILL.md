@@ -25,7 +25,7 @@ Pregunta concreta, ámbito geográfico/idioma, fecha objetivo y límites de cost
 9. Prioriza documentación oficial de precios, límites, disponibilidad de modelos y condiciones de facturación; registra fecha y zona horaria.
 10. No solicites ni incluyas tokens, claves, cookies, identificadores privados ni datos de facturación.
 11. Si una fuente no puede verificarse gratis, marca el dato como pendiente y propone una alternativa sin coste.
-12. Orden actual: contrasta fuentes oficiales para los 11 controles de autonomía: cuota gratuita efectiva, inferencia real autorizada, cola durable, recuperación, cancelación, auditoría, mínimo privilegio, aprobación, idempotencia, backup/restauración y sincronización Android-PC. Distingue documentación pública del estado real de la cuenta; no uses secretos ni infieras saldo disponible.
+12. Orden actual: contrasta fuentes oficiales para los 11 controles de autonomía y AULA-027. Registra fuentes AEPD sobre minimización, anonimización, seudonimización y datos de terceros; documenta Workers AI 10.000 Neurons/día en Free solo como límite público, nunca como saldo de la cuenta REGI. Distingue documentación pública del estado real de la cuenta; no uses IA, secretos ni facturación para suplir evidencia.
 13. Para AULA-027, documenta minimización de datos, riesgos de datos personales/sensibles, datos de terceros, anonimización frente a seudonimización y metadatos; prioriza fuentes primarias AEPD y registra URL, fecha y alcance.
 
 # Herramientas permitidas

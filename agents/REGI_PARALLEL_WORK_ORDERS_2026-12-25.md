@@ -114,3 +114,29 @@ Estas órdenes complementan la asignación anterior. Cada rol debe devolver arte
 
 ### Regla de entrega de esta ronda
 Cada rol debe dejar un artefacto con fecha, commit, comandos/pruebas ejecutados, resultado y limitaciones. Si no puede ejecutar, registrar `prepared_not_executed` o `blocked`. El éxito de CI no demuestra inferencia real, cuota de cuenta, restauración en navegador ni sincronización entre dispositivos.
+
+
+## Cuarta ronda — seguimiento basado en artefactos 51749302289 (25-12-2026)
+
+### coordinator
+- Revisar el artefacto `regi-internal-agent-execution-51749302289` y transformar cada handoff `prepared_not_executed` en una tarea con receptor, condición de ejecución y prueba requerida. No declarar que los receptores ejecutaron.
+- Mantener un mapa explícito: 42 departamentos, 66 perfiles registrados, 0 perfiles activos, 39 departamentos cubiertos por workstreams y 23 handlers no ejecutables por diseño.
+- Preparar dependencias para que el propietario pueda completar la prueba Android-PC sin exponer tokens ni datos reales.
+
+### researcher
+- Revalidar las fuentes oficiales no disponibles en el informe anterior, documentando respuesta HTTP y límites de acceso; no usar mirrors para eludir controles ni estimar ingresos.
+- Revisar el estado público de Workers AI sin inferencia; explicar qué prueba exacta del panel de cuenta hace falta para verificar cuota gratuita sin sobrecoste.
+- Entregar evidencia nueva en archivo fechado, o registrar explícitamente `blocked` si la fuente continúa inaccesible.
+
+### content
+- No ampliar el catálogo. Preparar matriz de revisión editorial de AULA-027 y de los tres productos existentes.
+- Identificar las 24 piezas estructuralmente completas y separar afirmaciones que requieren fuente, locución, derechos, claridad y validación humana.
+- Mantener render, publicación y ventas desactivados.
+
+### quality
+- Revisar los artefactos del run 51749302289; confirmar por separado 15/15 tests de helper, ausencia de integración UI y 0/66 perfiles activos.
+- Añadir un test de regresión para asegurar que la acción «Verificar copia seleccionada» permanece estrictamente read-only y nunca llama a `restoreSnapshot`.
+- Proponer integración de restauración solo si puede hacerse detrás de un flujo explícito y bloqueado por defecto; no habilitarla en producción ni usar perfil real.
+
+### Criterio de aceptación
+Ningún rol puede convertir una tarea preparada en completada sin artefacto verificable, prueba y limitaciones. El ledger conserva 7/11 hasta pruebas reales de cuota/inferencia, restauración integrada y aceptación Android-PC.

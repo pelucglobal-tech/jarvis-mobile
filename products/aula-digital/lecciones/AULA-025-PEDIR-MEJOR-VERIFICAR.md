@@ -4,6 +4,8 @@ title: "Pide mejor, comprueba siempre: cómo trabajar con un asistente de IA"
 version: 1
 language: es-ES
 duration_target: "5:10"
+narration_word_count: 663
+narration_target_words_per_minute: 129
 status: BORRADOR_REVISION_EDITORIAL
 publishing_authorized: false
 sales_enabled: false

@@ -850,3 +850,11 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [ ] Prueba física Android–PC sigue pendiente; no declarar sincronización cruzada aceptada todavía.
 
 - [x] Regresión adicional de carrera de sesión, incluida en el commit 5b54d48, validada por Cloud Sync Client Safety Tests run 51704879952: completed / success.
+
+
+## 2026-12-25 — Actualización de caché móvil
+- [x] Incrementada la caché PWA de `regi-mobile-v0.8.57` a `regi-mobile-v0.8.58` después de la corrección del cliente de sesiones, para forzar a la PWA a precargar los recursos actuales.
+- [x] Actualizadas las dos aserciones de integración para exigir `v0.8.58`; el código del service worker y el test están presentes en `main`.
+- [ ] CI del commit de caché y prueba de actualización real en Android pendientes; no afirmar que el móvil ya descargó la nueva caché.
+- **Órdenes:** coordinator vigila CI y despliegue; researcher revisa el ciclo install/activate y riesgos de caché; content prepara instrucciones sencillas de actualización; quality comprueba que solo se borren cachés bajo el prefijo `regi-mobile-`.
+- **Límites:** 0 €, Gemini OFF, sin inferencia IA ni acciones externas. La autonomía persistente sigue pendiente.

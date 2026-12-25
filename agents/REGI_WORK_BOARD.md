@@ -768,3 +768,16 @@ Límites de esta orden: presupuesto 0 €, Gemini OFF, microtareas/D13 fuera de 
 - [ ] La cancelación no es un botón de parada de trabajos en curso ni convierte la cola en agentes autónomos 24/7.
 
 **Límites:** 0 €, Gemini OFF, no facturación, no acciones externas, microtareas/D13 excluidas.
+
+
+## Controles de cola conectados — 2026-12-25
+- [x] Detectada y corregida una discrepancia: la interfaz llamaba a `/control`, pero el Worker solo tenía lectura/aprobación/recuperación y el endpoint cancel aislado.
+- [x] Implementado `POST /api/jobs/{id}/control` con transiciones revision-checked y autenticación owner: queued→paused, paused→queued, queued/paused→cancelled, failed→queued.
+- [x] Cada transición escribe evento append-only. Ninguna transición ejecuta el trabajo automáticamente.
+- [x] El control rechaza trabajos externos, revisiones obsoletas y estados no permitidos; no promete detener una tarea que ya esté running.
+- [x] Tests añadidos para pausa, reanudación, cancelación, reintento, conflictos de revisión, running, externos y falta de autenticación.
+- [x] UI ajustada: solo muestra Cancelar en queued/paused; failed ofrece Reintentar, running no se presenta como cancelable.
+- [ ] Pendiente CI, compatibilidad Wrangler, pruebas de cliente y despliegue API para commits de esta corrección.
+- [ ] El botón de cancelar requiere sesión autenticada del propietario en la pantalla de cola.
+
+**Seguridad sin cambios:** 0 €, Gemini OFF, no acciones externas, no publicaciones, D13/microtareas excluidas.

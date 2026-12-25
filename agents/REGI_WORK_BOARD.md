@@ -756,3 +756,15 @@ Límites de esta orden: presupuesto 0 €, Gemini OFF, microtareas/D13 fuera de 
 - [x] Aula Digital: 6 lotes y 24 guiones completos estructuralmente; 0 vídeos renderizados, 0 publicados, 0 ingresos.
 - [x] En esta ronda: 0 llamadas IA, 0 acciones externas y 0 €.
 - [ ] La ejecución programada sigue siendo trabajo interno supervisado; no activa perfiles ni proporciona autonomía persistente 24/7.
+
+
+## Control de cancelación segura de cola — 2026-12-25
+- [x] Añadido endpoint owner-only `POST /api/jobs/{id}/cancel` para cancelar trabajos internos que sigan `queued` o estén `paused`.
+- [x] La transición usa revisión optimista y registra evento append-only; evita carreras con el ejecutor.
+- [x] Se rechaza cancelar trabajos `running`, trabajos externos y solicitudes sin autenticación. No interrumpe una ejecución ya iniciada ni realiza reintentos.
+- [x] Tests añadidos para cancelación queued, paused, rechazo running/external y autenticación owner.
+- [ ] QA, compatibilidad Wrangler, seguridad de sincronización y despliegue API están en cola: runs 51700784934, 51700784947, 51700784948, 51700784969 y 51700784874. No declarar endpoint desplegado hasta comprobarlos.
+- [ ] La interfaz móvil todavía no incorpora un botón de cancelación; por ahora es una capacidad API que requiere cliente owner autenticado.
+- [ ] La cancelación no es un botón de parada de trabajos en curso ni convierte la cola en agentes autónomos 24/7.
+
+**Límites:** 0 €, Gemini OFF, no facturación, no acciones externas, microtareas/D13 excluidas.

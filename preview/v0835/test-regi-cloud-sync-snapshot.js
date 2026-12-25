@@ -176,6 +176,54 @@ test("restore fails closed when rollback itself cannot write", () => {
       schemaVersion: 1,
       categories: { tasks: [{ id: "new-task" }], memory: { new: "memory" } }
     }, ["tasks", "memory"], "RESTORE_REGI_BACKUP"),
-    /restore_rollback_failed/
+    /restore_rollback_unverified/
   );
+});
+
+
+test("restore detects silent write failure and verifies rollback", () => {
+  const { restoreSnapshot } = require("./regi-cloud-sync-snapshot.js");
+  const values = {
+    [CATEGORY_KEYS.tasks]: '[{"id":"old-task"}]',
+    [CATEGORY_KEYS.memory]: '{"old":"memory"}'
+  };
+  const target = {
+    getItem(key) { return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : null; },
+    setItem(key, value) {
+      if (key === CATEGORY_KEYS.memory) return; // Simulate storage silently dropping a write.
+      values[key] = String(value);
+    },
+    removeItem(key) { delete values[key]; }
+  };
+  assert.throws(() => restoreSnapshot(target, {
+    schemaVersion: 1,
+    categories: { tasks: [{ id: "new-task" }], memory: { new: "memory" } }
+  }, ["tasks", "memory"], "RESTORE_REGI_BACKUP"), /restore_apply_failed_rolled_back/);
+  assert.equal(target.getItem(CATEGORY_KEYS.tasks), '[{"id":"old-task"}]');
+  assert.equal(target.getItem(CATEGORY_KEYS.memory), '{"old":"memory"}');
+});
+
+test("restore reports unverified rollback when a prior value cannot be recovered", () => {
+  const { restoreSnapshot } = require("./regi-cloud-sync-snapshot.js");
+  const values = {
+    [CATEGORY_KEYS.tasks]: '[{"id":"old-task"}]',
+    [CATEGORY_KEYS.memory]: '{"old":"memory"}'
+  };
+  let failMemory = false;
+  const target = {
+    getItem(key) { return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : null; },
+    setItem(key, value) {
+      if (key === CATEGORY_KEYS.memory) {
+        if (failMemory) throw new Error("persistent_memory_failure");
+        failMemory = true;
+        return;
+      }
+      values[key] = String(value);
+    },
+    removeItem(key) { delete values[key]; }
+  };
+  assert.throws(() => restoreSnapshot(target, {
+    schemaVersion: 1,
+    categories: { tasks: [{ id: "new-task" }], memory: { new: "memory" } }
+  }, ["tasks", "memory"], "RESTORE_REGI_BACKUP"), /restore_rollback_unverified/);
 });

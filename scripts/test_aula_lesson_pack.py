@@ -81,6 +81,34 @@ class AulaLessonPackTests(unittest.TestCase):
         self.assertEqual(previous_end, 5 * 60 * 1000 + 10 * 1000)
         self.assertIn("¿Has pedido algo a una IA", blocks[0])
 
+    def test_clips_have_complete_editorial_scaffolding(self):
+        text = LESSON.read_text(encoding="utf-8")
+        clips = text.split("## Tres clips derivados", 1)[1].split("## Ejercicio práctico", 1)[0]
+        for clip_number in (1, 2, 3):
+            section = re.search(
+                rf"### Clip {clip_number} · .*?(?=\n### Clip {clip_number + 1} · |\\Z)",
+                clips,
+                re.S,
+            )
+            self.assertIsNotNone(section, f"Missing clip {clip_number}")
+            for field in ("**Duración objetivo:**", "**Gancho:**", "**Texto:**", "**Pantalla:**", "**CTA:**"):
+                self.assertIn(field, section.group(0), f"Clip {clip_number} missing {field}")
+
+    def test_learning_framework_and_owner_safety_are_explicit(self):
+        text = LESSON.read_text(encoding="utf-8")
+        for concept in ("contexto", "tarea", "formato", "límites", "verificación", "privacidad"):
+            self.assertIn(concept, text.lower())
+        for safeguard in (
+            "No introduzcas contraseñas",
+            "La decisión final sigue siendo tuya",
+            "No publicada, no vendida, sin gasto",
+            "Autorización de publicación:** false",
+            "Revisión del propietario:** obligatoria",
+        ):
+            self.assertIn(safeguard, text)
+        self.assertRegex(text, r"https://help\\.openai\\.com/")
+        self.assertRegex(text, r"https://nvlpubs\\.nist\\.gov/")
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

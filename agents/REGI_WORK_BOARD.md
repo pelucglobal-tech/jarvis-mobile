@@ -1175,3 +1175,15 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [ ] El helper transaccional todavía no está conectado a la UI ni probado en perfil real desechable. El gate `backup_restore_verified` permanece false.
 - [ ] Cuota real de Workers AI, inferencia live y aceptación Android-PC siguen pendientes; gates 4/11 bloqueados.
 - **Restricciones:** presupuesto 0 €, Gemini OFF, sin secretos leídos, sin facturación, sin publicaciones/ventas/contactos, D13/microtareas excluidas.
+
+
+## Séptima ronda — endurecimiento transaccional y coordinación paralela (25-12-2026)
+- [x] PR draft **#182** abierto: https://github.com/pelucglobal-tech/jarvis-mobile/pull/182
+- [x] En el PR, `restoreSnapshot` comprueba lectura posterior de cada escritura, detecta escrituras silenciosamente descartadas, revierte en orden inverso y verifica cada valor anterior.
+- [x] Si no puede demostrar la reversión, devuelve `restore_rollback_unverified` y falla de forma cerrada.
+- [x] CI del PR: dispatcher run **51761380785 — success**, cinco jobs completados; safety job **25/25 pruebas, 0 fallos**. Cloud Sync Client Safety Tests run **51761380992 — success**.
+- [ ] PR #182 sigue en borrador; no se ha fusionado ni desplegado a producción. La restauración aún no está conectada a la UI.
+- [ ] Siguiente tramo: harness de navegador desechable para probar integración UI/helper, copia previa, confirmación literal, allowlist, fallo parcial, rollback y preservación de categorías no elegidas.
+- [x] Último dispatcher main comprobado: 51761380785, cinco jobs success; las 28 tareas offline, auditoría departamental y worker de contenido siguen siendo ejecución determinista/supervisada, no autonomía.
+- **Ledger:** se mantiene 7/11. No se acredita cuota gratuita, inferencia live, restauración integrada ni Android-PC.
+- **Límites:** 0 €, Gemini OFF, sin secretos, sin inferencia live, sin publicación/venta/contacto externo; D13/microtareas excluidas.

@@ -1017,3 +1017,15 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Confirmado Pages run `51744930539` success para la publicación anterior del panel/ledger.
 - [ ] Pages run `51745346938` para esta nueva guía estaba queued en el último chequeo; no declarar desplegado hasta que finalice en success.
 - **Seguridad:** 0 €, Gemini OFF, sin secretos en evidencias, sin inferencias IA nuevas ni acciones externas.
+
+
+## Órdenes paralelas y evidencia AULA-027 — 25-12-2026
+- [x] Orden de trabajo para los cuatro roles creada: `agents/REGI_PARALLEL_WORK_ORDERS_2026-12-25.md`.
+- [x] Investigación documental creada: `agents/REGI_RESEARCH_EVIDENCE_AULA027_AND_WORKERS_AI_2026-12-25.md`.
+- [x] AEPD: se contrastó que los datos seudonimizados que pueden reatribuirse siguen siendo personales y que anonimización depende del riesgo razonable de identificación; minimización por defecto requiere tratar solo lo necesario.
+- [x] Cloudflare: documentación pública actualizada el 9-12-2026 indica 10.000 Neurons/día en Workers Free; exceso falla en Free y Paid tiene cargo. GLM-4.7-Flash figura entre los modelos que seguían disponibles en Free en el aviso del 28-7-2026.
+- [ ] La documentación pública NO verifica el plan/consumo de la cuenta REGI, saldo diario ni inferencia real; gates `live_model_quota_verified` y `live_inference_verified` permanecen bloqueados.
+- [x] Revisado el paquete AULA-027: lección con 31 bloques de 10 segundos y SRT con 31 bloques; test determinista existente comprueba texto exacto y tiempos. Revisión editorial/locución y comprobación visual siguen pendientes.
+- [x] Pages run `51745366311` completó success para checklist Android-PC/backup.
+- [ ] Pages runs `51745538763` (investigación) y `51745542730` (órdenes) estaban queued en el último chequeo; esperar su resultado.
+- **Mandatos vigentes:** coordinator integra los frentes; researcher aporta fuentes; content cierra AULA-027 sin abrir unidad nueva; quality realiza revisión independiente. Todo permanece supervisado, 0 €, Gemini OFF, sin publicación ni acciones externas.

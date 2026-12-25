@@ -999,3 +999,10 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - Importante: las referencias apuntan a ejecuciones y pruebas de CI; el auditor no autentica por sí mismo la veracidad del entorno externo ni demuestra operación continua.
 - El workflow horario del despachador ejecutará las pruebas del ledger y publicará `output/regi-autonomy-readiness.json` como artefacto.
 - Presupuesto 0 €, Gemini OFF, microtareas excluidas, owner review requerido.
+
+### Resultado comprobado del ledger de autonomía
+- [x] Dispatcher run `51744843836`: success; los cuatro jobs terminaron correctamente.
+- [x] Artefacto `17833055477` descargado e inspeccionado: `regi-autonomy-readiness.json` confirma 7/11 controles con evidencia registrada y 4/11 bloqueados.
+- [x] El mismo informe mantiene `readiness_status=blocked`, `autonomy_enabled=false`, `agents_activated=false`, 0 acciones externas y 0 €.
+- [x] El resumen de ejecución confirma coordinator 9/9, researcher 6/6, content 6/6 y quality 7/7; 0 llamadas IA, 0 acciones externas y 0 €.
+- [x] El ledger y el informe se ejecutan dentro del despachador horario y se adjuntan al artefacto del ciclo.

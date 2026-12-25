@@ -658,3 +658,14 @@ Estado: borrador local en el repositorio, no renderizado, no publicado, no vendi
 - [ ] REGI runtime: mantener el modo offline en los ciclos programados. Una prueba manual de Workers AI solo podrá hacerse cuando el propietario compruebe el contador real de Neurons en Cloudflare y se pueda detener ante cualquier riesgo de coste.
 
 Límites de esta orden: presupuesto 0 €, Gemini OFF, microtareas/D13 fuera de prioridad, sin facturación, publicación, ventas, compras, contactos, cambios de permisos ni despliegues adicionales. Los handoffs entre roles son preparación interna; toda acción externa sigue requiriendo aprobación del propietario.
+
+ 
+## Continuidad verificada — 2026-12-25 (ampliación de QA)
+- [x] Dispatcher run `51698322386`: cuatro trabajos completados; 28/28 operaciones internas, sin fallos.
+- [x] Se amplió el test de AULA-025 para exigir estructura completa en los tres clips, los seis conceptos didácticos y las salvaguardas de privacidad/publicación.
+- [x] Las expresiones regulares del nuevo test se corrigieron para usar anclas y dominios HTTPS correctamente.
+- [ ] CI de esta ampliación pendiente; no marcarla como superada hasta consultar el resultado real.
+- [ ] Revisión humana de voz, ritmo, exactitud de fuentes y derechos audiovisuales pendiente. AULA-025 sigue siendo borrador.
+- [ ] Preparar AULA-026 como borrador original después de cerrar QA estructural de AULA-025.
+
+**Límites:** ejecutor offline sin inferencia IA, 0 acciones externas y 0 €. La revisión determinista no equivale a revisión semántica IA ni a aprobación editorial. Workers AI requiere comprobación independiente de cuota gratuita efectiva.

@@ -612,3 +612,18 @@ Límite: los resultados de este ciclo proceden de handlers internos determinista
 - [ ] Una revisión semántica IA real sigue pendiente de una ejecución manual supervisada y de comprobar el consumo gratuito real en el panel de Cloudflare.
 
 Límites: presupuesto 0 €, Gemini OFF, sin llamadas IA programadas, sin publicación, ventas, compras, contactos, cambios de permisos ni despliegues no aprobados.
+
+
+## Ejecución verificada de las nuevas órdenes — 2026-12-25
+
+- [x] Dispatcher run `51697372117`: cuatro jobs success (28 tareas internas, validación de skills, trabajador de contenido y auditoría de 42 departamentos).
+- [x] El ejecutor leyó y registró los nuevos mandatos de los cuatro roles. Coordinator 9/9, researcher 6/6, content 6/6, quality 7/7; total 28/28, 0 fallos.
+- [x] Handoffs 28/28 validados; revisiones deterministas 28/28 validadas; 0 inferencias LLM, 0 acciones externas y 0 €.
+- [x] Auditoría: 42 departamentos, 66 perfiles declarados, D13 excluida del plan de 41 departamentos restantes; 19 registros con evidencia, 0 datos ausentes en el chequeo de evidencia. Esto no significa que los 42 departamentos estén automatizados ni que los perfiles sean agentes autónomos.
+- [x] Aula Digital: 6 lotes, 24 guiones completos estructuralmente. Preflight de tres paquetes: 25/25 unidades del kit de IA, 30/30 del calendario y 20/20 de procesos para pequeños negocios; 3/3 preflight estructural OK.
+- [ ] Calidad editorial humana/semántica: 0 paquetes aprobados; no se verifican originalidad, exactitud factual ni licencias mediante el preflight estructural. Vídeos renderizados en este ciclo: 0; publicaciones: 0; ventas: 0.
+- [x] QA tras cambios de roles/skills: Development QA run `51697358698` success; Cloud Agent Executor QA `51697358567` success; Wrangler compatibility `51697358690` success.
+- [x] Deploy API run `51697358720` success; health, autenticación del propietario, lectura D1 y estado de proveedores comprobados sin inferencia IA. Gemini OFF; Workers AI figura configurado/permitido por las confirmaciones, pero no se ha hecho una inferencia real ni comprobado el saldo de Neurons en el panel.
+- [x] Supervised Cloud Worker run `51697363655` success; el ciclo fue offline, sin llamadas IA, gasto, publicación ni contactos.
+
+Siguiente bloqueo principal: comprobar el contador de Neurons de Cloudflare en la cuenta y ejecutar una sola prueba manual, supervisada y de coste cero. Hasta entonces, los ciclos programados siguen sin inferencia IA. La revisión semántica IA del contenido aún no se ha ejercitado.

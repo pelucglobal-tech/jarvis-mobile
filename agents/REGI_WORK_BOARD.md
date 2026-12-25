@@ -866,3 +866,10 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Definidos criterios PASS/PENDIENTE/FAIL y acciones de parada ante pantalla vacía, módulos ausentes o pérdida de datos.
 - [ ] Comprobación visual en el Android del propietario pendiente; no declarar que el teléfono ya está actualizado.
 - **Órdenes:** coordinator coordina la prueba; researcher distingue versión web/caché/sesión; content entrega instrucciones claras; quality revisa que no se borren datos ni secretos.
+
+
+## CI cerrado — caché y actualización PWA (2026-12-25)
+- [x] Cloud Sync Client Safety Tests `51705174476`: completed / success. El paso de sintaxis y la suite de sincronización/cliente finalizaron correctamente para el cambio de `sw.js`, el chequeo `registration.update()` y la regresión integrada.
+- [x] REGI Task Queue Tests `51705174435`: completed / success. Syntax checks, producción, revisión de subtareas, cola, torre 3D, integración cloud sync, planificador y monitor seguro offline finalizaron correctamente.
+- [x] Service worker ahora usa caché `regi-mobile-v0.8.58`; al abrir REGI se solicita explícitamente comprobar actualizaciones, manteniendo el worker activo si el teléfono está offline.
+- [ ] Sigue pendiente verificar en el teléfono que el nuevo worker se instala y activa realmente. CI no sustituye la prueba manual.

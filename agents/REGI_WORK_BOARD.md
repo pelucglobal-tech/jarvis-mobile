@@ -1187,3 +1187,37 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Último dispatcher main comprobado: 51761380785, cinco jobs success; las 28 tareas offline, auditoría departamental y worker de contenido siguen siendo ejecución determinista/supervisada, no autonomía.
 - **Ledger:** se mantiene 7/11. No se acredita cuota gratuita, inferencia live, restauración integrada ni Android-PC.
 - **Límites:** 0 €, Gemini OFF, sin secretos, sin inferencia live, sin publicación/venta/contacto externo; D13/microtareas excluidas.
+
+
+## Octava ronda — integración del importador local y PWA (25-12-2026)
+- [x] PR draft **#183** abierto: https://github.com/pelucglobal-tech/jarvis-mobile/pull/183
+- [x] La ruta real `importBackup()` de REGI v0.8.38 se ha conectado al helper transaccional mediante `restoreLegacyBackup()`; se conserva confirmación explícita y allowlist de categorías/preferencias.
+- [x] Se valida formato, aplicación, versión y que las categorías conocidas sean arrays antes de escribir.
+- [x] La transacción comprueba cada escritura, revierte en orden inverso ante error o escritura silenciosa y verifica los valores anteriores. Si no puede demostrar el rollback, falla con `backup_rollback_unverified`.
+- [x] Se añaden pruebas para backup REGI schema 7, settings permitidos, exclusión de claves fuera de allowlist, formato inválido, versión futura y fallos silenciosos.
+- [x] Service worker actualizado a `regi-mobile-v0.8.59` y nuevo helper añadido a la precarga offline.
+- [ ] CI del PR #183 está en ejecución; no se declara aprobado hasta que terminen las suites.
+- [ ] PR #183 permanece en borrador, sin merge ni despliegue. No se ha usado un perfil real ni datos del propietario.
+- [ ] Pendiente aceptación manual en perfil de navegador desechable y prueba Android-PC.
+- **Ledger:** se mantiene 7/11; integración aún no se acredita hasta CI y prueba aislada de navegador.
+- **Restricciones:** 0 €, Gemini OFF, sin inferencia live, secretos, publicaciones, ventas ni contactos externos; D13/microtareas excluidas.
+
+
+### Actualización de validación de la octava ronda
+- [x] En el commit de código `c4e35d48f6e4ee16b5cd72d72de74d12b334d5f7`, Cloud Sync Client Safety Tests finalizaron **126/126**, 0 fallos; el test confirma que el nuevo helper se precarga offline y que el importador lo invoca.
+- [x] Dispatcher safety job finalizó **27/27**, 0 fallos, incluyendo rollback silencioso y rollback no verificable.
+- [x] Development QA, Cloud Agent Executor QA, Gemini status, cloud jobs console y dispatcher finalizaron success en el mismo SHA.
+- [!] Una ejecución intermedia de Task Queue Tests sobre el commit anterior falló porque el HTML ya cargaba el helper, pero la caché PWA todavía no lo precargaba. Se corrigió después actualizando `sw.js` a v0.8.59 y añadiendo el helper a CORE; falta repetir Task Queue Tests sobre el commit final.
+- [ ] No se ha probado aún la restauración en navegador real/desechable; el ledger no se eleva.
+
+
+## Validación final de PR #183 — 25-12-2026
+- [x] PR #183 sigue abierto, borrador y mergeable; no fusionado ni desplegado.
+- [x] En el head validado `5d4d6202283043105cd7391751980bc256d0b794`, los seis workflows asociados terminaron **success**: dispatcher, Development QA, Cloud Agent Executor QA, Cloud Sync Client Safety, Gemini Connection Status y cloud jobs console.
+- [x] Backup/restore safety: **28/28 pruebas, 0 fallos** (incluye backup REGI schema 7, settings allowlisted, credenciales anidadas, escrituras silenciosas y rollback no verificable).
+- [x] Cloud Sync Client Safety: **126/126 pruebas, 0 fallos**, incluyendo integración del importador y precarga del nuevo helper.
+- [x] Cloud jobs console tests: seis grupos de suites completados correctamente (12, 4, 23, 15, 19 y 10 pruebas; 83 en total).
+- [x] Dispatcher: cinco jobs completados success, incluyendo 28 tareas deterministas offline, worker de contenido, auditoría departamental y skills.
+- [ ] No se ha ejecutado todavía el flujo en un navegador desechable real; tampoco prueba Android-PC. El ledger permanece 7/11 y `backup_restore_verified=false`.
+- [ ] PR #182 continúa siendo una propuesta separada para endurecer la restauración cloud; no fusionar ninguno sin revisión y aceptación.
+- **Restricciones:** 0 €, Gemini OFF, sin inferencia live, secretos, publicación, venta ni acciones externas; microtareas/D13 excluidas.

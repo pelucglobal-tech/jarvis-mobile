@@ -149,3 +149,17 @@ test("rejects malformed or future REGI backups before touching storage", () => {
   }, keys, []), /backup_category_invalid/);
   assert.equal(values.tasks, "unchanged");
 });
+
+
+test("blocks nested credentials and tokens in restored category values", () => {
+  const values = { tasks: "unchanged" };
+  const storage = {
+    getItem(key) { return Object.hasOwn(values, key) ? values[key] : null; },
+    setItem(key, value) { values[key] = String(value); },
+    removeItem(key) { delete values[key]; }
+  };
+  assert.throws(() => applyBackupTransaction(storage, [
+    { key: "tasks", value: JSON.stringify([{ id: "x", metadata: { apiKey: "do-not-restore" } }]) }
+  ], ["tasks"]), /backup_sensitive_fields_blocked/);
+  assert.equal(values.tasks, "unchanged");
+});

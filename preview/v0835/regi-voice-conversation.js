@@ -65,11 +65,9 @@
         command.value = transcript;
         lastSpokenPrompt = transcript;
         status('Mensaje reconocido. REGI está preparando la respuesta…');
-        if (typeof window.runCommand === 'function') {
-          try { await window.runCommand(); }
-          catch (_) { status('No se pudo completar la consulta. Puedes volver a intentarlo o escribir.'); }
-        } else {
-          status('No se encuentra el motor de conversación. Puedes escribir y pulsar Enviar.');
+        status('Transcripción lista. Revisa el texto y pulsa «Enviar» para que REGI procese el mensaje.');
+        if (typeof window.setReply === 'function') {
+          window.setReply('He transcrito tu mensaje. Revísalo y pulsa «Enviar» cuando quieras que REGI responda.', false);
         }
       };
       activeRecognition.onerror = function (event) {

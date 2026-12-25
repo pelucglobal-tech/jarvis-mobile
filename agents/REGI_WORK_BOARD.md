@@ -820,3 +820,14 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [ ] 24/7 autónomo sigue pendiente: el programador ejecuta reglas locales cada 15 minutos, máximo dos trabajos, no inferencia IA.
  
 **Resultado operativo:** controles de cola disponibles en API desplegada; interfaz ajustada y build de Pages correcto. No declarar publicación de Pages hasta que el job deploy figure success. Sin inferencias IA en QA/deploy, sin gasto, Gemini OFF y acciones externas bloqueadas.
+
+
+## 2026-12-25 — Siguiente orden de trabajo: aceptación Android–PC
+- [x] Crear protocolo seguro de aceptación manual en agents/REGI_DEVICE_ACCEPTANCE_CHECKLIST.md.
+- [x] Separar pruebas de sesión por dispositivo, lectura, comparación read-only, escritura con confirmación y cierre de sesión.
+- [x] Definir criterios PASS/FAIL y condición de parada ante revisiones inesperadas, duplicados o pérdida de datos.
+- [x] Asignar responsabilidades explícitas: coordinator coordina; researcher contrasta hechos técnicos; content prepara instrucciones y mensajes; quality valida guardrails y evidencias.
+- [ ] Prueba física Android + PC pendiente del propietario; no marcar sincronización entre dispositivos como validada hasta recibir evidencia.
+- [ ] No iniciar restauraciones ni borrar datos de producción como parte de esta prueba.
+- [ ] Mantener Workers AI sin inferencia hasta verificar cuota gratuita efectiva; Gemini OFF; 0 € y sin acciones externas.
+- [ ] Mantener microtareas fuera de prioridad; continuar Aula Digital como borrador revisable.

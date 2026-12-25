@@ -101,7 +101,7 @@ class AulaLessonPackTests(unittest.TestCase):
         for safeguard in (
             "No introduzcas contraseñas",
             "La decisión final sigue siendo tuya",
-            "No publicada, no vendida, sin gasto",
+            "No publicado, no vendido, sin gasto",
             "Autorización de publicación:** false",
             "Revisión del propietario:** obligatoria",
         ):

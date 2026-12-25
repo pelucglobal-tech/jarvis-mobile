@@ -297,3 +297,30 @@ Cada rol deja artefacto con SHA/commit, pruebas y límites. No se declaran agent
 - El ejecutor puede completar tareas deterministas internas, no ejecutar agentes LLM persistentes ni acciones externas.
 - Todo resultado debe incluir estado, SHA/run y limitaciones.
 - 0 €, Gemini OFF, sin gasto, compras, publicaciones, ventas o contactos externos; D13/microtareas excluidas.
+
+
+## Decimoquinta ronda — órdenes paralelas tras dispatcher 51781477539 (25-12-2026)
+
+### coordinator — reconciliar PR sin riesgo
+- Registrar que dispatcher 51781477539 terminó 5/5 success y la auditoría comprobó 42/42 departamentos, 39 cubiertos por seis workstreams, ocho owner-gated, uno excluido y cero perfiles activados.
+- PR #183 tiene 19 commits ahead / 9 behind respecto a main y estado mergeable=false. Preparar una rama de reconciliación nueva o una propuesta no destructiva; no force-push, no cerrar PR y no fusionar. Conservar la cadena PR #183 → PR #184.
+- Tras cualquier reconciliación, ejecutar CI completo y comprobar SHA exacto antes de pedir revisión.
+- Mantener la aceptación real en navegador y Android-PC como bloqueos del ledger.
+
+### researcher — desbloqueos externos solo lectura
+- Refinar la evidencia visible necesaria para verificar cuota gratuita real Workers AI y comportamiento al agotarse; no lanzar inferencia, no abrir Playground, no cambiar plan ni facturación.
+- Completar procedimiento Android-PC con lectura inicial, un registro sintético y limpieza; no pedir tokens, contraseñas ni datos reales.
+
+### content — cerrar revisión, no ampliar catálogo
+- Entregar hallazgos concretos de AULA-027 (31 bloques/62 subtítulos): afirmación, fuente, marca temporal, corrección propuesta y validación humana pendiente.
+- Revisar los tres productos digitales existentes con lista de huecos editoriales/comerciales. Mantener BORRADOR; no crear lote nuevo, renderizar, publicar ni vender.
+
+### quality — revisión independiente
+- Revisar PR #183 y #184 y sus CI asociados a los SHA exactos. Confirmar que el harness ejecuta el handler real en VM, sin llamarlo navegador.
+- Verificar allowlist, schema, claves sensibles, preservación de datos no seleccionados y rollback; proponer pruebas adicionales solo si se identifica un hueco reproducible.
+- Mantener backup_restore_verified=false hasta aceptación en navegador desechable real; no elevar cuota, inferencia ni Android-PC sin evidencia real.
+
+### Entrega común
+- Cada rol registra estado, artefacto, commit/SHA, run, pruebas y límites.
+- No activar los 66 perfiles catalogados ni declarar autonomía 24/7 a partir de handlers offline.
+- 0 €, Gemini OFF, sin acciones externas, D13/microtareas excluidas.

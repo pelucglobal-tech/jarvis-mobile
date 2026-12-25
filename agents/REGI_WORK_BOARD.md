@@ -1318,3 +1318,20 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Se verificó que el archivo de pruebas en main ya contiene los estados nuevos `deterministic_safety_screen_passed/blocked` y `deterministic_safety_screen_validated`; commit correctivo de test `e67c29afc4604f85a94e2e31ded162d44393f9de`.
 - [~] Reejecución automática para ese head: dispatcher run 51820794246 pendiente; supervised worker run 51820794233 en cola. Sin resultado todavía.
 - La nomenclatura nueva solo describe un filtro determinista de política; no ejecuta al rol receptor ni prueba colaboración autónoma. Handoff permanece `prepared_not_executed`.
+
+
+## Vigésimo tercer ciclo — resultados verificados y siguiente trabajo paralelo (25-12-2026)
+- [x] Dispatcher run 51828118286: 5/5 jobs success; backup safety, content worker, auditoría departamental, 28 operaciones y validación de skills.
+- [x] Supervised Cloud Worker run 51828118236: investigación completada; artefactos descargados e inspeccionados.
+- [x] Los cuatro roles completaron sus tareas internas: coordinator 9/9, researcher 6/6, content 6/6 y quality 7/7. Alcance real: handlers fijos offline/read-only, sin inferencia LLM.
+- [x] Se generaron 28 resultados con fingerprints SHA-256 y 28 handoffs; todos siguen prepared_not_executed. Los receptores no ejecutaron esos resultados; no declarar revisión cruzada real.
+- [x] Auditoría: 42/42 departamentos; 66 perfiles registrados (61 de catálogo nuevo y 5 heredados), 0 activos. Todos los permisos nuevos explícitamente desactivados; cinco perfiles heredados no declaran hire/commit/shareExternally y esos permisos quedan desconocidos/bloqueados.
+- [x] Modos departamentales: 7 scheduled_audit, 12 existing_pipeline, 2 blocked_owner_decision, 16 manual_review, 1 blocked_owner_approval, 3 integration_pending, 1 blocked_integration. D13/microtareas excluidas del foco.
+- [x] Investigación pública: 10/13 fuentes recuperadas; fallaron Comisión Europea (429), Payhip pricing (403), Payhip FAQ (403) y Ko-fi fee breakdown (403). Las fuentes disponibles se usan solo con los extractos recogidos; no inventar los datos faltantes.
+- [x] Aula Digital: 24/24 guiones estructuralmente completos; 0 vídeos renderizados, 0 publicaciones. Tres productos superan preflight estructural pero siguen borradores; 0 aprobación editorial/comercial.
+- [x] Registro de aprendizaje: 9 candidatos de evidencia, 0 persistidos, 9 duplicados omitidos; revisión requerida, autoaplicación false. No afirmar aprendizaje autónomo persistente.
+- [!] Ledger de autonomía continúa 7/11; gates bloqueados: cuota gratuita efectiva, inferencia real, aceptación real de backup/restauración en navegador y sincronización Android-PC en dos dispositivos. autonomy_enabled=false; agents_activated=false.
+- [!] PR #183 sigue draft/divergido: 19 commits ahead / 38 behind main; PR #184 sigue draft apilado sobre #183. No merge/rebase/force-push/deploy.
+- [x] Correcciones de mandatos/tests: commits 33d1843, 7163b36, c3d854d, 2a094d0 y 3b62c7f. Los dos ciclos anteriores fallaron por assertions de texto de mandatos; último head 3b62c7f ejecutó 5/5 jobs del dispatcher y worker con success.
+- [ ] Siguiente: diseñar claim/review real del receptor con handler allowlisted y prueba de concurrencia; revisar protocolo de navegador aislado y Android-PC; verificar si el ciclo programado puede guardar aprendizaje no duplicado sin autoaplicar; actualizar PR conflict matrix sin mutar ramas.
+- Restricciones intactas: 0 €, Gemini OFF, no inferencia live, sin publicación/contacto/ventas, sin acciones externas, D13/microtareas excluidas.

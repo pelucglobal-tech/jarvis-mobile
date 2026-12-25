@@ -64,7 +64,7 @@
       error.cause = writeError;
       throw error;
     }
-    return { restoredKeys: entries.map(({ key }) => key), rollbackVerified: false };
+    return { restoredKeys: entries.map(({ key }) => key), rollbackAttempted: false, rollbackVerified: null };
   }
   function restoreLegacyBackup(storage, backup, categoryKeys, settingKeys) {
     if (!backup || typeof backup !== "object" || Array.isArray(backup)
@@ -74,7 +74,10 @@
     if (backup.app && !["REGI MOBILE", "JARVIS MOBILE"].includes(backup.app)) {
       throw new Error("backup_app_mismatch");
     }
-    if (Number(backup.schemaVersion) > 7) throw new Error("backup_version_too_new");
+    if (!Number.isInteger(backup.schemaVersion) || backup.schemaVersion < 1) {
+      throw new Error("backup_schema_version_invalid");
+    }
+    if (backup.schemaVersion > 7) throw new Error("backup_version_too_new");
     if (!categoryKeys || typeof categoryKeys !== "object" || Array.isArray(categoryKeys)
         || !Array.isArray(settingKeys)) throw new Error("backup_allowlist_invalid");
     const categoryEntries = Object.entries(categoryKeys);

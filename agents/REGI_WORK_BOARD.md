@@ -16,6 +16,9 @@
 
 - **Hallazgo adicional de restauración:** el helper `restoreSnapshot` y sus 15 pruebas están aislados; la UI de nube solo verifica el archivo y no invoca la restauración. El importador principal usa otra ruta cuyo rollback no verifica fallos. Gate backup/restore permanece bloqueado. Auditoría: [REGI_BACKUP_RESTORE_INTEGRATION_GAP_2026-12-25.md](REGI_BACKUP_RESTORE_INTEGRATION_GAP_2026-12-25.md).
 
+
+- **Worker supervisado 51748158690 — success:** revisó 24 guiones (24 estructuralmente completos), 6 lotes; 0 vídeos renderizados y 0 publicaciones. Preflight de los 3 productos: 3/3 estructuralmente correctos, 0 aprobaciones editoriales, 0 validaciones comerciales. Informe de disponibilidad de fuentes: YouTube (302), Comisión Europea (429) y Payhip (403) no disponibles en esa consulta; no se infieren requisitos ni ingresos. [Informe de fuentes](REGI_AULA_DIGITAL_SOURCE_ACCESS_REPORT_2026-12-25.md).
+
 **Próxima ronda:** ejecutar en paralelo únicamente validaciones offline y preparación de evidencias; no cambiar ningún gate a PASS sin prueba atribuible y reproducible. El propietario conserva las pruebas físicas Android-PC y la aprobación editorial.
 
 

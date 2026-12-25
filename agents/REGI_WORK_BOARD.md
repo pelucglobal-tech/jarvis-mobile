@@ -848,3 +848,5 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Verificación de estado de agentes no consumió cuota IA; el workflow declara explícitamente que no realizó inferencia ni acciones externas.
 - [ ] La publicación visual de Pages tras el cambio del cliente UI no se ha verificado por un run específico.
 - [ ] Prueba física Android–PC sigue pendiente; no declarar sincronización cruzada aceptada todavía.
+
+- [x] Regresión adicional de carrera de sesión, incluida en el commit 5b54d48, validada por Cloud Sync Client Safety Tests run 51704879952: completed / success.

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-25T07:03:28Z",
+  "generated_at_utc": "2026-12-25T09:31:00Z",
   "evidence_policy": "Only controls supported by successful CI/API deployment evidence are marked verified. A CI pass proves the tested code path, not uninterrupted operation or user-device acceptance.",
   "gates": {
     "live_model_quota_verified": {
@@ -59,9 +59,9 @@
     },
     "backup_restore_verified": {
       "verified": false,
-      "evidence_ref": "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51747413934",
+      "evidence_ref": "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51749302289",
       "verified_at": null,
-      "reason": "Dedicated CI job passed 15 isolated Node tests covering explicit owner confirmation, exact category selection, selective restore, export/validate/restore round-trip, sensitive-data rejection and rollback failure. Gate remains false until the browser UI/profile integration and an actual isolated profile acceptance test are completed."
+      "reason": "A second dedicated dispatcher execution passed all 15 isolated Node tests (run 51749302289, job Verify isolated cloud backup and restore safety). This strengthens evidence for the helper only. Gate remains false until the browser UI/profile integration and an actual isolated browser-profile acceptance test are completed."
     },
     "android_pc_sync_verified": {
       "verified": false,

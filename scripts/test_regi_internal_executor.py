@@ -17,6 +17,14 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertEqual(len(PLAN), 28)
 
 
+    def test_agent_orders_include_specific_parallel_work_mandates(self):
+        from regi_internal_executor import ROLE_MANDATES
+        self.assertIn("Aula Digital", ROLE_MANDATES["coordinator"])
+        self.assertIn("saldo real de la cuenta", ROLE_MANDATES["researcher"])
+        self.assertIn("tres clips derivados", ROLE_MANDATES["content"])
+        self.assertIn("contradicciones", ROLE_MANDATES["quality"])
+        self.assertIn("D13", ROLE_MANDATES["coordinator"])
+
     def test_every_internal_operation_has_one_allowlisted_agent_role(self):
         self.assertEqual(set(ROLE_OWNERSHIP), set(HANDLERS))
         self.assertEqual(set(ROLE_OWNERSHIP.values()), set(ROLE_NAMES))

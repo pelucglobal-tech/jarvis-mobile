@@ -1467,3 +1467,14 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - Generated a one-page sample PDF with five templates: `/mnt/data/REGI_Aula_Digital_Muestra_5_Plantillas_REVISION.pdf` (1 page; PDF metadata checked).
 - Added `products/aula-digital/kit-practico-ia-v1/CONTENIDO_LANZAMIENTO_BORRADOR.md` on main in commit `b2bc0935ce9c375a9bfc9ce6afebcae37fe55486`: three educational post drafts, a 20-second vertical video script and a pre-publication checklist. Not published or scheduled.
 - Product status remains draft: no price, store, payment account or sales claims approved. The generated PDFs are review artifacts in the current ChatGPT session and are not yet committed to the repository or hosted for buyers.
+
+## Avance multiárea confirmado — 26 de diciembre de 2026
+
+- **PR #196 fusionada en main** mediante squash: `56837eb6d6720696a5c32732489f078e2c51efb0`. Se incorporan cuatro entregables internos:
+  - I+D: matriz de evaluación de herramientas locales gratuitas; candidatas aún no verificadas ni instaladas.
+  - Operaciones: estándar común de estados, evidencias, autoridad y condiciones de parada.
+  - Distribución/soporte: embudo orgánico, checklist de página y respuestas de soporte en borrador; nada publicado ni enviado.
+  - Tecnología/sincronización: plan de 10 pruebas Android-PC; la sincronización sigue sin aceptación real.
+- **CI:** no había ejecuciones de workflow asociadas al SHA de la PR; la fusión confirma incorporación documental, no una prueba técnica ni despliegue.
+- **Siguiente trabajo:** validar localmente herramientas en el PC; ejecutar pruebas de sincronización con registros ficticios en Android y PC; terminar preflight editorial del kit; resolver la integración transaccional de backup/restore por PR #192/#197 sin mezclar ramas.
+- **Límites mantenidos:** 0 €, Gemini OFF, Workers AI sin inferencias mientras la cuota gratuita no esté confirmada, sin publicar/contactar/comprar/contratar; D13 y microtareas excluidas.

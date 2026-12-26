@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "regi-mobile-v0.8.60";
+const CACHE_NAME = "regi-mobile-v0.8.61";
 const CACHE_PREFIX = "regi-mobile-";
 const CORE = [
   "./",
@@ -11,6 +11,7 @@ const CORE = [
   "./regi-job-engine.js",
   "./regi-job-task-bridge.js",
   "./regi-job-task-ui.js",
+  "./regi-backup-transaction.js",
   "./regi-org-catalog.js",
   "./regi-cloud-jobs-client.js",
   "./regi-cloud-jobs-ui.js",

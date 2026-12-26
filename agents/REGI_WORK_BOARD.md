@@ -1421,3 +1421,19 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Aula Digital: 3 productos con preflight estructural; 0 aprobados editorialmente, 0 validados comercialmente, 0 ventas y 0 EUR generados.
 - [x] Pages build/deployment run 51941012413 SUCCESS; pruebas de cola 51941013374 y sincronización 51941013402 SUCCESS para commit 00fd5310aa3bccb7bfcdd51a1e3e321e53114562. La nueva interfaz queda publicada, incluido el panel de seis líneas.
 - [!] La ejecución programada no crea por sí misma las seis tareas D1 de la interfaz. Esas seis tareas solo se crean tras pulsar el botón autenticado; el historial privado D1 requiere sesión del propietario para confirmarlas.
+
+
+## Avance verificado — 26 de diciembre de 2026 (PR #192)
+
+- [x] PR #191 integrada en main: commit `e5cf9ddfcc4c194c5e1ea5c08e6ac32b3e2f208f`; añade identificadores idempotentes para reintentos de las seis líneas multiárea.
+- [x] El propietario informa que REGI ya mantiene conversación desde su dispositivo. Se registra como aceptación comunicada por el propietario; no se usa como prueba de cuota restante ni se altera el gate técnico `live_inference_verified`.
+- [x] PR draft #192 preparada desde el main actual para integrar el importador de copias con transacción, allowlist, lectura posterior de cada escritura, rollback verificado y rechazo de credenciales anidadas.
+- [x] PWA: el helper de restauración se añade a la precarga; caché de service worker actualizada a `regi-mobile-v0.8.61`. Esto no cambia la versión funcional declarada de la app (v0.8.38).
+- [x] Cloud Sync Client Safety run 51944455639 SUCCESS: **146/146 pruebas**, 0 fallos. Incluye seis pruebas del handler real `importBackup()`: restauración selectiva, cancelación, schema inválido, fallo parcial, escritura silenciosa y rollback no verificable.
+- [x] Dispatcher run 51944455686 SUCCESS: verificación aislada de backup/restore, ejecución determinista de 28 tareas internas, auditoría departamental, worker de contenido y validación de skills.
+- [x] Otros workflows del head PR #192: Task Queue Tests 51944377955 SUCCESS; Cloud Jobs Console 51944455638 SUCCESS; Gemini status 51944455640 SUCCESS (solo estado, no inferencia); Development QA 51944455645 SUCCESS; Cloud Agent Executor QA 51944455673 SUCCESS; Cloud Sync Client Safety 51944455639 SUCCESS.
+- [ ] PR #192 sigue en borrador, sin merge ni despliegue. CI y harness aislado no sustituyen una aceptación manual en un perfil de navegador desechable.
+- [ ] Mantener `backup_restore_verified=false` y `android_pc_sync_verified=false` hasta pruebas reales controladas en dispositivos/perfil desechable.
+- [ ] La cola programada sigue procesando como máximo dos tareas por ciclo de 15 minutos con reglas locales deterministas; no son agentes IA independientes ni trabajo persistente 24/7. Los 66 perfiles catalogados no están activados.
+- [ ] La cuota gratuita restante de Workers AI no está verificada; no habilitar facturación ni overage. El usuario informa que REGI conversa, pero la cuota de cuenta sigue siendo un gate separado.
+- Restricciones: 0 €, Gemini OFF, sin microtareas/D13, sin publicación, ventas, gastos ni contactos externos automáticos.

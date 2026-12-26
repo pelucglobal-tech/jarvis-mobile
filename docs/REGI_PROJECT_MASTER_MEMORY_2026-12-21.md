@@ -455,3 +455,15 @@ Al empezar una nueva sesión, leer esta memoria maestra, el registro de automati
 - Esto confirma configuración de producción y disponibilidad del proveedor; no equivale a una inferencia conversacional nueva ni demuestra aprendizaje autónomo permanente.
 - Los cuatro roles internos pueden procesar tareas manuales con IA y guardar borradores. La cola programada sigue `offline_rules` cada 15 minutos, máximo dos tareas internas por ciclo. El dispatcher audita los 42 departamentos; no hay 42 agentes LLM autónomos separados.
 - Se excluye D13/microtareas. Presupuesto 0 €, sin facturación, sin acciones externas sin aprobación.
+
+### Actualización de coordinación multiárea — 26/12/2026 11:00 UTC
+
+- Se ampliaron las instrucciones canónicas de los cuatro roles (regi-skills/*/SKILL.md) y su bundle de producción cloudflare/regi-agent-skills.js: coordinator, researcher, content y quality deben trabajar de forma transversal en los 41 departamentos elegibles, excluyendo D13/microtareas, sin limitar la cartera a Aula Digital.
+- La ampliación incluye REGI/tecnología, I+D, operaciones, administración, seguridad, privacidad/cumplimiento, soporte, contenidos, productos digitales e investigación de oportunidades de ingresos sin inversión. Los cuatro roles siguen siendo un equipo transversal compartido, no 66 agentes independientes.
+- Se añadió un mandato explícito de aprendizaje supervisado: propuestas con fuente, fecha, confianza y huella del artefacto; no se autoaprueban ni se aplican automáticamente a reglas o código.
+- Validación: REGI - 42 Department Dispatcher run 51938022488 SUCCESS; los cinco jobs finalizaron SUCCESS. El executor completó 28/28 tareas internas acotadas y generó artefactos de informe/ejecución para revisión. No son 28 inferencias IA: son manejadores internos de lectura, auditoría y borrador.
+- Cloud Agent Executor QA run 51938026354, Development and QA Gate run 51938026331, Wrangler compatibility run 51938026299 y Pages deployment run 51938025032: SUCCESS.
+- Deploy REGI API run 51938026333: SUCCESS. Worker regi-api desplegado con bundle actualizado; lectura autenticada D1 revision 30; executionMode=cloudflare_workers_ai, Workers AI habilitado y Gemini desactivado. Los smoke tests no hicieron inferencia; por tanto, el despliegue no consume cuota.
+- Los cuatro roles pueden ser invocados manualmente con IA por el propietario; la cola programada permanece offline_rules, máximo dos tareas internas por ciclo de 15 minutos. No hay autonomía continua 24/7 ni sincronización Android-PC demostrada por estos runs.
+- Presupuesto 0 EUR; sin facturación, publicaciones, ventas, compras, contactos externos, contrataciones ni compromisos. Los 66 perfiles de catálogo siguen sin convertirse en agentes autónomos activos; D13 queda fuera de cualquier cola operativa.
+- Enlaces: dispatcher multiárea https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51938022488 ; QA equipo https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51938026354 ; deploy Worker https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51938026333 ; Pages https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51938025032.

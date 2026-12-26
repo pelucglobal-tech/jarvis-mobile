@@ -1,6 +1,12 @@
 name: REGI - Job Engine QA
 
 on:
+  pull_request:
+    paths:
+      - "scripts/regi_department_coordination.py"
+      - "scripts/test_regi_department_coordination.py"
+      - ".github/workflows/regi-department-coordination-qa.yml"
+      - ".github/workflows/regi-job-engine-qa.yml"
   push:
     branches:
       - main
@@ -66,3 +72,12 @@ jobs:
         run: node --test preview/v0835/test-regi-cloud-sync-workflow.js
       - name: Run cloud sync preview safety tests
         run: node --test preview/v0835/test-regi-cloud-sync-preview.js
+      - name: Set up Python for department coordination QA
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile department coordination auditor
+        run: python -m py_compile scripts/regi_department_coordination.py
+      - name: Run department coordination tests
+        run: python -m unittest scripts.test_regi_department_coordination -v
+# Re-run pull request checks after malformed-state guard fix.

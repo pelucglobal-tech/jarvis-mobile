@@ -1381,3 +1381,15 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [ ] Siguiente diseño/implementación: puente controlado de handoff→D1 internal job con hash del resultado, receptor allowlisted, deduplicación, claim optimista por revision y eventos append-only. Primera fase debe limitarse a ingestión/claim, no invocar LLM ni acciones externas; separar claim/ack de revisión semántica real.
 - [ ] Validaciones manuales pendientes: restauración en navegador aislado y sincronización Android-PC en dos dispositivos.
 - Restricciones intactas: 0 €, Gemini OFF, no inferencia live, sin publicación/contacto/ventas, sin permisos generales, D13/microtareas excluidas.
+
+## Estado operativo verificado — 26 de diciembre de 2026
+
+- Pages y Worker: commits de instrucciones multiárea desplegados; `Deploy REGI API` run 51938026333 SUCCESS, `Pages` run 51938025032 SUCCESS.
+- Dispatcher: run 51938022488 SUCCESS; 42/42 departamentos revisados. D13 excluido. 66 perfiles catalogados; 0 perfiles activados. Distribución: 7 auditoría programada, 12 pipelines existentes, 2 decisiones del propietario, 16 revisión manual, 1 aprobación del propietario, 3 integraciones pendientes y 1 integración bloqueada.
+- Ejecutor interno: 28/28 handlers allowlisted finalizaron; coordinator 9/9, researcher 6/6, content 6/6, quality 7/7. Los 28 handoffs quedaron `prepared_not_executed`; los peer checks fueron filtros deterministas offline, no revisiones LLM. 0 llamadas IA, 0 acciones externas y 0 €.
+- Producción: `executionMode=cloudflare_workers_ai`, Workers AI configurado para chat/solicitudes manuales iniciadas por el propietario; Gemini OFF. Los smoke tests no hicieron inferencia. La cuota gratuita restante de la cuenta y la inferencia real siguen sin verificarse.
+- Memoria: lectura autenticada D1 PASS (revision 30); escritura desde interfaz y sincronización Android-PC aún pendientes.
+- Aula Digital: 24 guiones estructuralmente completos; tres productos pasan integridad y preflight estructural, pero siguen como borradores. 0 aprobaciones editoriales, 0 publicaciones y 0 ingresos.
+- Autonomía: 7/11 gates con evidencia; bloqueados cuota de cuenta, inferencia real, restauración integrada con perfil desechable y aceptación Android-PC. `autonomy_enabled=false`.
+- Próximo trabajo multiárea: memoria/sync y backup, fiabilidad/seguridad, herramientas y operaciones, investigación de oportunidades, distribución/SEO, y revisión de activos digitales; cada área produce borradores internos, no acciones externas.
+- Límites: presupuesto 0 €, no activar facturación ni overage, no publicar/vender/contactar/comprar/contratar, y no activar perfiles del catálogo automáticamente. Microtareas/D13 excluidas.

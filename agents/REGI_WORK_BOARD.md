@@ -1401,3 +1401,13 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - Publicación GitHub Pages del nuevo conjunto de documentación: run 51938550846 SUCCESS.
 - Investigación de opciones de ingresos sin cuota mensual: `research/REGI_ZERO_COST_REVENUE_OPTIONS_2026-12-26.md`; comparadas Payhip, Ko-fi, Gumroad y requisitos oficiales del YPP. Sin cuentas creadas ni publicación.
 - La nueva orden sigue siendo una asignación preparada, no evidencia de que los receptores hayan ejecutado 6 workstreams con IA. Los handoffs del executor continúan preparados/no ejecutados; el executor offline sigue sin inferencia.
+
+## Actualización verificada — 26-12-2026 (equipo multiárea)
+- [x] Añadido al panel de Agentes el botón **Activar las seis líneas de trabajo**: plataforma/continuidad; I+D/herramientas gratuitas; operaciones/administración; oportunidades de ingresos sin inversión; productos/contenidos; distribución/soporte/cumplimiento.
+- [x] Cada línea crea una tarea D1 de ámbito `internal`, con los cuatro roles runtime. D13/microtareas queda explícitamente excluida. No se crean perfiles nuevos ni se cambian permisos.
+- [x] La cola programada procesa como máximo dos tareas por ciclo de 15 minutos, siempre con reglas locales deterministas (`offline_rules`), cero llamadas a proveedores y cero acciones externas. Las seis tareas, si se encolan desde el panel, no equivalen a ejecución 24/7 ni a inferencia generativa.
+- [x] Commits UI y pruebas: `28273b209294e3572fdfc9b7d062b7f664733636`, `648ccf33b17ecc546b1e329d8b5e05fd89358502` (primera prueba detectó un error de sintaxis en la aserción); corrección/reconstrucción de prueba: `ad096b674ef5312369b1ac3ee0e4d3337871c052`, `7fac2342e5c391c387806d66b721df9a39d0821f`.
+- [x] QA final de equipo: run `51940856752` SUCCESS. Consola/cola: run `51940856745` SUCCESS. Wrangler compatibilidad: run `51940856635` SUCCESS. Development and QA Gate: run `51940856737` SUCCESS.
+- [x] Worker API desplegada: run `51940856693` SUCCESS; migración D1 aditiva, deploy, smoke test, lectura autenticada y comprobaciones de estado completadas. No se hizo inferencia real ni acciones externas.
+- [ ] Confirmar que GitHub Pages ha publicado la nueva interfaz y probar el botón desde Android y PC.
+- [ ] El propietario debe iniciar sesión en Conexiones y pulsar el botón para encolar las seis líneas. Hasta que lo haga, no se han creado esas seis tareas en D1.

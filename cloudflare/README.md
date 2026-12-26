@@ -144,3 +144,9 @@ El propietario confirmó Workers Free y autorizó expresamente que los mensajes 
 El workflow verifica la configuración y el estado del proveedor sin realizar inferencias ni consumir cuota durante cada despliegue. La conversación y los trabajos manuales usan el proveedor solo cuando Cloudflare acepta la llamada. La cuota y disponibilidad reales no pueden garantizarse por una bandera de configuración; si se agota el límite gratuito, la llamada puede fallar. No se habilita facturación.
 
 La cola programada sigue en `offline_rules`, con máximo dos tareas internas por ciclo de 15 minutos. La autorización no la convierte en inferencia autónoma permanente. Los cuatro roles preparan borradores internos; publicación, compras, contactos, contratación y gasto siguen bloqueados. Los 66 perfiles no se declaran agentes autónomos activos.
+
+## Verificación de producción — 26-12-2026
+
+El despliegue `Deploy REGI API` run `51923759330` terminó correctamente. Wrangler confirmó el binding D1 `REGI_DB`, el binding `AI` y las variables de activación de Workers AI en true; `REGI_ZERO_COST_CONFIRMED` permaneció false para Gemini. Las comprobaciones autenticadas posteriores al despliegue devolvieron D1 revision 30 y `/api/agents/status` con `executionMode=cloudflare_workers_ai`, `cloudflareWorkersAIExecutionEnabled=true` y `geminiExecutionEnabled=false`. Los workflows de desarrollo, Agent Executor QA y Wrangler compatibility también terminaron SUCCESS. Estas comprobaciones prueban el despliegue y el estado de configuración, no una inferencia conversacional nueva ni la autonomía 24/7.
+
+El Worker conserva cron cada 15 minutos. La cola programada permanece `offline_rules`; cuatro roles están disponibles para tareas manuales mediante Workers AI. Los departamentos se auditan/planifican mediante el dispatcher; no se declara que los 42 departamentos tengan agentes LLM autónomos separados.

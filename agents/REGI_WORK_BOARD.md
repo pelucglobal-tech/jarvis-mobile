@@ -1487,3 +1487,10 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
   - Añade al workflow existente la comprobación de sintaxis y ejecución de `test-regi-backup-transaction.js`.
   - Pendiente: ejecución CI y revisión; no fusionada ni desplegada. Esta PR mejora la cobertura de pruebas, no corrige por sí sola el bug de rollback de main.
 - **Aula Digital:** se ha iniciado la generación de un diseño editable de Instagram en Canva para explicar C-T-F-L (Contexto, Tarea, Formato, Límites). Borrador no publicado; pendiente de generación y revisión visual.
+
+## Resultados adicionales — 26 de diciembre de 2026
+
+- **Aula Digital / diseño:** Canva generó el diseño editable «Aula Digital · C-T-F-L para pedir mejor a la IA» (1 página). Enlace de edición: https://canva.link/9yxzgcsvdren2ob. Texto extraído revisado: Contexto, Tarea, Formato y Límites; guía/muestra en preparación. No publicado. La inspección del contenido textual fue posible; la comprobación visual detallada de la miniatura quedó limitada por el acceso a la vista previa.
+- **Tecnología / PR #198:** la primera ejecución CI falló por dos aserciones antiguas de versión de caché del service worker (esperaban v0.8.59 mientras main usa v0.8.60). Se corrigieron esas aserciones en la rama de la PR.
+- Nueva ejecución CI: run **51994738239**. El paso de pruebas terminó **SUCCESS**; el workflow completo aún estaba finalizando tareas de limpieza en la última comprobación. Enlace: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51994738239.
+- PR #198 sigue abierta; no se ha fusionado. No se ha modificado ni desplegado producción.

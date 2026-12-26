@@ -1494,3 +1494,4 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - **Tecnología / PR #198:** la primera ejecución CI falló por dos aserciones antiguas de versión de caché del service worker (esperaban v0.8.59 mientras main usa v0.8.60). Se corrigieron esas aserciones en la rama de la PR.
 - Nueva ejecución CI: run **51994738239**. El paso de pruebas terminó **SUCCESS**; el workflow completo aún estaba finalizando tareas de limpieza en la última comprobación. Enlace: https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51994738239.
 - PR #198 sigue abierta; no se ha fusionado. No se ha modificado ni desplegado producción.
+- **Actualización CI PR #198:** run 51994738239 terminó **SUCCESS** (job `sync-client-tests` completo). La corrección de las dos aserciones de caché dejó el workflow verde. PR sigue abierta y sin merge.

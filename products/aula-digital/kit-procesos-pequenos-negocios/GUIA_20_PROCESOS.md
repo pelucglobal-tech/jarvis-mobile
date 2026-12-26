@@ -1,8 +1,8 @@
-# Kit de 20 procesos para pequeños negocios
+# 20 mapas de procesos para pequeños negocios
 
 **Versión:** 1.0 · **Estado:** borrador para revisión · **Idioma:** español
 
-Una colección práctica para documentar tareas repetibles y reducir olvidos. No sustituye asesoramiento legal, fiscal, laboral ni profesional.
+Una colección de **20 mapas iniciales de procesos**, acompañados de una plantilla maestra para desarrollarlos. Los mapas identifican el propósito de cada tarea, pero no son 20 procedimientos completos paso a paso. No sustituye asesoramiento legal, fiscal, laboral ni profesional.
 
 ## Cómo usar cada ficha
 
@@ -13,7 +13,7 @@ Una colección práctica para documentar tareas repetibles y reducir olvidos. No
 5. Añade excepciones y cuándo detenerse para pedir autorización.
 6. Revisa la ficha después de probarla.
 
-## 20 procesos editables
+## 20 mapas iniciales de procesos
 
 ### Atención y comunicación
 1. Registrar una consulta entrante.
@@ -42,6 +42,43 @@ Una colección práctica para documentar tareas repetibles y reducir olvidos. No
 18. Adaptar una pieza a distintos formatos sin duplicar texto mecánicamente.
 19. Preparar un calendario editorial sujeto a aprobación.
 20. Revisar resultados y anotar aprendizajes verificables.
+
+
+## Ejemplo desarrollado — registrar una consulta entrante
+
+**Tipo:** procedimiento demostrativo completo para adaptar.  
+**Objetivo:** dejar constancia de una consulta y asignar un siguiente paso sin perder información ni responder sin autorización.  
+**Responsable:** persona designada para revisar la bandeja de entrada.  
+**Disparador:** llegada de una consulta por un canal oficial del negocio.  
+**Material necesario:** acceso autorizado al canal y al registro interno aprobado.
+
+### Pasos
+
+1. **Comprobar el canal.** Verifica que la consulta ha llegado a una cuenta o canal oficial. Si parece fraudulenta o contiene enlaces sospechosos, no abras enlaces ni descargues adjuntos; deriva según las reglas de seguridad del negocio.
+2. **Registrar lo mínimo necesario.** Anota fecha, canal, categoría general, referencia interna y estado. No copies datos sensibles ni guardes más datos personales de los imprescindibles.
+3. **Clasificar.** Selecciona una categoría existente (por ejemplo: información, pedido, incidencia o facturación). Si no encaja, marca «pendiente de clasificación» en vez de inventar una categoría.
+4. **Comprobar urgencia con criterios aprobados.** Si hay riesgo para personas, posible fraude, reclamación formal o un plazo legal/contractual, no improvises una solución: escala al responsable designado.
+5. **Asignar responsable y plazo interno.** Si no hay reglas aprobadas, deja ambos campos como pendientes y solicita decisión.
+6. **Preparar, no enviar, una respuesta si hace falta.** Redacta un borrador con hechos confirmados y pásalo a revisión. No prometas descuentos, plazos, reembolsos ni compromisos.
+7. **Verificar el registro.** Comprueba que la referencia, categoría, estado y responsable (si está asignado) son correctos.
+8. **Cerrar la tarea de registro.** Marca «registrada» cuando exista evidencia en el sistema aprobado. La consulta solo se considera atendida cuando una persona autorizada complete y documente la respuesta.
+
+### Excepciones y escalado
+
+- Falta información esencial: marcar «necesita aclaración»; no adivinar.
+- Consulta duplicada: vincular referencias si el sistema lo permite; no borrar el original sin política aprobada.
+- Datos sensibles recibidos: limitar acceso y seguir el procedimiento de privacidad del negocio.
+- Incidencia grave, reclamación o posible fraude: detener la gestión ordinaria y escalar.
+
+### Evidencia de finalización
+
+Referencia interna, fecha, categoría, estado y responsable autorizado, sin duplicar el contenido sensible de la consulta.
+
+### Prueba ficticia
+
+Llega un mensaje preguntando por el horario de apertura. Se registra como «información», se comprueba el horario en la fuente oficial del negocio y se prepara un borrador. No se envía hasta que la persona autorizada lo revise. Si no se encuentra un horario confirmado, la respuesta queda pendiente.
+
+Este ejemplo debe adaptarse al canal, las reglas de conservación, la privacidad y las responsabilidades reales del negocio antes de adoptarse.
 
 ## Plantilla maestra
 

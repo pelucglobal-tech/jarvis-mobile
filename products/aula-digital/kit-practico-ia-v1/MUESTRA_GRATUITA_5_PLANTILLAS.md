@@ -3,7 +3,7 @@
 Aula Digital con REGI · Material de muestra · Versión 1.0
 
 ## La fórmula C-T-F-L
-Incluye Contexto, Tarea, Formato y Límites. Si falta información esencial, pide una aclaración.
+Incluye Contexto, Tarea, Formato y Límites. Es una estructura didáctica de este material, no un estándar oficial. Si falta información esencial, pide una aclaración.
 
 ### 1. Organiza tu lista
 Tengo estas tareas: [lista]. Dispongo de [tiempo]. Ordénalas por importancia y dependencia. Propón un plan realista, señala qué no cabe y marca las duraciones como estimaciones.

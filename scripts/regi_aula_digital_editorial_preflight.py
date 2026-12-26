@@ -45,8 +45,14 @@ def inspect_product(root: Path, product_id: str, spec: dict) -> dict:
     validation = validation_path.read_text(encoding="utf-8") if validation_path.is_file() else ""
     unit_lines = guide.splitlines()
     learning_section_present = True
-    if product_id == "procesos_pequenos_negocios":
-        start = next((i for i, line in enumerate(unit_lines) if line.strip() == "## 20 procesos editables"), None)
+    if product_id == "kit_practico_ia":
+        start = next((i for i, line in enumerate(unit_lines) if line.strip() == "## Bloque 1 — Organizar el día"), None)
+        end = next((i for i, line in enumerate(unit_lines) if line.strip() == "## Hoja de práctica"), None)
+        learning_section_present = start is not None and end is not None and end > start
+        unit_lines = unit_lines[start + 1:end] if learning_section_present else []
+    elif product_id == "procesos_pequenos_negocios":
+        accepted_headings = {"## 20 procesos editables", "## 20 mapas iniciales de procesos"}
+        start = next((i for i, line in enumerate(unit_lines) if line.strip() in accepted_headings), None)
         learning_section_present = start is not None
         if start is None:
             unit_lines = []

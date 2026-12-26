@@ -142,14 +142,14 @@ jobs:
               cloudflareWorkersAIExecutionEnabled: x.cloudflareWorkersAIExecutionEnabled,
               geminiExecutionEnabled: x.geminiExecutionEnabled
             }));
-            if(x.ok!==true || x.cloudflareWorkersAIExecutionEnabled!==false ||
-               x.executionMode!=="offline_rules" || x.geminiExecutionEnabled!==false) process.exit(1);
-            console.log("Workers AI and Gemini execution remain disabled; offline rules mode verified without inference.");
+            if(x.ok!==true || x.cloudflareWorkersAIExecutionEnabled!==true ||
+               x.executionMode!=="cloudflare_workers_ai" || x.geminiExecutionEnabled!==false) process.exit(1);
+            console.log("Workers AI execution enabled; Gemini remains OFF. Status verified without inference.");
           ' "$status"
 
       - name: Confirm deployment performs no live AI inference or external actions
         run: |
           echo "Routine deployment and smoke tests make no Gemini or Workers AI inference calls."
-          echo "The initial owner-authorized chat and four-agent smoke tests passed; they are not repeated on future deployments."
-          echo "Scheduled queue execution remains offline_rules; agent outputs remain internal drafts."
+          echo "No live AI inference is performed by routine deployments; owner-authorized chat and manual agent requests use Workers AI."
+          echo "Scheduled queue execution remains offline_rules; manual agent outputs remain internal drafts."
           echo "Publishing, purchases, external contact, hiring, spending and commitments remain blocked."

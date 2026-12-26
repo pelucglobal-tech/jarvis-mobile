@@ -433,3 +433,13 @@ Al empezar una nueva sesión, leer esta memoria maestra, el registro de automati
 - Caché PWA actualizado a `regi-mobile-v0.8.56` en commit `da95d5a8b6983dcb09dee67cc93e6ed115fb1441`; prueba de integración actualizada en commit `2aaa28ba4babc1b2c6bc68ef7651ebad594986a8`.
 - REGI Task Queue Tests run `51633127350`: success. Cloud Sync Client Safety Tests run `51633127395`: pendiente al registrar esta actualización. GitHub Pages build/deployment run `51633125166`: pendiente al registrar esta actualización. Deploy REGI API run `51633100972`: en curso; los pasos de tests, migración aditiva D1, despliegue Worker y smoke de rutas públicas/privadas ya aparecen success; verificación autenticada posterior todavía en curso.
 - La mejora solo refuerza la validación del resultado; no amplía permisos, no activa los 66 perfiles de directorio, no cambia el ciclo programado offline, ni habilita acciones externas. Chat y tareas manuales usan el motor Workers AI solo cuando el backend confirma las puertas; Gemini sigue bloqueado por la regla de cuota gratuita.
+
+
+## Actualización operativa (26-12-2026)
+
+- El propietario confirmó Workers Free y autorizó expresamente el tratamiento de mensajes de REGI y tareas manuales de los cuatro roles mediante Cloudflare Workers AI (GLM-4.7-Flash).
+- Se actualizó `cloudflare/wrangler.toml` para activar `REGI_AGENT_EXECUTION_ENABLED=true`, `REGI_CLOUDFLARE_AI_ENABLED=true` y `REGI_CLOUDFLARE_AI_FREE_CONFIRMED=true`. Gemini continúa bloqueado con `REGI_ZERO_COST_CONFIRMED=false`.
+- El workflow de despliegue se ajustó para comprobar el estado habilitado sin realizar inferencias de prueba ni consumir cuota. La activación solo se considerará desplegada cuando el run termine SUCCESS y el estado autenticado de producción confirme `cloudflareWorkersAIExecutionEnabled=true`.
+- La cola programada continúa en `offline_rules` (cada 15 minutos, máximo dos tareas por ciclo); no es un servicio persistente 24/7 ni consume Workers AI automáticamente.
+- La autorización permite conversación y tareas manuales internas, no acciones externas. Resultados de agentes son borradores revisables. Los 66 perfiles organizativos no equivalen a 66 agentes activos.
+- La planificación debe abarcar los departamentos habilitados, en seis equipos y sin el departamento de microtareas; cada área debe recibir tareas internas acotadas y registrar evidencia pendiente de revisión.

@@ -1411,3 +1411,13 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Worker API desplegada: run `51940856693` SUCCESS; migración D1 aditiva, deploy, smoke test, lectura autenticada y comprobaciones de estado completadas. No se hizo inferencia real ni acciones externas.
 - [ ] Confirmar que GitHub Pages ha publicado la nueva interfaz y probar el botón desde Android y PC.
 - [ ] El propietario debe iniciar sesión en Conexiones y pulsar el botón para encolar las seis líneas. Hasta que lo haga, no se han creado esas seis tareas en D1.
+
+
+## Comprobación adicional del ciclo programado — 26-12-2026 11:48 UTC
+- [x] Dispatcher run 51943364577 SUCCESS sobre commit 00fd5310aa3bccb7bfcdd51a1e3e321e53114562; cinco jobs completados: worker de contenido, skills, executor de 28 tareas, backup/restore aislado y auditoría departamental.
+- [x] Executor: 28/28 tareas internas completadas por handlers fijos; pruebas unitarias de agentes, contenido y readiness PASS. Sin inferencia LLM en este ciclo.
+- [x] Readiness del workflow: 7/11 gates con evidencia, 4 bloqueados; autonomy_enabled=false y agents_activated=false.
+- [x] Auditoría: 42/42 departamentos comprobados; seis workstreams, 39 departamentos cubiertos, 8 con puertas de aprobación (solapamientos posibles), 1 excluido; 0 perfiles activados.
+- [x] Aula Digital: 3 productos con preflight estructural; 0 aprobados editorialmente, 0 validados comercialmente, 0 ventas y 0 EUR generados.
+- [x] Pages build/deployment run 51941012413 SUCCESS; pruebas de cola 51941013374 y sincronización 51941013402 SUCCESS para commit 00fd5310aa3bccb7bfcdd51a1e3e321e53114562. La nueva interfaz queda publicada, incluido el panel de seis líneas.
+- [!] La ejecución programada no crea por sí misma las seis tareas D1 de la interfaz. Esas seis tareas solo se crean tras pulsar el botón autenticado; el historial privado D1 requiere sesión del propietario para confirmarlas.

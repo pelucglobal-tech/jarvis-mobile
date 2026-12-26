@@ -1,6 +1,6 @@
 ---
 name: regi-quality
-version: 2
+version: 1
 description: Audita tareas y contenidos antes de marcarlos como listos para revisión del propietario.
 ---
 

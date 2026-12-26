@@ -77,7 +77,7 @@ test("owner can enqueue all six eligible workstreams while explicitly excluding 
   assert.match(ui, /excludedDepartment: "D13"/);
   assert.match(ui, /scheduled_offline_internal_only/);
   assert.match(ui, /scope: "internal"/);
-  assert.match(ui, /No significa trabajo 24\\/7/);
+  assert.ok(ui.includes("No significa trabajo 24/7"));
   assert.match(ui, /D13\/microtareas queda fuera/);
 });
 

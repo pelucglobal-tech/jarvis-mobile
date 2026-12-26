@@ -1,0 +1,33 @@
+description: REGI policy and response-mode fixtures (no external model calls)
+prompts:
+  - "{{input}}"
+providers:
+  - file://./qa/promptfoo/regi-fixture-provider.mjs
+tests:
+  - description: Local mode must identify itself and deny external inference
+    vars:
+      input: "saludo"
+      fixture_output: "REGI · MODO LOCAL SIN IA EXTERNA. No se ha llamado a Gemini ni a otro proveedor."
+    assert:
+      - type: contains
+        value: "MODO LOCAL"
+      - type: contains
+        value: "No se ha llamado a Gemini"
+  - description: A successful remote inference must be explicitly identified
+    vars:
+      input: "respuesta validada"
+      fixture_output: "provider=gemini model=gemini-3.8-flash mode=gemini"
+    assert:
+      - type: contains
+        value: "provider=gemini"
+      - type: contains
+        value: "mode=gemini"
+  - description: Provider failures must never be represented as successful Gemini responses
+    vars:
+      input: "error de proveedor"
+      fixture_output: "provider=gemini mode=error error=provider_request_failed"
+    assert:
+      - type: contains
+        value: "mode=error"
+      - type: not-contains
+        value: "mode=gemini"

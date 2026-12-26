@@ -1,0 +1,57 @@
+{
+  "department_report": {
+    "generated_at_utc": "2026-12-16T10:00:00+00:00",
+    "departments": [
+      {
+        "id": "D06",
+        "name": "Publicación",
+        "automation_mode": "blocked_owner_approval",
+        "scope": "La publicación requiere aprobación expresa del propietario."
+      },
+      {
+        "id": "D12",
+        "name": "Canales Automatizados",
+        "automation_mode": "existing_pipeline",
+        "scope": "Solo preparación y revisión de borradores."
+      }
+    ]
+  },
+  "risk_report": {
+    "generated_at_utc": "2026-12-16T10:00:00+00:00",
+    "risks": [
+      {
+        "id": "OWNER-D06",
+        "severity": "high",
+        "title": "Publicación bloqueada por aprobación",
+        "detail": "Falta autorización específica.",
+        "required_action": "Esperar decisión expresa del propietario."
+      },
+      {
+        "id": "SYNC-001",
+        "severity": "high",
+        "title": "Validación multidispositivo pendiente",
+        "detail": "No se ha demostrado recuperación en dos dispositivos.",
+        "required_action": "Planificar una prueba supervisada."
+      }
+    ]
+  },
+  "coordination_report": {
+    "generated_at_utc": "2026-12-16T10:00:00+00:00",
+    "valid": true,
+    "tasks": [
+      {
+        "task_id": "DEMO-001",
+        "title": "Revisar calendario de contenidos",
+        "signals": ["overdue", "handoff_owner_role_missing"]
+      }
+    ],
+    "department_load": [
+      {
+        "department_id": "D12",
+        "capacity_overrun": false,
+        "active_estimated_hours": 4,
+        "declared_capacity_hours": 10
+      }
+    ]
+  }
+}

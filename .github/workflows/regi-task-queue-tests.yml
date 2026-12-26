@@ -12,6 +12,8 @@ on:
       - "preview/v0835/regi-task-planner.js"
       - "preview/v0835/test-regi-task-planner.js"
       - "preview/v0835/test-regi-task-queue.js"
+      - "preview/v0835/regi-agent-team-client.js"
+      - "preview/v0835/test-regi-agent-team-queue.js"
       - "preview/v0835/index.html"
       - "preview/v0835/test-regi-cloud-sync-integration.js"
       - "scripts/regi_safe_source_research.py"
@@ -33,6 +35,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - name: Check supervised agent team UI syntax
+        run: node --check preview/v0835/regi-agent-team-client.js
+      - name: Run supervised agent team queue tests
+        run: node --test preview/v0835/test-regi-agent-team-queue.js
       - name: Check production pipeline syntax
         run: node --check preview/v0835/regi-production-pipeline.js
       - name: Run production pipeline tests

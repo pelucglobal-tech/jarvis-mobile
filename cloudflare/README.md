@@ -136,3 +136,11 @@ El propietario ha comunicado que la comprobación del plan Workers Free está co
 - Prueba real de producción: Deploy run `51602427680` terminó **success**. Una tarea interna autorizada se procesó con los cuatro roles `coordinator`, `researcher`, `content` y `quality`; las cuatro respuestas se guardaron en D1 como borradores revisables. El registro de tarea es `f9c1f177-f790-4079-8e9d-69bdff5dafb9`.
 - Esta prueba utilizó cuatro llamadas reales de Workers AI en el plan Free. El paso temporal se retiró del workflow; los futuros despliegues no ejecutan inferencias de IA.
 - La ejecución del equipo sigue siendo manual y limitada. La cola programada permanece `offline_rules`, sin consumo automático de Neurons ni acciones externas.
+
+## Activación autorizada por el propietario (26 de diciembre de 2026)
+
+El propietario confirmó Workers Free y autorizó expresamente que los mensajes dirigidos a REGI y las tareas manuales de sus cuatro roles se procesen mediante Cloudflare Workers AI (GLM-4.7-Flash). Por ello, `wrangler.toml` configura `REGI_AGENT_EXECUTION_ENABLED`, `REGI_CLOUDFLARE_AI_ENABLED` y `REGI_CLOUDFLARE_AI_FREE_CONFIRMED` como true para el despliegue. Gemini permanece desactivado (`REGI_ZERO_COST_CONFIRMED=false`).
+
+El workflow verifica la configuración y el estado del proveedor sin realizar inferencias ni consumir cuota durante cada despliegue. La conversación y los trabajos manuales usan el proveedor solo cuando Cloudflare acepta la llamada. La cuota y disponibilidad reales no pueden garantizarse por una bandera de configuración; si se agota el límite gratuito, la llamada puede fallar. No se habilita facturación.
+
+La cola programada sigue en `offline_rules`, con máximo dos tareas internas por ciclo de 15 minutos. La autorización no la convierte en inferencia autónoma permanente. Los cuatro roles preparan borradores internos; publicación, compras, contactos, contratación y gasto siguen bloqueados. Los 66 perfiles no se declaran agentes autónomos activos.

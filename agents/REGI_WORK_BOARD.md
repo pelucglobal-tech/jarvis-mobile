@@ -1440,3 +1440,11 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - PR #188 permanece abierta y necesita reconciliar solapamientos; PR #192 permanece abierta hasta aceptación real de restauración en perfil aislado.
 - La nueva matriz multiárea no convierte perfiles en agentes autónomos. Cuota Workers AI no verificada; inferencias detenidas, Gemini OFF. Los ciclos automáticos siguen en `offline_rules`.
 - Próxima ejecución: producir evidencias específicas por línea, no limitar el trabajo a Aula Digital. Mantener D13/microtareas excluidas, 0 €, sin publicaciones ni acciones externas.
+
+
+## Avance multiárea — actualización 26-12-2026 18:56 UTC
+- PR #194 integrada en `main` con commit `95873bc7103b961c2f2d0f8433340f0903e7d292`: rebasados los ejemplos editoriales completos del calendario de 30 días y del kit de procesos para pequeños negocios. El kit aclara que son 20 mapas iniciales + plantilla maestra + un procedimiento desarrollado, no 20 SOP completas. Borradores, no publicados.
+- PR #195 integrada en `main` con commit `62a48d7ea3e6534df87282d2d5d5d358def12068`: comparativa documentada de Payhip Free, Ko-fi Free y Gumroad con tarifas oficiales, ejemplo hipotético de comisiones y experimento de validación sin gasto. No se creó tienda ni se conectó PayPal/Stripe.
+- Estas integraciones son documentación e investigación; no despliegan el Worker ni publican productos. No se reportan ventas ni ingresos.
+- Se mantiene PR #192 abierta por falta de aceptación de restauración real en perfil aislado. Cuota Workers AI no verificada; inferencias detenidas y Gemini OFF.
+- Próxima prioridad multiárea: validar los tres activos descargables con checklist y preparar paquete de soporte/distribución como borrador; continuar auditoría técnica de backup/sync y herramientas gratuitas. D13/microtareas excluidas; presupuesto 0 €.

@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-25T19:14:00Z",
+  "generated_at_utc": "2026-12-26T11:10:00Z",
   "evidence_policy": "Only controls supported by successful CI/API deployment evidence are marked verified. A CI pass proves the tested code path, not uninterrupted operation or user-device acceptance.",
   "gates": {
     "live_model_quota_verified": {
       "verified": false,
       "evidence_ref": null,
       "verified_at": null,
-      "reason": "No verified account-level free quota or no-overage guarantee."
+      "reason": "Cloudflare Workers AI is configured for owner-initiated manual chat and agent requests, but the account-level remaining free quota and no-overage state have not been independently verified. Keep this gate false; never enable billing or a paid fallback."
     },
     "live_inference_verified": {
       "verified": false,
       "evidence_ref": "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51746531313",
       "verified_at": null,
-      "reason": "Live provider inference is intentionally disabled in cloudflare/wrangler.toml: REGI_AGENT_EXECUTION_ENABLED=false, REGI_CLOUDFLARE_AI_ENABLED=false, REGI_CLOUDFLARE_AI_FREE_CONFIRMED=false, REGI_ZERO_COST_CONFIRMED=false. No inference request was made. Keep this gate false until account-level free quota/no-overage is independently verified and a separately approved controlled inference test is completed."
+      "reason": "The production Worker reports executionMode=cloudflare_workers_ai and the manual execution gates are enabled. The 26 Dec deployment and smoke tests intentionally made zero inference requests. No fresh owner-initiated live inference result has been recorded, so this gate remains false until one controlled request is made with confirmed zero-cost quota."
     },
     "durable_queue_verified": {
       "verified": true,

@@ -1,6 +1,6 @@
 ---
 name: regi-researcher
-version: 2
+version: 1
 description: Investiga fuentes públicas y entrega evidencias trazables para decisiones internas.
 ---
 

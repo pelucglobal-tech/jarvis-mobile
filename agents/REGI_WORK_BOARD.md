@@ -1448,3 +1448,14 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - Estas integraciones son documentación e investigación; no despliegan el Worker ni publican productos. No se reportan ventas ni ingresos.
 - Se mantiene PR #192 abierta por falta de aceptación de restauración real en perfil aislado. Cuota Workers AI no verificada; inferencias detenidas y Gemini OFF.
 - Próxima prioridad multiárea: validar los tres activos descargables con checklist y preparar paquete de soporte/distribución como borrador; continuar auditoría técnica de backup/sync y herramientas gratuitas. D13/microtareas excluidas; presupuesto 0 €.
+
+
+## 26 Dec 2026 — Backup restore regression fix PR #197
+
+- Opened draft PR #197: https://github.com/pelucglobal-tech/jarvis-mobile/pull/197, targeting `feat/regi-backup-restore-mainline` (PR #192 branch), not production.
+- Fix: allow the exact `tokensUsed` field only when its value is numeric; recursive credential-like fields remain blocked.
+- Added regression test: numeric usage metric is restored; nested `ownerToken` is rejected.
+- Branch commits: `ecc3ffac16e5927d5b8097dab29730c705fbfcbb` (helper), `31440962c36b72af04bb692a5a7f4d18dfd1c587` (test).
+- GitHub compare confirms 2 commits / 2 files changed relative to PR #192 base.
+- **Validation pending:** no CI checks are attached yet; the existing cloud-sync workflow only listens to pull requests targeting `main`, while PR #197 targets the restore integration branch. Do not mark the fix verified or merge until tests run and pass.
+- No production deployment, billing change, paid service, external publication, or permission expansion.

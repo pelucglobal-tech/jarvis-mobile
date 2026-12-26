@@ -1459,3 +1459,11 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - GitHub compare confirms 2 commits / 2 files changed relative to PR #192 base.
 - **Validation pending:** no CI checks are attached yet; the existing cloud-sync workflow only listens to pull requests targeting `main`, while PR #197 targets the restore integration branch. Do not mark the fix verified or merge until tests run and pass.
 - No production deployment, billing change, paid service, external publication, or permission expansion.
+
+
+## 26 Dec 2026 — Aula Digital production and distribution deliverables
+
+- Generated a refreshed A4 review PDF for the 25-template kit, including the complete worked example, five thematic blocks, practice sheet and privacy notes. Runtime artifact: `/mnt/data/REGI_Aula_Digital_Kit_25_Plantillas_REVISION.pdf` (6 pages; PDF metadata and extracted text checked).
+- Generated a one-page sample PDF with five templates: `/mnt/data/REGI_Aula_Digital_Muestra_5_Plantillas_REVISION.pdf` (1 page; PDF metadata checked).
+- Added `products/aula-digital/kit-practico-ia-v1/CONTENIDO_LANZAMIENTO_BORRADOR.md` on main in commit `b2bc0935ce9c375a9bfc9ce6afebcae37fe55486`: three educational post drafts, a 20-second vertical video script and a pre-publication checklist. Not published or scheduled.
+- Product status remains draft: no price, store, payment account or sales claims approved. The generated PDFs are review artifacts in the current ChatGPT session and are not yet committed to the repository or hosted for buyers.

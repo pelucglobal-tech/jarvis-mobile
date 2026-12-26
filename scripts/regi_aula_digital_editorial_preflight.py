@@ -46,7 +46,8 @@ def inspect_product(root: Path, product_id: str, spec: dict) -> dict:
     unit_lines = guide.splitlines()
     learning_section_present = True
     if product_id == "procesos_pequenos_negocios":
-        start = next((i for i, line in enumerate(unit_lines) if line.strip() == "## 20 procesos editables"), None)
+        accepted_headings = {"## 20 procesos editables", "## 20 mapas iniciales de procesos"}
+        start = next((i for i, line in enumerate(unit_lines) if line.strip() in accepted_headings), None)
         learning_section_present = start is not None
         if start is None:
             unit_lines = []

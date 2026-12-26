@@ -28,6 +28,30 @@ class EditorialPreflightTests(unittest.TestCase):
             self.assertFalse(result["checks"]["expected_learning_units"])
             self.assertFalse(result["structural_preflight_passed"])
 
+
+    def test_process_map_heading_alias_preserves_twenty_unit_count(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            spec = PRODUCTS["procesos_pequenos_negocios"]
+            guide = root / spec["guide"]
+            validation = root / spec["validation"]
+            guide.parent.mkdir(parents=True)
+            validation.parent.mkdir(parents=True, exist_ok=True)
+            guide.write_text(
+                "# Mapas de procesos\n\n## 20 mapas iniciales de procesos\n"
+                + "\n".join(f"{i}. Proceso {i}" for i in range(1, 21))
+                + "\n\n## Ejemplo desarrollado\nTexto de ejemplo.",
+                encoding="utf-8",
+            )
+            validation.write_text(
+                "Borrador interno. Autorización pendiente. No hay ventas.",
+                encoding="utf-8",
+            )
+            result = inspect_product(root, "procesos_pequenos_negocios", spec)
+            self.assertTrue(result["checks"]["learning_section_present"])
+            self.assertTrue(result["checks"]["expected_learning_units"])
+            self.assertEqual(result["detected_units"], 20)
+
     def test_report_never_promotes_products_to_sale_ready(self):
         with tempfile.TemporaryDirectory() as tmp:
             report = run_preflight(Path(".."), Path(tmp))

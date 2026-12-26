@@ -11,7 +11,7 @@
     if (Array.isArray(value)) return value.some(item => hasSensitiveField(item, depth + 1));
     if (!value || typeof value !== "object") return false;
     return Object.entries(value).some(([key, child]) =>
-      FORBIDDEN_KEY.test(key) || hasSensitiveField(child, depth + 1)
+      (FORBIDDEN_KEY.test(key) && !(key === "tokensUsed" && typeof child === "number")) || hasSensitiveField(child, depth + 1)
     );
   }
 

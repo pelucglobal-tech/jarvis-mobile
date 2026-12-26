@@ -443,3 +443,15 @@ Al empezar una nueva sesión, leer esta memoria maestra, el registro de automati
 - La cola programada continúa en `offline_rules` (cada 15 minutos, máximo dos tareas por ciclo); no es un servicio persistente 24/7 ni consume Workers AI automáticamente.
 - La autorización permite conversación y tareas manuales internas, no acciones externas. Resultados de agentes son borradores revisables. Los 66 perfiles organizativos no equivalen a 66 agentes activos.
 - La planificación debe abarcar los departamentos habilitados, en seis equipos y sin el departamento de microtareas; cada área debe recibir tareas internas acotadas y registrar evidencia pendiente de revisión.
+
+
+## Verificación de despliegue — 26-12-2026
+
+- `Deploy REGI API` run `51923759330`: SUCCESS.
+- Wrangler publicó `regi-api` con binding D1 `REGI_DB` y binding `AI`; variables `REGI_AGENT_EXECUTION_ENABLED=true`, `REGI_CLOUDFLARE_AI_ENABLED=true`, `REGI_CLOUDFLARE_AI_FREE_CONFIRMED=true`; Gemini `REGI_ZERO_COST_CONFIRMED=false`.
+- Smoke test autenticado: lectura D1 correcta, revisión 30.
+- Estado autenticado de agentes: `executionMode=cloudflare_workers_ai`, `cloudflareWorkersAIExecutionEnabled=true`, `geminiExecutionEnabled=false`.
+- Development QA, Agent Executor QA y Wrangler compatibility: SUCCESS.
+- Esto confirma configuración de producción y disponibilidad del proveedor; no equivale a una inferencia conversacional nueva ni demuestra aprendizaje autónomo permanente.
+- Los cuatro roles internos pueden procesar tareas manuales con IA y guardar borradores. La cola programada sigue `offline_rules` cada 15 minutos, máximo dos tareas internas por ciclo. El dispatcher audita los 42 departamentos; no hay 42 agentes LLM autónomos separados.
+- Se excluye D13/microtareas. Presupuesto 0 €, sin facturación, sin acciones externas sin aprobación.

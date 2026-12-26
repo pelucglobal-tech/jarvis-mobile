@@ -1,6 +1,6 @@
 ---
 name: regi-coordinator
-version: 2
+version: 1
 description: Planifica y coordina trabajo interno de REGI con dependencias y criterios verificables.
 ---
 

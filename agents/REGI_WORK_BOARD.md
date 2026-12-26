@@ -1393,3 +1393,11 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - Autonomía: 7/11 gates con evidencia; bloqueados cuota de cuenta, inferencia real, restauración integrada con perfil desechable y aceptación Android-PC. `autonomy_enabled=false`.
 - Próximo trabajo multiárea: memoria/sync y backup, fiabilidad/seguridad, herramientas y operaciones, investigación de oportunidades, distribución/SEO, y revisión de activos digitales; cada área produce borradores internos, no acciones externas.
 - Límites: presupuesto 0 €, no activar facturación ni overage, no publicar/vender/contactar/comprar/contratar, y no activar perfiles del catálogo automáticamente. Microtareas/D13 excluidas.
+
+## Ampliación multiárea — 26 de diciembre de 2026
+
+- Nueva orden de trabajo multiárea: `agents/REGI_PARALLEL_WORK_ORDERS_2026-12-26.md`, seis líneas de trabajo, cuatro roles transversales y 41 departamentos elegibles; D13 excluido.
+- QA del dispatcher sobre la nueva orden: run 51938552188 SUCCESS; auditoría 42/42 y pruebas de skills, seguridad, contenido y executor SUCCESS.
+- Publicación GitHub Pages del nuevo conjunto de documentación: run 51938550846 SUCCESS.
+- Investigación de opciones de ingresos sin cuota mensual: `research/REGI_ZERO_COST_REVENUE_OPTIONS_2026-12-26.md`; comparadas Payhip, Ko-fi, Gumroad y requisitos oficiales del YPP. Sin cuentas creadas ni publicación.
+- La nueva orden sigue siendo una asignación preparada, no evidencia de que los receptores hayan ejecutado 6 workstreams con IA. Los handoffs del executor continúan preparados/no ejecutados; el executor offline sigue sin inferencia.

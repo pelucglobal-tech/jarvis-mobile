@@ -5,6 +5,14 @@
   const byId = (id) => document.getElementById(id);
   const FIRST_MISSION_TITLE = "Aula Digital · preparar el primer Short para revisión";
   const LAST_JOB_KEY = "regi.lastInternalAgentTeamJob";
+  const MULTI_AREA_MISSIONS = [
+    { id: "platform", title: "REGI · Plataforma y continuidad", description: "Áreas D07, D26, D29-D33, D36, D38 y D41. Auditar conversación, memoria, sincronización Android-PC, recuperación, rendimiento y seguridad. Entregar diagnóstico priorizado, pruebas necesarias y cambios internos revisables. No tocar secretos, no desplegar ni cambiar permisos." },
+    { id: "research", title: "REGI · I+D y herramientas gratuitas", description: "Áreas D14, D35, D37 y D39. Comparar herramientas locales y servicios con coste cero verificable para desarrollo, automatización, edición, documentación y analítica. Citar fuentes oficiales, límites, licencias y riesgos. No iniciar cuentas ni servicios." },
+    { id: "operations", title: "PELUC · Operaciones y administración", description: "Áreas D01, D08, D11, D27 y D42. Preparar procedimientos internos, controles, registro de decisiones, matriz de riesgos y necesidades administrativas. Separar hechos de propuestas. No contactar, contratar ni asumir compromisos." },
+    { id: "opportunities", title: "PELUC · Oportunidades de ingresos sin inversión", description: "Áreas D04, D10, D25 y D39. Investigar oportunidades digitales sin inversión inicial en educación, recursos digitales, automatización y servicios. Contrastar requisitos y demanda con fuentes públicas; estimar costes y riesgos. No prometer ingresos ni publicar o vender." },
+    { id: "products", title: "PELUC · Productos y contenidos", description: "Áreas D02, D12, D15-D20, D22, D28, D34 y D40. Auditar los productos y contenidos existentes, mejorar documentación, guiones y materiales originales. Verificar hechos, derechos, accesibilidad y calidad. Todo queda como borrador pendiente de revisión." },
+    { id: "distribution", title: "PELUC · Distribución, soporte y cumplimiento", description: "Áreas D05, D06, D09, D22-D24, D27 y D28. Preparar estrategia interna de distribución, SEO, métricas, privacidad, cumplimiento y respuestas de muestra. No publicar, enviar mensajes, conectar canales ni contactar con terceros." }
+  ];
   const FIRST_MISSION_DESCRIPTION = 'Prioridad: preparar un paquete de producción revisable para el primer Short de Aula Digital. Presupuesto 0 EUR. No publicar, contactar, comprar ni contratar.\nLOCUCIÓN: «¿La IA piensa como tú? No exactamente. Es tecnología que aprende patrones a partir de muchos ejemplos y los usa para generar respuestas, imágenes o ayudar con tareas. Puede ser muy útil, pero también se equivoca. Comprueba siempre lo importante.»\nSTORYBOARD:\n| 0–2 s | Pregunta grande, corte rápido | ¿La IA piensa? |\n| 2–7 s | Patrones conectándose | Aprende patrones |\n| 7–13 s | Respuesta y tareas cotidianas | Genera y ayuda |\n| 13–20 s | Señal de verificación | Puede equivocarse |\nEntrega: coordinación del trabajo, revisión de afirmaciones pendientes de fuentes oficiales, paquete de contenido con subtítulos orientativos y control de calidad. Distingue claramente lo que puede hacerse en modo local de lo que necesita verificación externa. Excluye D13/microtareas. Todo queda como borrador pendiente de revisión del propietario.';
 
   function showMessage(message, kind = "info") {
@@ -362,6 +370,41 @@
     }
   }
 
+  async function enqueueAllWorkstreams() {
+    const button = byId("regiQueueAllWorkstreams");
+    if (typeof window.getRegiAiSession !== "function") {
+      showMessage("Abre Conexiones e inicia la sesión del propietario antes de crear las tareas.", "error");
+      return;
+    }
+    button.disabled = true;
+    button.textContent = "Preparando seis áreas…";
+    let createdCount = 0;
+    const createdIds = [];
+    try {
+      const token = await window.getRegiAiSession();
+      for (const mission of MULTI_AREA_MISSIONS) {
+        const created = await api("/api/jobs", token, {
+          title: mission.title,
+          description: mission.description + " Exclusión obligatoria: D13/microtareas queda fuera. Ejecutar solo trabajo interno con los cuatro roles; sin acciones externas, gasto, publicación ni contacto.",
+          scope: "internal",
+          steps: [{ id: "multi_area_internal_review", title: "Revisión coordinada local por los cuatro roles" }],
+          metadata: { source: "regi-owner-ui-multi-area", workstream: mission.id, executionPolicy: "scheduled_offline_internal_only", scheduledExecutionRequested: true, excludedDepartment: "D13" }
+        });
+        const jobId = created.job?.id;
+        if (typeof jobId !== "string" || !jobId) throw new Error("El servidor no devolvió el identificador de " + mission.title + ".");
+        createdIds.push(jobId);
+        createdCount++;
+      }
+      showMessage("Se han guardado las seis líneas de trabajo en D1. La cola procesa como máximo dos tareas por ciclo de 15 minutos, con los cuatro roles en modo local sin llamadas de IA. No significa trabajo 24/7; revisa los resultados en la cola.", "success");
+      await refreshAgentQueue(true);
+    } catch (error) {
+      showMessage("Se guardaron " + createdCount + " de 6 líneas. " + String(error?.message || error).slice(0, 180) + (createdIds.length ? " IDs: " + createdIds.join(", ") : ""), "warning");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Activar las seis líneas de trabajo";
+    }
+  }
+
   async function runTeam() {
     const button = byId("regiRunInternalTeam");
     const title = String(byId("regiAgentTeamTitle")?.value || "").trim();
@@ -441,6 +484,7 @@
       '<textarea id="regiAgentTeamDescription" rows="4" maxlength="1000" placeholder="Describe el análisis o trabajo interno que quieres que realicen. No incluyas claves ni datos sensibles."></textarea>' +
       '<button type="button" class="primary" id="regiRunInternalTeam">Ejecutar equipo interno</button>' +
       '<button type="button" id="regiQueueInternalTeam">Añadir a cola automática</button>' +
+      '<button type="button" class="primary" id="regiQueueAllWorkstreams">Activar las seis líneas de trabajo</button>' +
       '<button type="button" id="regiRestoreInternalTeam">Recuperar última misión</button>' +
       '<button type="button" id="regiCheckAgentRuntimeStatus">Comprobar estado del motor</button>' +
       '<button type="button" class="secondary" id="regiRefreshAgentQueue">Actualizar cola y resultados</button>' +
@@ -456,6 +500,7 @@
     if (status) status.textContent = "Primera misión preparada: paquete del Short AULA-001-S. Requiere sesión del propietario. Al ejecutar, el servidor selecciona Workers AI solo si confirma el modo gratuito; de lo contrario usa reglas locales. Sin Gemini ni acciones externas.";
     byId("regiRunInternalTeam").addEventListener("click", runTeam);
     byId("regiQueueInternalTeam").addEventListener("click", enqueueTeam);
+    byId("regiQueueAllWorkstreams").addEventListener("click", enqueueAllWorkstreams);
     byId("regiRestoreInternalTeam").addEventListener("click", restoreLastMission);
     byId("regiCheckAgentRuntimeStatus").addEventListener("click", checkAgentRuntimeStatus);
     byId("regiRefreshAgentQueue").addEventListener("click", refreshAgentQueue);

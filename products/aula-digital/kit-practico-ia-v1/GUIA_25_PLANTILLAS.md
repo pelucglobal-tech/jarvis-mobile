@@ -31,6 +31,52 @@ Plantilla base:
 > Formato: [lista, tabla, pasos, correo, resumen, etc.].  
 > Límites: [extensión, tono, idioma, datos que no debe inventar]. Si falta información esencial, pregúntame antes de concluir.
 
+
+## Ejemplo completo — de una necesidad a una instrucción revisable
+
+**Situación ficticia:** una persona que trabaja quiere organizar tres sesiones de estudio durante la semana. El ejemplo muestra cómo rellenar la fórmula y comprobar si la respuesta sirve; no es una recomendación académica universal.
+
+### 1. Contexto
+Trabajo de lunes a viernes y quiero estudiar un curso introductorio. Esta semana tengo libres el martes de 19:00 a 20:00, el jueves de 19:00 a 20:30 y el sábado de 10:00 a 11:00. El curso tiene tres temas pendientes: conceptos básicos, ejercicios y repaso.
+
+### 2. Tarea
+Prepara un plan de estudio para esas tres sesiones, distribuyendo los temas y reservando tiempo para practicar. Si el contenido no cabe, indícalo.
+
+### 3. Formato
+Devuelve una tabla con día, horario, actividad, resultado esperado y pausa. Termina con una lista de lo que quedaría pendiente.
+
+### 4. Límites
+No añadas horarios que no he indicado. No supongas cuánto dura cada tema. Señala que la distribución es una propuesta inicial y que puedo cambiarla.
+
+### Instrucción completa lista para copiar
+
+> Contexto: Trabajo de lunes a viernes y esta semana tengo disponibles el martes de 19:00 a 20:00, el jueves de 19:00 a 20:30 y el sábado de 10:00 a 11:00. Tengo tres temas pendientes: conceptos básicos, ejercicios y repaso.  
+> Tarea: prepara una propuesta de estudio para esas sesiones, incluyendo práctica y señalando lo que no quepa.  
+> Formato: tabla con día, horario, actividad, resultado esperado y pausa; termina con pendientes.  
+> Límites: no inventes horarios ni duración de los temas. Marca la distribución como propuesta ajustable y pregunta si necesitas un dato esencial.
+
+### Ejemplo de respuesta ilustrativa
+
+| Sesión | Propuesta | Resultado esperado |
+|---|---|---|
+| Martes, 19:00–20:00 | Revisar conceptos básicos y anotar dudas | Lista breve de conceptos comprendidos y dudas |
+| Jueves, 19:00–20:30 | Resolver ejercicios y revisar errores | Ejercicios intentados y errores identificados |
+| Sábado, 10:00–11:00 | Repasar conceptos y corregir dudas prioritarias | Resumen de repaso y próximos pasos |
+
+**Pendiente:** ajustar la duración según la dificultad real de los temas. La respuesta no conoce el temario ni el ritmo de aprendizaje de la persona.
+
+### Cómo comprobar la respuesta
+
+- ¿Ha respetado exactamente los tres horarios disponibles?
+- ¿Ha evitado inventar la duración de cada tema?
+- ¿Ha incluido práctica y un resultado observable?
+- ¿Ha señalado lo que sigue pendiente?
+- ¿La propuesta se puede adaptar sin rehacerla desde cero?
+
+Si falla algún punto, añade una instrucción concreta y vuelve a probar. No des por correcta una respuesta solo porque esté bien presentada.
+
+**Nota:** C-T-F-L es el nombre de una estructura didáctica utilizada en este kit para recordar cuatro elementos de una instrucción. No se presenta como norma oficial, estándar técnico ni método científicamente validado.
+
 ## Bloque 1 — Organizar el día
 
 ### 1. Convertir una lista en un plan realista

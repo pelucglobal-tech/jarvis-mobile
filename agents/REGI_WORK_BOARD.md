@@ -1421,3 +1421,13 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - [x] Aula Digital: 3 productos con preflight estructural; 0 aprobados editorialmente, 0 validados comercialmente, 0 ventas y 0 EUR generados.
 - [x] Pages build/deployment run 51941012413 SUCCESS; pruebas de cola 51941013374 y sincronización 51941013402 SUCCESS para commit 00fd5310aa3bccb7bfcdd51a1e3e321e53114562. La nueva interfaz queda publicada, incluido el panel de seis líneas.
 - [!] La ejecución programada no crea por sí misma las seis tareas D1 de la interfaz. Esas seis tareas solo se crean tras pulsar el botón autenticado; el historial privado D1 requiere sesión del propietario para confirmarlas.
+
+
+## Cierre de producto interno — 26-12-2026 (revisión vespertina)
+- [x] PR #189 revisada y fusionada en main mediante squash: commit 978a413dc2735b7749685582844c5dabc0c8a10d. El kit práctico de IA incorpora ejemplo completo, criterios de revisión, ficha de venta borrador y comparativa preliminar de distribución a 0 €/mes.
+- [x] Checks de PR #189: Aula Digital Pilot QA #61 SUCCESS, 42 Department Dispatcher #395 SUCCESS y Aula Digital Product Pack QA #35 SUCCESS en el SHA revisado.
+- [x] Alcance preservado: el producto permanece como borrador interno; no se ha fijado precio, abierto cuenta, conectado cobros, publicado ni generado ventas.
+- [!] PR #188 permanece abierta y draft. Tras fusionar #189, GitHub informa mergeable=false por solapamiento en el preflight editorial compartido. Requiere rebase/reconciliación de su rama antes de integrar; no forzar merge.
+- [x] Rama regi/integracion-2026-12-26-cambios adelantada de forma fast-forward al nuevo main (978a413dc2735b7749685582844c5dabc0c8a10d); sigue sin contener el patch/commits de Claude.
+- [ ] Próximos cierres: rebase y revalidación de PR #188; revisión editorial final de los kits; PR #192 requiere aceptación de restauración en navegador aislado antes de cualquier merge.
+- Restricciones: 0 €, Gemini OFF, no inferencias hasta confirmar cuota, sin publicación comercial ni acciones externas; D13/microtareas excluidas.

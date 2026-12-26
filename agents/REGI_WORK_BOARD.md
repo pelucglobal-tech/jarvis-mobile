@@ -1478,3 +1478,12 @@ No se ha hecho inferencia IA ni gasto. Gemini OFF, 0 €, acciones externas bloq
 - **CI:** no había ejecuciones de workflow asociadas al SHA de la PR; la fusión confirma incorporación documental, no una prueba técnica ni despliegue.
 - **Siguiente trabajo:** validar localmente herramientas en el PC; ejecutar pruebas de sincronización con registros ficticios en Android y PC; terminar preflight editorial del kit; resolver la integración transaccional de backup/restore por PR #192/#197 sin mezclar ramas.
 - **Límites mantenidos:** 0 €, Gemini OFF, Workers AI sin inferencias mientras la cuota gratuita no esté confirmada, sin publicar/contactar/comprar/contratar; D13 y microtareas excluidas.
+
+## Siguiente avance técnico — 26 de diciembre de 2026
+
+- **PR #198 abierta:** https://github.com/pelucglobal-tech/jarvis-mobile/pull/198
+  - Rama: `ci/backup-transaction-safety-tests-2026-12-26`
+  - Commit: `8b7eaed4fc1eff9526f9838cd2e739fdf279a772`
+  - Añade al workflow existente la comprobación de sintaxis y ejecución de `test-regi-backup-transaction.js`.
+  - Pendiente: ejecución CI y revisión; no fusionada ni desplegada. Esta PR mejora la cobertura de pruebas, no corrige por sí sola el bug de rollback de main.
+- **Aula Digital:** se ha iniciado la generación de un diseño editable de Instagram en Canva para explicar C-T-F-L (Contexto, Tarea, Formato, Límites). Borrador no publicado; pendiente de generación y revisión visual.

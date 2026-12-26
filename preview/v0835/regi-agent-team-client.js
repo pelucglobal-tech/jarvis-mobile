@@ -5,6 +5,7 @@
   const byId = (id) => document.getElementById(id);
   const FIRST_MISSION_TITLE = "Aula Digital · preparar el primer Short para revisión";
   const LAST_JOB_KEY = "regi.lastInternalAgentTeamJob";
+  const MULTI_AREA_CAMPAIGN_KEY = "regi.multiAreaCampaign.v1";
   const MULTI_AREA_MISSIONS = [
     { id: "platform", title: "REGI · Plataforma y continuidad", description: "Áreas D07, D26, D29-D33, D36, D38 y D41. Auditar conversación, memoria, sincronización Android-PC, recuperación, rendimiento y seguridad. Entregar diagnóstico priorizado, pruebas necesarias y cambios internos revisables. No tocar secretos, no desplegar ni cambiar permisos." },
     { id: "research", title: "REGI · I+D y herramientas gratuitas", description: "Áreas D14, D35, D37 y D39. Comparar herramientas locales y servicios con coste cero verificable para desarrollo, automatización, edición, documentación y analítica. Citar fuentes oficiales, límites, licencias y riesgos. No iniciar cuentas ni servicios." },
@@ -380,6 +381,14 @@
     button.textContent = "Preparando seis áreas…";
     let createdCount = 0;
     const createdIds = [];
+    let campaignId = "";
+    try { campaignId = localStorage.getItem(MULTI_AREA_CAMPAIGN_KEY) || ""; } catch { /* use page-local id */ }
+    if (!campaignId) {
+      campaignId = (globalThis.crypto && typeof globalThis.crypto.randomUUID === "function")
+        ? globalThis.crypto.randomUUID()
+        : "campaign-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2);
+      try { localStorage.setItem(MULTI_AREA_CAMPAIGN_KEY, campaignId); } catch { /* retry remains page-local */ }
+    }
     try {
       const token = await window.getRegiAiSession();
       for (const mission of MULTI_AREA_MISSIONS) {
@@ -388,14 +397,15 @@
           description: mission.description + " Exclusión obligatoria: D13/microtareas queda fuera. Ejecutar solo trabajo interno con los cuatro roles; sin acciones externas, gasto, publicación ni contacto.",
           scope: "internal",
           steps: [{ id: "multi_area_internal_review", title: "Revisión coordinada local por los cuatro roles" }],
-          metadata: { source: "regi-owner-ui-multi-area", workstream: mission.id, executionPolicy: "scheduled_offline_internal_only", scheduledExecutionRequested: true, excludedDepartment: "D13" }
+          metadata: { source: "regi-owner-ui-multi-area", sourceTaskId: "regi-multi-area:" + campaignId + ":" + mission.id, workstream: mission.id, executionPolicy: "scheduled_offline_internal_only", scheduledExecutionRequested: true, excludedDepartment: "D13" }
         });
         const jobId = created.job?.id;
         if (typeof jobId !== "string" || !jobId) throw new Error("El servidor no devolvió el identificador de " + mission.title + ".");
         createdIds.push(jobId);
         createdCount++;
       }
-      showMessage("Se han guardado las seis líneas de trabajo en D1. La cola procesa como máximo dos tareas por ciclo de 15 minutos, con los cuatro roles en modo local sin llamadas de IA. No significa trabajo 24/7; revisa los resultados en la cola.", "success");
+      try { localStorage.removeItem(MULTI_AREA_CAMPAIGN_KEY); } catch { /* harmless; API idempotency remains active */ }
+      showMessage("Las seis líneas están guardadas o ya existían en D1. La cola procesa como máximo dos tareas por ciclo de 15 minutos, con los cuatro roles en modo local sin llamadas de IA. No significa trabajo 24/7; revisa los resultados en la cola.", "success");
       await refreshAgentQueue(true);
     } catch (error) {
       showMessage("Se guardaron " + createdCount + " de 6 líneas. " + String(error?.message || error).slice(0, 180) + (createdIds.length ? " IDs: " + createdIds.join(", ") : ""), "warning");

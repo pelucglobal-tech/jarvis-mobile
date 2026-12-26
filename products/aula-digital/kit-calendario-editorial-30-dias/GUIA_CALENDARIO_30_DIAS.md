@@ -58,6 +58,33 @@ No copies publicaciones ajenas. Investiga para comprender, cita fuentes cuando c
 | 29 | Orientar | Qué ha cambiado y qué sigue igual | Fecha y fuente |
 | 30 | Conversar | Resumen del mes y próximos temas | No presentar métricas engañosas |
 
+
+## Ejemplo completo — convertir una idea en una publicación
+
+**Caso ficticio:** una pequeña panadería quiere explicar cómo preparar un pedido para recoger. El negocio, el texto y la situación son inventados únicamente para mostrar el método.
+
+- **Día del calendario:** 7 — lista de comprobación descargable.
+- **Audiencia y necesidad:** personas que quieren recoger un pedido sin olvidar datos básicos.
+- **Promesa realista:** una lista breve para organizar la solicitud; no garantiza disponibilidad ni un tiempo de preparación.
+- **Idea central:** confirmar los datos esenciales antes de enviar el pedido.
+- **Texto de ejemplo:**
+
+> **¿Vas a pedir para recoger?**
+>
+> Antes de enviar tu solicitud, comprueba:
+> 1. Que has indicado los productos y cantidades.
+> 2. Que has elegido una franja horaria disponible.
+> 3. Que has dejado un nombre o referencia para identificar el pedido.
+>
+> Si tienes dudas sobre disponibilidad, consúltanos antes de desplazarte. ¡Gracias por ayudarnos a preparar tu pedido!
+
+- **Sugerencia visual:** fotografía propia de una bolsa preparada sobre el mostrador, sin mostrar nombres, teléfonos, tickets ni datos de clientes.
+- **Llamada a la acción:** «Guarda esta lista para tu próximo pedido».
+- **Datos que el negocio debe verificar antes de usarlo:** si acepta pedidos anticipados, qué canales utiliza y qué franjas horarias ofrece.
+- **Control editorial:** no publicar el ejemplo como experiencia real ni atribuirlo a un negocio existente. Sustituirlo por información confirmada del negocio que lo adapte.
+
+Este ejemplo es una pieza demostrativa, no una publicación autorizada ni una promesa de resultados.
+
 ## Ficha para convertir una idea en pieza
 
 - **Audiencia y necesidad:**

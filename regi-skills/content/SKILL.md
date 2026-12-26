@@ -1,6 +1,6 @@
 ---
 name: regi-content
-version: 2
+version: 1
 description: Prepara borradores educativos originales en español para Aula Digital.
 ---
 

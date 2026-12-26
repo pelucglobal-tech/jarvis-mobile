@@ -23,6 +23,15 @@ function memoryStorage(initial = {}, options = {}) {
   };
 }
 
+test("allows numeric tokensUsed metrics but continues blocking credential tokens", () => {
+  const storage = memoryStorage();
+  const safe = [{ key: "tasks", value: JSON.stringify([{ id: "fixture", tokensUsed: 42 }]) }];
+  assert.doesNotThrow(() => applyBackupTransaction(storage, safe, ["tasks"]));
+  assert.equal(JSON.parse(storage.getItem("tasks"))[0].tokensUsed, 42);
+  const unsafe = [{ key: "tasks", value: JSON.stringify([{ id: "fixture", ownerToken: "must-not-restore" }]) }];
+  assert.throws(() => applyBackupTransaction(storage, unsafe, ["tasks"]), /backup_sensitive_fields_blocked/);
+});
+
 test("applies only allowlisted serialized keys and verifies writes", () => {
   const storage = memoryStorage({ tasks: "old", memory: "private" });
   const result = applyBackupTransaction(storage, [{ key: "tasks", value: '[{"id":"fixture"}]' }], ["tasks", "memory"]);

@@ -70,8 +70,8 @@ test("restore handler is local-only and cancellation returns before applying dat
   const start = source.indexOf(marker);
   const close = source.indexOf("\n    });", start);
   const handler = source.slice(start, close);
-  assert.doesNotMatch(handler, /\\bfetch\\s*\\(/);
-  assert.doesNotMatch(handler, /workflow\\.upload|client\\.push|uploadSnapshot/i);
+  assert.doesNotMatch(handler, /\bfetch\s*\(/);
+  assert.doesNotMatch(handler, /workflow\.upload|client\.push|uploadSnapshot/i);
   const cancellation = handler.indexOf("if (typeof root.confirm");
   const cancelReturn = handler.indexOf("return;", cancellation);
   const apply = handler.indexOf("snapshotApi.restoreSnapshot(");

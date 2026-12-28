@@ -7,8 +7,6 @@ on:
       - "preview/v0835/regi-cloud-sync-snapshot.js"
       - "preview/v0835/regi-cloud-sync-workflow.js"
       - "preview/v0835/test-regi-cloud-sync-workflow.js"
-      - "preview/v0835/regi-cloud-sync-workflow.js"
-      - "preview/v0835/test-regi-cloud-sync-workflow.js"
       - "preview/v0835/test-regi-cloud-sync-*.js"
       - ".github/workflows/test-regi-backup-restore.yml"
   push:
@@ -17,6 +15,8 @@ on:
     paths:
       - "preview/v0835/regi-cloud-sync-ui.js"
       - "preview/v0835/regi-cloud-sync-snapshot.js"
+      - "preview/v0835/regi-cloud-sync-workflow.js"
+      - "preview/v0835/test-regi-cloud-sync-workflow.js"
       - "preview/v0835/test-regi-cloud-sync-*.js"
       - ".github/workflows/test-regi-backup-restore.yml"
 
@@ -35,3 +35,5 @@ jobs:
         run: node --test preview/v0835/test-regi-cloud-sync-snapshot.js
       - name: Test backup inspection and explicit restore UI
         run: node --test preview/v0835/test-regi-cloud-sync-ui-backup-readonly.js
+      - name: Test Android-PC sync, revision conflicts and category preservation
+        run: node --test preview/v0835/test-regi-cloud-sync-workflow.js

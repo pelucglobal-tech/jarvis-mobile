@@ -17,6 +17,7 @@ on:
   push:
     branches:
       - main
+      - "test/ai-session-memory-safety-2026-12-28"
     paths:
       - "cloudflare/**"
       - "preview/v0835/index.html"

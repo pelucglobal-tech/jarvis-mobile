@@ -95,5 +95,7 @@ test("workstream creation fails closed when owner session is unavailable", async
   };
   vm.runInNewContext(declarations + "\\n" + handler + "\\nthis.run = enqueueAllWorkstreams;", context);
   await context.run();
-  assert.equal(h.messages.length, 0);
+  assert.equal(h.messages.length, 1);
+  assert.equal(h.messages[0].kind, "error");
+  assert.match(h.messages[0].message, /sesión del propietario/);
 });

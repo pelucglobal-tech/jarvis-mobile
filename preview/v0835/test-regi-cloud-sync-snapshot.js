@@ -179,3 +179,37 @@ test("restore fails closed when rollback itself cannot write", () => {
     /restore_rollback_failed/
   );
 });
+
+
+test("restore rollback removes keys that did not exist before the transaction", () => {
+  const { restoreSnapshot } = require("./regi-cloud-sync-snapshot.js");
+  const target = mutableStorage({
+    [CATEGORY_KEYS.tasks]: '[{"id":"before"}]'
+  }, CATEGORY_KEYS.memory);
+  assert.throws(() => restoreSnapshot(target, {
+    schemaVersion: 1,
+    categories: { tasks: [{ id: "after" }], memory: { note: "new" } }
+  }, ["tasks", "memory"], "RESTORE_REGI_BACKUP"), /restore_apply_failed_rolled_back/);
+  assert.equal(target.getItem(CATEGORY_KEYS.tasks), '[{"id":"before"}]');
+  assert.equal(target.getItem(CATEGORY_KEYS.memory), null);
+});
+
+test("restore completes its read-only preflight before the first write", () => {
+  const { restoreSnapshot } = require("./regi-cloud-sync-snapshot.js");
+  const values = { [CATEGORY_KEYS.tasks]: '[{"id":"before"}]' };
+  let writes = 0;
+  const target = {
+    getItem(key) {
+      if (key === CATEGORY_KEYS.memory) throw new Error("simulated_storage_read_failure");
+      return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : null;
+    },
+    setItem(key, value) { writes += 1; values[key] = String(value); },
+    removeItem(key) { delete values[key]; }
+  };
+  assert.throws(() => restoreSnapshot(target, {
+    schemaVersion: 1,
+    categories: { tasks: [{ id: "after" }], memory: { note: "new" } }
+  }, ["tasks", "memory"], "RESTORE_REGI_BACKUP"), /simulated_storage_read_failure/);
+  assert.equal(writes, 0);
+  assert.equal(values[CATEGORY_KEYS.tasks], '[{"id":"before"}]');
+});

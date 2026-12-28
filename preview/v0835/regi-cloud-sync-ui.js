@@ -274,6 +274,83 @@
       } finally { inspectBackupButton.disabled = false; }
     });
 
+
+    // Restore a previously exported local backup only after explicit owner confirmation.
+    // This is a local-device operation; it never uploads data or changes the cloud snapshot.
+    const restoreBackupButton = document.createElement("button");
+    restoreBackupButton.type = "button";
+    restoreBackupButton.className = "danger";
+    restoreBackupButton.id = "regiCloudSyncRestoreBackup";
+    restoreBackupButton.textContent = "Restaurar copia seleccionada";
+    const restoreBackupOutput = document.createElement("pre");
+    restoreBackupOutput.id = "regiCloudSyncRestoreBackupResult";
+    restoreBackupOutput.className = "small";
+    restoreBackupOutput.style.whiteSpace = "pre-wrap";
+    restoreBackupOutput.setAttribute("aria-live", "polite");
+    if (actionRow) inspectBackupOutput.insertAdjacentElement("afterend", restoreBackupButton);
+    if (actionRow) restoreBackupButton.insertAdjacentElement("afterend", restoreBackupOutput);
+    restoreBackupButton.addEventListener("click", async function () {
+      restoreBackupButton.disabled = true;
+      restoreBackupOutput.textContent = "";
+      try {
+        const file = backupFileInput.files && backupFileInput.files[0];
+        if (!file) throw new Error("Selecciona primero un archivo JSON de copia REGI.");
+        if (file.size > 5 * 1024 * 1024) throw new Error("La copia supera el límite de 5 MB.");
+        const parsed = JSON.parse(await file.text());
+        if (!parsed || parsed.format !== "regi-local-backup" || parsed.schemaVersion !== 1
+          || !Array.isArray(parsed.categories) || !parsed.snapshot || typeof parsed.snapshot !== "object") {
+          throw new Error("El archivo no tiene el formato de copia REGI reconocido.");
+        }
+        const unique = new Set(parsed.categories);
+        if (!parsed.categories.length || unique.size !== parsed.categories.length) {
+          throw new Error("La lista de categorías de la copia no es válida.");
+        }
+        const snapshotApi = root.REGI_CLOUD_SYNC_SNAPSHOT;
+        if (!snapshotApi || typeof snapshotApi.restoreSnapshot !== "function") {
+          throw new Error("El módulo seguro de restauración no está disponible.");
+        }
+        const allowed = snapshotApi.CATEGORY_KEYS || {};
+        if (parsed.categories.some(name => typeof name !== "string" || !Object.prototype.hasOwnProperty.call(allowed, name))) {
+          throw new Error("La copia contiene una categoría no permitida.");
+        }
+        snapshotApi.validateSnapshot(parsed.snapshot);
+        const snapshotKeys = Object.keys(parsed.snapshot.categories || {});
+        if (snapshotKeys.length !== parsed.categories.length || snapshotKeys.some(name => !unique.has(name))) {
+          throw new Error("Las categorías declaradas no coinciden con el contenido de la copia.");
+        }
+        const summary = parsed.categories.join(", ");
+        const message = "ATENCIÓN: vas a RESTAURAR en este dispositivo las categorías: " + summary
+          + ". Se reemplazarán los datos actuales de esas categorías. Las demás categorías, la clave privada y el perfil del dispositivo no se modificarán. "
+          + "Exporta primero una copia actual si necesitas conservar el estado presente. ¿Confirmas la restauración?";
+        if (typeof root.confirm !== "function" || !root.confirm(message)) {
+          restoreBackupOutput.textContent = "Restauración cancelada. No se ha modificado ningún dato.";
+          setStatus("Restauración cancelada por el propietario. No se han aplicado cambios.");
+          return;
+        }
+        setStatus("Aplicando la restauración local confirmada…");
+        const result = snapshotApi.restoreSnapshot(
+          localStorage, parsed.snapshot, parsed.categories, "RESTORE_REGI_BACKUP"
+        );
+        restoreBackupOutput.textContent = "Restauración completada: " + result.restoredCategories.join(", ")
+          + ". Se han aplicado únicamente las categorías seleccionadas. La nube no se ha modificado.";
+        setStatus("Copia restaurada en este dispositivo. Recargando REGI…");
+        root.location.reload();
+      } catch (error) {
+        const message = String(error && error.message || error);
+        restoreBackupOutput.textContent = "No se pudo completar la restauración: " + message
+          + (message === "restore_rollback_failed"
+            ? "\nADVERTENCIA: también ha fallado la recuperación automática. No sigas escribiendo datos en este dispositivo; conserva el archivo de copia y solicita una revisión."
+            : message === "restore_apply_failed_rolled_back"
+              ? "\nLa aplicación falló, pero los valores anteriores se han recuperado."
+              : "");
+        setStatus("Restauración no completada. " + (message === "restore_rollback_failed"
+          ? "Se requiere recuperación manual."
+          : "Comprueba el archivo y vuelve a intentarlo."));
+      } finally {
+        restoreBackupButton.disabled = false;
+      }
+    });
+
     // Export an owner-selected local backup before any future restore workflow.
     // This is a local-only download: it never uploads or applies cloud data.
     const backupButton = document.createElement("button");

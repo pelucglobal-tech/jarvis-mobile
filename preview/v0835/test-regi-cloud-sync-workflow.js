@@ -202,13 +202,10 @@ test("two-device concurrent edits fail closed on stale revision and preserve uns
       return { revision: state.revision };
     }
   });
-  const makeWorkflow = client => createSyncWorkflow({
-    client,
-    snapshotBuilder: realSnapshotBuilder
-  });
-  const android = makeWorkflow(clientForDevice());
+  const androidClient = clientForDevice();
   const pcClient = clientForDevice();
-  const pc = makeWorkflow(pcClient);
+  const android = createSyncWorkflow({ client: androidClient, snapshotBuilder: realSnapshotBuilder });
+  const pc = createSyncWorkflow({ client: pcClient, snapshotBuilder: realSnapshotBuilder });
   const androidBase = await android.download("android-session");
   const pcBase = await pc.download("pc-session");
   assert.equal(androidBase.revision, 7);
@@ -231,18 +228,24 @@ test("two-device concurrent edits fail closed on stale revision and preserve uns
     }
   };
 
-  const androidWrite = await android.upload(androidStorage, "android-session", androidBase.revision, ["tasks"]);
+  const androidSelected = android.prepareUpload(androidStorage, ["tasks"]);
+  const androidMerged = android.mergeSnapshots(androidBase.data, androidSelected);
+  const androidWrite = await androidClient.push("android-session", androidBase.revision, androidMerged);
   assert.equal(androidWrite.revision, 8);
+  assert.deepEqual(state.data.categories.memory, [{ id: "memory-keep", note: "No sobrescribir" }]);
+
+  const pcSelectedFromStaleBase = pc.prepareUpload(pcStorage, ["tasks"]);
+  const pcStaleMerged = pc.mergeSnapshots(pcBase.data, pcSelectedFromStaleBase);
   await assert.rejects(
-    () => pc.upload(pcStorage, "pc-session", pcBase.revision, ["tasks"]),
+    () => pcClient.push("pc-session", pcBase.revision, pcStaleMerged),
     error => error.message === "sync_revision_conflict" && error.status === 409
   );
   assert.equal(writeAttempts, 2, "stale write must not be retried automatically");
   assert.equal(state.data.categories.tasks[0].title, "Cambio desde Android");
 
   const latest = await pc.download("pc-session");
-  const selectedPc = realSnapshotBuilder.buildSnapshot(pcStorage, ["tasks"]);
-  const reviewedMerge = pc.mergeSnapshots(latest.data, selectedPc);
+  const reviewedLocalSelection = pc.prepareUpload(pcStorage, ["tasks"]);
+  const reviewedMerge = pc.mergeSnapshots(latest.data, reviewedLocalSelection);
   assert.deepEqual(reviewedMerge.categories.memory, [{ id: "memory-keep", note: "No sobrescribir" }]);
   assert.equal(reviewedMerge.categories.tasks[0].title, "Cambio desde PC");
   const resolved = await pcClient.push("pc-session", latest.revision, reviewedMerge);

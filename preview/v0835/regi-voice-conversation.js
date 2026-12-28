@@ -14,16 +14,33 @@
     window.runCommand = async function (...args) {
       const command = document.getElementById('command');
       const prompt = String(command && command.value || '').trim();
+      const approve = document.getElementById('regiApproveLearning');
       if (prompt) {
         lastSpokenPrompt = prompt;
         window.regiLastConversationPrompt = prompt;
-        const approve = document.getElementById('regiApproveLearning');
         if (approve) {
-          approve.disabled = false;
-          approve.textContent = 'Guardar esta conversación como aprendizaje';
+          approve.disabled = true;
+          approve.textContent = 'Esperando la respuesta de REGI…';
         }
       }
-      return originalRunCommand.apply(this, args);
+      try {
+        const result = await originalRunCommand.apply(this, args);
+        const answer = String(document.getElementById('reply')?.textContent || '').trim();
+        const incomplete = !answer || /preparando tu respuesta|procesando tu mensaje|consultando Gemini|preparado para recibir|te escucho|no se pudo completar la consulta/i.test(answer);
+        if (approve && prompt) {
+          approve.disabled = incomplete;
+          approve.textContent = incomplete
+            ? 'Respuesta pendiente · no se puede guardar todavía'
+            : 'Guardar esta conversación como aprendizaje';
+        }
+        return result;
+      } catch (error) {
+        if (approve && prompt) {
+          approve.disabled = true;
+          approve.textContent = 'Respuesta no disponible · no se puede guardar';
+        }
+        throw error;
+      }
     };
   }
 
@@ -155,7 +172,7 @@
       button.addEventListener('click', function () {
         const answer = String(reply.textContent || '').trim();
         const prompt = String(window.regiLastConversationPrompt || lastSpokenPrompt || document.getElementById('command')?.value || '').trim();
-        if (!prompt || !answer || /consultando Gemini|preparado para recibir/i.test(answer)) {
+        if (!prompt || !answer || /preparando tu respuesta|procesando tu mensaje|consultando Gemini|preparado para recibir|te escucho|no se pudo completar la consulta/i.test(answer)) {
           status('Primero completa una conversación para poder guardarla.');
           return;
         }

@@ -8,7 +8,8 @@ const voiceSource = source;
 test('captures typed and spoken prompts before runCommand clears the input', () => {
   assert.match(source, /const originalRunCommand = window\.runCommand/);
   assert.match(source, /window\.regiLastConversationPrompt = prompt/);
-  assert.match(source, /return originalRunCommand\.apply\(this, args\)/);
+  assert.match(source, /const result = await originalRunCommand\.apply\(this, args\)/);
+  assert.match(source, /approve\.disabled = incomplete/);
 });
 
 test('approved learning uses the last completed prompt and remains owner-click gated', () => {

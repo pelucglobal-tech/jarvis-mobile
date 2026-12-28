@@ -20,6 +20,8 @@ on:
       - main
       - "test/ai-session-memory-safety-2026-12-28"
     paths:
+      - "scripts/test_regi_ai_session_security.js"
+      - "scripts/test_regi_voice_learning.js"
       - "cloudflare/**"
       - "preview/v0835/index.html"
       - "preview/v0835/regi-agent-team-client.js"

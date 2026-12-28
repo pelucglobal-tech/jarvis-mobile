@@ -207,7 +207,8 @@ test("two-device concurrent edits fail closed on stale revision and preserve uns
     snapshotBuilder: realSnapshotBuilder
   });
   const android = makeWorkflow(clientForDevice());
-  const pc = makeWorkflow(clientForDevice());
+  const pcClient = clientForDevice();
+  const pc = makeWorkflow(pcClient);
   const androidBase = await android.download("android-session");
   const pcBase = await pc.download("pc-session");
   assert.equal(androidBase.revision, 7);
@@ -244,7 +245,7 @@ test("two-device concurrent edits fail closed on stale revision and preserve uns
   const reviewedMerge = pc.mergeSnapshots(latest.data, selectedPc);
   assert.deepEqual(reviewedMerge.categories.memory, [{ id: "memory-keep", note: "No sobrescribir" }]);
   assert.equal(reviewedMerge.categories.tasks[0].title, "Cambio desde PC");
-  const resolved = await pc.client.push("pc-session", latest.revision, reviewedMerge);
+  const resolved = await pcClient.push("pc-session", latest.revision, reviewedMerge);
   assert.equal(resolved.revision, 9);
   assert.equal(state.data.categories.tasks[0].title, "Cambio desde PC");
   assert.deepEqual(state.data.categories.memory, [{ id: "memory-keep", note: "No sobrescribir" }]);

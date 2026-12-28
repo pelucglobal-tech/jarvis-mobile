@@ -31,18 +31,29 @@
 
 **FAIL / detener:** cualquier revisión inesperada, categoría distinta, error de autenticación, duplicado, pérdida de datos o diferencia no explicada. No reintentar automáticamente; actualizar, comparar y conservar la copia.
 
-## 3. Copia de seguridad: capacidad disponible y límite actual
+## 3. Copia de seguridad local y restauración
 
-La interfaz permite exportar una copia local de categorías seleccionadas y verificar un archivo JSON en modo de solo lectura. La validación comprueba formato, versión, categorías permitidas, coincidencia entre categorías y contenido, tamaño máximo y esquema. **La interfaz actual no restaura la copia**: verificar el archivo no significa restaurarlo.
+La rama de trabajo fix/backup-restore-transaction-2026-12-28 incorpora una propuesta de restauración local en la interfaz. **Está en una PR borrador, todavía no fusionada ni desplegada**; por tanto, no está disponible en la versión publicada de REGI.
 
-1. Elegir solo categorías necesarias y generar la copia local.
+La propuesta incluye validación del formato y esquema, límite de archivo de 5 MB, lista permitida de categorías, confirmación explícita del propietario y restauración transaccional con rollback. La restauración es solo local: no sube datos a la nube ni cambia otras categorías.
+
+### Exportar y verificar
+1. Elegir solo las categorías necesarias y generar la copia local.
 2. Guardarla fuera del dispositivo en un lugar privado; puede contener información personal.
 3. Seleccionar el archivo con **Verificar copia seleccionada**.
 4. Confirmar el mensaje de copia válida y que no se ha restaurado, subido ni modificado ningún dato.
-5. No probar restauración sobre el perfil real. La restauración aislada requiere una implementación específica con perfil de prueba, validación previa, copia de reversión y pruebas de rollback.
 
-**PASS de exportación/verificación:** archivo descargado, validación satisfactoria, ninguna mutación local ni subida.  
-**Restauración:** BLOQUEADA hasta que exista una función de restauración aislada y se pruebe recuperación completa con datos ficticios.
+### Aceptación de restauración (solo tras fusionar/desplegar y en perfil desechable)
+1. Crear un perfil de prueba aislado y registrar valores ficticios iniciales.
+2. Exportar una categoría ficticia y cambiar su valor en el perfil de prueba.
+3. Seleccionar la copia y confirmar que la pantalla identifica exactamente las categorías que serán reemplazadas.
+4. Confirmar la restauración y verificar que solo se recupera la categoría seleccionada.
+5. Comprobar que categorías no seleccionadas, sesión privada y perfil del dispositivo permanecen intactos.
+6. Probar por separado un JSON inválido y una copia superior a 5 MB; ambos deben rechazarse sin cambios.
+7. Ejecutar el test de fallo de escritura/rollback en el entorno automatizado; no provocar fallos artificiales en un perfil real.
+8. Conservar el informe de pruebas y eliminar el perfil desechable al terminar.
+
+**PASS de restauración:** recuperación exacta de las categorías elegidas, ninguna modificación colateral y rollback probado. No ejecutar sobre el perfil real hasta completar la aceptación aislada.
 
 ## 4. Registro de evidencia para el ledger
 
@@ -56,7 +67,7 @@ Completar únicamente tras realizar la prueba:
 - Lectura Android-PC: PASS / FAIL:
 - Escritura controlada: PASS / FAIL / NO REALIZADA:
 - Exportación/verificación: PASS / FAIL:
-- Restauración aislada: PASS / FAIL / NO IMPLEMENTADA:
+- Restauración aislada: PASS / FAIL / NO REALIZADA:
 - Incidencias y evidencia no sensible:
 
 No marcar los controles android_pc_sync_verified ni backup_restore_verified como verificados hasta completar sus criterios. No adjuntar tokens, datos personales ni capturas que los expongan.

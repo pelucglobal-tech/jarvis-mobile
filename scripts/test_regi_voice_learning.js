@@ -25,10 +25,15 @@ function node(id = "") {
 
 function harness() {
   const reply = node("reply");
-  const parent = node("reply-parent");
-  parent.appendChild(reply);
   const command = node("command");
   const nodes = { reply, command };
+  const parent = node("reply-parent");
+  parent.appendChild = function (child) {
+    child.parentElement = this;
+    this.children.push(child);
+    if (child.id) nodes[child.id] = child;
+  };
+  parent.appendChild(reply);
   const saved = [];
   const statuses = [];
   let runCount = 0;

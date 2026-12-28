@@ -11,7 +11,8 @@ on:
       - "preview/v0835/regi-tower-3d.js"
       - "cloudflare/test-regi-tower-3d.mjs"
       - "scripts/test_regi_mobile_inline_scripts.mjs"
-      - "scripts/test_regi_ai_session_security.js"\n      - "scripts/test_regi_voice_learning.js"
+      - "scripts/test_regi_ai_session_security.js"
+      - "scripts/test_regi_voice_learning.js"
       - "docs/REGI_DEVELOPMENT_AND_QA_DEPARTMENT_2026-12-22.md"
       - ".github/workflows/regi-development-qa.yml"
   push:
@@ -53,7 +54,8 @@ jobs:
           node --check cloudflare/worker.js
           node --check preview/v0835/regi-agent-team-client.js
           node scripts/test_regi_mobile_inline_scripts.mjs
-          node --test scripts/test_regi_ai_session_security.js\n          node --test scripts/test_regi_voice_learning.js
+          node --test scripts/test_regi_ai_session_security.js
+          node --test scripts/test_regi_voice_learning.js
       - name: Run all Worker tests without external provider calls
         run: node --test cloudflare/test-*.mjs
       - name: Verify zero-cost and external-action guardrails

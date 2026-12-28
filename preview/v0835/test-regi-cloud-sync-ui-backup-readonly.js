@@ -23,3 +23,15 @@ test("verifying a selected backup is read-only and never invokes restore", () =>
   assert.doesNotMatch(handler, /\bfetch\s*\(/);
   assert.doesNotMatch(handler, /uploadSnapshot|workflow\.upload|client\.upload/i);
 });
+
+
+test("restore UI is separate from read-only verification and requires explicit confirmation", () => {
+  assert.match(source, /regiCloudSyncRestoreBackup/);
+  assert.match(source, /restoreBackupButton\.addEventListener\("click"/);
+  assert.match(source, /snapshotApi\.restoreSnapshot\(/);
+  assert.match(source, /root\.confirm\(message\)/);
+  assert.match(source, /ATENCIÓN: vas a RESTAURAR/);
+  assert.match(source, /La nube no se ha modificado/);
+  assert.match(source, /restore_rollback_failed/);
+  assert.match(source, /restore_apply_failed_rolled_back/);
+});

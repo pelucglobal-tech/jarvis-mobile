@@ -339,9 +339,9 @@
         const message = String(error && error.message || error);
         restoreBackupOutput.textContent = "No se pudo completar la restauración: " + message
           + (message === "restore_rollback_failed"
-            ? "\\nADVERTENCIA: también ha fallado la recuperación automática. No sigas escribiendo datos en este dispositivo; conserva el archivo de copia y solicita una revisión."
+            ? "\nADVERTENCIA: también ha fallado la recuperación automática. No sigas escribiendo datos en este dispositivo; conserva el archivo de copia y solicita una revisión."
             : message === "restore_apply_failed_rolled_back"
-              ? "\\nLa aplicación falló, pero los valores anteriores se han recuperado."
+              ? "\nLa aplicación falló, pero los valores anteriores se han recuperado."
               : "");
         setStatus("Restauración no completada. " + (message === "restore_rollback_failed"
           ? "Se requiere recuperación manual."

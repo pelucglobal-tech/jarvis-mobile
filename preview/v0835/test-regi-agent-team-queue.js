@@ -75,9 +75,9 @@ test("all six workstreams are queued as internal-only with D13 excluded", async 
     assert.equal(request.body.metadata.excludedDepartment, "D13");
     assert.match(request.body.description, /D13\/microtareas queda fuera/);
     assert.match(request.body.description, /sin acciones externas, gasto, publicación ni contacto/);
-    assert.deepEqual(request.body.steps, [
+    assert.equal(JSON.stringify(request.body.steps), JSON.stringify([
       { id: "multi_area_internal_review", title: "Revisión coordinada local por los cuatro roles" }
-    ]);
+    ]));
   }
   assert.ok(h.requests.every(request => request.body.metadata.sourceTaskId.startsWith("regi-multi-area:campaign-")));
 });
@@ -93,7 +93,7 @@ test("workstream creation fails closed when owner session is unavailable", async
     refreshAgentQueue: async () => {},
     showMessage: (message, kind) => h.messages.push({ message, kind })
   };
-  vm.runInNewContext(declarations + "\\n" + handler + "\\nthis.run = enqueueAllWorkstreams;", context);
+  vm.runInNewContext(declarations + "\n" + handler + "\nthis.run = enqueueAllWorkstreams;", context);
   await context.run();
   assert.equal(h.messages.length, 1);
   assert.equal(h.messages[0].kind, "error");

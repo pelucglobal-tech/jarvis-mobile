@@ -1,6 +1,5 @@
-// REGI Constelación: núcleo central y un módulo por departamento, iluminado con tareas reales.
-import * as THREE from 'three';
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+// REGI Constelación: una torre corporativa tridimensional, 42 salas y estado local real.
+import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
 
 (() => {
   const host = document.querySelector('.regi-grand-atrium');
@@ -8,60 +7,141 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
   const status = document.getElementById('regi3dStatus');
   if (!host || !canvas || !window.WebGLRenderingContext) {
     if (status) status.textContent = 'VISTA ARQUITECTÓNICA';
-    return;
+    window.dispatchEvent(new CustomEvent('regi:hq-unavailable'));return;
   }
   try {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const renderer = new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power'});
+    const renderer = new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power',alpha:false});
+    renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.35;
     renderer.shadowMap.enabled=false;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x030716);
-    scene.fog = new THREE.FogExp2(0x030716, 0.014);
-    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 200);
-    camera.position.set(0, 9, 31);
+    scene.background = new THREE.Color(0x020611);
+    scene.fog = new THREE.FogExp2(0x020611, 0.011);
+    const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 230);
+    const home = new THREE.Vector3(24, 21, 28);
+    const center = new THREE.Vector3(0, 0.3, 0);
+    camera.position.copy(home);
     const controls = new OrbitControls(camera, canvas);
-    controls.enablePan=false; controls.enableDamping=true;
-    controls.minDistance=12; controls.maxDistance=60;
-    controls.autoRotate=!reducedMotion; controls.autoRotateSpeed=0.5;
-    scene.add(new THREE.HemisphereLight(0x9bdcff, 0x0a0f24, 2.4));
-    const glow = color => new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:1.2,roughness:.3,metalness:.4});
-    const wire = (color,opacity) => new THREE.MeshBasicMaterial({color,wireframe:true,transparent:true,opacity});
-    const add = (geometry, material, parent=scene) => { const mesh=new THREE.Mesh(geometry,material); parent.add(mesh); return mesh; };
-
-    const core = add(new THREE.IcosahedronGeometry(2.1,1), glow(0x20d9ff));
-    const shell = add(new THREE.IcosahedronGeometry(3.1,1), wire(0x8c55ff,.5));
-    const rings = [4.2,5.1].map((r,i) => { const ring=add(new THREE.TorusGeometry(r,.045,8,96), glow(i?0xffb454:0x20d9ff)); ring.rotation.x=1.2+i*.7; return ring; });
-    for (let i=0;i<3;i++) { const floor=add(new THREE.TorusGeometry(9+i*4,.03,6,120), wire(0x2b6cff,.35)); floor.rotation.x=Math.PI/2; floor.position.y=-9; }
-
-    const starPositions=[];
-    for (let i=0;i<700;i++) { const a=i*2.39996, r=28+(i*37%40); starPositions.push(Math.cos(a)*r, (i*53%60)-30, Math.sin(a)*r); }
-    const stars=new THREE.BufferGeometry();
-    stars.setAttribute('position', new THREE.Float32BufferAttribute(starPositions,3));
-    scene.add(new THREE.Points(stars, new THREE.PointsMaterial({color:0x9fc8ff,size:.14})));
-
-    const COLORS={idle:0x2f6bff,pending:0xffb454,done:0x35e6a0};
-    const podGeometry=new THREE.OctahedronGeometry(.62,0);
-    const pods=[];
-    for (let i=0;i<42;i++) {
-      const angle=i*(Math.PI*2/14), radius=10+(i%2)*1.6, y=-8+i*.4;
-      const mesh=add(podGeometry, glow(COLORS.idle));
-      mesh.position.set(Math.cos(angle)*radius, y, Math.sin(angle)*radius);
-      const link=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0), mesh.position]);
-      const line=new THREE.Line(link, new THREE.LineBasicMaterial({color:COLORS.idle,transparent:true,opacity:.1}));
-      scene.add(line);
-      pods.push({mesh,line,row:null});
+    controls.target.copy(center); controls.enablePan=false; controls.enableDamping=true;
+    controls.minDistance=15; controls.maxDistance=66; controls.minPolarAngle=.20; controls.maxPolarAngle=1.62;
+    controls.autoRotate=!reducedMotion; controls.autoRotateSpeed=0.32;
+    controls.update();
+    const sky=new THREE.HemisphereLight(0xbdeaff, 0x18223d, 2.5); scene.add(sky);
+    const keyLight=new THREE.DirectionalLight(0xd0eeff, 3.2);keyLight.position.set(13,20,15);scene.add(keyLight);
+    const rimLight=new THREE.DirectionalLight(0x3e74ff, 1.8);rimLight.position.set(-14,6,-13);scene.add(rimLight);
+    const warmLight=new THREE.DirectionalLight(0xffbf79,.85);warmLight.position.set(8,3,-14);scene.add(warmLight);
+    const material=(color,metalness=.6,roughness=.38)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
+    const glow=(color,intensity=.9)=>new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:intensity,roughness:.36,metalness:.18});
+    const metal=material(0x1b3554,.72,.28), deck=material(0x19304a,.62,.34), glass=material(0x102e4c,.55,.18), dark=material(0x071325,.35,.9), silver=material(0x6a96b2,.8,.27);
+    const cyan=glow(0x36dfff,1.8), amber=glow(0xffbf78,1.55), edgeBlue=glow(0x337ecb,.62);
+    const add = (geometry, mat, parent=scene) => {const mesh=new THREE.Mesh(geometry,mat);parent.add(mesh);return mesh;};
+    const cylinder=(r1,r2,h,y,mat,segments=12)=>{const mesh=add(new THREE.CylinderGeometry(r1,r2,h,segments),mat);mesh.position.y=y;return mesh;};
+    const hoop=(r,y,mat,t=.045)=>{const mesh=add(new THREE.TorusGeometry(r,t,5,64),mat);mesh.rotation.x=Math.PI/2;mesh.position.y=y;return mesh;};
+    const towerRailMat=glow(0x356fa5,.45);
+    // Two open architectural floors, 21 workstations on each. All status lights represent local tasks.
+    const floorPlane=add(new THREE.PlaneGeometry(140,140),dark);floorPlane.rotation.x=-Math.PI/2;floorPlane.position.y=-6.1;
+    const grid=new THREE.GridHelper(90,36,0x263e63,0x10213d);grid.position.y=-6.07;scene.add(grid);
+    const box=(w,h,d,x,y,z,mat,parent=scene)=>{const mesh=add(new THREE.BoxGeometry(w,h,d),mat,parent);mesh.position.set(x,y,z);return mesh;};
+    const purple=glow(0xaa5bfa,1.3), softWhite=glow(0xbde7ff,.55);
+    // One tiny procedural texture shared by all screens, avoiding remote images and heavy shaders.
+    const screenCanvas=document.createElement('canvas');screenCanvas.width=128;screenCanvas.height=64;
+    const ctx=screenCanvas.getContext('2d');const screenGradient=ctx.createLinearGradient(0,0,128,64);screenGradient.addColorStop(0,'#061b36');screenGradient.addColorStop(1,'#0c4875');ctx.fillStyle=screenGradient;ctx.fillRect(0,0,128,64);ctx.strokeStyle='#3987af';ctx.lineWidth=.5;
+    for(let i=8;i<128;i+=12){ctx.beginPath();ctx.moveTo(i,8);ctx.lineTo(i,56);ctx.stroke();}for(let i=8;i<64;i+=8){ctx.beginPath();ctx.moveTo(6,i);ctx.lineTo(122,i);ctx.stroke();}
+    ctx.strokeStyle='#7efaff';ctx.lineWidth=1.6;ctx.beginPath();for(let i=0;i<65;i++){const y=33+Math.sin(i*.18)*10+Math.sin(i*.57)*4;i?ctx.lineTo(4+i,y):ctx.moveTo(4,y);}ctx.stroke();
+    ctx.fillStyle='#82d5f8';for(let i=0;i<5;i++)ctx.fillRect(79,10+i*8,21+(i*7%22),2);ctx.fillStyle='#bb85ff';ctx.fillRect(79,52,37,2);
+    const screenTexture=new THREE.CanvasTexture(screenCanvas);screenTexture.colorSpace=THREE.SRGBColorSpace;
+    const screenMat=new THREE.MeshStandardMaterial({map:screenTexture,emissive:0xffffff,emissiveMap:screenTexture,emissiveIntensity:1.10,roughness:.45,metalness:.1});
+    const wallGlass=new THREE.MeshStandardMaterial({color:0x32688d,transparent:true,opacity:.22,metalness:.1,roughness:.14,depthWrite:false});
+    const displayGlass=material(0x102e4c,.55,.18), deskMat=material(0xa6c0cd,.28,.45), chairMat=material(0x182744,.15,.65);
+    const floorGroups=[],pods=[], COLORS={idle:0x43b5f7,pending:0xffac55,done:0x3cddb2};
+    const positions=[];
+    for(const z of [-5.50,5.50])for(let i=0;i<7;i++)positions.push({x:(i-3)*2.65,z,angle:z<0?0:Math.PI});
+    for(const x of [-9.0,9.0])for(const z of [-2.7,0,2.7])positions.push({x,z,angle:x<0?Math.PI/2:-Math.PI/2});
+    positions.push({x:0,z:3.0,angle:Math.PI});
+    const matrix=new THREE.Matrix4(), pos=new THREE.Vector3(), quat=new THREE.Quaternion(), scale=new THREE.Vector3(1,1,1), axis=new THREE.Vector3(0,1,0);
+    const glassPane=new THREE.BoxGeometry(1,1,1); const proxyMat=new THREE.MeshBasicMaterial({visible:false,transparent:true,opacity:0,depthWrite:false});
+    function platform(group,w,d,y,x,z){
+      box(w,.50,d,x,y,z,metal,group);box(w-.08,.08,d-.08,x,y+.29,z,deck,group);
+      box(w,.05,.06,x,y+.13,z+d/2,cyan,group);box(w,.05,.06,x,y+.13,z-d/2,purple,group);
+      box(.06,.05,d,x-w/2,y+.13,z,cyan,group);box(.06,.05,d,x+w/2,y+.13,z,purple,group);
     }
-    const drones=pods.filter((_,i)=>i%5===0).map((pod,i)=>({group:add(new THREE.SphereGeometry(.16,8,8), glow(0xffffff)),pod,phase:i*.7}));
+    function buildFurniture(group, y) {
+      const deskTops=new THREE.InstancedMesh(new THREE.BoxGeometry(1.95,.13,.86),deskMat,positions.length);
+      const legs=new THREE.InstancedMesh(new THREE.BoxGeometry(.13,.74,.62),metal,positions.length*2);
+      const seats=new THREE.InstancedMesh(new THREE.BoxGeometry(.60,.17,.60),chairMat,positions.length);
+      const backs=new THREE.InstancedMesh(new THREE.BoxGeometry(.62,.60,.12),chairMat,positions.length);
+      const bezels=new THREE.InstancedMesh(new THREE.BoxGeometry(.82,.47,.12),displayGlass,positions.length*2);
+      const screens=new THREE.InstancedMesh(new THREE.BoxGeometry(.70,.34,.025),screenMat,positions.length*2);
+      function place(inst,index,station,x,dy,z){quat.setFromAxisAngle(axis,station.angle);pos.set(x,dy,z).applyQuaternion(quat);pos.add(new THREE.Vector3(station.x,y,station.z));scale.set(1,1,1);matrix.compose(pos,quat,scale);inst.setMatrixAt(index,matrix);}
+      positions.forEach((s,i)=>{
+        place(deskTops,i,s,0,.91,0);place(legs,i*2,s,-.78,.48,0);place(legs,i*2+1,s,.78,.48,0);
+        place(seats,i,s,0,.40,.96);place(backs,i,s,0,.75,1.18);
+        place(bezels,i*2,s,-.47,1.37,-.20);place(bezels,i*2+1,s,.47,1.37,-.20);
+        place(screens,i*2,s,-.47,1.37,-.13);place(screens,i*2+1,s,.47,1.37,-.13);
+      });
+      for(const inst of [deskTops,legs,seats,backs,bezels,screens]) group.add(inst);
+    }
+    for(let level=0;level<2;level++){
+      const y=level===0?-5.25:1.75, floor=new THREE.Group(); scene.add(floor);floorGroups.push(floor);
+      if(level===0){platform(floor,21.6,15.2,y,0,0);platform(floor,22.0,15.6,y-.6,0,0);} else {
+        // Cutaway mezzanine leaves a large central atrium: the lower floor stays visible.
+        platform(floor,21.0,4.0,y,0,-5.6);platform(floor,21.0,3.8,y,0,5.7);
+        platform(floor,4.2,7.4,y,-8.25,0);platform(floor,4.2,7.4,y,8.25,0);
+        platform(floor,5.0,2.75,y,0,3.2);
+      }
+      box(20.3,1.9,.065,0,y+1.55,-7.3,wallGlass,floor);
+      box(.065,1.9,12.7,-10.25,y+1.55,-.7,wallGlass,floor);
+      box(.065,1.9,12.7,10.25,y+1.55,-.7,wallGlass,floor);
+      box(20.4,.16,.17,0,y+2.55,-7.32,silver,floor);
+      box(.16,.16,12.8,-10.25,y+2.55,-.7,silver,floor);box(.16,.16,12.8,10.25,y+2.55,-.7,silver,floor);
+      for(let i=0;i<9;i++)box(.085,2.18,.11,-10+i*2.5,y+1.48,-7.32,silver,floor);
+      for(const x of [-10.25,10.25])for(let i=0;i<6;i++)box(.11,2.18,.085,x,y+1.48,-7.1+i*2.5,silver,floor);
+      // Large wall displays and warm accent lamps make the cutaway read as a real office.
+      for(const x of [-6.4,0,6.4]){box(3.1,1.1,.09,x,y+1.65,-7.13,displayGlass,floor);box(2.84,.85,.045,x,y+1.65,-7.06,screenMat,floor);box(3.1,.055,.10,x,y+2.32,-7.0,softWhite,floor);}
+      buildFurniture(floor,y);
+      positions.forEach((s,j)=>{
+        const group=new THREE.Group();group.position.set(s.x,y+.30,s.z);group.rotation.y=s.angle;floor.add(group);
+        const mesh=add(new THREE.BoxGeometry(2.16,1.68,1.65),proxyMat,group);mesh.position.y=.80;
+        const markerMat=new THREE.MeshStandardMaterial({color:COLORS.idle,emissive:COLORS.idle,emissiveIntensity:.60,roughness:.75,transparent:true,opacity:.18,depthWrite:false});const front=add(new THREE.BoxGeometry(2.10,.055,1.62),markerMat,group);front.position.y=.025;
+        // Platform marker is visible but very thin, so seating and monitors remain visible.
+        const link=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(s.x-1.0,y+.34,s.z+1.1),new THREE.Vector3(s.x+1.0,y+.34,s.z+1.1)]);
+        const line=new THREE.Line(link,new THREE.LineBasicMaterial({color:COLORS.idle,transparent:true,opacity:.45}));floor.add(line);
+        pods.push({group,mesh,front,line,row:null,level,angle:s.angle});
+      });
+      // Four plant/console pods give the rooms visual variety without expensive models.
+      for(const x of [-5.1,5.1]){box(.90,.36,.90,x,y+.42,-2.9,metal,floor);const plant=add(new THREE.IcosahedronGeometry(.57,1),material(0x2d8464,.15,.78),floor);plant.position.set(x,y+.92,-2.9);}
+    }
+    // Transparent cylindrical core through both floors, with a recognisable bilateral holographic brain.
+    cylinder(2.85,3.40,.38,-4.78,metal,12);hoop(3.02,-4.52,purple,.085);hoop(2.65,-4.47,cyan,.06);
+    cylinder(2.78,2.78,11.55,1.15,new THREE.MeshStandardMaterial({color:0x459be0,transparent:true,opacity:.16,metalness:.12,roughness:.12,depthWrite:false,side:THREE.DoubleSide}),20);
+    cylinder(2.4,2.4,.22,6.99,metal,16);
+    const beacon=cylinder(.32,.44,10.2,.65,glow(0x2aabdf,.9),10);
+    const rings=[hoop(2.45,2.06,cyan,.07),hoop(2.45,6.62,purple,.08)];
+    for(const y of [-3.6,-1.7,.1,3.4,5.5])hoop(1.85,y,edgeBlue,.055);
+    function brainHemisphere(side){
+      const shellGeometry=new THREE.SphereGeometry(1,26,18), positions=shellGeometry.attributes.position;
+      for(let i=0;i<positions.count;i++){const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i);const ripple=1+.09*Math.sin(x*11+y*8)*Math.cos(z*10-y*5)+.035*Math.cos(z*19+x*7);positions.setXYZ(i,x*.78*ripple,y*1.05*ripple,z*1.30*ripple);}
+      shellGeometry.computeVertexNormals();
+      const group=new THREE.Group();group.position.x=side*.79;
+      const tissue=add(shellGeometry,glow(side===-1?0x348bff:0x884aef,.34),group);
+      for(let j=0;j<7;j++){
+        const points=[];for(let k=0;k<=25;k++){const a=-Math.PI*.82+k/25*Math.PI*1.64,phi=.24+j*.34+.13*Math.sin(a*4+j);points.push(new THREE.Vector3(.82*Math.sin(phi)*Math.cos(a),1.10*Math.cos(phi),1.35*Math.sin(phi)*Math.sin(a)));}
+        add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),25,.045,5,false),side===-1?cyan:purple,group);
+      }return group;
+    }
+    const core=new THREE.Group();core.position.set(0,5.30,0);core.add(brainHemisphere(-1),brainHemisphere(1));scene.add(core);
+    const shell=add(new THREE.SphereGeometry(1.94,16,12),new THREE.MeshBasicMaterial({color:0x6badff,transparent:true,opacity:.055,wireframe:true}));shell.position.copy(core.position);
+    const drones=pods.filter((_,i)=>i%8===0).map((pod,i)=>({group:add(new THREE.SphereGeometry(.10,6,6),cyan),pod,phase:i*.7}));
 
     const panel=document.createElement('div');
     panel.className='regi-const-panel';
     panel.setAttribute('aria-live','polite');
-    host.appendChild(panel);
+    host.insertAdjacentElement("afterend",panel);
     const style=document.createElement('style');
-    style.textContent='.regi-grand-atrium.regi-3d-ready{min-height:72vh}.regi-grand-atrium.regi-3d-ready>:not(canvas):not(.regi-const-panel){display:none}.regi-grand-atrium .regi-tower-3d{touch-action:none}.regi-const-panel{position:absolute;z-index:3;left:8px;right:8px;bottom:8px;max-height:42%;overflow:auto;padding:12px;border-radius:14px;background:rgba(6,12,32,.85);border:1px solid #2b6cff;color:#eaf4ff;font-size:14px}.regi-const-panel button{margin:8px 6px 0 0}';
+    style.textContent='.regi-grand-atrium.regi-3d-ready{min-height:clamp(580px,82svh,920px);display:block}.regi-grand-atrium.regi-3d-ready>:not(canvas):not(.regi-const-panel):not(.regi-hq-status){display:none}.regi-grand-atrium .regi-tower-3d{touch-action:none;filter:none}.regi-const-panel{position:relative;z-index:6;margin:12px 0 18px;max-height:none;overflow:visible;padding:16px;border-radius:16px;background:linear-gradient(125deg,rgba(8,24,46,.94),rgba(8,16,30,.94));border:1px solid #4f9bd1;color:#eaf4ff;font-size:14px;box-shadow:0 12px 30px #0008}.regi-const-panel strong{display:block;color:#a8eafe;font-size:16px;letter-spacing:.04em}.regi-const-panel div{margin-top:5px;line-height:1.45}.regi-const-panel button{margin:8px 6px 0 0;padding:7px 10px;border:1px solid #386595;background:#142b46;color:#ecf7ff;border-radius:8px}';
     document.head.appendChild(style);
     const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
-    let departments=[], selected=null, motionPaused=reducedMotion;
+    let departments=[], selected=null, motionPaused=reducedMotion, visibleFloor=-1;
     canvas.setAttribute("aria-describedby", "regi-hq-access-help");
 
     function describe(row) {
@@ -74,18 +154,25 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
       button.onclick=()=>{ motionPaused=!motionPaused; controls.autoRotate=!motionPaused; button.textContent=motionPaused?"Reanudar movimiento":"Pausar movimiento"; button.setAttribute("aria-pressed",String(motionPaused)); };
       return button;
     }
+    function viewButtons() {
+      const row=el('div','');row.className='regi-hq-view-buttons';
+      const selectFloor=(floor)=>{visibleFloor=floor;floorGroups.forEach((group,i)=>group.visible=floor<0||i===floor);if(selected&&floor>=0&&selected.level!==floor){selected=null;showPanel();}};
+      for(const [label,action] of [['Ambas plantas',()=>{selectFloor(-1);camera.position.copy(home);controls.target.copy(center);}],['Planta baja',()=>selectFloor(0)],['Planta superior',()=>selectFloor(1)],['Acercar',()=>camera.position.lerp(controls.target,.16)],['Alejar',()=>camera.position.lerp(controls.target,-.16)]] ) {
+        const button=el('button',label);button.type='button';button.onclick=()=>{action();controls.update();};row.append(button);
+      }return row;
+    }
     function showPanel() {
       const rows=pods.map(p=>p.row).filter(Boolean);
       const total=rows.reduce((sum,row)=>sum+row.pending.length,0);
       if (!selected || !selected.row) {
-        panel.replaceChildren(el('strong','CONSTELACIÓN REGI'), el('div', rows.length+' departamentos · '+total+' tareas pendientes. Toca un módulo.'), el('div','Ámbar: hay pendientes · Verde: todo completado · Azul: sin tareas'),toggleMotionButton());
+        panel.replaceChildren(el('strong','REGI TOWER · CONSTELACIÓN'), el('div', rows.length+' puestos en 2 plantas · '+total+' tareas pendientes. Arrastra para girar y toca una sala.'), el('div','Ámbar: hay pendientes · Verde: todo completado · Azul: sin tareas'),toggleMotionButton(),viewButtons());
         return;
       }
       const row=selected.row;
       const speak=el('button','🔊 Escuchar'), back=el('button','Cerrar');
       speak.onclick=()=>{ if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(describe(row)); u.lang='es-ES'; speechSynthesis.speak(u); };
       back.onclick=()=>{ selected=null; showPanel(); };
-      panel.replaceChildren(el('strong',row.name), el('div',row.purpose), el('div',describe(row)), speak, back,toggleMotionButton());
+      panel.replaceChildren(el('strong',row.name), el('div',row.purpose), el('div',describe(row)), speak, back,toggleMotionButton(),viewButtons());
     }
     function refresh() {
       let tasks=[];
@@ -96,7 +183,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
         const row=rows[i]||null; pod.row=row;
         const done=row && tasks.some(t=>t && (t.status||t.estado)==='Completada' && [row.id,row.name].includes(t.department));
         const color=row&&row.pending.length?COLORS.pending:done?COLORS.done:COLORS.idle;
-        pod.mesh.material.color.setHex(color); pod.mesh.material.emissive.setHex(color);
+        pod.front.material.color.setHex(color); pod.front.material.emissive.setHex(color);
         pod.line.material.color.setHex(color);
         pod.line.material.opacity=color===COLORS.idle?.1:.5;
       });
@@ -107,11 +194,11 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     let down=null;
     canvas.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY];});
     canvas.addEventListener('pointerup',e=>{
-      if (!down || Math.hypot(e.clientX-down[0],e.clientY-down[1])>8) return;
+      const start=down;down=null;if (!start || Math.hypot(e.clientX-start[0],e.clientY-start[1])>8) return;
       const box=canvas.getBoundingClientRect();
       pointer.set((e.clientX-box.left)/box.width*2-1, -(e.clientY-box.top)/box.height*2+1);
       ray.setFromCamera(pointer,camera);
-      const hit=ray.intersectObjects(pods.map(p=>p.mesh))[0];
+      const hit=ray.intersectObjects(pods.filter(p=>visibleFloor<0||p.level===visibleFloor).map(p=>p.mesh))[0];
       if (hit) {
         const pod=pods.find(p=>p.mesh===hit.object);
         if (pod?.row) { selected=pod; showPanel(); window.dispatchEvent(new CustomEvent("regi:hq-selected", {detail:{id:pod.row.id,source:"3d"}})); }
@@ -120,37 +207,38 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 
     window.addEventListener("regi:hq-selected", event=>{
       if (event.detail?.source !== "directory") return;
-      selected=pods.find(pod=>pod.row?.id===event.detail.id)||null; showPanel();
+      selected=pods.find(pod=>pod.row?.id===event.detail.id)||null; if(selected&&visibleFloor>=0&&selected.level!==visibleFloor){visibleFloor=selected.level;floorGroups.forEach((group,i)=>group.visible=i===visibleFloor);} showPanel();
     });
     window.addEventListener("regi:tasks-updated", refresh);
     function resize(){
       const width=Math.max(1,host.clientWidth), height=Math.max(1,host.clientHeight);
-      const dpr=Math.min(window.devicePixelRatio||1,width<620?0.85:1.05);
-      renderer.setPixelRatio(dpr);
+      const dpr=Math.min(window.devicePixelRatio||1,width<620?1.45:1.80);
+      renderer.setPixelRatio(Math.max(1,dpr*adaptiveRatio));
       renderer.setSize(width,height,false);
       camera.aspect=width/height;
-      camera.fov=width<height?68:50;
+      camera.fov=width<height?61:43;
       camera.updateProjectionMatrix();
     }
-    let lastFrameAt=0, frameActive=false, onScreen=true;
+    let lastFrameAt=0, frameActive=false, onScreen=true, samples=0, slowSamples=0, adaptiveRatio=1;
     function render(now){
       if(now-lastFrameAt<33)return;
-      lastFrameAt=now;
+      const delta=lastFrameAt?now-lastFrameAt:33;lastFrameAt=now;
+      if(++samples<=60&&delta>52&&delta<250)slowSamples++;if(samples===60&&slowSamples>23&&host.clientWidth<620){adaptiveRatio=.82;resize();}
       const t=now*.001;
       if(!reducedMotion&&!motionPaused){
-        drones.forEach(drone=>{ const k=(t*.25+drone.phase)%1; drone.group.position.copy(drone.pod.mesh.position).multiplyScalar(k); drone.group.visible=!!(drone.pod.row&&drone.pod.row.pending.length); });
-        core.rotation.y=t*.35; shell.rotation.y=-t*.15; rings[0].rotation.z=t*.4; rings[1].rotation.z=-t*.3;
-        pods.forEach((pod,i)=>{ pod.mesh.rotation.y=t+i; pod.mesh.scale.setScalar(pod===selected?1.9:pod.row&&pod.row.pending.length?1.2+Math.sin(t*3+i)*.18:1); });
+        drones.forEach(drone=>{ const k=(t*.25+drone.phase)%1; drone.group.position.copy(drone.pod.group.position).multiplyScalar(k); drone.group.visible=(visibleFloor<0||drone.pod.level===visibleFloor)&&!!(drone.pod.row&&drone.pod.row.pending.length); });
+        beacon.material.emissiveIntensity=.9+.28*Math.sin(t*1.6); core.rotation.y=t*.10;
+        pods.forEach((pod,i)=>{ pod.group.scale.setScalar(pod===selected?1.05:1); pod.front.material.opacity=pod===selected?.42:.18;pod.front.material.emissiveIntensity=pod===selected?1.3:pod.row&&pod.row.pending.length?.75+Math.sin(t*2+i)*.16:.45; });
       } else {
         // Keep a static scene while rotation is paused or reduced motion is requested.
         drones.forEach(drone=>{ drone.group.position.set(Math.sin(drone.phase)*5, 0, Math.cos(drone.phase)*5); });
-        pods.forEach(pod=>pod.mesh.scale.setScalar(pod===selected?1.9:1));
+        pods.forEach(pod=>{pod.group.scale.setScalar(pod===selected?1.05:1);pod.front.material.opacity=pod===selected?.42:.18;pod.front.material.emissiveIntensity=pod===selected?1.3:.45;});
       }
       controls.update();
       renderer.render(scene,camera);
     }
     function setActive(){
-      const next=onScreen && !document.hidden;
+      const next=onScreen && !document.hidden && host.classList.contains('regi-3d-ready');
       if(next===frameActive)return;
       frameActive=next;
       if(next){resize();refresh();}
@@ -161,17 +249,20 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     const observer=new IntersectionObserver(entries=>{ onScreen=entries[0].isIntersecting; setActive(); });
     observer.observe(host);
     document.addEventListener('visibilitychange',setActive);
-    window.addEventListener('regi:sede-visible',()=>{ onScreen=true; resize(); refresh(); setActive(); });
-    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer.setAnimationLoop(null);});
+    window.addEventListener('regi:sede-visible',()=>{ onScreen=true; if(host.classList.contains('regi-3d-ready')){resize();refresh();setActive();} });
+    window.addEventListener('regi:hq-render-mode',event=>{panel.hidden=!event.detail?.interactive; if(event.detail?.interactive){resize();refresh();}setActive();});
+    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer.setAnimationLoop(null);host.classList.remove('regi-3d-ready');panel.hidden=true;window.dispatchEvent(new CustomEvent('regi:hq-unavailable'));});
     canvas.addEventListener('webglcontextrestored',()=>{frameActive=false;setActive();});
     host.classList.add('regi-3d-ready');
-    canvas.style.opacity='1';
-    if (status) status.textContent='CONSTELACIÓN ACTIVA';
+    canvas.style.opacity='1';canvas.style.display='block';
+    window.dispatchEvent(new CustomEvent('regi:hq-ready'));
+    if (status) status.textContent='3D REAL · REGI TOWER';
     resize(); refresh(); setActive();
     fetch('./regi-org-catalog-v1.json').then(r=>r.json()).then(c=>{departments=c.departments||[];refresh();}).catch(()=>{panel.textContent='No se pudo cargar el catálogo de departamentos.';});
   } catch (error) {
     console.warn('Sede 3D no disponible:', error);
     canvas.style.display='none';
     if (status) status.textContent = 'VISTA ARQUITECTÓNICA';
+    host.classList.remove('regi-3d-ready');window.dispatchEvent(new CustomEvent('regi:hq-unavailable'));
   }
 })();

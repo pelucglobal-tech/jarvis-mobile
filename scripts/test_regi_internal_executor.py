@@ -214,8 +214,8 @@ class InternalExecutorTests(unittest.TestCase):
                          ["plan_work", "spec_project", "test_change"])
         self.assertEqual(report["skills_callable"], 3)
         self.assertEqual(report["portable_skills_loaded"],
-                         ["content", "coordinator", "quality", "researcher"])
-        self.assertEqual(report["portable_skill_count"], 4)
+                         ["content", "coordinator", "operations", "quality", "researcher"])
+        self.assertEqual(report["portable_skill_count"], 5)
         self.assertFalse(report["portable_skills_execution_authorized"])
         self.assertEqual(report["planner_status"], "plan_validated")
         self.assertEqual(report["validated_plan_order"], [
@@ -346,6 +346,66 @@ class InternalExecutorTests(unittest.TestCase):
         self.assertEqual(priorities, sorted(priorities))
 
 
+
+    def test_operations_queue_excludes_d13_and_separates_owner_and_internal_review(self):
+        from regi_internal_executor import audit_owner_decision_queue
+        with tempfile.TemporaryDirectory() as tmp, patch("regi_internal_executor.OUT", Path(tmp)):
+            report = audit_owner_decision_queue()
+            output = json.loads((Path(tmp) / "regi-operations-review-queue.json").read_text(encoding="utf-8"))
+            self.assertEqual(output["queue"], report["queue"])
+            self.assertTrue((Path(tmp) / "regi-operations-review-queue.md").is_file())
+        rows = report["queue"]
+        self.assertEqual(report["excluded_department_ids"], ["D13"])
+        self.assertEqual(report["departments_eligible"], 41)
+        self.assertEqual(report["queue_items"] + report["repository_evidence_gap_items"]
+                         + report["existing_or_scheduled_with_repository_evidence"], 41)
+        self.assertNotIn("D13", {r["department_id"] for r in rows})
+        self.assertEqual([r["department_id"] for r in rows if r["priority"] == 3][:3],
+                         ["D12", "D14", "D41"])
+        for row in rows:
+            self.assertEqual(row["owner_decision_needed_now"], row["priority"] == 1)
+            self.assertFalse(row["execution_authorized"])
+            self.assertTrue(row["review_role"] and row["review_artifact"] and row["acceptance_criteria"] and row["scope"])
+        self.assertFalse(report["runtime_success_verified"])
+        self.assertFalse(report["execution_authorized"])
+        self.assertEqual(report["ai_calls"], 0)
+
+    def test_operations_queue_keeps_repository_evidence_gaps_separate_and_validates_join(self):
+        from copy import deepcopy
+        from regi_operations_queue import build_operations_queue
+        from regi_registry_evidence_audit import build_report
+        root = Path(__file__).resolve().parents[1]
+        catalog = json.loads((root / "preview/v0835/regi-org-catalog-v1.json").read_text(encoding="utf-8"))["departments"]
+        registry = json.loads((root / "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json").read_text(encoding="utf-8"))["departments"]
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = build_report(root=root, out_dir=Path(tmp))["departments"]
+        missing = next(row for row in evidence if row["department_id"] == "D07")
+        missing["status"] = "evidence_missing"
+        snapshot = deepcopy((catalog, registry, evidence))
+        result = build_operations_queue(catalog, registry, evidence)
+        self.assertEqual((catalog, registry, evidence), snapshot)
+        gap = next(row for row in result["repository_evidence_gap_queue"] if row["department_id"] == "D07")
+        self.assertEqual(gap["evidence_status"], "evidence_missing")
+        self.assertEqual(gap["automation_mode"], "existing_pipeline")
+        self.assertFalse(gap["execution_authorized"])
+        self.assertFalse(gap["runtime_success_verified"])
+        self.assertNotIn("D07", {row["department_id"] for row in result["queue"]})
+        invalid = deepcopy(evidence)
+        invalid[0]["handler"] = "unrelated_handler"
+        with self.assertRaisesRegex(ValueError, "operations_stale_evidence"):
+            build_operations_queue(catalog, registry, invalid)
+        invalid = deepcopy(evidence)
+        invalid[0]["department_id"] = invalid[1]["department_id"]
+        with self.assertRaisesRegex(ValueError, "operations_department_ids_mismatch"):
+            build_operations_queue(catalog, registry, invalid)
+        invalid = deepcopy(evidence)
+        next(row for row in invalid if row["status"] == "evidence_present")["trigger_verified"] = False
+        with self.assertRaisesRegex(ValueError, "operations_evidence_inconsistent"):
+            build_operations_queue(catalog, registry, invalid)
+        invalid = deepcopy(evidence)
+        next(row for row in invalid if row["department_id"] == "D12")["status"] = "evidence_present"
+        with self.assertRaisesRegex(ValueError, "operations_evidence_status_invalid"):
+            build_operations_queue(catalog, registry, invalid)
 
     def test_agent_roster_reconciliation_maps_supported_profiles_and_keeps_unmapped_inactive(self):
         from regi_internal_executor import audit_agent_roster_reconciliation

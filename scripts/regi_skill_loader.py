@@ -15,6 +15,7 @@ SKILL_PATHS = {
     "researcher": "regi-skills/researcher/SKILL.md",
     "content": "regi-skills/content/SKILL.md",
     "quality": "regi-skills/quality/SKILL.md",
+    "operations": "regi-skills/operations/SKILL.md",
 }
 REQUIRED_HEADINGS = (
     "# Objetivo", "# Cuándo activarla", "# Entradas", "# Procedimiento",
@@ -62,5 +63,5 @@ def load_skill(name: str, root: Path = ROOT) -> dict[str, Any]:
     }
 
 def load_all_skills(root: Path = ROOT) -> dict[str, dict[str, Any]]:
-    """Load the four fixed skills in a stable order."""
+    """Load the fixed portable skills in a stable order; skills do not add agent roles."""
     return {name: load_skill(name, root=root) for name in SKILL_PATHS}

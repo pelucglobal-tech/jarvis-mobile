@@ -35,6 +35,7 @@ on:
       - "scripts/test_regi_aula_digital_product_audit.py"
       - "scripts/test_regi_background_worker.py"
       - "scripts/regi_internal_executor.py"
+      - "scripts/regi_operations_queue.py"
       - "scripts/regi_content_safety_agents.py"
       - "scripts/test_regi_content_safety_agents.py"
       - "scripts/regi_multi_area_agents.py"
@@ -98,6 +99,7 @@ on:
       - "scripts/test_regi_aula_digital_editorial_preflight.py"
       - "scripts/test_regi_background_worker.py"
       - "scripts/regi_internal_executor.py"
+      - "scripts/regi_operations_queue.py"
       - "scripts/regi_cross_department_collaboration.py"
       - "scripts/test_regi_cross_department_collaboration.py"
       - "scripts/regi_content_safety_agents.py"
@@ -283,6 +285,8 @@ jobs:
           path: |
             output/regi-internal-execution-summary.json
             output/regi-internal-execution-journal.jsonl
+            output/regi-operations-review-queue.json
+            output/regi-operations-review-queue.md
             output/regi-project-status-digest.json
             output/regi-autonomy-readiness.json
             output/regi-risk-blocker-audit.json

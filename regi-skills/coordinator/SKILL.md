@@ -45,7 +45,7 @@ No gastar, comprar, publicar, contactar, contratar, comprometer a PELUC, compart
 
 
 ## Mandato multiárea vigente
-- Coordina trabajo interno para los 41 departamentos elegibles del catálogo; D13/microtareas queda excluido por completo.
+- Coordina trabajo interno para los 41 departamentos elegibles del catálogo; D13/microtareas queda excluido por completo. Usa la habilidad complementaria regi-operations y su auditoría determinista de la cola de decisiones para separar bloqueos del propietario, preflight de integración, revisiones internas y brechas de evidencia; no añade un rol ni concede ejecución.
 - No limites el trabajo a Aula Digital. Reparte en paralelo paquetes de REGI/tecnología, investigación y desarrollo, operaciones, administración, seguridad, cumplimiento, soporte, contenidos, productos digitales y oportunidades de ingresos sin inversión, según los modos reales del registro.
 - Usa los cuatro roles como equipo transversal compartido. No presentes los 66 perfiles del catálogo como 66 agentes activos ni cambies sus permisos.
 - En cada ciclo identifica entregables concretos de varias áreas, dependencias, dueño, criterio de aceptación y evidencia. Prioriza lo que desbloquee más trabajo sin costes.

@@ -5,10 +5,11 @@ import { readFile } from "node:fs/promises";
 const source = await readFile(new URL("../preview/v0835/regi-tower-3d.js", import.meta.url), "utf8");
 
 test("REGI tower caps rendering cost for mobile and integrated GPUs", () => {
-  assert.match(source, /antialias:false/);
+  assert.match(source, /antialias:true/);
   assert.match(source, /powerPreference:'low-power'/);
-  assert.match(source, /const dpr=Math\.min\(window\.devicePixelRatio\|\|1,width<620\?0\.85:1\.05\)/);
+  assert.match(source, /const dpr=Math\.min\(window\.devicePixelRatio\|\|1,width<620\?1\.45:1\.80\)/);
   assert.match(source, /renderer\.shadowMap\.enabled=false/);
+  assert.match(source, /adaptiveRatio=\.82/);
   assert.match(source, /if\(now-lastFrameAt<33\)return/);
 });
 
@@ -39,4 +40,41 @@ test("REGI tower disables ambient drone and core animation when reduced motion i
   assert.match(source, /core\.rotation\.y=t/);
   assert.match(source, /button\.disabled=reducedMotion/);
   assert.match(source, /controls\.autoRotate=!motionPaused/);
+});
+
+
+test("architectural model has two cutaway floors, 42 desks, a bilateral brain and no overlay blocking the canvas", () => {
+  assert.match(source, /for\(let level=0;level<2;level\+\+\)/);
+  assert.match(source, /positions\.push\(\{x:0,z:3\.0/);
+  assert.match(source, /brainHemisphere\(-1\),brainHemisphere\(1\)/);
+  assert.match(source, /new THREE\.InstancedMesh/);
+  assert.match(source, /host\.insertAdjacentElement\("afterend",panel\)/);
+  assert.match(source, /\.\/vendor\/three-regi-0\.187\.0\.js/);
+});
+
+test("the local model constructs two floors, forty-two selectable stations and a brain with real Three.js geometry", async () => {
+  const vm=await import('node:vm');
+  const {THREE:real}=await import('../preview/v0835/vendor/three-regi-0.187.0.js');
+  const state={renders:0,scene:null,errors:[],panel:null};
+  const listeners=new Map();const classSet=new Set();
+  const context2d={createLinearGradient:()=>({addColorStop(){}}),fillRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};
+  const make=tag=>({tagName:tag.toUpperCase(),style:{},children:[],textContent:'',hidden:false,setAttribute(){},addEventListener(){},append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},getContext:()=>context2d});
+  const host={clientWidth:360,clientHeight:405,classList:{add:x=>classSet.add(x),remove:x=>classSet.delete(x),contains:x=>classSet.has(x)},insertAdjacentElement(_,node){state.panel=node}};
+  const canvas=make('canvas'),status=make('div');
+  const document={querySelector:()=>host,getElementById:id=>id==='regi-tower-3d'?canvas:status,createElement:make,head:{appendChild(){}},addEventListener(){},hidden:false};
+  const window={WebGLRenderingContext:function(){},matchMedia:()=>({matches:false}),devicePixelRatio:3,REGI_HQ_DIRECTORY:{summarize:d=>d.map(r=>({...r,pending:[]}))},addEventListener:(name,fn)=>listeners.set(name,fn),dispatchEvent:e=>listeners.get(e.type)?.(e)};
+  class Renderer {constructor(){this.shadowMap={};}setPixelRatio(value){state.pixelRatio=value}setSize(){}setAnimationLoop(fn){if(fn)fn(200)}render(scene){state.scene=scene;state.renders++;scene.updateMatrixWorld(true)}}
+  class Controls {constructor(){this.target=new real.Vector3()}update(){}}
+  class Observer {constructor(){}observe(){}}
+  class Event {constructor(type,values={}){this.type=type;this.detail=values.detail}}
+  const departments=Array.from({length:42},(_,i)=>({id:`D${String(i+1).padStart(2,'0')}`,name:`D${i+1}`,purpose:'test'}));
+  const sandbox={THREE:{...real,WebGLRenderer:Renderer},OrbitControls:Controls,document,window,ResizeObserver:Observer,IntersectionObserver:Observer,CustomEvent:Event,localStorage:{getItem:()=>null},fetch:async()=>({json:async()=>({departments})}),console:{warn:(...x)=>state.errors.push(x)}};
+  vm.runInNewContext(source.replace(/^import[^;]+;\s*$/m,''),sandbox,{filename:'regi-tower-simulation.js'});
+  await new Promise(resolve=>setImmediate(resolve));
+  assert.equal(state.errors.length,0,JSON.stringify(state.errors));
+  assert.ok(classSet.has('regi-3d-ready'));assert.ok(state.renders>0);
+  assert.equal(state.pixelRatio,1.45);assert.equal(status.textContent,'3D REAL · REGI TOWER');
+  let pickable=0,furniture=0;state.scene.traverse(obj=>{if(obj.isMesh&&obj.material?.visible===false)pickable++;if(obj.isInstancedMesh)furniture++});
+  assert.equal(pickable,42);assert.equal(furniture,12);assert.ok(state.panel.children[0].textContent.includes('REGI TOWER'));
+  assert.ok(state.panel.children[1].textContent.includes('42 puestos en 2 plantas'));
 });

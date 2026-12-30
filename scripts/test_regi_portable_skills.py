@@ -10,6 +10,7 @@ SKILLS = {
     "researcher": "regi-researcher",
     "content": "regi-content",
     "quality": "regi-quality",
+    "operations": "regi-operations",
 }
 REQUIRED_SECTIONS = (
     "# Objetivo", "# Cuándo activarla", "# Entradas",
@@ -18,7 +19,7 @@ REQUIRED_SECTIONS = (
 )
 
 class RegiPortableSkillTests(unittest.TestCase):
-    def test_all_four_skills_exist_and_have_contract_sections(self):
+    def test_all_five_skills_exist_and_have_contract_sections(self):
         for folder, name in SKILLS.items():
             with self.subTest(skill=folder):
                 path = ROOT / "regi-skills" / folder / "SKILL.md"

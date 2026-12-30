@@ -117,18 +117,16 @@ test("organizational catalog validates the approved 61 new agent profiles", () =
 
 test("PWA precaches the internal agent panel and advances its owned cache version", () => {
   assert.match(html, /src="\.\/regi-agent-team-client\.js"/);
-  assert.match(serviceWorker, /regi-mobile-v0\.8\.59/);
+  assert.match(serviceWorker, /regi-mobile-v0\.8\.69/);
   assert.match(serviceWorker, /"\.\/regi-agent-team-client\.js"/);
   assert.match(html, /regi-department-command-center\.js/);
   assert.match(serviceWorker, /"\.\/regi-department-command-center\.js"/);
 });
 
-test("REGI Tower materials are declared before first use and wake when Sede 3D opens", () => {
-  for (const material of ["brushedMetal", "warmLight", "upholstery", "leather"]) {
-    const declaration = tower3d.indexOf("const " + material);
-    assert.ok(declaration >= 0 && tower3d.lastIndexOf(material, declaration - 1) === -1,
-      material + " must be declared before any use");
-  }
+test("REGI constellation is read-only and wakes when Sede 3D opens", () => {
+  // La constelación lee tareas reales y nunca las modifica.
+  assert.match(tower3d, /REGI_HQ_DIRECTORY\.summarize/);
+  assert.doesNotMatch(tower3d, /localStorage\.setItem/);
   assert.match(tower3d, /regi:sede-visible/);
   assert.match(html, /window\.dispatchEvent\(new Event\('regi:sede-visible'\)\)/);
   assert.match(html, /<section id="sede3d" class="view">[\s\S]*?class="regi-grand-atrium"/);
@@ -143,7 +141,7 @@ test("PWA precaches every local script loaded by the app for offline operation",
   const coreAssets = [...serviceWorker.matchAll(/"\.\/([^"]+)"/g)].map(match => match[1]);
   const missing = localScripts.filter(src => !coreAssets.includes(src));
   assert.deepEqual(missing, [], "every first-party app script must be included in the offline precache");
-  assert.match(serviceWorker, /const CACHE_NAME = "regi-mobile-v0\.8\.59"/);
+  assert.match(serviceWorker, /const CACHE_NAME = "regi-mobile-v0\.8\.69"/);
 });
 
 test("service worker removes only caches owned by REGI", () => {

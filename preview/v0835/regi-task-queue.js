@@ -201,7 +201,52 @@
       return next ? updateStatus(next.id, "in_progress") : null;
     }
 
-    return { add, list, findBySourceTaskId, compareSourceTask, updateStatus, setApproval, claimNext, storageKey: STORAGE_KEY };
+    // The UI task is the source of truth. Mirrors it into linked internal
+    // records only; never creates records and never touches external ones.
+    function syncFromSource(sources) {
+      if (!Array.isArray(sources)) throw new Error("source_list_invalid");
+      const byId = new Map(sources.filter(s => s && s.sourceTaskId).map(s => [String(s.sourceTaskId), s]));
+      const data = read();
+      const now = new Date().toISOString();
+      let updated = 0;
+      for (const task of data.tasks) {
+        const source = byId.get(task.sourceTaskId);
+        if (!source || task.scope !== "internal" || task.status === "cancelled") continue;
+        const next = {
+          sourceStatus: cleanText(source.sourceStatus, 40),
+          priority: cleanText(source.priority, 20),
+          sourceSteps: (Array.isArray(source.sourceSteps) ? source.sourceSteps : []).slice(0, 30)
+            .map(step => ({ text: cleanText(step && step.text, 240), done: !!(step && step.done) })).filter(step => step.text),
+          sourceSuccessCriteria: cleanText(source.sourceSuccessCriteria, 240),
+          sourceEvidence: cleanText(source.sourceEvidence, 2000),
+          sourceDueDate: cleanText(source.sourceDueDate, 40),
+          sourceObjectiveId: cleanText(source.sourceObjectiveId, 100),
+          sourceAgent: cleanText(source.sourceAgent, 120),
+          sourceUpdatedAt: cleanText(source.sourceUpdatedAt, 40)
+        };
+        let status = task.status;
+        // A block set in the queue is kept unless the source task is finished.
+        if (next.sourceStatus === "Completada") status = "completed";
+        else if (next.sourceStatus !== task.sourceStatus || task.status === "completed") {
+          if (next.sourceStatus === "En proceso" && task.status !== "blocked") status = "in_progress";
+          else if (next.sourceStatus === "Pendiente" && task.status !== "blocked") status = "queued";
+        }
+        const changed = Object.keys(next).some(key => JSON.stringify(task[key]) !== JSON.stringify(next[key]));
+        if (!changed && status === task.status) continue;
+        Object.assign(task, next);
+        if (status !== task.status) {
+          task.status = status;
+          task.history.push({ at: now, event: "source:" + status });
+          task.history = task.history.slice(-100);
+        }
+        task.updatedAt = now;
+        updated++;
+      }
+      if (updated) write(data);
+      return { updated };
+    }
+
+    return { syncFromSource, add, list, findBySourceTaskId, compareSourceTask, updateStatus, setApproval, claimNext, storageKey: STORAGE_KEY };
   }
 
   const api = { createQueue, storageKey: STORAGE_KEY, maxTasks: MAX_TASKS };

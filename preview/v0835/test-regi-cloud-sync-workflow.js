@@ -175,3 +175,82 @@ test("upload surfaces revision conflicts without retrying or repeating writes", 
   );
   assert.equal(writeAttempts, 1);
 });
+
+
+test("two-device concurrent edits fail closed on stale revision and preserve unselected cloud categories", async () => {
+  let state = {
+    revision: 7,
+    data: {
+      schemaVersion: 1,
+      categories: {
+        tasks: [{ id: "shared-task", title: "Versión inicial" }],
+        memory: [{ id: "memory-keep", note: "No sobrescribir" }]
+      }
+    }
+  };
+  let writeAttempts = 0;
+  const clientForDevice = () => ({
+    async pull() {
+      return { revision: state.revision, data: JSON.parse(JSON.stringify(state.data)) };
+    },
+    async push(_token, expectedRevision, data) {
+      writeAttempts++;
+      if (expectedRevision !== state.revision) {
+        throw Object.assign(new Error("sync_revision_conflict"), { status: 409 });
+      }
+      state = { revision: state.revision + 1, data: JSON.parse(JSON.stringify(data)) };
+      return { revision: state.revision };
+    }
+  });
+  const androidClient = clientForDevice();
+  const pcClient = clientForDevice();
+  const android = createSyncWorkflow({ client: androidClient, snapshotBuilder: realSnapshotBuilder });
+  const pc = createSyncWorkflow({ client: pcClient, snapshotBuilder: realSnapshotBuilder });
+  const androidBase = await android.download("android-session");
+  const pcBase = await pc.download("pc-session");
+  assert.equal(androidBase.revision, 7);
+  assert.equal(pcBase.revision, 7);
+
+  const androidStorage = {
+    getItem(key) {
+      if (key === realSnapshotBuilder.CATEGORY_KEYS.tasks) {
+        return JSON.stringify([{ id: "shared-task", title: "Cambio desde Android" }]);
+      }
+      return null;
+    }
+  };
+  const pcStorage = {
+    getItem(key) {
+      if (key === realSnapshotBuilder.CATEGORY_KEYS.tasks) {
+        return JSON.stringify([{ id: "shared-task", title: "Cambio desde PC" }]);
+      }
+      return null;
+    }
+  };
+
+  const androidSelected = android.prepareUpload(androidStorage, ["tasks"]);
+  const androidMerged = android.mergeSnapshots(androidBase.data, androidSelected);
+  const androidWrite = await androidClient.push("android-session", androidBase.revision, androidMerged);
+  assert.equal(androidWrite.revision, 8);
+  assert.deepEqual(state.data.categories.memory, [{ id: "memory-keep", note: "No sobrescribir" }]);
+
+  const pcSelectedFromStaleBase = pc.prepareUpload(pcStorage, ["tasks"]);
+  const pcStaleMerged = pc.mergeSnapshots(pcBase.data, pcSelectedFromStaleBase);
+  await assert.rejects(
+    () => pcClient.push("pc-session", pcBase.revision, pcStaleMerged),
+    error => error.message === "sync_revision_conflict" && error.status === 409
+  );
+  assert.equal(writeAttempts, 2, "stale write must not be retried automatically");
+  assert.equal(state.data.categories.tasks[0].title, "Cambio desde Android");
+
+  const latest = await pc.download("pc-session");
+  const reviewedLocalSelection = pc.prepareUpload(pcStorage, ["tasks"]);
+  const reviewedMerge = pc.mergeSnapshots(latest.data, reviewedLocalSelection);
+  assert.deepEqual(reviewedMerge.categories.memory, [{ id: "memory-keep", note: "No sobrescribir" }]);
+  assert.equal(reviewedMerge.categories.tasks[0].title, "Cambio desde PC");
+  const resolved = await pcClient.push("pc-session", latest.revision, reviewedMerge);
+  assert.equal(resolved.revision, 9);
+  assert.equal(state.data.categories.tasks[0].title, "Cambio desde PC");
+  assert.deepEqual(state.data.categories.memory, [{ id: "memory-keep", note: "No sobrescribir" }]);
+  assert.equal(writeAttempts, 3);
+});

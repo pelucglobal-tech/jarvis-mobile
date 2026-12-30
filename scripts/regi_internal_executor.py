@@ -696,6 +696,52 @@ def audit_peer_review_queue(events: list[dict], queue: list[dict]) -> dict:
         "spending_eur": 0,
     }
 
+# Fixed checks consume actual outputs from separate role handlers in the current
+# execution. No arbitrary dispatch, fixture data, or stale report files.
+COORDINATION_CHECKS = (
+    ("department_registry_coverage", "department_audit", "departments_checked",
+     "registry_evidence_audit", "departments_checked"),
+    ("handler_profile_coverage", "agent_roster_reconciliation", "new_profiles_found",
+     "agent_handler_coverage", "profiles_checked"),
+    ("mapped_profile_coverage", "agent_roster_reconciliation", "profiles_mapped_to_bounded_offline_handlers",
+     "agent_handler_coverage", "profiles_with_bounded_handlers"),
+    ("blocked_profile_coverage", "agent_roster_reconciliation", "profiles_blocked_for_owner_decision",
+     "agent_handler_coverage", "profiles_blocked_for_owner_decision"),
+)
+
+def reconcile_current_results(events: list[dict]) -> dict:
+    by_operation = {event["operation"]: event for event in events}
+    checks = []
+    for name, left, left_key, right, right_key in COORDINATION_CHECKS:
+        inputs = [(by_operation.get(left), left_key), (by_operation.get(right), right_key)]
+        sources = []
+        values = []
+        for event, key in inputs:
+            if not event or event.get("status") != "completed" or not isinstance(event.get("result"), dict):
+                continue
+            result = event["result"]
+            values.append(result.get(key))
+            sources.append({"task_id": event["task_id"], "role": event["agent_role"],
+                            "field": key, "value": result.get(key),
+                            "result_sha256": _result_fingerprint(result)})
+        if len(sources) != 2:
+            status = "not_checked_missing_completed_inputs"
+        elif any(type(value) is not int or value < 0 for value in values):
+            status = "blocked_invalid_count"
+        elif values[0] != values[1]:
+            status = "blocked_inconsistent_counts"
+        else:
+            status = "matched"
+        checks.append({"check": name, "status": status, "sources": sources})
+    blocked = sum(row["status"].startswith("blocked") for row in checks)
+    matched = sum(row["status"] == "matched" for row in checks)
+    return {"mode": "deterministic_cross_role_result_reconciliation",
+            "checks": checks, "matched": matched, "blocked": blocked,
+            "not_checked": len(checks) - matched - blocked,
+            "owner_review_required": True, "agent_activation": False,
+            "external_actions": 0, "ai_calls": 0, "spending_eur": 0,
+            "scope_note": "Only compares current offline handler outputs; does not execute receiving agents or verify production."}
+
 def build_handoff_queue(events: list[dict]) -> list[dict]:
     """Prepare explicit review handoffs; never executes the receiving role."""
     queue = []
@@ -904,6 +950,7 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
     peer_review_audit = audit_peer_review_queue(events, peer_review_queue)
     if peer_review_audit["status"] != "deterministic_safety_screen_validated":
         raise RuntimeError("internal_peer_review_audit_failed")
+    coordination = reconcile_current_results(events)
     summary = {"worker": "REGI_BOUNDED_INTERNAL_EXECUTOR", "run_id": identity,
                "agent_role_summary": role_summary,
                "agent_orders": agent_orders,
@@ -912,6 +959,7 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
                "handoff_audit": handoff_audit,
                "peer_review_queue": peer_review_queue,
                "peer_review_audit": peer_review_audit,
+               "cross_role_result_reconciliation": coordination,
                "deterministic_safety_screen_status": "deterministic_offline_policy_check_only",
                "tasks_total": len(events),
                "tasks_completed": sum(e["status"] == "completed" for e in events),
@@ -920,6 +968,8 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
                "events": events}
     (OUT / "regi-internal-execution-summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if coordination["blocked"]:
+        raise RuntimeError("internal_cross_role_reconciliation_failed")
     if summary["tasks_failed"]:
         raise RuntimeError("internal_execution_task_failed")
     return summary

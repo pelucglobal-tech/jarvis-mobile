@@ -55,7 +55,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     const screenMat=new THREE.MeshStandardMaterial({map:screenTexture,emissive:0xffffff,emissiveMap:screenTexture,emissiveIntensity:1.10,roughness:.45,metalness:.1});
     const wallGlass=new THREE.MeshStandardMaterial({color:0x32688d,transparent:true,opacity:.22,metalness:.1,roughness:.14,depthWrite:false});
     const displayGlass=material(0x102e4c,.55,.18), deskMat=material(0xa6c0cd,.28,.45), chairMat=material(0x182744,.15,.65);
-    const floorGroups=[],pods=[], COLORS={idle:0x43b5f7,pending:0xffac55,done:0x3cddb2};
+    const floorGroups=[],pods=[], COLORS={idle:0x43b5f7,pending:0xffac55,done:0x3cddb2,running:0xef6cff};
     const positions=[];
     // Wide U-shaped cutaway: three rear suites and two in each wing.
     for(const x of [-6.6,0,6.6])positions.push({x,z:-6.15,angle:0});
@@ -180,24 +180,24 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       const rows=pods.map(p=>p.row).filter(Boolean);
       const total=rows.reduce((sum,row)=>sum+row.pending.length,0);
       if (!selected || !selected.row) {
-        panel.replaceChildren(el('strong','REGI TOWER · CONSTELACIÓN'), el('div', rows.length+' departamentos · '+LEVELS+' plantas de '+ROOMS_PER_LEVEL+' salas · '+total+' tareas pendientes. Arrastra para girar o elige una planta.'), el('div','Ámbar: hay pendientes · Verde: todo completado · Azul: sin tareas'),toggleMotionButton(),viewButtons());
+        panel.replaceChildren(el('strong','REGI TOWER · CONSTELACIÓN'), el('div', rows.length+' departamentos · '+LEVELS+' plantas de '+ROOMS_PER_LEVEL+' salas · '+total+' tareas pendientes. Arrastra para girar o elige una planta.'), el('div','Violeta: ejecución interna reciente registrada · Ámbar: tareas pendientes · Verde: completadas · Azul: sin pendientes registrados'),toggleMotionButton(),viewButtons());
         return;
       }
       const row=selected.row;
       const speak=el('button','🔊 Escuchar'), back=el('button','Cerrar');
       speak.onclick=()=>{ if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(describe(row)); u.lang='es-ES'; speechSynthesis.speak(u); };
       back.onclick=()=>{ selected=null; showPanel(); };
-      panel.replaceChildren(el('strong',row.name), el('div','Planta '+(selected.level+1)+' · Sala '+(pods.indexOf(selected)%ROOMS_PER_LEVEL+1)), el('div',row.purpose), el('div',describe(row)), speak, back,toggleMotionButton(),viewButtons());
+      panel.replaceChildren(el('strong',row.name), el('div','Planta '+(selected.level+1)+' · Sala '+(pods.indexOf(selected)%ROOMS_PER_LEVEL+1)), el('div',row.purpose), el('div',describe(row)),el('div',(row.agents||[]).length+' perfiles · '+(row.running?'Hay una ejecución interna reciente registrada.':'Sin ejecución reciente verificada.')), speak, back,toggleMotionButton(),viewButtons());
     }
     function refresh() {
       let tasks=[];
       try { tasks=JSON.parse(localStorage.getItem('peluc_jarvis_tasks_v03')||'[]'); } catch {}
       if (!Array.isArray(tasks)) tasks=[];
-      const rows=window.REGI_HQ_DIRECTORY ? window.REGI_HQ_DIRECTORY.summarize(departments,tasks) : [];
+      const rows=typeof window.REGI_HQ_ACTIVITY_ROWS==='function'?window.REGI_HQ_ACTIVITY_ROWS():window.REGI_HQ_DIRECTORY?window.REGI_HQ_DIRECTORY.summarize(departments,tasks):[];
       pods.forEach((pod,i)=>{
         const row=rows[i]||null; pod.row=row;
         const done=row && tasks.some(t=>t && (t.status||t.estado)==='Completada' && [row.id,row.name].includes(t.department));
-        const color=row&&row.pending.length?COLORS.pending:done?COLORS.done:COLORS.idle;
+        const color=row?.running?COLORS.running:row&&row.pending.length?COLORS.pending:done?COLORS.done:COLORS.idle;
         pod.front.material.color.setHex(color); pod.front.material.emissive.setHex(color);
         pod.line.material.color.setHex(color);
         pod.line.material.opacity=color===COLORS.idle?.1:.5;
@@ -225,6 +225,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       selected=pods.find(pod=>pod.row?.id===event.detail.id)||null; if(selected&&selected.level!==visibleFloor){selectFloor(selected.level);}else showPanel();
     });
     window.addEventListener("regi:tasks-updated", refresh);
+    window.addEventListener('regi:hq-activity-updated',refresh);
     function resize(){
       const width=Math.max(1,host.clientWidth), height=Math.max(1,host.clientHeight);
       const dpr=Math.min(window.devicePixelRatio||1,width<620?1.45:1.80);
@@ -241,12 +242,12 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       if(++samples<=60&&delta>52&&delta<250)slowSamples++;if(samples===60&&slowSamples>23&&host.clientWidth<620){adaptiveRatio=.82;resize();}
       const t=now*.001;
       if(!reducedMotion&&!motionPaused){
-        drones.forEach(drone=>{ const k=(t*.25+drone.phase)%1; drone.group.position.copy(drone.pod.group.position);drone.group.position.x*=k;drone.group.position.z*=k; drone.group.visible=(visibleFloor<0||drone.pod.level===visibleFloor)&&!!(drone.pod.row&&drone.pod.row.pending.length); });
+        drones.forEach(drone=>{ const k=(t*.25+drone.phase)%1; drone.group.position.copy(drone.pod.group.position);drone.group.position.x*=k;drone.group.position.z*=k; drone.group.visible=(visibleFloor<0||drone.pod.level===visibleFloor)&&!!drone.pod.row?.running; });
         beacon.material.emissiveIntensity=.9+.28*Math.sin(t*1.6); core.rotation.y=t*.10;
-        pods.forEach((pod,i)=>{ pod.group.scale.setScalar(pod===selected?1.05:1); pod.front.material.opacity=pod===selected?.42:.18;pod.front.material.emissiveIntensity=pod===selected?1.3:pod.row&&pod.row.pending.length?.75+Math.sin(t*2+i)*.16:.45; });
+        pods.forEach((pod,i)=>{ pod.group.scale.setScalar(pod===selected?1.05:1); pod.front.material.opacity=pod===selected?.42:.18;pod.front.material.emissiveIntensity=pod===selected?1.3:pod.row?.running?.75+Math.sin(t*2+i)*.16:.45; });
       } else {
         // Keep a static scene while rotation is paused or reduced motion is requested.
-        drones.forEach(drone=>{ drone.group.position.set(Math.sin(drone.phase)*5, 0, Math.cos(drone.phase)*5); });
+        drones.forEach(drone=>{ drone.group.position.set(Math.sin(drone.phase)*5, 0, Math.cos(drone.phase)*5);drone.group.visible=false; });
         pods.forEach(pod=>{pod.group.scale.setScalar(pod===selected?1.05:1);pod.front.material.opacity=pod===selected?.42:.18;pod.front.material.emissiveIntensity=pod===selected?1.3:.45;});
       }
       controls.update();

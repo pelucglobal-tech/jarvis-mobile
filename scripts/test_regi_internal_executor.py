@@ -502,6 +502,35 @@ class InternalExecutorTests(unittest.TestCase):
             self.assertEqual(result["agent_role_summary"]["coordinator"]["tasks_completed"], 1)
             self.assertEqual(result["agent_role_summary"]["content"]["tasks_completed"], 1)
 
+    def test_current_run_cross_role_reconciliation_records_evidence(self):
+        plan = [
+            {"task_id": "left", "operation": "department_audit"},
+            {"task_id": "right", "operation": "registry_evidence_audit"},
+        ]
+        for count, expected in ((42, "matched"), (41, "blocked_inconsistent_counts"),
+                                (True, "blocked_invalid_count")):
+            with self.subTest(count=count), tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / "out"
+                with patch("regi_internal_executor.HANDLERS", {
+                    "department_audit": lambda: {"departments_checked": 42},
+                    "registry_evidence_audit": lambda: {"departments_checked": count},
+                }), patch("regi_internal_executor.OUT", out):
+                    if expected == "matched":
+                        execute(plan, Path(tmp) / "journal.jsonl", "reconcile-test")
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, "internal_cross_role_reconciliation_failed"):
+                            execute(plan, Path(tmp) / "journal.jsonl", "reconcile-test")
+                summary = json.loads((out / "regi-internal-execution-summary.json").read_text())
+                result = summary["cross_role_result_reconciliation"]
+                self.assertEqual(result["checks"][0]["status"], expected)
+                self.assertEqual(result["not_checked"], 3)
+                self.assertEqual(result["blocked"], int(expected.startswith("blocked")))
+                self.assertEqual([row["role"] for row in result["checks"][0]["sources"]],
+                                 ["coordinator", "researcher"])
+                self.assertTrue(all(len(row["result_sha256"]) == 64 for row in result["checks"][0]["sources"]))
+                self.assertTrue(result["owner_review_required"])
+                self.assertFalse(result["agent_activation"])
+
     def test_runs_only_registered_internal_handlers_and_journals(self):
         with tempfile.TemporaryDirectory() as tmp:
             journal = Path(tmp) / "journal.jsonl"
@@ -538,7 +567,10 @@ class InternalExecutorTests(unittest.TestCase):
                 release.wait(timeout=2)
                 with lock:
                     active -= 1
-                return {"ok": True}
+                # Provide the count fields consumed by current-run reconciliation.
+                return {"ok": True, "departments_checked": 42, "new_profiles_found": 61,
+                        "profiles_checked": 61, "profiles_mapped_to_bounded_offline_handlers": 55,
+                        "profiles_with_bounded_handlers": 55, "profiles_blocked_for_owner_decision": 6}
             handlers = {
                 "department_audit": handler,
                 "content_queue_review": handler,

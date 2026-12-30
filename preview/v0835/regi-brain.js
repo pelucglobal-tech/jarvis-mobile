@@ -8,6 +8,16 @@
   const key = text => String(text || "").normalize("NFD").replace(/\p{M}/gu, "").toLowerCase()
     .replace(/[¿?¡!.,;:]+/g, " ").replace(/\s+/g, " ").trim();
   const SECRET = /contrasena|password|token|\bclave\b|\bpin\b|tarjeta|iban|cuenta bancaria|\bdni\b/;
+  // Defense-in-depth: recognize common credential formats even without the words "clave" or "token".
+  // These heuristics are not a complete detector of confidential information.
+  function isSensitive(text) {
+    const raw = String(text || "");
+    return SECRET.test(key(raw)) || /-----BEGIN (?:[A-Z]+ )?PRIVATE KEY-----/.test(raw)
+      || /\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-[A-Za-z0-9_-]{20,}|AIza[A-Za-z0-9_-]{30,})\b/.test(raw)
+      || /\b[A-Fa-f0-9]{64}\b/.test(raw)
+      || /\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\b/.test(raw)
+      || /\b[A-Z]{2}\d{2}(?:[ ]?[A-Z0-9]){11,30}\b/.test(raw);
+  }
   const STOP = new Set(["de", "del", "la", "el", "los", "las", "un", "una", "que", "mi", "mis", "y", "en", "sobre"]);
   const title = task => String(task.text || task.title || "Sin título");
   const state = task => task.status || task.estado || "Pendiente";
@@ -34,7 +44,7 @@
     const remember = raw.match(/^(?:recuerda|acu[eé]rdate de) que\s+(.+)$/i);
     if (remember) {
       const body = remember[1].trim();
-      if (SECRET.test(key(body))) return { reply: "No guardo claves, contraseñas ni datos bancarios o de identidad." };
+      if (isSensitive(body)) return { reply: "No guardo claves, contraseñas ni datos bancarios o de identidad." };
       return { reply: "Guardado en la memoria: " + body, remember: { title: body.slice(0, 60), body } };
     }
     const ask = q.match(/^que (?:sabes|recuerdas|tienes guardado) (?:de|sobre) (.+)$/);
@@ -65,5 +75,5 @@
     }
     return null;
   }
-  return Object.freeze({ think, rank });
+  return Object.freeze({ think, rank, isSensitive });
 });

@@ -31,12 +31,17 @@ function run(fault) {
   const file = JSON.stringify({ app: "REGI MOBILE", schemaVersion: 7,
     data: { [TASKS]: ["new-task"], [MEMORY]: ["new-memory"] } });
   class FileReader { readAsText() { this.result = file; this.onload(); } }
-  vm.runInNewContext(source + "\nimportBackup();", {
+  const selectedFile = {};
+  const context = {
     localStorage, FileReader, window: { REGI_BACKUP_TRANSACTION: transaction },
-    document: { getElementById: () => ({ files: [{}] }) },
+    document: { getElementById: () => ({ files: [selectedFile] }) },
     confirm: () => true, exportBackup: () => { copies++; }, alert: m => alerts.push(m), location: { reload: () => reloads++ }
-  });
-  return { values, alerts, reloads, copies };
+  };
+  vm.createContext(context);
+  vm.runInContext(source + "\nimportBackup();", context);
+  const beforeConfirmation = {task: values[TASKS], memory: values[MEMORY], reloads, copies};
+  if (fault !== "not-confirmed") vm.runInContext("importBackup();", context);
+  return { values, alerts, reloads, copies, beforeConfirmation };
 }
 
 test("import replaces only included categories", () => {
@@ -52,12 +57,20 @@ for (const fault of ["once", "silent"]) {
     const r = run(fault);
     assert.equal(r.values[TASKS], '["old-task"]');
     assert.equal(r.values[MEMORY], '["old-memory"]');
-    assert.match(r.alerts[0], /recuperado y comprobado/);
+    assert.match(r.alerts.at(-1), /recuperado y comprobado/);
     assert.equal(r.reloads, 0);
   });
 }
 test("import reports an unverified rollback instead of claiming success", () => {
   const r = run("always");
-  assert.match(r.alerts[0], /ATENCIÓN/);
+  assert.match(r.alerts.at(-1), /ATENCIÓN/);
   assert.equal(r.reloads, 0);
+});
+
+
+test("export request alone never writes or reloads; restoration needs a second action", () => {
+  const r = run("not-confirmed");
+  assert.deepEqual(r.beforeConfirmation, {task:'["old-task"]',memory:'["old-memory"]',reloads:0,copies:1});
+  assert.equal(r.reloads, 0);
+  assert.match(r.alerts[0], /Aún no se ha cambiado ningún dato/);
 });

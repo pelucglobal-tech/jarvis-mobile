@@ -13,7 +13,7 @@
     const q = key(text);
     if (/^(adios|para|basta|silencio|hasta luego)$/.test(q)) return "stop";
     if (/^(si|no|confirmo|vale|adelante|hazlo|cancela)$/.test(q)) return "ignore";
-    if (sensitive.test(q) || /^(borra|borrar|elimina|eliminar|autoriza|aprueba|activa|publica|envia|restaura|sincroniza|compra|paga)/.test(q)) return "screen_only";
+    if (sensitive.test(q) || (typeof globalThis.REGI_BRAIN?.isSensitive === "function" && globalThis.REGI_BRAIN.isSensitive(text)) || /^(borra|borrar|elimina|eliminar|autoriza|aprueba|activa|publica|envia|restaura|sincroniza|compra|paga)/.test(q)) return "screen_only";
     if (/^(crea|crear|creame|anade|agrega|apunta|nueva|completa|completar|termina|terminar|marca|recuerda|acuerdate)\b/.test(q)) return "confirm";
     if (/^(que (?:sabes|recuerdas|tienes guardado) (?:de|sobre) .+|que hago(?: ahora)?|que deberia hacer(?: ahora)?|por donde empiezo|buenos dias|resumen(?: del dia)?|ponme al dia|que (?:tengo|tareas tengo) pendientes?|que tareas (?:hay )?pendientes|mis tareas pendientes|tareas pendientes|estado|ayuda|comandos|abre (?:memoria|decisiones|laboratorio de ideas|ideas|tareas|departamentos|agentes|centro de agentes|informes)|(?:consulta conocimiento|busca conocimiento|consulta memoria) .+)$/.test(q)) return "run";
     return "remote";

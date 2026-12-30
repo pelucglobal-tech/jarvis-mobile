@@ -15,3 +15,17 @@ test("lists every department and only its pending tasks", () => {
   assert.deepEqual(rows[0].pending, ["a", "b"]);
   assert.deepEqual(rows[1].pending, []);
 });
+
+
+test("directory exposes a keyboard selection and the 3D scene synchronizes both directions", () => {
+  const fs = require("node:fs"), path = require("node:path");
+  const directory = fs.readFileSync(path.join(__dirname,"regi-hq-directory.js"),"utf8");
+  const tower = fs.readFileSync(path.join(__dirname,"regi-tower-3d.js"),"utf8");
+  assert.match(directory,/make\("select"\)/);
+  assert.match(directory,/source:"directory"/);
+  assert.match(directory,/source === "3d"/);
+  assert.match(tower,/source:"3d"/);
+  assert.match(tower,/source !== "directory"/);
+  assert.match(tower,/Pausar movimiento/);
+  assert.match(tower,/controls\.autoRotate=!motionPaused/);
+});

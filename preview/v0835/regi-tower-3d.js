@@ -61,24 +61,31 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
     style.textContent='.regi-grand-atrium.regi-3d-ready{min-height:72vh}.regi-grand-atrium.regi-3d-ready>:not(canvas):not(.regi-const-panel){display:none}.regi-grand-atrium .regi-tower-3d{touch-action:none}.regi-const-panel{position:absolute;z-index:3;left:8px;right:8px;bottom:8px;max-height:42%;overflow:auto;padding:12px;border-radius:14px;background:rgba(6,12,32,.85);border:1px solid #2b6cff;color:#eaf4ff;font-size:14px}.regi-const-panel button{margin:8px 6px 0 0}';
     document.head.appendChild(style);
     const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
-    let departments=[], selected=null;
+    let departments=[], selected=null, motionPaused=reducedMotion;
+    canvas.setAttribute("aria-describedby", "regi-hq-access-help");
 
     function describe(row) {
       const n=row.pending.length;
       return row.name+'. '+(n?n+(n===1?' tarea pendiente: ':' tareas pendientes: ')+row.pending.slice(0,3).join('; '):'Sin tareas pendientes.');
     }
+    function toggleMotionButton() {
+      const button=el("button",reducedMotion?"Movimiento reducido del sistema":motionPaused?"Reanudar movimiento":"Pausar movimiento");
+      button.type="button"; button.disabled=reducedMotion; button.setAttribute("aria-pressed", String(motionPaused));
+      button.onclick=()=>{ motionPaused=!motionPaused; controls.autoRotate=!motionPaused; button.textContent=motionPaused?"Reanudar movimiento":"Pausar movimiento"; button.setAttribute("aria-pressed",String(motionPaused)); };
+      return button;
+    }
     function showPanel() {
       const rows=pods.map(p=>p.row).filter(Boolean);
       const total=rows.reduce((sum,row)=>sum+row.pending.length,0);
       if (!selected || !selected.row) {
-        panel.replaceChildren(el('strong','CONSTELACIÓN REGI'), el('div', rows.length+' departamentos · '+total+' tareas pendientes. Toca un módulo.'), el('div','Ámbar: hay pendientes · Verde: todo completado · Azul: sin tareas'));
+        panel.replaceChildren(el('strong','CONSTELACIÓN REGI'), el('div', rows.length+' departamentos · '+total+' tareas pendientes. Toca un módulo.'), el('div','Ámbar: hay pendientes · Verde: todo completado · Azul: sin tareas'),toggleMotionButton());
         return;
       }
       const row=selected.row;
       const speak=el('button','🔊 Escuchar'), back=el('button','Cerrar');
       speak.onclick=()=>{ if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(describe(row)); u.lang='es-ES'; speechSynthesis.speak(u); };
       back.onclick=()=>{ selected=null; showPanel(); };
-      panel.replaceChildren(el('strong',row.name), el('div',row.purpose), el('div',describe(row)), speak, back);
+      panel.replaceChildren(el('strong',row.name), el('div',row.purpose), el('div',describe(row)), speak, back,toggleMotionButton());
     }
     function refresh() {
       let tasks=[];
@@ -105,9 +112,17 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
       pointer.set((e.clientX-box.left)/box.width*2-1, -(e.clientY-box.top)/box.height*2+1);
       ray.setFromCamera(pointer,camera);
       const hit=ray.intersectObjects(pods.map(p=>p.mesh))[0];
-      if (hit) { selected=pods.find(p=>p.mesh===hit.object); showPanel(); }
+      if (hit) {
+        const pod=pods.find(p=>p.mesh===hit.object);
+        if (pod?.row) { selected=pod; showPanel(); window.dispatchEvent(new CustomEvent("regi:hq-selected", {detail:{id:pod.row.id,source:"3d"}})); }
+      }
     });
 
+    window.addEventListener("regi:hq-selected", event=>{
+      if (event.detail?.source !== "directory") return;
+      selected=pods.find(pod=>pod.row?.id===event.detail.id)||null; showPanel();
+    });
+    window.addEventListener("regi:tasks-updated", refresh);
     function resize(){
       const width=Math.max(1,host.clientWidth), height=Math.max(1,host.clientHeight);
       const dpr=Math.min(window.devicePixelRatio||1,width<620?0.85:1.05);
@@ -122,12 +137,12 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
       if(now-lastFrameAt<33)return;
       lastFrameAt=now;
       const t=now*.001;
-      if(!reducedMotion){
+      if(!reducedMotion&&!motionPaused){
         drones.forEach(drone=>{ const k=(t*.25+drone.phase)%1; drone.group.position.copy(drone.pod.mesh.position).multiplyScalar(k); drone.group.visible=!!(drone.pod.row&&drone.pod.row.pending.length); });
         core.rotation.y=t*.35; shell.rotation.y=-t*.15; rings[0].rotation.z=t*.4; rings[1].rotation.z=-t*.3;
         pods.forEach((pod,i)=>{ pod.mesh.rotation.y=t+i; pod.mesh.scale.setScalar(pod===selected?1.9:pod.row&&pod.row.pending.length?1.2+Math.sin(t*3+i)*.18:1); });
       } else {
-        // Keep drones visibly arranged around the core even when motion is reduced.
+        // Keep a static scene while rotation is paused or reduced motion is requested.
         drones.forEach(drone=>{ drone.group.position.set(Math.sin(drone.phase)*5, 0, Math.cos(drone.phase)*5); });
         pods.forEach(pod=>pod.mesh.scale.setScalar(pod===selected?1.9:1));
       }

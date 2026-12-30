@@ -21,3 +21,26 @@ test("never imports agents, and nothing new means no writes", () => {
   const cloud = { categories: { agents: [{ id: 1 }], tasks: [] } };
   assert.deepEqual(plan(storage({}), cloud, ["agents", "tasks"], keys).changes, []);
 });
+
+test("re-importing knowledge without an id never duplicates records or overwrites review", () => {
+  const cloud = { categories: { knowledge: [{ title: "Nota", body: "Contenido", reviewStatus: "approved", reviewRequired: false }] } };
+  const first = plan(storage({}), cloud, ["knowledge"], keys);
+  const local = JSON.parse(first.changes[0].value);
+  assert.equal(local.length, 1);
+  assert.equal(local[0].reviewStatus, "pending_review");
+  local[0].reviewStatus = "approved";
+  local[0].reviewRequired = false;
+  // Object field order and the three rewritten review fields must not affect identity.
+  const same = { categories: { knowledge: [{ reviewRequired: true, body: "Contenido", title: "Nota", autoApplied: false }] } };
+  assert.deepEqual(plan(storage({k: JSON.stringify(local)}), same, ["knowledge"], keys).changes, []);
+  assert.deepEqual(plan(storage({k: JSON.stringify(local)}), cloud, ["knowledge"], keys).changes, []);
+});
+test("different knowledge content is not collapsed when review metadata happens to match", () => {
+  const cloud = { categories: { knowledge: [{ title: "A", body: "uno", reviewStatus: "approved" }, { title: "A", body: "dos", reviewStatus: "approved" }] } };
+  assert.equal(plan(storage({}), cloud, ["knowledge"], keys).added.knowledge, 2);
+});
+test("review properties on other categories remain part of id-less record identity", () => {
+  const cloud = { categories: { tasks: [{ text: "A", reviewStatus: "new" }] } };
+  const local = storage({t: JSON.stringify([{ text: "A", reviewStatus: "old" }])});
+  assert.equal(plan(local, cloud, ["tasks"], keys).added.tasks, 1);
+});

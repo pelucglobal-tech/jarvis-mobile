@@ -5,6 +5,8 @@
   'use strict';
   let activeRecognition = null;
   let lastSpokenPrompt = '';
+  const secretLike = value => typeof window.REGI_BRAIN?.isSensitive==='function' && window.REGI_BRAIN.isSensitive(value);
+  function clearLearningCandidate(){ lastSpokenPrompt=''; window.regiLastConversationPrompt=''; const button=document.getElementById('regiApproveLearning'); if(button){button.disabled=true;button.textContent='Dato sensible · no se puede guardar';} }
 
   // Capture both typed and spoken turns before the existing chat handler clears the input.
   // This only prepares a candidate learning record; saving still requires an explicit owner click.
@@ -15,7 +17,9 @@
       const command = document.getElementById('command');
       const prompt = String(command && command.value || '').trim();
       const approve = document.getElementById('regiApproveLearning');
-      if (prompt) {
+      const blockedPrompt = secretLike(prompt);
+      if (blockedPrompt) { clearLearningCandidate(); }
+      else if (prompt) {
         lastSpokenPrompt = prompt;
         window.regiLastConversationPrompt = prompt;
         if (approve) {
@@ -26,8 +30,10 @@
       try {
         const result = await originalRunCommand.apply(this, args);
         const answer = String(document.getElementById('reply')?.textContent || '').trim();
+        const sensitive = blockedPrompt || secretLike(answer);
+        if(sensitive) clearLearningCandidate();
         const incomplete = !answer || /preparando tu respuesta|procesando tu mensaje|consultando Gemini|preparado para recibir|te escucho|no se pudo completar la consulta/i.test(answer);
-        if (approve && prompt) {
+        if (approve && prompt && !sensitive) {
           approve.disabled = incomplete;
           approve.textContent = incomplete
             ? 'Respuesta pendiente · no se puede guardar todavía'
@@ -80,6 +86,7 @@
           status('No he entendido el mensaje. Pulsa Hablar e inténtalo otra vez.');
           return;
         }
+        if (secretLike(transcript)) { command.value=''; clearLearningCandidate(); status('La transcripción parece contener datos sensibles. No se ha enviado ni guardado.'); return; }
         command.value = transcript;
         lastSpokenPrompt = transcript;
         status('Mensaje reconocido. REGI está preparando la respuesta…');
@@ -174,6 +181,7 @@
       button.addEventListener('click', function () {
         const answer = String(reply.textContent || '').trim();
         const prompt = String(window.regiLastConversationPrompt || lastSpokenPrompt || document.getElementById('command')?.value || '').trim();
+        if(secretLike(prompt)||secretLike(answer)){clearLearningCandidate();status('No se guardan credenciales ni datos sensibles como aprendizaje.');return;}
         if (!prompt || !answer || /preparando tu respuesta|procesando tu mensaje|consultando Gemini|preparado para recibir|te escucho|no se pudo completar la consulta/i.test(answer)) {
           status('Primero completa una conversación para poder guardarla.');
           return;

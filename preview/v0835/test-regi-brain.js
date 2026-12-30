@@ -21,3 +21,15 @@ test("recommends the overdue task first and explains why", () => {
 test("ignores other phrases", () => {
   assert.equal(think("crea una tarea para revisar", {}, today), null);
 });
+
+
+test("refuses credential formats without a label and never repeats their content", () => {
+  const sample = 'ghp_' + 'X'.repeat(36);
+  const rawToken = 'a'.repeat(64);
+  for (const secret of [sample, rawToken, '-----BEGIN PRIVATE KEY-----', 'eyJ'+'A'.repeat(10)+'.'+'B'.repeat(12)+'.'+'C'.repeat(12)]) {
+    const r = think('recuerda que '+secret, {}, today);
+    assert.equal(r.remember, undefined);
+    assert.ok(!r.reply.includes(secret));
+  }
+  assert.equal(think('recuerda que hay una reunión el viernes', {}, today).remember.body, 'hay una reunión el viernes');
+});

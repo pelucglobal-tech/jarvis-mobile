@@ -54,3 +54,14 @@ test("voice transcription waits for an explicit Send click before running a comm
   await window.runCommand();
   assert.equal(runCommandCalls, 1, "the command runs only after the explicit Send action");
 });
+
+
+test("credential-shaped prompts are not retained as learning candidates", async () => {
+  const command = {value:"a".repeat(64)}, reply = {textContent:""}, approve={disabled:false,textContent:""};
+  const window = {REGI_BRAIN:{isSensitive:text=>/^[a-f0-9]{64}$/.test(text)},runCommand:async()=>{command.value="";reply.textContent="Dato sensible excluido"},addEventListener(){}};
+  const document={readyState:"loading",addEventListener(){},getElementById:id=>({command,reply,regiApproveLearning:approve}[id]||null)};
+  vm.runInNewContext(source,{window,document});
+  await window.runCommand();
+  assert.equal(window.regiLastConversationPrompt, "");
+  assert.equal(approve.disabled,true);
+});

@@ -12,16 +12,19 @@
   const make = (tag, text) => { const el = doc.createElement(tag); if (text) el.textContent = text; return el; };
   const select = make("select");
   const info = make("div");
+  const help = make("p", "Elige un departamento con el teclado o tocando un módulo de la sede.");
+  help.id = "regi-hq-access-help";
+  select.id = "regi-hq-department";
   select.setAttribute("aria-label", "Departamento de la sede");
   info.setAttribute("aria-live", "polite");
-  card.append(make("h3", "Directorio de la sede"), select, info);
+  card.append(make("h3", "Directorio de la sede"), help, select, info);
   view.appendChild(card);
   let departments = [];
-  function show() {
+  function show(preferred) {
     let tasks = [];
     try { tasks = JSON.parse(root.localStorage.getItem("peluc_jarvis_tasks_v03") || "[]"); } catch {}
     const rows = api.summarize(departments, tasks);
-    const chosen = select.value;
+    const chosen = typeof preferred === "string" ? preferred : select.value;
     select.replaceChildren(...rows.map(row => {
       const option = make("option", row.name + (row.pending.length ? " (" + row.pending.length + ")" : ""));
       option.value = row.id;
@@ -34,11 +37,21 @@
     info.append(make("p", row.purpose), make("p", row.pending.length ? "Pendiente en este dispositivo:" : "Sin tareas pendientes en este dispositivo."),
       ...row.pending.slice(0, 8).map(title => make("p", "• " + title)));
   }
-  select.addEventListener("change", show);
-  select.addEventListener("focus", show);
+  select.addEventListener("change", () => {
+    const id = select.value;
+    show(id);
+    root.dispatchEvent(new CustomEvent("regi:hq-selected", {detail:{id, source:"directory"}}));
+  });
+  select.addEventListener("focus", () => show());
+  root.addEventListener("regi:hq-selected", event => {
+    if (event.detail?.source === "3d") show(event.detail.id);
+  });
+  root.addEventListener("regi:sede-visible", () => show());
+  root.addEventListener("regi:tasks-updated", () => { if (view.classList.contains("active")) show(); });
+  root.addEventListener("storage", event => { if (event.key === "peluc_jarvis_tasks_v03") show(); });
   root.fetch("./regi-org-catalog-v1.json").then(r => r.json()).then(catalog => { departments = catalog.departments || []; show(); })
     .catch(() => { info.textContent = "No se pudo cargar el directorio."; });
-  doc.addEventListener("click", () => { if (view.classList.contains("active") && doc.activeElement !== select) show(); });
+
 })(typeof globalThis !== "undefined" ? globalThis : this, function () {
   "use strict";
   function summarize(departments, tasks) {

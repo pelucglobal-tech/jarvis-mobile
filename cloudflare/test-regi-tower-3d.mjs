@@ -22,7 +22,7 @@ test("REGI tower pauses rendering when hidden and resumes when the 3D area is vi
 
 test("REGI tower respects reduced-motion preference and recovers from WebGL context loss", () => {
   assert.match(source, /prefers-reduced-motion: reduce/);
-  assert.match(source, /if\(!reducedMotion\)/);
+  assert.match(source, /motionPaused=reducedMotion/);
   assert.match(source, /webglcontextlost/);
   assert.match(source, /webglcontextrestored/);
 });
@@ -33,8 +33,10 @@ test("REGI tower keeps a non-WebGL architectural fallback", () => {
 });
 
 test("REGI tower disables ambient drone and core animation when reduced motion is requested", () => {
-  assert.match(source, /if\(!reducedMotion\)\{\s*drones\.forEach/);
-  assert.match(source, /Keep drones visibly arranged around the core even when motion is reduced/);
+  assert.match(source, /if\(!reducedMotion&&!motionPaused\)\{\s*drones\.forEach/);
+  assert.match(source, /Keep a static scene while rotation is paused or reduced motion is requested/);
   assert.match(source, /drone\.group\.position\.set\(Math\.sin\(drone\.phase\)/);
   assert.match(source, /core\.rotation\.y=t/);
+  assert.match(source, /button\.disabled=reducedMotion/);
+  assert.match(source, /controls\.autoRotate=!motionPaused/);
 });

@@ -26,7 +26,7 @@
     const rows = api.summarize(departments, tasks);
     const chosen = typeof preferred === "string" ? preferred : select.value;
     select.replaceChildren(...rows.map(row => {
-      const option = make("option", row.name + (row.pending.length ? " (" + row.pending.length + ")" : ""));
+      const option = make("option", "P"+row.floor+" · "+row.name + (row.pending.length ? " (" + row.pending.length + ")" : ""));
       option.value = row.id;
       return option;
     }));
@@ -34,7 +34,7 @@
     const row = rows.find(item => item.id === select.value);
     info.replaceChildren();
     if (!row) return;
-    info.append(make("p", row.purpose), make("p", row.pending.length ? "Pendiente en este dispositivo:" : "Sin tareas pendientes en este dispositivo."),
+    info.append(make("p", "Planta "+row.floor+" · Sala "+row.room), make("p", row.purpose), make("p", row.pending.length ? "Pendiente en este dispositivo:" : "Sin tareas pendientes en este dispositivo."),
       ...row.pending.slice(0, 8).map(title => make("p", "• " + title)));
   }
   select.addEventListener("change", () => {
@@ -56,7 +56,8 @@
   "use strict";
   function summarize(departments, tasks) {
     const list = Array.isArray(tasks) ? tasks : [];
-    return (Array.isArray(departments) ? departments : []).map(dept => ({
+    return (Array.isArray(departments) ? departments : []).map((dept,index) => ({
+      floor: Math.floor(index / 7) + 1, room: index % 7 + 1,
       id: String(dept.id), name: String(dept.name || dept.id), purpose: String(dept.purpose || ""),
       pending: list.filter(task => task && (task.status || task.estado || "Pendiente") !== "Completada"
         && [dept.id, dept.name].includes(task.department))

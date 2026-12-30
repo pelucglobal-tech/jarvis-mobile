@@ -43,22 +43,22 @@ test("REGI tower disables ambient drone and core animation when reduced motion i
 });
 
 
-test("architectural model has two cutaway floors, 42 desks, a bilateral brain and no overlay blocking the canvas", () => {
-  assert.match(source, /for\(let level=0;level<2;level\+\+\)/);
-  assert.match(source, /positions\.push\(\{x:0,z:3\.0/);
+test("architectural model has six cutaway floors, 42 suites, a bilateral brain and no overlay blocking the canvas", () => {
+  assert.match(source, /for\(let level=0;level<LEVELS;level\+\+\)/);
+  assert.match(source, /LEVELS=6, ROOMS_PER_LEVEL=7/);
   assert.match(source, /brainHemisphere\(-1\),brainHemisphere\(1\)/);
   assert.match(source, /new THREE\.InstancedMesh/);
   assert.match(source, /host\.insertAdjacentElement\("afterend",panel\)/);
   assert.match(source, /\.\/vendor\/three-regi-0\.187\.0\.js/);
 });
 
-test("the local model constructs two floors, forty-two selectable stations and a brain with real Three.js geometry", async () => {
+test("the local model constructs six floors, forty-two selectable suites and a brain with real Three.js geometry", async () => {
   const vm=await import('node:vm');
   const {THREE:real}=await import('../preview/v0835/vendor/three-regi-0.187.0.js');
   const state={renders:0,scene:null,errors:[],panel:null};
   const listeners=new Map();const classSet=new Set();
   const context2d={createLinearGradient:()=>({addColorStop(){}}),fillRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};
-  const make=tag=>({tagName:tag.toUpperCase(),style:{},children:[],textContent:'',hidden:false,setAttribute(){},addEventListener(){},append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},getContext:()=>context2d});
+  const make=tag=>({tagName:tag.toUpperCase(),style:{},children:[],textContent:'',hidden:false,setAttribute(k,v){this[k]=v},addEventListener(){},append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},getContext:()=>context2d});
   const host={clientWidth:360,clientHeight:405,classList:{add:x=>classSet.add(x),remove:x=>classSet.delete(x),contains:x=>classSet.has(x)},insertAdjacentElement(_,node){state.panel=node}};
   const canvas=make('canvas'),status=make('div');
   const document={querySelector:()=>host,getElementById:id=>id==='regi-tower-3d'?canvas:status,createElement:make,head:{appendChild(){}},addEventListener(){},hidden:false};
@@ -75,6 +75,16 @@ test("the local model constructs two floors, forty-two selectable stations and a
   assert.ok(classSet.has('regi-3d-ready'));assert.ok(state.renders>0);
   assert.equal(state.pixelRatio,1.45);assert.equal(status.textContent,'3D REAL · REGI TOWER');
   let pickable=0,furniture=0;state.scene.traverse(obj=>{if(obj.isMesh&&obj.material?.visible===false)pickable++;if(obj.isInstancedMesh)furniture++});
-  assert.equal(pickable,42);assert.equal(furniture,12);assert.ok(state.panel.children[0].textContent.includes('REGI TOWER'));
-  assert.ok(state.panel.children[1].textContent.includes('42 puestos en 2 plantas'));
+  assert.equal(pickable,42);assert.equal(furniture,36);assert.ok(state.panel.children[0].textContent.includes('REGI TOWER'));
+  assert.ok(state.panel.children[1].textContent.includes('42 departamentos · 6 plantas de 7 salas'));
+  const floors=state.scene.children.filter(x=>x.name.startsWith('REGI floor '));
+  assert.equal(floors.length,6);
+  for(const floor of floors){let count=0;floor.traverse(o=>{if(o.isMesh&&o.material?.visible===false)count++});assert.equal(count,7);}
+  const buttons=()=>state.panel.children.at(-1).children;
+  assert.equal(buttons().length,9);assert.equal(buttons()[0]['aria-pressed'],'true');
+  buttons()[6].onclick();assert.deepEqual(floors.map(f=>f.visible),[false,false,false,false,false,true]);assert.equal(buttons()[6]['aria-pressed'],'true');
+  window.dispatchEvent(new Event('regi:hq-selected',{detail:{id:'D08',source:'directory'}}));
+  assert.deepEqual(floors.map(f=>f.visible),[false,true,false,false,false,false]);assert.equal(state.panel.children[0].textContent,'D8');assert.equal(state.panel.children[1].textContent,'Planta 2 · Sala 1');
+  buttons()[0].onclick();assert.ok(floors.every(f=>f.visible));
+
 });

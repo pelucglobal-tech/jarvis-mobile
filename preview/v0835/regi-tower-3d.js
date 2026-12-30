@@ -16,14 +16,16 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     renderer.shadowMap.enabled=false;
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x020611);
-    scene.fog = new THREE.FogExp2(0x020611, 0.011);
+    scene.fog = new THREE.FogExp2(0x020611, 0.006);
     const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 230);
-    const home = new THREE.Vector3(24, 21, 28);
-    const center = new THREE.Vector3(0, 0.3, 0);
+    const LEVELS=6, ROOMS_PER_LEVEL=7, FLOOR_SPACING=5.1, BASE_Y=-12.75;
+    const floorY=level=>BASE_Y+level*FLOOR_SPACING;
+    const home = new THREE.Vector3(38, 29, 48);
+    const center = new THREE.Vector3(0, 1.6, 0);
     camera.position.copy(home);
     const controls = new OrbitControls(camera, canvas);
     controls.target.copy(center); controls.enablePan=false; controls.enableDamping=true;
-    controls.minDistance=15; controls.maxDistance=66; controls.minPolarAngle=.20; controls.maxPolarAngle=1.62;
+    controls.minDistance=13; controls.maxDistance=110; controls.minPolarAngle=.20; controls.maxPolarAngle=1.62;
     controls.autoRotate=!reducedMotion; controls.autoRotateSpeed=0.32;
     controls.update();
     const sky=new THREE.HemisphereLight(0xbdeaff, 0x18223d, 2.5); scene.add(sky);
@@ -38,9 +40,9 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     const cylinder=(r1,r2,h,y,mat,segments=12)=>{const mesh=add(new THREE.CylinderGeometry(r1,r2,h,segments),mat);mesh.position.y=y;return mesh;};
     const hoop=(r,y,mat,t=.045)=>{const mesh=add(new THREE.TorusGeometry(r,t,5,64),mat);mesh.rotation.x=Math.PI/2;mesh.position.y=y;return mesh;};
     const towerRailMat=glow(0x356fa5,.45);
-    // Two open architectural floors, 21 workstations on each. All status lights represent local tasks.
-    const floorPlane=add(new THREE.PlaneGeometry(140,140),dark);floorPlane.rotation.x=-Math.PI/2;floorPlane.position.y=-6.1;
-    const grid=new THREE.GridHelper(90,36,0x263e63,0x10213d);grid.position.y=-6.07;scene.add(grid);
+    // Six open architectural floors, seven separate department suites per level. Status lights reflect local tasks only.
+    const floorPlane=add(new THREE.PlaneGeometry(140,140),dark);floorPlane.rotation.x=-Math.PI/2;floorPlane.position.y=BASE_Y-1.0;
+    const grid=new THREE.GridHelper(90,36,0x263e63,0x10213d);grid.position.y=BASE_Y-.97;scene.add(grid);
     const box=(w,h,d,x,y,z,mat,parent=scene)=>{const mesh=add(new THREE.BoxGeometry(w,h,d),mat,parent);mesh.position.set(x,y,z);return mesh;};
     const purple=glow(0xaa5bfa,1.3), softWhite=glow(0xbde7ff,.55);
     // One tiny procedural texture shared by all screens, avoiding remote images and heavy shaders.
@@ -55,9 +57,9 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     const displayGlass=material(0x102e4c,.55,.18), deskMat=material(0xa6c0cd,.28,.45), chairMat=material(0x182744,.15,.65);
     const floorGroups=[],pods=[], COLORS={idle:0x43b5f7,pending:0xffac55,done:0x3cddb2};
     const positions=[];
-    for(const z of [-5.50,5.50])for(let i=0;i<7;i++)positions.push({x:(i-3)*2.65,z,angle:z<0?0:Math.PI});
-    for(const x of [-9.0,9.0])for(const z of [-2.7,0,2.7])positions.push({x,z,angle:x<0?Math.PI/2:-Math.PI/2});
-    positions.push({x:0,z:3.0,angle:Math.PI});
+    // Wide U-shaped cutaway: three rear suites and two in each wing.
+    for(const x of [-6.6,0,6.6])positions.push({x,z:-6.15,angle:0});
+    for(const x of [-10.2,10.2])for(const z of [-1.25,4.35])positions.push({x,z,angle:x<0?Math.PI/2:-Math.PI/2});
     const matrix=new THREE.Matrix4(), pos=new THREE.Vector3(), quat=new THREE.Quaternion(), scale=new THREE.Vector3(1,1,1), axis=new THREE.Vector3(0,1,0);
     const glassPane=new THREE.BoxGeometry(1,1,1); const proxyMat=new THREE.MeshBasicMaterial({visible:false,transparent:true,opacity:0,depthWrite:false});
     function platform(group,w,d,y,x,z){
@@ -81,28 +83,32 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       });
       for(const inst of [deskTops,legs,seats,backs,bezels,screens]) group.add(inst);
     }
-    for(let level=0;level<2;level++){
-      const y=level===0?-5.25:1.75, floor=new THREE.Group(); scene.add(floor);floorGroups.push(floor);
-      if(level===0){platform(floor,21.6,15.2,y,0,0);platform(floor,22.0,15.6,y-.6,0,0);} else {
-        // Cutaway mezzanine leaves a large central atrium: the lower floor stays visible.
-        platform(floor,21.0,4.0,y,0,-5.6);platform(floor,21.0,3.8,y,0,5.7);
-        platform(floor,4.2,7.4,y,-8.25,0);platform(floor,4.2,7.4,y,8.25,0);
-        platform(floor,5.0,2.75,y,0,3.2);
+    for(let level=0;level<LEVELS;level++){
+      const y=floorY(level), floor=new THREE.Group(); floor.name='REGI floor '+(level+1);scene.add(floor);floorGroups.push(floor);
+      // The ground floor supports the whole tower; higher floors leave the central atrium open.
+      if(level===0){platform(floor,27.2,18.3,y,0,-.55);platform(floor,27.8,18.8,y-.58,0,-.55);}
+      else {
+        platform(floor,26.8,5.2,y,0,-6.55);
+        platform(floor,6.7,12.6,y,-10.05,2.35);platform(floor,6.7,12.6,y,10.05,2.35);
       }
-      box(20.3,1.9,.065,0,y+1.55,-7.3,wallGlass,floor);
-      box(.065,1.9,12.7,-10.25,y+1.55,-.7,wallGlass,floor);
-      box(.065,1.9,12.7,10.25,y+1.55,-.7,wallGlass,floor);
-      box(20.4,.16,.17,0,y+2.55,-7.32,silver,floor);
-      box(.16,.16,12.8,-10.25,y+2.55,-.7,silver,floor);box(.16,.16,12.8,10.25,y+2.55,-.7,silver,floor);
-      for(let i=0;i<9;i++)box(.085,2.18,.11,-10+i*2.5,y+1.48,-7.32,silver,floor);
-      for(const x of [-10.25,10.25])for(let i=0;i<6;i++)box(.11,2.18,.085,x,y+1.48,-7.1+i*2.5,silver,floor);
-      // Large wall displays and warm accent lamps make the cutaway read as a real office.
-      for(const x of [-6.4,0,6.4]){box(3.1,1.1,.09,x,y+1.65,-7.13,displayGlass,floor);box(2.84,.85,.045,x,y+1.65,-7.06,screenMat,floor);box(3.1,.055,.10,x,y+2.32,-7.0,softWhite,floor);}
+      // Glass curtain wall and narrow structural mullions (shared materials; no dynamic shadows).
+      box(26.4,2.7,.065,0,y+1.92,-9.08,wallGlass,floor);
+      for(const x of [-13.25,13.25]){box(.065,2.7,17.4,x,y+1.92,-.40,wallGlass,floor);box(.16,.18,17.5,x,y+3.27,-.40,silver,floor);}
+      box(26.5,.18,.17,0,y+3.27,-9.08,silver,floor);
+      for(let i=0;i<7;i++)box(.10,2.80,.11,-13.1+i*4.38,y+1.90,-9.08,silver,floor);
+      for(const x of [-13.25,13.25])for(let i=0;i<5;i++)box(.11,2.80,.10,x,y+1.90,-8.9+i*4.35,silver,floor);
+      // Central independent viewing rail and three data displays.
+      for(const x of [-6.6,0,6.6]){box(3.7,1.24,.09,x,y+1.94,-8.84,displayGlass,floor);box(3.44,1.0,.045,x,y+1.94,-8.77,screenMat,floor);box(3.7,.055,.10,x,y+2.77,-8.69,softWhite,floor);}
+      if(level>0){for(const x of [-6.7,6.7])box(.075,.95,11.9,x,y+.77,2.4,wallGlass,floor);box(13.4,.95,.075,0,y+.77,-3.9,wallGlass,floor);}
+      // The suites have glass privacy partitions, teal desks and a meeting-console area.
       buildFurniture(floor,y);
       positions.forEach((s,j)=>{
         const group=new THREE.Group();group.position.set(s.x,y+.30,s.z);group.rotation.y=s.angle;floor.add(group);
-        const mesh=add(new THREE.BoxGeometry(2.16,1.68,1.65),proxyMat,group);mesh.position.y=.80;
-        const markerMat=new THREE.MeshStandardMaterial({color:COLORS.idle,emissive:COLORS.idle,emissiveIntensity:.60,roughness:.75,transparent:true,opacity:.18,depthWrite:false});const front=add(new THREE.BoxGeometry(2.10,.055,1.62),markerMat,group);front.position.y=.025;
+        const mesh=add(new THREE.BoxGeometry(4.0,2.6,3.9),proxyMat,group);mesh.position.y=1.30;
+        // Room divisions are built in local space, with open access toward the atrium.
+        for(const x of [-2.25,2.25]){box(.065,1.72,3.28,x,1.08,-.15,wallGlass,group);box(.11,.08,3.28,x,1.98,-.15,silver,group);}
+        box(1.35,.72,.68,0,.38,-1.27,metal,group);box(1.38,.05,.70,0,.78,-1.27,deskMat,group);
+        const markerMat=new THREE.MeshStandardMaterial({color:COLORS.idle,emissive:COLORS.idle,emissiveIntensity:.60,roughness:.75,transparent:true,opacity:.18,depthWrite:false});const front=add(new THREE.BoxGeometry(4.05,.055,3.45),markerMat,group);front.position.y=.025;
         // Platform marker is visible but very thin, so seating and monitors remain visible.
         const link=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(s.x-1.0,y+.34,s.z+1.1),new THREE.Vector3(s.x+1.0,y+.34,s.z+1.1)]);
         const line=new THREE.Line(link,new THREE.LineBasicMaterial({color:COLORS.idle,transparent:true,opacity:.45}));floor.add(line);
@@ -111,13 +117,14 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       // Four plant/console pods give the rooms visual variety without expensive models.
       for(const x of [-5.1,5.1]){box(.90,.36,.90,x,y+.42,-2.9,metal,floor);const plant=add(new THREE.IcosahedronGeometry(.57,1),material(0x2d8464,.15,.78),floor);plant.position.set(x,y+.92,-2.9);}
     }
-    // Transparent cylindrical core through both floors, with a recognisable bilateral holographic brain.
-    cylinder(2.85,3.40,.38,-4.78,metal,12);hoop(3.02,-4.52,purple,.085);hoop(2.65,-4.47,cyan,.06);
-    cylinder(2.78,2.78,11.55,1.15,new THREE.MeshStandardMaterial({color:0x459be0,transparent:true,opacity:.16,metalness:.12,roughness:.12,depthWrite:false,side:THREE.DoubleSide}),20);
-    cylinder(2.4,2.4,.22,6.99,metal,16);
-    const beacon=cylinder(.32,.44,10.2,.65,glow(0x2aabdf,.9),10);
-    const rings=[hoop(2.45,2.06,cyan,.07),hoop(2.45,6.62,purple,.08)];
-    for(const y of [-3.6,-1.7,.1,3.4,5.5])hoop(1.85,y,edgeBlue,.055);
+    // Tall continuous glass core, with a recognizable bilateral brain above the sixth floor.
+    const bottom=BASE_Y+.45, crown=floorY(LEVELS-1)+5.5;
+    const towerCore=new THREE.Group();towerCore.name='REGI central brain core';scene.add(towerCore);
+    towerCore.add(cylinder(3.0,3.5,.38,bottom,metal,16),hoop(3.05,bottom+.25,purple,.085),hoop(2.69,bottom+.29,cyan,.06));
+    towerCore.add(cylinder(2.78,2.78,crown-bottom,(crown+bottom)/2,new THREE.MeshStandardMaterial({color:0x459be0,transparent:true,opacity:.13,metalness:.12,roughness:.12,depthWrite:false,side:THREE.DoubleSide}),20));
+    towerCore.add(cylinder(2.55,2.55,.22,crown,metal,16));
+    const beacon=cylinder(.32,.44,crown-bottom-1,(crown+bottom)/2,glow(0x2aabdf,.9),10);towerCore.add(beacon);
+    for(let i=0;i<LEVELS;i++){const y=floorY(i)+1.2;towerCore.add(hoop(2.45,y,cyan,.065),hoop(1.85,y+1.65,edgeBlue,.045));}towerCore.add(hoop(2.45,crown-.30,purple,.08));
     function brainHemisphere(side){
       const shellGeometry=new THREE.SphereGeometry(1,26,18), positions=shellGeometry.attributes.position;
       for(let i=0;i<positions.count;i++){const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i);const ripple=1+.09*Math.sin(x*11+y*8)*Math.cos(z*10-y*5)+.035*Math.cos(z*19+x*7);positions.setXYZ(i,x*.78*ripple,y*1.05*ripple,z*1.30*ripple);}
@@ -129,8 +136,8 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
         add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),25,.045,5,false),side===-1?cyan:purple,group);
       }return group;
     }
-    const core=new THREE.Group();core.position.set(0,5.30,0);core.add(brainHemisphere(-1),brainHemisphere(1));scene.add(core);
-    const shell=add(new THREE.SphereGeometry(1.94,16,12),new THREE.MeshBasicMaterial({color:0x6badff,transparent:true,opacity:.055,wireframe:true}));shell.position.copy(core.position);
+    const core=new THREE.Group();core.position.set(0,crown-2.0,0);core.add(brainHemisphere(-1),brainHemisphere(1));towerCore.add(core);
+    const shell=add(new THREE.SphereGeometry(1.94,16,12),new THREE.MeshBasicMaterial({color:0x6badff,transparent:true,opacity:.055,wireframe:true}));shell.position.copy(core.position);towerCore.add(shell);
     const drones=pods.filter((_,i)=>i%8===0).map((pod,i)=>({group:add(new THREE.SphereGeometry(.10,6,6),cyan),pod,phase:i*.7}));
 
     const panel=document.createElement('div');
@@ -138,7 +145,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     panel.setAttribute('aria-live','polite');
     host.insertAdjacentElement("afterend",panel);
     const style=document.createElement('style');
-    style.textContent='.regi-grand-atrium.regi-3d-ready{min-height:clamp(580px,82svh,920px);display:block}.regi-grand-atrium.regi-3d-ready>:not(canvas):not(.regi-const-panel):not(.regi-hq-status){display:none}.regi-grand-atrium .regi-tower-3d{touch-action:none;filter:none}.regi-const-panel{position:relative;z-index:6;margin:12px 0 18px;max-height:none;overflow:visible;padding:16px;border-radius:16px;background:linear-gradient(125deg,rgba(8,24,46,.94),rgba(8,16,30,.94));border:1px solid #4f9bd1;color:#eaf4ff;font-size:14px;box-shadow:0 12px 30px #0008}.regi-const-panel strong{display:block;color:#a8eafe;font-size:16px;letter-spacing:.04em}.regi-const-panel div{margin-top:5px;line-height:1.45}.regi-const-panel button{margin:8px 6px 0 0;padding:7px 10px;border:1px solid #386595;background:#142b46;color:#ecf7ff;border-radius:8px}';
+    style.textContent='.regi-grand-atrium.regi-3d-ready{min-height:clamp(580px,82svh,920px);display:block}.regi-grand-atrium.regi-3d-ready>:not(canvas):not(.regi-const-panel):not(.regi-hq-status){display:none}.regi-grand-atrium .regi-tower-3d{touch-action:none;filter:none}.regi-const-panel{position:relative;z-index:6;margin:12px 0 18px;max-height:none;overflow:visible;padding:16px;border-radius:16px;background:linear-gradient(125deg,rgba(8,24,46,.94),rgba(8,16,30,.94));border:1px solid #4f9bd1;color:#eaf4ff;font-size:14px;box-shadow:0 12px 30px #0008}.regi-const-panel strong{display:block;color:#a8eafe;font-size:16px;letter-spacing:.04em}.regi-const-panel div{margin-top:5px;line-height:1.45}.regi-const-panel button{min-height:44px;margin:6px 5px 0 0;padding:8px 11px;border:1px solid #386595;background:#142b46;color:#ecf7ff;border-radius:8px}.regi-hq-view-buttons button[aria-pressed=true]{background:#24597a;border-color:#91daf4;color:#fff}.regi-hq-view-buttons{display:flex;flex-wrap:wrap;gap:3px}';
     document.head.appendChild(style);
     const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
     let departments=[], selected=null, motionPaused=reducedMotion, visibleFloor=-1;
@@ -154,25 +161,33 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       button.onclick=()=>{ motionPaused=!motionPaused; controls.autoRotate=!motionPaused; button.textContent=motionPaused?"Reanudar movimiento":"Pausar movimiento"; button.setAttribute("aria-pressed",String(motionPaused)); };
       return button;
     }
+    function selectFloor(floor){
+      visibleFloor=floor;floorGroups.forEach((group,i)=>group.visible=floor<0||i===floor);towerCore.visible=floor<0||floor===LEVELS-1;
+      if(floor<0){camera.position.copy(home);controls.target.copy(center);}
+      else {const y=floorY(floor);camera.position.set(21,y+15,28);controls.target.set(0,y+.9,-.6);}
+      // Focus the selected floor instead of leaving the camera looking at the whole building.
+      if(selected&&floor>=0&&selected.level!==floor)selected=null;
+      controls.update();showPanel();
+    }
     function viewButtons() {
       const row=el('div','');row.className='regi-hq-view-buttons';
-      const selectFloor=(floor)=>{visibleFloor=floor;floorGroups.forEach((group,i)=>group.visible=floor<0||i===floor);if(selected&&floor>=0&&selected.level!==floor){selected=null;showPanel();}};
-      for(const [label,action] of [['Ambas plantas',()=>{selectFloor(-1);camera.position.copy(home);controls.target.copy(center);}],['Planta baja',()=>selectFloor(0)],['Planta superior',()=>selectFloor(1)],['Acercar',()=>camera.position.lerp(controls.target,.16)],['Alejar',()=>camera.position.lerp(controls.target,-.16)]] ) {
-        const button=el('button',label);button.type='button';button.onclick=()=>{action();controls.update();};row.append(button);
-      }return row;
+      const views=[[-1,'Torre completa'],...Array.from({length:LEVELS},(_,i)=>[i,'Planta '+(i+1)])];
+      for(const [floor,label] of views){const button=el('button',label);button.type='button';button.setAttribute('aria-pressed',String(visibleFloor===floor));button.onclick=()=>selectFloor(floor);row.append(button);}
+      for(const [label,amount] of [['Acercar',.16],['Alejar',-.16]]){const button=el('button',label);button.type='button';button.onclick=()=>{camera.position.lerp(controls.target,amount);controls.update();};row.append(button);}
+      return row;
     }
     function showPanel() {
       const rows=pods.map(p=>p.row).filter(Boolean);
       const total=rows.reduce((sum,row)=>sum+row.pending.length,0);
       if (!selected || !selected.row) {
-        panel.replaceChildren(el('strong','REGI TOWER · CONSTELACIÓN'), el('div', rows.length+' puestos en 2 plantas · '+total+' tareas pendientes. Arrastra para girar y toca una sala.'), el('div','Ámbar: hay pendientes · Verde: todo completado · Azul: sin tareas'),toggleMotionButton(),viewButtons());
+        panel.replaceChildren(el('strong','REGI TOWER · CONSTELACIÓN'), el('div', rows.length+' departamentos · '+LEVELS+' plantas de '+ROOMS_PER_LEVEL+' salas · '+total+' tareas pendientes. Arrastra para girar o elige una planta.'), el('div','Ámbar: hay pendientes · Verde: todo completado · Azul: sin tareas'),toggleMotionButton(),viewButtons());
         return;
       }
       const row=selected.row;
       const speak=el('button','🔊 Escuchar'), back=el('button','Cerrar');
       speak.onclick=()=>{ if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(describe(row)); u.lang='es-ES'; speechSynthesis.speak(u); };
       back.onclick=()=>{ selected=null; showPanel(); };
-      panel.replaceChildren(el('strong',row.name), el('div',row.purpose), el('div',describe(row)), speak, back,toggleMotionButton(),viewButtons());
+      panel.replaceChildren(el('strong',row.name), el('div','Planta '+(selected.level+1)+' · Sala '+(pods.indexOf(selected)%ROOMS_PER_LEVEL+1)), el('div',row.purpose), el('div',describe(row)), speak, back,toggleMotionButton(),viewButtons());
     }
     function refresh() {
       let tasks=[];
@@ -207,7 +222,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
 
     window.addEventListener("regi:hq-selected", event=>{
       if (event.detail?.source !== "directory") return;
-      selected=pods.find(pod=>pod.row?.id===event.detail.id)||null; if(selected&&visibleFloor>=0&&selected.level!==visibleFloor){visibleFloor=selected.level;floorGroups.forEach((group,i)=>group.visible=i===visibleFloor);} showPanel();
+      selected=pods.find(pod=>pod.row?.id===event.detail.id)||null; if(selected&&selected.level!==visibleFloor){selectFloor(selected.level);}else showPanel();
     });
     window.addEventListener("regi:tasks-updated", refresh);
     function resize(){
@@ -216,7 +231,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       renderer.setPixelRatio(Math.max(1,dpr*adaptiveRatio));
       renderer.setSize(width,height,false);
       camera.aspect=width/height;
-      camera.fov=width<height?61:43;
+      camera.fov=width<height?61:48;
       camera.updateProjectionMatrix();
     }
     let lastFrameAt=0, frameActive=false, onScreen=true, samples=0, slowSamples=0, adaptiveRatio=1;
@@ -226,7 +241,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       if(++samples<=60&&delta>52&&delta<250)slowSamples++;if(samples===60&&slowSamples>23&&host.clientWidth<620){adaptiveRatio=.82;resize();}
       const t=now*.001;
       if(!reducedMotion&&!motionPaused){
-        drones.forEach(drone=>{ const k=(t*.25+drone.phase)%1; drone.group.position.copy(drone.pod.group.position).multiplyScalar(k); drone.group.visible=(visibleFloor<0||drone.pod.level===visibleFloor)&&!!(drone.pod.row&&drone.pod.row.pending.length); });
+        drones.forEach(drone=>{ const k=(t*.25+drone.phase)%1; drone.group.position.copy(drone.pod.group.position);drone.group.position.x*=k;drone.group.position.z*=k; drone.group.visible=(visibleFloor<0||drone.pod.level===visibleFloor)&&!!(drone.pod.row&&drone.pod.row.pending.length); });
         beacon.material.emissiveIntensity=.9+.28*Math.sin(t*1.6); core.rotation.y=t*.10;
         pods.forEach((pod,i)=>{ pod.group.scale.setScalar(pod===selected?1.05:1); pod.front.material.opacity=pod===selected?.42:.18;pod.front.material.emissiveIntensity=pod===selected?1.3:pod.row&&pod.row.pending.length?.75+Math.sin(t*2+i)*.16:.45; });
       } else {

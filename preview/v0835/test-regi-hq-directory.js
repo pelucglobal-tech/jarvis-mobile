@@ -12,6 +12,7 @@ test("lists every department and only its pending tasks", () => {
     { text: "c", department: first.name, status: "Completada" }
   ]);
   assert.equal(rows.length, 42);
+  for(let i=0;i<42;i++){assert.equal(rows[i].floor,Math.floor(i/7)+1);assert.equal(rows[i].room,i%7+1);}
   assert.deepEqual(rows[0].pending, ["a", "b"]);
   assert.deepEqual(rows[1].pending, []);
 });

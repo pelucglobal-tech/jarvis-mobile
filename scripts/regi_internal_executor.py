@@ -497,6 +497,76 @@ def audit_agent_handler_coverage() -> dict:
     }
 
 
+def review_zero_cost_departments(root: Path, rules: dict) -> dict:
+    """Perform the D08 and D35 offline reviews using declared project configuration.
+
+    Read only allowlisted public repository settings; no environment variables,
+    account endpoints, credentials, or inference. Declared flags are not proof
+    of a free quota. Reports are internal review artifacts, not authorization.
+    """
+    import tomllib
+    registry = json.loads((root / "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json").read_text(encoding="utf-8"))
+    rows = registry.get("departments", [])
+    expected = {"D08": "internal_cost_review", "D35": "free_tier_and_cost_review"}
+    for dep, handler in expected.items():
+        matches = [row for row in rows if row.get("id") == dep]
+        if len(matches) != 1 or matches[0].get("automationMode") != "manual_review" or matches[0].get("handler") != handler:
+            raise ValueError("cost_department_scope_invalid:" + dep)
+    policy_checks = {
+        "zero_budget": type(rules.get("initialBudgetEUR")) is int and rules["initialBudgetEUR"] == 0,
+        "paid_and_unverified_services_blocked": rules.get("noPaidServicesOrUnverifiedBilling") is True,
+        "external_actions_owner_gated": rules.get("noExternalActionsWithoutSpecificOwnerAuthorization") is True,
+    }
+    config = tomllib.loads((root / "cloudflare/wrangler.toml").read_text(encoding="utf-8"))
+    variables = config.get("vars", {})
+    # Do not expose other configuration values or model identifiers.
+    def flag(name):
+        value = variables.get(name)
+        return value if value in ("true", "false") else "missing_or_invalid"
+    gemini = flag("REGI_ZERO_COST_CONFIRMED")
+    execution = flag("REGI_AGENT_EXECUTION_ENABLED")
+    cf_enabled = flag("REGI_CLOUDFLARE_AI_ENABLED")
+    cf_free = flag("REGI_CLOUDFLARE_AI_FREE_CONFIRMED")
+    providers = []
+    for provider, flags, enabled in (
+        ("Gemini", {"REGI_ZERO_COST_CONFIRMED": gemini,
+                    "REGI_AGENT_EXECUTION_ENABLED": execution}, gemini == "true"),
+        ("Cloudflare Workers AI", {"REGI_CLOUDFLARE_AI_ENABLED": cf_enabled,
+                                   "REGI_CLOUDFLARE_AI_FREE_CONFIRMED": cf_free},
+         cf_enabled == "true" and cf_free == "true"),
+    ):
+        status = ("configuration_needs_review" if "missing_or_invalid" in flags.values()
+                  else "declared_enabled_account_quota_unverified" if enabled
+                  else "declared_gate_closed")
+        providers.append({"provider": provider, "declared_flags": flags, "status": status,
+                          "account_quota_verified": False, "runtime_access_verified": False,
+                          "next_step": ("Mantener Gemini deshabilitado hasta verificar cuota y autorización."
+                                        if provider == "Gemini" else
+                                        "Respetar autorización manual registrada; contrastar plan, cuota y modelo antes de ampliar uso."),
+                          "historical_authorization_reference": ("cloudflare/README.md#activación-autorizada-por-el-propietario-26-de-diciembre-de-2026"
+                                                                 if provider == "Cloudflare Workers AI" else None)})
+    report = {
+        "mode": "offline_internal_cost_and_tool_review",
+        "departments_reviewed": 2,
+        "departments": [
+            {"department_id": "D08", "operation": expected["D08"],
+             "status": "policy_checks_passed" if all(policy_checks.values()) else "policy_checks_blocked",
+             "checks": policy_checks, "budget_eur": rules.get("initialBudgetEUR"),
+             "account_spending_verified": False},
+            {"department_id": "D35", "operation": expected["D35"], "status": "account_verification_required",
+             "providers": providers,
+             "declared_enabled_count": sum(row["status"] == "declared_enabled_account_quota_unverified" for row in providers)},
+        ],
+        "account_quota_verified": False, "runtime_access_verified": False,
+        "scheduled_inference_verified": False,
+        "scope_note": "Flags de repositorio no acreditan facturación, plan actual ni ejecución programada.",
+        "agent_profiles_activated": 0, "permissions_changed": 0,
+        "owner_review_required": True, "execution_authorized": False,
+        "external_actions": 0, "ai_calls": 0, "spending_eur": 0,
+    }
+    return report
+
+
 def audit_zero_cost_policy() -> dict:
     catalog = json.loads((ROOT / "preview/v0835/regi-org-catalog-v1.json").read_text(encoding="utf-8"))
     rules = catalog.get("rules", {})
@@ -505,7 +575,9 @@ def audit_zero_cost_policy() -> dict:
         and rules.get("noPaidServicesOrUnverifiedBilling") is True
         and rules.get("noExternalActionsWithoutSpecificOwnerAuthorization") is True
     )
+    review = review_zero_cost_departments(ROOT, rules)
     return {
+        "department_cost_review": review,
         "agent": "A090_zero_cost_and_owner_policy_guard",
         "status": "policy_passed" if passed else "blocked_policy_mismatch",
         "budget_eur": rules.get("initialBudgetEUR"),

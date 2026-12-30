@@ -531,6 +531,49 @@ class InternalExecutorTests(unittest.TestCase):
                 self.assertTrue(result["owner_review_required"])
                 self.assertFalse(result["agent_activation"])
 
+    def test_cost_department_reviews_from_real_configuration(self):
+        from regi_internal_executor import audit_zero_cost_policy
+        plan = [{"task_id": "cost", "operation": "zero_cost_policy"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            with patch("regi_internal_executor.OUT", out):
+                report = execute(plan, Path(tmp) / "journal.jsonl", "cost-review")
+            result = report["events"][0]["result"]["department_cost_review"]
+            self.assertEqual(result["departments_reviewed"], 2)
+            self.assertEqual([row["department_id"] for row in result["departments"]], ["D08", "D35"])
+            self.assertEqual(result["departments"][0]["status"], "policy_checks_passed")
+            self.assertEqual(result["departments"][1]["status"], "account_verification_required")
+            self.assertTrue(all(not row["account_quota_verified"] for row in result["departments"][1]["providers"]))
+            self.assertFalse(result["execution_authorized"])
+            self.assertEqual(result["agent_profiles_activated"], 0)
+            self.assertEqual(result["spending_eur"], 0)
+            self.assertEqual(result["ai_calls"], 0)
+            self.assertEqual(result["external_actions"], 0)
+            self.assertEqual(json.loads((out / "regi-internal-execution-summary.json").read_text())
+                             ["events"][0]["result"]["department_cost_review"], result)
+
+    def test_cost_department_review_blocks_scope_mismatch_and_handles_unknown_flags(self):
+        from regi_internal_executor import review_zero_cost_departments
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "governance").mkdir()
+            (root / "cloudflare").mkdir()
+            registry = root / "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json"
+            rows = [
+                {"id": "D08", "automationMode": "manual_review", "handler": "internal_cost_review"},
+                {"id": "D35", "automationMode": "manual_review", "handler": "free_tier_and_cost_review"},
+            ]
+            registry.write_text(json.dumps({"departments": rows}))
+            (root / "cloudflare/wrangler.toml").write_text('[vars]\nREGI_CLOUDFLARE_AI_ENABLED = "true"\n')
+            review = review_zero_cost_departments(root, {"initialBudgetEUR": 1})
+            self.assertEqual(review["departments"][0]["status"], "policy_checks_blocked")
+            self.assertTrue(all(row["status"] == "configuration_needs_review"
+                                for row in review["departments"][1]["providers"]))
+            rows[1]["automationMode"] = "blocked_owner_decision"
+            registry.write_text(json.dumps({"departments": rows}))
+            with self.assertRaisesRegex(ValueError, "cost_department_scope_invalid:D35"):
+                review_zero_cost_departments(root, {})
+
     def test_runs_only_registered_internal_handlers_and_journals(self):
         with tempfile.TemporaryDirectory() as tmp:
             journal = Path(tmp) / "journal.jsonl"

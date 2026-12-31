@@ -1,6 +1,6 @@
 """Owner-authorized bounded reviewer pilot: deterministic, no network/AI.
 
-The six fixed jobs are associated with real catalogue profile IDs. Each runs
+The ten fixed jobs are associated with real catalogue profile IDs. Each runs
 once after a complete internal cycle; it reads only repository assets and that
 cycle's result evidence. This does not activate persistent agent permissions.
 """
@@ -19,6 +19,10 @@ PROFILES = {
     "A027": ("D07", "recovery_evidence"),
     "A028": ("D07", "budget_and_provider_limits"),
     "A052": ("D33", "handoff_and_review_quality"),
+    "A009": ("D02", "subtitle_draft_review"),
+    "A010": ("D02", "editorial_release_gate_review"),
+    "A017": ("D04", "curated_source_queue_review"),
+    "A061": ("D42", "department_evidence_reconciliation"),
 }
 ASSETS = (
     "index.html", "preview/v0835/index.html", "preview/v0835/regi-cloud-sync-ui.js",
@@ -113,19 +117,36 @@ def run_profile_reviews(*, root: Path, run_id: str, expected_tasks, events,
     handlers={"architecture_assets":architecture,"task_and_result_integrity":integrity,
               "security_and_scope":security,"recovery_evidence":recovery,
               "budget_and_provider_limits":cost,"handoff_and_review_quality":quality}
+    from regi029_aula_review import subtitle_review, editorial_review
+    from regi029_source_review import source_review
+    from regi029_department_review import department_review
+    extra_handlers = {
+        "subtitle_draft_review": (lambda: subtitle_review(root), ["content_queue_review"]),
+        "editorial_release_gate_review": (lambda: editorial_review(root), ["content_queue_review"]),
+        "curated_source_queue_review": (lambda: source_review(root), ["research_source_triage"]),
+        "department_evidence_reconciliation": (lambda: department_review(events, delivery), sorted(by_operation)),
+    }
     def execute_one(profile_id):
         department,task=PROFILES[profile_id]
         started=datetime.now(timezone.utc).isoformat()
+        details={}
         try:
-            checks,operations=handlers[task]()
+            if task in extra_handlers:
+                action, operations = extra_handlers[task]
+                checks, details = action()
+            else:
+                checks,operations=handlers[task]()
             status="review_passed" if checks and all(v is True for v in checks.values()) else "review_failed"
             evidence_ids=sorted(by_operation[op]["task_id"] for op in operations)
         except Exception as exc:
             checks={"review_handler_completed":False}
-            status="review_failed";evidence_ids=[]
+            status="review_failed";evidence_ids=[];details={}
         return {"profile_id":profile_id,"department_id":department,"review_task":task,
                 "status":status,"checks":checks,"input_task_ids":evidence_ids,
-                "review_output_sha256":digest(checks),"started_at_utc":started,
+                "review_input_scope": ("curated_repository_sources_offline" if task=="curated_source_queue_review"
+                    else "public_repository_lesson_and_draft_assets" if task in ("subtitle_draft_review","editorial_release_gate_review")
+                    else "current_cycle_repository_assets_and_result_evidence"),
+                "review_details":details, "review_output_sha256":digest({"checks": checks, "details": details}),"started_at_utc":started,
                 "finished_at_utc":datetime.now(timezone.utc).isoformat(),
                 "activation_scope":"this_cycle_only_read_only_repository_and_result_evidence",
                 "profile_permissions_changed":False,"persistent_agent_activation":False,
@@ -138,4 +159,4 @@ def run_profile_reviews(*, root: Path, run_id: str, expected_tasks, events,
             "review_jobs_failed":sum(r["status"]=="review_failed" for r in results),
             "results":results,"autonomous_agents_activated":0,"permissions_changed":0,
             "ai_calls":0,"external_actions":0,"spending_eur":0,
-            "scope_note":"Six separate fixed reviewer functions executed after the original 28 jobs; not independent AI models or persistent agents."}
+            "scope_note":"Ten separate fixed reviewer functions executed after the original 28 jobs; review passed means the checks completed, not editorial approval, source re-verification, independent department execution or persistent agents."}

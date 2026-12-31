@@ -725,7 +725,7 @@ class CycleDeliveryEvidenceTests(unittest.TestCase):
 
 
 class ProfileReviewExecutionTests(unittest.TestCase):
-    def test_complete_real_cycle_executes_six_named_development_reviewers(self):
+    def test_complete_real_cycle_executes_ten_named_bounded_reviewers(self):
         import os
         from regi_profile_reviewers import PROFILES
         from regi_internal_executor import ROOT
@@ -738,8 +738,8 @@ class ProfileReviewExecutionTests(unittest.TestCase):
             os.chdir(cwd)
         reviewers=report["profile_review_execution"]
         self.assertEqual(report["tasks_completed"],28)
-        self.assertEqual(reviewers["unique_profile_review_jobs_executed"],6)
-        self.assertEqual(reviewers["review_jobs_passed"],6)
+        self.assertEqual(reviewers["unique_profile_review_jobs_executed"],10)
+        self.assertEqual(reviewers["review_jobs_passed"],10)
         self.assertEqual({r["profile_id"] for r in reviewers["results"]},set(PROFILES))
         self.assertEqual(reviewers["autonomous_agents_activated"],0)
         for row in reviewers["results"]:
@@ -757,7 +757,7 @@ class ProfileReviewExecutionTests(unittest.TestCase):
             peer_reviews=report["peer_review_queue"],
             catalog=json.loads((ROOT/"preview/v0835/regi-org-catalog-v1.json").read_text()),
             ledger=json.loads((ROOT/"agents/REGI_AUTONOMY_EVIDENCE_LEDGER.json").read_text()))
-        self.assertEqual(tampered["review_jobs_failed"],1)
+        self.assertEqual(tampered["review_jobs_failed"],2)
         self.assertEqual(next(r for r in tampered["results"] if r["profile_id"]=="A025")["status"],"review_failed")
 
     def test_reviewer_flags_do_not_allow_unsafe_result(self):

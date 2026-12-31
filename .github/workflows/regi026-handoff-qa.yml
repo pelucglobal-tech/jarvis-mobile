@@ -1,0 +1,35 @@
+name: REGI - Independent handoff QA
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "scripts/regi026_*"
+      - "scripts/test_regi026_*"
+      - "scripts/regi014_coordination_guard.py"
+      - "scripts/test_regi014_coordination_guard.py"
+      - ".github/workflows/regi026-handoff-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-handoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify the offline inference guard (mock only)
+        run: node --test scripts/test_regi026_inference_guard.mjs
+      - name: Verify coordination and Python handoff checks
+        working-directory: scripts
+        run: |
+          python -m unittest -v test_regi014_coordination_guard
+          python -m unittest discover -p 'test_regi026_*.py' -v

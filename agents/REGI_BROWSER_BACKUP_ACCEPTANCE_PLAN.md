@@ -1,12 +1,12 @@
 # REGI — Plan de aceptación de restauración en navegador desechable
 
-**Estado:** preparado; no ejecutado.  
-**Aplicación:** PR #183 + PR #184 (borradores; aún no desplegados).  
+**Estado:** VERIFICADO en Chromium aislado (15/15, 31/12/2026); no producción ni dispositivos físicos.
+**Aplicación:** candidata v0.8.76, SHA 11eea96c6c6bba169e845e94478d6251ef112eca, sin desplegar producción. Integra la línea de restauración previa.
 **Datos:** únicamente JSON ficticio. Nunca usar el perfil personal ni una copia real del propietario.
 
 ## Condición previa
 
-No realizar la prueba sobre producción. Antes debe existir un entorno temporal que sirva exactamente el SHA revisado de PR #183, con los archivos:
+No realizar la prueba sobre producción. Servir exactamente el SHA candidato revisado en entorno temporal, con los archivos:
 - `preview/v0835/index.html`
 - `preview/v0835/regi-backup-transaction.js`
 - `preview/v0835/sw.js`
@@ -35,9 +35,10 @@ Bloquear service workers/caché previa o utilizar un perfil temporal vacío para
 - En los fallos, rollback comprobado o error crítico fail-closed.
 - No se tocó producción ni el perfil personal.
 
-## Bloqueos actuales
+## Resultado y límites (31/12/2026)
 
-- PR #183 y #184 siguen en borrador y no están desplegados.
-- Las pruebas actuales (23/23, 146/146 y harness VM) no equivalen a aceptación en navegador real.
-- No se debe cambiar `backup_restore_verified` a true hasta completar este plan en un perfil desechable real.
-- No fusionar ni desplegar automáticamente al completar pruebas.
+- [REGI-002, ChatGPT: 10/10 fases](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52933194678) en candidato anterior, incluido traslado manual de ida y vuelta.
+- [REGI-016, Nexo: 15/15 fases y CI correcto](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52934016867/job/163883554429) en v0.8.76: conserva las fases previas y añade schema ausente/no válido/futuro, campos sensibles anidados, fallo parcial y escritura silenciosa con rollback verificado, y rollback no verificable con aviso crítico y sin recarga. Chromium 151.0.7922.34, datos ficticios, cero solicitudes externas de la app y cero errores de página.
+- Reproducir con el harness `scripts/qa_regi002_browser_restore.py` y Chromium/Playwright en entorno aislado. No usar perfil personal.
+- Solo `backup_restore_verified` acreditado en candidata. Cuota de cuenta, inferencia real y aceptación física Android-PC permanecen bloqueadas. No se prueba D1, sincronización cloud ni funcionamiento offline de service worker.
+- No fusionar a main ni desplegar automáticamente al completar pruebas.

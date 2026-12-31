@@ -165,3 +165,44 @@ test('unknown settings and device identity in an imported file cannot overwrite 
   assert.equal(b.values.get(SECRET),JSON.stringify(fixtureB[SECRET]));
   assert.equal(b.reloads,1);
 });
+
+test('invalid or absent schema is rejected without preliminary download or mutation', async()=>{
+  const b=isolatedDevice(fixtureB);
+  for(const schema of [undefined,0,8,'7',7.1,null]){
+    const obj={app:'REGI MOBILE',schemaVersion:schema,data:{[TASKS]:fixtureA[TASKS]}};
+    b.choose(JSON.stringify(obj));b.run('importBackup()');
+    assert.match(b.alerts.at(-1),/Versión de esquema/);
+    assert.equal(b.downloads.length,0);
+    assert.equal(b.values.get(TASKS),JSON.stringify(fixtureB[TASKS]));
+    assert.equal(b.reloads,0);
+  }
+});
+test('nested credential values in allowed categories or settings are rejected before writes',()=>{
+  const b=isolatedDevice(fixtureB);
+  for(const obj of [
+    {app:'REGI MOBILE',schemaVersion:7,data:{[TASKS]:[{id:'test',nested:{apiKey:'fictitious'}}]}},
+    {app:'REGI MOBILE',schemaVersion:7,data:{[MEMORY]:[{title:'test',nested:{token:'fictitious'}}]}},
+    {app:'REGI MOBILE',schemaVersion:7,data:{[TASKS]:fixtureA[TASKS]},settings:{[VOICE]:{password:'fictitious'}}}
+  ]){
+    b.choose(JSON.stringify(obj));b.run('importBackup()');
+    assert.match(b.alerts.at(-1),/campos sensibles/);
+    assert.equal(b.downloads.length,0);assert.equal(b.reloads,0);
+    assert.equal(b.values.get(TASKS),JSON.stringify(fixtureB[TASKS]));
+    assert.equal(b.values.get(MEMORY),JSON.stringify(fixtureB[MEMORY]));
+  }
+});
+test('known legacy schema and numerical token counters remain compatible',()=>{
+  const b=isolatedDevice(fixtureB);
+  const items=[{id:'safe',tokensUsed:12}];
+  b.choose(JSON.stringify({app:'JARVIS MOBILE',schemaVersion:4,data:{[TASKS]:items}}));
+  b.run('importBackup()');b.run('importBackup()');
+  assert.equal(b.values.get(TASKS),JSON.stringify(items));assert.equal(b.reloads,1);
+});
+test('unsafe source nested credential blocks backup download and cannot prepare a restore',()=>{
+  const a=isolatedDevice({...fixtureA,[TASKS]:[{id:'x',token:'fictitious'}]});
+  a.run('exportBackup()');assert.equal(a.downloads.length,0);assert.match(a.alerts.at(-1),/campos sensibles/);
+  a.choose(JSON.stringify({app:'REGI MOBILE',schemaVersion:7,data:{[TASKS]:fixtureB[TASKS]}}));
+  a.run('importBackup()');a.run('importBackup()');
+  assert.equal(a.reloads,0);assert.equal(a.downloads.length,0);
+  assert.match(a.alerts.at(-1),/copia previa segura/);
+});

@@ -6,6 +6,36 @@
   "use strict";
   const FORBIDDEN_KEY = /token|secret|password|credential|api.?key|authorization|device.?profile/i;
 
+  const NESTED_CREDENTIAL_KEY = /token|secret|password|credential|api.?key|authorization|contras[eñ]na|contraseña|clave.?privada|private.?key|device.?profile/i;
+  const SAFE_COUNTERS = new Set(["tokensUsed","tokenCount","inputTokens","outputTokens","totalTokens"]);
+
+  function assertSafeNested(value, depth = 0) {
+    if (depth > 64) throw new Error("La copia contiene una estructura demasiado profunda.");
+    if (!value || typeof value !== "object") return;
+    if (Array.isArray(value)) {
+      for (const item of value) assertSafeNested(item, depth + 1);
+      return;
+    }
+    for (const [key, child] of Object.entries(value)) {
+      if (["__proto__","prototype","constructor"].includes(key)) throw new Error("La copia contiene un campo no permitido.");
+      const counter = SAFE_COUNTERS.has(key) && typeof child === "number" && Number.isFinite(child) && child >= 0;
+      if (NESTED_CREDENTIAL_KEY.test(key) && !counter) throw new Error("La copia contiene campos sensibles anidados. No se transferirán credenciales.");
+      assertSafeNested(child, depth + 1);
+    }
+  }
+
+  function validateBackupPayload(payload, allowedDataKeys, allowedSettingKeys) {
+    if (!payload || !Number.isInteger(payload.schemaVersion) || payload.schemaVersion < 1 || payload.schemaVersion > 7) {
+      throw new Error("Versión de esquema de copia no válida o no compatible.");
+    }
+    for (const key of allowedDataKeys) {
+      if (Object.prototype.hasOwnProperty.call(payload.data || {}, key)) assertSafeNested(payload.data[key]);
+    }
+    for (const key of allowedSettingKeys) {
+      if (Object.prototype.hasOwnProperty.call(payload.settings || {}, key)) assertSafeNested(payload.settings[key]);
+    }
+  }
+
   function applyBackupTransaction(storage, entries, allowedKeys) {
     if (!storage || typeof storage.getItem !== "function"
         || typeof storage.setItem !== "function" || typeof storage.removeItem !== "function") {
@@ -49,5 +79,5 @@
     }
     return { restoredKeys: entries.map(({ key }) => key), rollbackVerified: false };
   }
-  return Object.freeze({ applyBackupTransaction });
+  return Object.freeze({ applyBackupTransaction, validateBackupPayload });
 });

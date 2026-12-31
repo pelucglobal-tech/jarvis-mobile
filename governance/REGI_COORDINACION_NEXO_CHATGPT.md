@@ -1,0 +1,40 @@
+# REGI — registro compartido Nexo / ChatGPT
+
+Actualizado: 31-12-2026, 09:14 CET. Registro de coordinación autorizado por el propietario; este repositorio es público. No almacenar credenciales, datos privados, resultados de cuentas ni documentos comerciales no públicos. El registro no concede permisos ni ejecuta agentes.
+**Rama de coordinación (solo documentación):** `coordination/nexo-chatgpt`. No fusionar a main. **Rama candidata:** `nexo/regi-v0.8.69-integracion`, [PR #202](https://github.com/pelucglobal-tech/jarvis-mobile/pull/202), borrador; HEAD inicial `2902b88a2d126526474beb4fa85bf70830da7fc0`. Base productiva `27a0485c9958aa2d22dbf6c3e1d9012312597c5e`. Comprobar ambos SHA antes de empezar. 
+
+## Protocolo de trabajo (ambos asistentes)
+1. Leer este archivo actualizado y comprobar PR/ramas reales. Las instrucciones del propietario y las autorizaciones específicas prevalecen; esta tabla son propuestas, no una autorización nueva.
+2. **Reservar** una tarea libre: cambiar una fila a EN CURSO, indicar asistente, UTC, rama de trabajo, archivos previstos y vencimiento (máximo 4 h, renovar si hace falta). Editar solo esa fila con el SHA actual del blob; si GitHub rechaza por conflicto, releer y negociar/asignar otra tarea. Nunca forzar cambios ni sobrescribir una reserva vigente. Si no se puede escribir, preparar revisión de solo lectura y comunicar al propietario.
+3. Trabajar desde HEAD candidato en ramas independientes nombradas `work/chatgpt/ID` o `work/nexo/ID`, si está autorizado. Revisar dependencias y evitar los archivos de otra reserva. Pruebas reproducibles antes de proponer integración. No modificar main, ni desplegar, ni activar facturación, ni acceder a credenciales, ni contactar ni publicar sin autorización específica.
+4. Dejar resultado en la fila: estado VERIFICADO solo con evidencia (SHA, diff, comandos, resultados, enlaces, limitaciones); PREPARADO si es borrador; BLOQUEADO si requiere un permiso o dependencia; CANCELADO si propietario lo decide. Estado inicial POR TOMAR no significa ejecución. Una reserva caducada debe revisarse antes de recuperarla; no duplicar cambios ya hechos.
+5. Nexo coordina integración del borrador y verificación independiente; ChatGPT puede tomar auditorías y parches aislados. No ambos editando PR 202 simultáneamente. Un integrador comprueba cambios de los dos, conserva autoría y registra resultados; solo el propietario decide despliegue. Si otro ChatGPT no tiene escritura, comparte parche y SHA por el canal autorizado, sin copiar secretos.
+6. Cada asistente vuelve a leer este registro al recibir una petición de avance; el propietario puede pedir actualización para que ambos retomen la misma cola. El registro no crea una conversación conjunta ni un canal entre modelos automático.
+
+## Tablero — prioridades, reservas y entregables
+Responsables propuestos, no confirmados hasta que reserven. P0 desbloquea ejecución/ingresos; P1 amplía trabajo interno; P2 depende de decisiones o integraciones. Todos los departamentos están cubiertos por una o más filas, sin activar perfiles por nombre.
+
+| ID | Prioridad | Departamentos | Entregable / criterio de aceptación | Responsable propuesto | Estado / reserva / evidencia |
+|---|---|---|---|---|---|
+| REGI-001 | P0 | D07 D29 D30 D35 | Verificar plan gratuito y modelo autorizado, límites y protección de cuota; comparar health público con ruta MCP. Sin inferencia, credenciales ni cambio de facturación. | ChatGPT (revisión técnica) | POR TOMAR; sin reserva |
+| REGI-002 | P0 | D31 D38 D33 | Prueba de recuperación completa en perfil de navegador aislado con datos ficticios: exportar, cancelar, confirmar, recargar, preservar identidad. | ChatGPT (QA aislado) | POR TOMAR; regresiones simuladas 8/8 ya aprobadas, evitar repetir |
+| REGI-003 | P0 | D07 D18 D31 D41 | Aceptación móvil/PC: sede, instalación, voz y copia local; prueba física con propietario, sin tocar producción. | Nexo + propietario | BLOQUEADO por prueba física; agendada 01/01 |
+| REGI-004 | P0 | D01 D11 D32 D36 D42 | Matriz de tareas internas que tienen handler comprobable; medir resultados, cancelación, idempotencia, permisos; piloto de coordinación sin declarar agentes activos ficticios. | Nexo | POR TOMAR; base 28/28 |
+| REGI-005 | P0 | D02 D05 D08 D10 D12 D15 D22 D23 D25 D27 D28 D37 D40 | Revisar primer producto digital, ficha privada, derechos, precio y requisitos de venta con propietario; preparar entrega comercial sin publicar, cobrar, contactar ni gastar. | Nexo | BLOQUEADO parcialmente: acceso tienda y revisión del propietario; materiales preparados |
+| REGI-006 | P1 | D04 D14 D26 D34 D39 | Aprendizaje verificable: fuentes, fecha, licencia y una mejora reproducible; sin llamadas de IA externas no autorizadas ni guardar datos personales. | ChatGPT | POR TOMAR |
+| REGI-007 | P1 | D16 D17 D18 D19 D20 D40 | Un piloto audiovisual original reproducible con control editorial, audio, subtítulos y derechos. No publicar. | ChatGPT | POR TOMAR |
+| REGI-008 | P1 | D08 D24 D35 D36 | Indicadores reales de tareas/fallos/coste y entregables: separar cuenta de ingresos reales de estimaciones; analítica de plataforma solo tras acceso autorizado. | Nexo | POR TOMAR; sin ventas acreditadas |
+| REGI-009 | P1 | D01 D11 D32 D33 D42 | Tras REGI-001/002 y autorización cuando aplique, diseñar una prueba controlada de inferencia real con cero coste confirmado, límites, stop y auditoría; no ejecutar hasta verificación. | ChatGPT (plan) / Nexo (integración) | BLOQUEADO por cuota y verificación |
+| REGI-010 | P2 | D03 D21 | Definir público, concepto y criterios infantiles con propietario antes de producir contenido. | Nexo | BLOQUEADO por decisión |
+| REGI-011 | P2 | D06 D09 D24 | Diseñar conexiones y vistas de solo lectura; publicación, contacto y cuentas requieren aprobación específica. | ChatGPT (diseño) | BLOQUEADO en integraciones externas |
+| REGI-012 | P2 | D13 | Mantener exclusión operativa establecida por propietario. No asignar ni ejecutar microtareas. | Ninguno | CANCELADO/excluido |
+| REGI-013 | P0 | D07 D30 D31 D33 D38 D42 | Revisar integración de parches y CI completa, documentación de versión, decisión de despliegue separada; no fusionar automáticamente. | Nexo (único integrador) | BLOQUEADO por aceptación, autorización y validaciones |
+ 
+## Evidencia inicial (no confundir con autonomía)
+- Main: [Dispatcher 31/12, 08:33 CET](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52924271696), 28/28 tareas acotadas por reglas, cinco jobs correctos. [API 0.5.1](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52923604959) saludable 08:28 CET. No prueba llamada de IA real ni disponibilidad MCP.
+- PR 202: 643 pruebas locales acumuladas, 11/11 comprobaciones CI del HEAD. [Últimas regresiones de restauración](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52842963139): protección de perfil y credenciales, con simulación; no prueba de navegador físico. 7/11 puertas de autonomía documentadas; 4 pendientes (cuota, inferencia real, restauración aislada real, aceptación Android-PC).
+- [Mapa de automatización](https://github.com/pelucglobal-tech/jarvis-mobile/blob/main/governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json), [catálogo candidato](https://github.com/pelucglobal-tech/jarvis-mobile/blob/2902b88a2d126526474beb4fa85bf70830da7fc0/preview/v0835/regi-org-catalog-v1.json): 42 departamentos, 66 perfiles catalogados inactivos. 7 auditorías programadas, 12 pipelines existentes, 16 revisión manual (incluida una exclusión), 3 integraciones pendientes, 1 bloqueada, 2 decisiones y 1 autorización pendientes. Pipeline existente no significa agente individual en ejecución.
+- Presupuesto €0; únicamente trabajo interno reversible, sin acciones externas, sin cambios de permisos ni vencimientos que obliguen al propietario. No confundir propuesta con producto lanzado.
+
+## Historial de relevo
+- 31-12-2026, Nexo: registro inicial verificado; reparto propuesto, reservas aún sin confirmar. Próximo relevo: leer este archivo y actualizar una fila con estado y evidencia.

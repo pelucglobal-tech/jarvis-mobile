@@ -3,7 +3,7 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const vm = require("node:vm");
 const fs = require("node:fs");
-const sandbox = { module: { exports: {} }, setTimeout, clearTimeout };
+const sandbox = { module: { exports: {} }, setTimeout, clearTimeout, REGI_BROWSER_COMMAND: require("./regi-browser-command.js") };
 vm.runInNewContext(fs.readFileSync(require.resolve("./regi-talk.js"), "utf8"), sandbox);
 const { createConversation, recognitionTurn } = sandbox.module.exports;
 
@@ -117,4 +117,12 @@ test("installed controller never speaks a delayed chat answer after stop",async(
   b.recognition[0].onresult({results:[Object.assign([{transcript:"estado"}],{isFinal:true})]});await tick();
   assert.equal(b.calls.length,1);b.root.regiStopHandsFree();b.finishRun();await tick();
   assert.equal(b.spoken.length,1);assert.equal(b.recognition.length,1);
+});
+
+test("explicit external orders are prepared without voice or AI approval, including invalid URLs",async()=>{
+  for(const phrase of ["abre https://a.com","abre http://a.com","búscame información sobre historia"]){
+    const r=await talk(phrase,"sí");
+    assert.deepEqual(r.ran,[phrase]);
+    assert.ok(r.said.every(text=>!text.includes("motor de IA")));
+  }
 });

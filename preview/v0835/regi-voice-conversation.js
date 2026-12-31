@@ -17,6 +17,8 @@
       const command = document.getElementById('command');
       const prompt = String(command && command.value || '').trim();
       const approve = document.getElementById('regiApproveLearning');
+      const browserCommand=window.REGI_BROWSER_COMMAND?.recognizes(prompt);
+      if(browserCommand){clearLearningCandidate();return originalRunCommand.apply(this,args);}
       const blockedPrompt = secretLike(prompt);
       if (blockedPrompt) { clearLearningCandidate(); }
       else if (prompt) {
@@ -94,7 +96,8 @@
         }
         if (secretLike(transcript)) { command.value=''; clearLearningCandidate(); status('La transcripción parece contener datos sensibles. No se ha enviado ni guardado.'); return; }
         command.value = transcript;
-        lastSpokenPrompt = transcript;
+        if(window.REGI_BROWSER_COMMAND?.recognizes(transcript))clearLearningCandidate();
+        else lastSpokenPrompt = transcript;
         status('Transcripción lista. Revisa el texto y pulsa «Enviar» para que REGI procese el mensaje.');
         if (typeof window.setReply === 'function') {
           window.setReply('He transcrito tu mensaje. Revísalo y pulsa «Enviar» cuando quieras que REGI responda.', false);
@@ -118,6 +121,7 @@
   };
 
   window.stopVoice = function stopVoiceConversation() {
+    window.regiCancelBrowserCommand?.();
     const stoppedHandsFree = typeof window.regiStopHandsFree === "function" && window.regiStopHandsFree() === true;
     if (activeRecognition) {
       const previous = activeRecognition; activeRecognition = null;

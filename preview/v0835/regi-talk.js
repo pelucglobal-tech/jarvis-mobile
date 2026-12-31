@@ -13,6 +13,7 @@
     const q = key(text);
     if (/^(adios|para|basta|silencio|hasta luego)$/.test(q)) return "stop";
     if (/^(si|no|confirmo|vale|adelante|hazlo|cancela)$/.test(q)) return "ignore";
+    if (globalThis.REGI_BROWSER_COMMAND?.recognizes(text)) return "browser";
     if (sensitive.test(q) || (typeof globalThis.REGI_BRAIN?.isSensitive === "function" && globalThis.REGI_BRAIN.isSensitive(text)) || /^(borra|borrar|elimina|eliminar|autoriza|aprueba|activa|publica|envia|restaura|sincroniza|compra|paga)/.test(q)) return "screen_only";
     if (/^(crea|crear|creame|anade|agrega|apunta|nueva|completa|completar|termina|terminar|marca|recuerda|acuerdate)\b/.test(q)) return "confirm";
     if (/^(que (?:sabes|recuerdas|tienes guardado) (?:de|sobre) .+|que hago(?: ahora)?|que deberia hacer(?: ahora)?|por donde empiezo|buenos dias|resumen(?: del dia)?|ponme al dia|que (?:tengo|tareas tengo) pendientes?|que tareas (?:hay )?pendientes|mis tareas pendientes|tareas pendientes|estado|ayuda|comandos|abre (?:memoria|decisiones|laboratorio de ideas|ideas|tareas|departamentos|agentes|centro de agentes|informes)|(?:consulta conocimiento|busca conocimiento|consulta memoria) .+)$/.test(q)) return "run";
@@ -20,10 +21,11 @@
   }
   // Every turn is scoped to one conversation generation. Adapters get a
   // current-session check so asynchronous replies cannot rearm a stopped mic.
-  function createConversation({ listen, say, run, onPhase = () => {} }) {
+  function createConversation({ listen, say, run, onPhase = () => {}, onCommand = () => {} }) {
     let active = false, waiting = null, turn = 0, phase = "idle";
     const setPhase = value => { phase = value; onPhase(value); };
     async function handle(text, current) {
+      onCommand();
       const kind = classify(text);
       if (kind === "stop") { waiting = null; return "stop"; }
       const speak = message => { setPhase("speaking"); return say(message, current); };
@@ -167,7 +169,8 @@
       if (root.speakText(text, settle) === false) settle();
     });
     const conversation = createConversation({
-      onPhase: () => { message = ""; paint(); },
+      onCommand: () => root.regiCancelBrowserCommand?.(),
+      onPhase: phase => { if(phase==="idle")root.regiCancelBrowserCommand?.(); message = ""; paint(); },
       listen: async current => {
         if (!current()) return "";
         message = ""; paint();
@@ -203,6 +206,7 @@
       }
     });
     root.regiStopHandsFree = () => {
+      root.regiCancelBrowserCommand?.();
       if (!conversation.isActive() && !listener && !interruptSpeech) return false;
       conversation.stop();
       if (listener) { listener.abort(); listener = null; }

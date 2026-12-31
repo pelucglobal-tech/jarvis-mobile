@@ -1,0 +1,10 @@
+# REGI-034 — piloto de órdenes de navegador con control de propietario
+
+Candidata v0.8.78, derivada de 18cbb3271f2f4f754174f5409c92e2ac95b4eecd. Conserva la voz, navegación interna y memoria. No requiere o invoca IA para interpretar estas órdenes.
+
+- «abre https://example.com/learn» y «búscame información sobre clima en Madrid» preparan destino y consulta exacta. La locución se transcribe con el flujo existente; no equivale a una apertura. Confirmar físicamente en la pantalla, no por voz ni mediante clic sintético. Cerrar, detener, editar, iniciar una orden nueva o dejar vencer 30 segundos invalida la propuesta. No se guarda ni ejecuta como aprendizaje aprobado.
+- Debe existir una sesión de propietario ya verificada por `/api/auth/session`, no basta escribir una clave ni su longitud. La propuesta no pide sesión ni llama a una API; verificar vigencia antes de mostrar y al pulsar. La edición de credencial, generación, pagehide y nueva solicitud invalidan la sesión anterior; respuestas tardías no restauran sesiones cambiadas. No se cambia configuración de autenticación ni se habilita proveedor.
+- Filtro textual estricto de HTTPS, sin IP literal, credenciales, puertos, esquema peligroso, query/fragmento, marcadores de datos sensibles ni redirecciones programadas. El buscador fijo recibe únicamente la consulta visible tras confirmación. Apertura en misma pestaña, sin Referer. El filtro no verifica DNS, contenido del sitio ni sus redirecciones; no otorga acceso nativo al PC, no automatiza cuentas/formularios/descargas. Una sesión browser no es verificación biométrica ni garantiza identidad física de Pedro.
+- Pruebas Node y harness Chromium de escritorio/móvil emulado: capturas de voz simuladas y sesión falsificada exclusivamente en el servidor fixture, peticiones interceptadas, no tráfico externo. No se afirma autenticación de cuenta real ni funcionamiento físico.
+
+La vista privada aislada no recibe secretos ni permite autenticar contra la API. El piloto requiere validación posterior con propietario. No desplegar en producción sin autorización separada y todas las comprobaciones. No se activa facturación, permisos, IA ni biometría.

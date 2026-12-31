@@ -117,6 +117,7 @@ def run(root, chromium):
             page=context.new_page(); dialog_logs=[]; decisions={'confirm':False}
             def dialog(d):
                 dialog_logs.append((d.type, d.message))
+                print(f'DIALOG {d.type}: {d.message}', flush=True)
                 if d.type=='confirm' and not decisions['confirm']:
                     d.dismiss()
                 else:
@@ -149,8 +150,10 @@ def run(root, chromium):
             assert_current(dst,target_tasks,target_memory,'expressive',dst_profile)
             assert dst.evaluate('getRegiOwnerToken()')==TARGET_TOKEN
             passed('first import downloaded a target safety copy; original task/memory/voice/profile remain')
-            dst.locator('button[onclick="importBackup()"]').click()
-            assert dst_logs[-1][0]=='confirm' and 'Se reemplazarán' in dst_logs[-1][1]
+            with dst.expect_event('dialog', timeout=15000) as confirmation:
+                dst.locator('button[onclick="importBackup()"]').click()
+            dialog = confirmation.value
+            assert dialog.type=='confirm' and 'Se reemplazarán' in dialog.message, f'Unexpected second dialog: {(dialog.type, dialog.message)}'
             assert_current(dst,target_tasks,target_memory,'expressive',dst_profile)
             assert dst.evaluate('getRegiOwnerToken()')==TARGET_TOKEN
             passed('cancelled actual confirmation; target data and tab token preserved')

@@ -76,7 +76,7 @@ def populate(page, marker, voice, token):
 def export(page, path, kind='export'):
     nav(page, 'seguridad')
     with page.expect_download(timeout=15000) as di:
-        btn = 'button[onclick="exportBackup()"]' if kind == 'export' else 'button[onclick="importBackup()"]'
+        btn = '#seguridad button[onclick="exportBackup()"]' if kind == 'export' else '#seguridad button[onclick="importBackup()"]'
         page.locator(btn).click()
     download = di.value
     assert download.suggested_filename.startswith('REGI_backup_')

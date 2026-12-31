@@ -45,6 +45,10 @@ def run():
                 ctx.route_web_socket('**/*',lambda ws:(rejected.append((label,'websocket')),ws.close(code=1008)))
                 page=ctx.new_page();page.on('pageerror',lambda e: errors.append(str(e)))
                 page.goto(origin+'/preview/v0835/index.html',wait_until='load')
+                # Existing 1.2s read-only agent-status startup timer must run
+                # while the profile is unauthenticated, as it normally would.
+                # Do not let this unrelated timer race the fictitious credential.
+                page.wait_for_timeout(1800)
                 page.locator('#nav button[data-view="hablar"]').click()
                 command=page.locator('#command');reply=page.locator('#reply')
                 panel=page.locator('#regiBrowserCommandPanel');dest=page.locator('#regiBrowserCommandDestination');op=page.locator('#regiBrowserCommandOpen');cancel=page.locator('#regiBrowserCommandCancel')

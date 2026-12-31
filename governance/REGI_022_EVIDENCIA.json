@@ -1,0 +1,702 @@
+{
+  "task": "REGI-022",
+  "mode": "offline_internal_review_only",
+  "lessons_expected": 3,
+  "lessons_checked": 3,
+  "caption_issue_cues": 62,
+  "lessons_with_readability_issues": 2,
+  "approval_status": "blocked_by_human_review",
+  "source_claims_verified": false,
+  "publication_authorized": false,
+  "sales_enabled": false,
+  "external_actions": false,
+  "spending_eur": 0,
+  "targets": {
+    "max_line_chars": 42,
+    "max_lines": 2,
+    "max_cps": 17,
+    "min_display_ms": 1000,
+    "max_display_ms": 7000
+  },
+  "errors": [],
+  "lessons": [
+    {
+      "lesson": "AULA-025",
+      "public_repository_inputs": [
+        {
+          "path": "products/aula-digital/lecciones/AULA-025-PEDIR-MEJOR-VERIFICAR.md",
+          "sha256": "5c0529aaad0158804ea14c34697463a8f44b37351e46023ff83a121671a1b636"
+        },
+        {
+          "path": "products/aula-digital/lecciones/AULA-025-PEDIR-MEJOR-VERIFICAR.srt",
+          "sha256": "8ca28977428914bc8558b65e94979d46f80453b306d64a47cd3131f3e1b530be"
+        }
+      ],
+      "narration_blocks": 31,
+      "captions": 31,
+      "narration_text_and_timeline_match": true,
+      "max_visible_line_characters": 70,
+      "max_characters_per_second": 17.5,
+      "readability_issue_cues": 31,
+      "readability_issues": [
+        {
+          "cue": 1,
+          "start_ms": 0,
+          "end_ms": 10000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 2,
+          "start_ms": 10000,
+          "end_ms": 20000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 3,
+          "start_ms": 20000,
+          "end_ms": 30000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 4,
+          "start_ms": 30000,
+          "end_ms": 40000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration",
+            "reading_speed"
+          ]
+        },
+        {
+          "cue": 5,
+          "start_ms": 40000,
+          "end_ms": 50000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 6,
+          "start_ms": 50000,
+          "end_ms": 60000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 7,
+          "start_ms": 60000,
+          "end_ms": 70000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 8,
+          "start_ms": 70000,
+          "end_ms": 80000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 9,
+          "start_ms": 80000,
+          "end_ms": 90000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 10,
+          "start_ms": 90000,
+          "end_ms": 100000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 11,
+          "start_ms": 100000,
+          "end_ms": 110000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 12,
+          "start_ms": 110000,
+          "end_ms": 120000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 13,
+          "start_ms": 120000,
+          "end_ms": 130000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 14,
+          "start_ms": 130000,
+          "end_ms": 140000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 15,
+          "start_ms": 140000,
+          "end_ms": 150000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 16,
+          "start_ms": 150000,
+          "end_ms": 160000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 17,
+          "start_ms": 160000,
+          "end_ms": 170000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 18,
+          "start_ms": 170000,
+          "end_ms": 180000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 19,
+          "start_ms": 180000,
+          "end_ms": 190000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 20,
+          "start_ms": 190000,
+          "end_ms": 200000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 21,
+          "start_ms": 200000,
+          "end_ms": 210000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 22,
+          "start_ms": 210000,
+          "end_ms": 220000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 23,
+          "start_ms": 220000,
+          "end_ms": 230000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 24,
+          "start_ms": 230000,
+          "end_ms": 240000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 25,
+          "start_ms": 240000,
+          "end_ms": 250000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 26,
+          "start_ms": 250000,
+          "end_ms": 260000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 27,
+          "start_ms": 260000,
+          "end_ms": 270000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 28,
+          "start_ms": 270000,
+          "end_ms": 280000,
+          "reasons": [
+            "too_many_lines",
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 29,
+          "start_ms": 280000,
+          "end_ms": 290000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 30,
+          "start_ms": 290000,
+          "end_ms": 300000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 31,
+          "start_ms": 300000,
+          "end_ms": 310000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        }
+      ],
+      "unfit_original_cues": [
+        4
+      ],
+      "reflowable_original_cues": 30,
+      "reflow_proposal_available": false,
+      "proposed_cues": null,
+      "source_https_reference_count": 2,
+      "source_content_verified": false,
+      "rights_checklist_pending": true,
+      "rights_verified": false,
+      "human_audio_sync_verified": false,
+      "editorial_approved": false,
+      "publication_authorized": false,
+      "owner_review_required": true
+    },
+    {
+      "lesson": "AULA-026",
+      "public_repository_inputs": [
+        {
+          "path": "products/aula-digital/lecciones/AULA-026-DELEGA-IA-SEGURA.md",
+          "sha256": "10455db16e45efedb3497e04ef3f5fe9a2f684bd3c046332f034de3fc31c063b"
+        },
+        {
+          "path": "products/aula-digital/lecciones/AULA-026-DELEGA-IA-SEGURA.srt",
+          "sha256": "6cc82d068de6a26c316f52d3bc792905ec404c2eebde7e2d678c2a53106f6939"
+        }
+      ],
+      "narration_blocks": 31,
+      "captions": 31,
+      "narration_text_and_timeline_match": true,
+      "max_visible_line_characters": 168,
+      "max_characters_per_second": 16.8,
+      "readability_issue_cues": 31,
+      "readability_issues": [
+        {
+          "cue": 1,
+          "start_ms": 0,
+          "end_ms": 10000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 2,
+          "start_ms": 10000,
+          "end_ms": 20000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 3,
+          "start_ms": 20000,
+          "end_ms": 30000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 4,
+          "start_ms": 30000,
+          "end_ms": 40000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 5,
+          "start_ms": 40000,
+          "end_ms": 50000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 6,
+          "start_ms": 50000,
+          "end_ms": 60000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 7,
+          "start_ms": 60000,
+          "end_ms": 70000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 8,
+          "start_ms": 70000,
+          "end_ms": 80000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 9,
+          "start_ms": 80000,
+          "end_ms": 90000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 10,
+          "start_ms": 90000,
+          "end_ms": 100000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 11,
+          "start_ms": 100000,
+          "end_ms": 110000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 12,
+          "start_ms": 110000,
+          "end_ms": 120000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 13,
+          "start_ms": 120000,
+          "end_ms": 130000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 14,
+          "start_ms": 130000,
+          "end_ms": 140000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 15,
+          "start_ms": 140000,
+          "end_ms": 150000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 16,
+          "start_ms": 150000,
+          "end_ms": 160000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 17,
+          "start_ms": 160000,
+          "end_ms": 170000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 18,
+          "start_ms": 170000,
+          "end_ms": 180000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 19,
+          "start_ms": 180000,
+          "end_ms": 190000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 20,
+          "start_ms": 190000,
+          "end_ms": 200000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 21,
+          "start_ms": 200000,
+          "end_ms": 210000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 22,
+          "start_ms": 210000,
+          "end_ms": 220000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 23,
+          "start_ms": 220000,
+          "end_ms": 230000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 24,
+          "start_ms": 230000,
+          "end_ms": 240000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 25,
+          "start_ms": 240000,
+          "end_ms": 250000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 26,
+          "start_ms": 250000,
+          "end_ms": 260000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 27,
+          "start_ms": 260000,
+          "end_ms": 270000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 28,
+          "start_ms": 270000,
+          "end_ms": 280000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 29,
+          "start_ms": 280000,
+          "end_ms": 290000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 30,
+          "start_ms": 290000,
+          "end_ms": 300000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        },
+        {
+          "cue": 31,
+          "start_ms": 300000,
+          "end_ms": 310000,
+          "reasons": [
+            "line_too_long",
+            "display_duration"
+          ]
+        }
+      ],
+      "unfit_original_cues": [],
+      "reflowable_original_cues": 31,
+      "reflow_proposal_available": true,
+      "proposed_cues": 69,
+      "source_https_reference_count": 2,
+      "source_content_verified": false,
+      "rights_checklist_pending": true,
+      "rights_verified": false,
+      "human_audio_sync_verified": false,
+      "editorial_approved": false,
+      "publication_authorized": false,
+      "owner_review_required": true
+    },
+    {
+      "lesson": "AULA-027",
+      "public_repository_inputs": [
+        {
+          "path": "products/aula-digital/lecciones/AULA-027-PROTEGE-DATOS-IA.md",
+          "sha256": "f3078be109f307278f8700f8ca1f5f12e2c8f7efa2db125336c425cf8596907e"
+        },
+        {
+          "path": "products/aula-digital/lecciones/AULA-027-PROTEGE-DATOS-IA.srt",
+          "sha256": "a5d43db06275fbab794f6117b4f238ff6c655575641da6b26c7df8a4fb570a17"
+        }
+      ],
+      "narration_blocks": 31,
+      "captions": 62,
+      "narration_text_and_timeline_match": true,
+      "max_visible_line_characters": 42,
+      "max_characters_per_second": 17.0,
+      "readability_issue_cues": 0,
+      "readability_issues": [],
+      "unfit_original_cues": [],
+      "reflowable_original_cues": 62,
+      "reflow_proposal_available": true,
+      "proposed_cues": 62,
+      "source_https_reference_count": 4,
+      "source_content_verified": false,
+      "rights_checklist_pending": true,
+      "rights_verified": false,
+      "human_audio_sync_verified": false,
+      "editorial_approved": false,
+      "publication_authorized": false,
+      "owner_review_required": true
+    }
+  ]
+}

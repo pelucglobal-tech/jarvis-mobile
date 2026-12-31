@@ -11,6 +11,8 @@ on:
       - "scripts/test_regi022_*"
       - "scripts/regi027_*"
       - "scripts/test_regi027_*"
+      - "scripts/regi031_*"
+      - "scripts/test_regi031_*"
       - "scripts/regi030_*"
       - "scripts/test_regi030_*"
       - "scripts/regi028_*"
@@ -46,3 +48,11 @@ jobs:
           python -m unittest -v test_regi030_cycle_document
       - name: Generate the internal document from a fresh bounded cycle
         run: python scripts/regi030_cycle_document.py --reference "${{ github.sha }}" --output "${{ runner.temp }}/regi030-cycle.md"
+      - name: Produce and verify reproducible editorial draft package
+        run: |
+          cd scripts
+          python -m unittest -v test_regi031_aula_bundle
+          cd ..
+          mkdir -p "${{ runner.temp }}/regi031-bundles"
+          python scripts/regi031_aula_bundle.py --output-dir "${{ runner.temp }}/regi031-bundles"
+          python scripts/regi031_aula_bundle.py --output-dir "${{ runner.temp }}/regi031-bundles"

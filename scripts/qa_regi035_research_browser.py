@@ -72,7 +72,7 @@ def run():
                 def proposal():
                     send('REGI, quiero que aprendas sobre robótica')
                     assert panel.is_visible() and 'robótica' in dest.inner_text() and 'Contrastar' in dest.inner_text()
-                    page.evaluate('window.__draftDownloads=0;window.__createURL=URL.createObjectURL;URL.createObjectURL=function(...a){window.__draftDownloads++;return window.__createURL(...a)}')
+                    page.evaluate('()=>{window.__draftDownloads=0;const original=URL.createObjectURL.bind(URL);URL.createObjectURL=function(...a){window.__draftDownloads++;return original(...a)};}')
                     save.evaluate('(el)=>el.click()');assert page.evaluate('window.__draftDownloads')==0;assert panel.is_visible()
                 def cancelled():
                     cancel.click();assert not panel.is_visible();assert dest.inner_text()==''

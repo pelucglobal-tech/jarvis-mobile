@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "regi-mobile-v0.8.80";
+const CACHE_NAME = "regi-mobile-v0.8.81";
 const CACHE_PREFIX = "regi-mobile-";
 const CORE = [
   "./",
@@ -44,11 +44,14 @@ const CORE = [
   "./regi-department-registry-v1.json",
   "./regi-tower-3d.js"
 ];
+const CORE_URLS = new Set(CORE.map(path => new URL(path, self.registration.scope).href));
 
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(CORE))
+      .then(cache => cache.addAll(CORE.map(path => new Request(new URL(path, self.registration.scope), {
+        credentials: "omit", redirect: "error", cache: "reload"
+      }))))
       .then(() => self.skipWaiting())
   );
 });
@@ -65,15 +68,13 @@ self.addEventListener("activate", event => {
 
 self.addEventListener("fetch", event => {
   const request = event.request;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  // Only install-time public static resources are eligible for offline fallback.
+  // Never persist arbitrary same-origin GETs, query strings, authenticated or
+  // partial responses, or overwrite the public precache at runtime.
+  if (request.method !== "GET" || !CORE_URLS.has(request.url)
+      || request.headers.has("authorization") || request.headers.has("range")) return;
   event.respondWith(
-    fetch(request).then(response => {
-      if (response.ok) {
-        const copy = response.clone();
-        event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(request, copy)));
-      }
-      return response;
-    }).catch(async () => {
+    fetch(request).catch(async () => {
       const cache = await caches.open(CACHE_NAME);
       const cached = await cache.match(request);
       if (cached) return cached;

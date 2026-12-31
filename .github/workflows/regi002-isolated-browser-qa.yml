@@ -1,0 +1,36 @@
+name: REGI-002 isolated real Chromium restoration QA
+
+on:
+  push:
+    branches:
+      - "work/chatgpt/REGI-002"
+    paths:
+      - ".github/workflows/regi002-isolated-browser-qa.yml"
+      - "scripts/qa_regi002_browser_restore.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regi002-isolated-browser-qa
+  cancel-in-progress: true
+
+jobs:
+  isolated-browser-restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install pinned browser test runtime
+        run: |
+          python3 -m pip install --disable-pip-version-check --no-cache-dir 'playwright==1.62.0'
+          python3 -m playwright install chromium
+      - name: Run real restoration acceptance on localhost
+        run: |
+          set -euo pipefail
+          CHROMIUM="$(python3 -c 'from playwright.sync_api import sync_playwright; p=sync_playwright().start(); print(p.chromium.executable_path); p.stop()')"
+          test -x "$CHROMIUM"
+          python3 scripts/qa_regi002_browser_restore.py --root . --chromium "$CHROMIUM"

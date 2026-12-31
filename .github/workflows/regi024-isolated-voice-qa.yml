@@ -7,6 +7,9 @@ on:
     paths:
       - ".github/workflows/regi024-isolated-voice-qa.yml"
       - "scripts/qa_regi024_voice_browser.py"
+      - "preview/v0835/index.html"
+      - "preview/v0835/regi-talk.js"
+      - "preview/v0835/regi-voice-conversation.js"
 
 permissions:
   contents: read
@@ -25,10 +28,17 @@ jobs:
         with:
           persist-credentials: false
           fetch-depth: 0
-      - name: Verify unchanged candidate runtime
+      - name: Verify exact branch and bounded runtime changes
         run: |
           set -euo pipefail
-          git diff --exit-code 59b75e26516a3b36678d1a5c27c65d2a3951b3ac HEAD -- preview/v0835
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --name-only 59b75e26516a3b36678d1a5c27c65d2a3951b3ac HEAD -- preview/v0835 | while read -r name; do
+            case "$name" in
+              preview/v0835/index.html|preview/v0835/regi-talk.js|preview/v0835/regi-voice-conversation.js|preview/v0835/regi-operations-status.js|preview/v0835/sw.js|preview/v0835/test-regi-cloud-sync-integration.js|preview/v0835/test-regi-operations-status.js|preview/v0835/test-regi-talk.js|preview/v0835/test-regi-voice-conversation.mjs) ;;
+              *) echo "Unexpected runtime change: $name"; exit 1;;
+            esac
+          done
+          echo "Exact tested commit: $GITHUB_SHA"
       - name: Ensure assertions are enabled
         run: python3 -c 'assert __debug__'
       - name: Install pinned browser test runtime

@@ -154,7 +154,11 @@
         if (interruptSpeech === cancel) interruptSpeech = null;
         speaking = false; paint(); resolve();
       };
-      const cancel = () => { try { root.speechSynthesis.cancel(); } catch (_) {} settle(); };
+      const cancel = () => {
+        if (typeof root.regiCancelSpeech === "function") root.regiCancelSpeech();
+        else try { root.speechSynthesis.cancel(); } catch (_) {}
+        settle();
+      };
       const timer = setTimeout(() => {
         cancel();
         if (current()) status("La voz tardó demasiado. Puedes seguir por texto.");
@@ -199,11 +203,14 @@
       }
     });
     root.regiStopHandsFree = () => {
+      if (!conversation.isActive() && !listener && !interruptSpeech) return false;
       conversation.stop();
       if (listener) { listener.abort(); listener = null; }
       if (interruptSpeech) interruptSpeech();
-      if (root.speechSynthesis) try { root.speechSynthesis.cancel(); } catch (_) {}
+      else if (typeof root.regiCancelSpeech === "function") root.regiCancelSpeech();
+      else if (root.speechSynthesis) try { root.speechSynthesis.cancel(); } catch (_) {}
       paint();
+      return true;
     };
     interrupt.addEventListener("click", () => {
       if (!conversation.isActive() || !speaking) return;

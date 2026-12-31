@@ -10,6 +10,7 @@ import contextlib
 import functools
 import http.server
 import json
+import os
 from pathlib import Path
 import threading
 from urllib.parse import urlparse
@@ -249,7 +250,7 @@ class Conversation:
 
 def run(root, chromium):
     app=root/'preview/v0835/index.html'
-    assert app.is_file() and "version:'0.8.76'" in app.read_text(encoding='utf-8'), 'Expected v0.8.76 app'
+    assert app.is_file() and "version:'0.8.77'" in app.read_text(encoding='utf-8'), 'Expected v0.8.77 app'
     results=[]; denied=[]; page_errors=[]
     def record(label, phase, func):
         try:
@@ -311,7 +312,7 @@ def run(root, chromium):
             record('isolation','no external or local API connection attempted',network_guard)
             passed=sum(x[2] for x in results)
             failed=len(results)-passed
-            print('SUMMARY '+json.dumps({'base':BASE,'original_regi018_base':ORIGINAL_REGI018_BASE,'passed':passed,'failed':failed,'total':len(results),
+            print('SUMMARY '+json.dumps({'base':BASE,'tested_commit':os.environ.get('GITHUB_SHA','local-unpushed'),'original_regi018_base':ORIGINAL_REGI018_BASE,'passed':passed,'failed':failed,'total':len(results),
                 'chromium':browser.version,'network_requests_blocked':len(denied),'external_requests_allowed':0,
                 'physical_microphone':False,'audible_voice':False,'live_inference':False,
                 'page_errors':len(page_errors),'failed_phases':[[a,b] for a,b,c in results if not c]},ensure_ascii=False),flush=True)

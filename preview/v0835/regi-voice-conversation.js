@@ -59,7 +59,8 @@
   }
 
   window.startVoice = function startVoiceConversation() {
-    if (typeof window.regiStopHandsFree === "function") window.regiStopHandsFree();
+    const stoppedHandsFree = typeof window.regiStopHandsFree === "function" && window.regiStopHandsFree() === true;
+    if (!stoppedHandsFree && typeof window.regiCancelSpeech === "function") window.regiCancelSpeech();
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const command = document.getElementById('command');
     if (!SR || !command) {
@@ -117,14 +118,17 @@
   };
 
   window.stopVoice = function stopVoiceConversation() {
-    if (typeof window.regiStopHandsFree === "function") window.regiStopHandsFree();
+    const stoppedHandsFree = typeof window.regiStopHandsFree === "function" && window.regiStopHandsFree() === true;
     if (activeRecognition) {
       const previous = activeRecognition; activeRecognition = null;
       try { previous.abort(); } catch (_) {}
     }
     if (typeof window.stopRegiMicVisualizer === 'function') window.stopRegiMicVisualizer();
+    if (!stoppedHandsFree) {
+      if (typeof window.regiCancelSpeech === "function") window.regiCancelSpeech();
+      else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
     status('Escucha detenida. Puedes volver a hablar cuando quieras.');
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   };
 
   async function copyRegiReply(reply, button) {

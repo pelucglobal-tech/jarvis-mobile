@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "./worker.js";
+import { makePilotFixture } from "./regi032_test_fixture.mjs";
 
 test("public health reports configured capabilities without exposing secrets", async () => {
   const owner = "owner-secret-value";
@@ -30,13 +31,12 @@ test("public health reports configured capabilities without exposing secrets", a
   assert.equal(serialized.includes(gemini), false);
 });
 
-test("health reports the confirmed Cloudflare Workers AI mode without implying scheduled AI", async () => {
+test("health reports an available mocked durable pilot without implying scheduled AI", async () => {
   const response = await worker.fetch(
     new Request("https://regi-api.pelucglobal.workers.dev/api/health"),
     {
+      ...makePilotFixture().env,
       REGI_AGENT_EXECUTION_ENABLED: "true",
-      REGI_CLOUDFLARE_AI_ENABLED: "true",
-      REGI_CLOUDFLARE_AI_FREE_CONFIRMED: "true",
       REGI_SCHEDULED_QUEUE_ENABLED: "true",
       AI: { run: async () => ({ response: "not called by health" }) }
     },
@@ -74,4 +74,13 @@ test("health endpoint remains GET-only", async () => {
     {}
   );
   assert.equal(response.status, 405);
+});
+
+
+test("health never treats legacy flags as durable pilot availability", async () => {
+  const res=await worker.fetch(new Request("https://regi-api.pelucglobal.workers.dev/api/health"),
+    {REGI_AGENT_EXECUTION_ENABLED:"true",REGI_CLOUDFLARE_AI_ENABLED:"true",REGI_CLOUDFLARE_AI_FREE_CONFIRMED:"true",AI:{async run(){throw Error("forbidden");}}});
+  const body=await res.json();
+  assert.equal(body.capabilities.cloudflareWorkersAIExecutionEnabled,false);
+  assert.equal(body.capabilities.agentExecutionMode,"offline_rules");
 });

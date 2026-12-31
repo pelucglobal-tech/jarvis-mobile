@@ -1,0 +1,53 @@
+{
+  "id": "REGI007-PILOTO-COPIA-01",
+  "title": "Protege tu original antes de editar",
+  "brand": "Aula Digital con REGI",
+  "language": "es-ES",
+  "format": "vertical_9_16",
+  "status": "borrador_revision_propietario",
+  "publish_authorized": false,
+  "external_actions": false,
+  "music": null,
+  "scenes": [
+    {
+      "title": ["Protege tu", "documento original"],
+      "hint": "Antes de editar",
+      "caption": ["Antes de cambiar un documento,", "guarda el original."],
+      "seconds": 6.8,
+      "phones": "pau aa n t eh s d eh k aa m b y aa r uw n d ao k uw m eh n t ao pau g w aa r d aa eh l ao r iy hh iy n aa l pau",
+      "visual": "save"
+    },
+    {
+      "title": ["Crea una", "copia de revisión"],
+      "hint": "Identifica la versión",
+      "caption": ["Crea una copia llamada", "revisión."],
+      "seconds": 4.8,
+      "phones": "pau k r eh aa uw n aa k ao p iy aa y aa m aa d aa r eh b iy s iy ao n pau",
+      "visual": "copy"
+    },
+    {
+      "title": ["Edita solo", "la copia"],
+      "hint": "El original queda intacto",
+      "caption": ["Edita solo esa copia."],
+      "seconds": 4.5,
+      "phones": "pau eh d iy t aa s ao l ao eh s aa k ao p iy aa pau",
+      "visual": "edit"
+    },
+    {
+      "title": ["Abre y comprueba", "tu copia"],
+      "hint": "Revisa que conserve los datos",
+      "caption": ["Comprueba que se abre", "y conserva los datos."],
+      "seconds": 6.1,
+      "phones": "pau k ao m p r w eh b aa k eh s eh aa b r eh y k ao n s eh r b aa l ao s d aa t ao s pau",
+      "visual": "verify"
+    },
+    {
+      "title": ["Si algo falla,", "vuelve al original"],
+      "hint": "La copia no sustituye un respaldo externo",
+      "caption": ["Si algo falla,", "vuelve al original."],
+      "seconds": 5.8,
+      "phones": "pau s iy aa l g ao f aa y aa pau b w eh l b eh aa l ao r iy hh iy n aa l pau",
+      "visual": "restore"
+    }
+  ]
+}

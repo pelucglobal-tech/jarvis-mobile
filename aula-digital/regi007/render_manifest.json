@@ -1,0 +1,16 @@
+{
+  "id": "REGI007-PILOTO-COPIA-01",
+  "voice": "flite-probe",
+  "audio_review_required": true,
+  "speech_durations_seconds": [
+    5.55,
+    2.67,
+    2.815,
+    4.23,
+    4.015
+  ],
+  "duration_scene_frames": 671,
+  "sha256": "6600bac1aecc6d770c30fe02f9d6b51e93bf8a7bf33abee1a0cffb4e712adda6",
+  "publish_authorized": false,
+  "external_actions": false
+}

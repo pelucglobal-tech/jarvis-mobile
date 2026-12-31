@@ -1,0 +1,23 @@
+1
+00:00:00,000 --> 00:00:06,792
+Antes de cambiar un documento,
+guarda el original.
+
+2
+00:00:06,792 --> 00:00:11,583
+Crea una copia llamada
+revisión.
+
+3
+00:00:11,583 --> 00:00:16,083
+Edita solo esa copia.
+
+4
+00:00:16,083 --> 00:00:22,167
+Comprueba que se abre
+y conserva los datos.
+
+5
+00:00:22,167 --> 00:00:27,958
+Si algo falla,
+vuelve al original.

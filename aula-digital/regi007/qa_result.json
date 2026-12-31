@@ -1,0 +1,34 @@
+{
+  "passed": 12,
+  "total": 12,
+  "checks": {
+    "video_720x1280_h264_yuv420p": true,
+    "audio_aac_mono_48k": true,
+    "no_duplicate_subtitle_overlay": true,
+    "video_frame_count": true,
+    "duration_within_1_frame": true,
+    "five_captions_exact_script": true,
+    "monotonic_nonoverlapping_cues": true,
+    "caption_duration_aligned": true,
+    "caption_reading_density": true,
+    "all_scenes_audio_present": true,
+    "peak_under_minus_1dBFS": true,
+    "full_video_decode": true
+  },
+  "video_frames": 671,
+  "duration_seconds": 27.958333,
+  "scene_audio_rms_dbfs": [
+    -22.71,
+    -22.95,
+    -24.17,
+    -23.7,
+    -23.25
+  ],
+  "audio_peak_dbfs": -3.02,
+  "sha256": "6600bac1aecc6d770c30fe02f9d6b51e93bf8a7bf33abee1a0cffb4e712adda6",
+  "human_review_required": [
+    "intelligibility/accent of synthetic voice",
+    "editorial release and rights"
+  ],
+  "publish_authorized": false
+}

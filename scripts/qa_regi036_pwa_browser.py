@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """Real browser PWA acceptance on loopback only, with disposable synthetic data."""
 import json
+import contextlib
+import functools
+import http.server
+import socket
+import threading
 import os
 from pathlib import Path
 import re
 from urllib.parse import urlparse
 from playwright.sync_api import sync_playwright
-from qa_regi024_voice_browser import serve, SPEECH_FIXTURE
+from qa_regi024_voice_browser import SPEECH_FIXTURE
 
 if not __debug__:
     raise RuntimeError("REGI-036 requires assertions")
@@ -15,15 +20,44 @@ CACHE = re.search(r'const CACHE_NAME = "([^"]+)"', (ROOT/'preview/v0835/sw.js').
 VERSION = CACHE.removeprefix('regi-mobile-v')
 KEY = 'peluc_jarvis_tasks_v03'
 
+@contextlib.contextmanager
+def serve():
+    state={'offline':False,'offline_connections':0,'served_offline':0}
+    class Handler(http.server.SimpleHTTPRequestHandler):
+        def log_message(self,*_):
+            pass
+        def do_GET(self):
+            if state['offline']:
+                state['offline_connections']+=1
+                try:self.connection.shutdown(socket.SHUT_RDWR)
+                except OSError:pass
+                self.close_connection=True
+                return
+            super().do_GET()
+        def do_HEAD(self):
+            if state['offline']:
+                state['offline_connections']+=1
+                try:self.connection.shutdown(socket.SHUT_RDWR)
+                except OSError:pass
+                self.close_connection=True
+                return
+            super().do_HEAD()
+    server=http.server.ThreadingHTTPServer(('127.0.0.1',0),functools.partial(Handler,directory=str(ROOT)))
+    thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
+    try:yield f'http://127.0.0.1:{server.server_port}',state
+    finally:
+        server.shutdown();server.server_close();thread.join()
+
 def run():
     report, denied = [], []
-    with serve(ROOT) as origin, sync_playwright() as p:
+    with serve() as (origin,server_state), sync_playwright() as p:
         browser = p.chromium.launch(headless=True,args=['--no-sandbox','--disable-background-networking',
             '--disable-sync','--disable-component-update','--disable-default-apps','--no-first-run',
             '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'])
         base = origin+'/preview/v0835/'
         try:
             for label,options in [('desktop',{'viewport':{'width':1280,'height':850}}),('mobile-emulated',p.devices['Pixel 5'].copy())]:
+                server_state['offline']=False
                 ctx = browser.new_context(**options,service_workers='allow', permissions=[])
                 ctx.add_init_script(SPEECH_FIXTURE)
                 errors=[]
@@ -41,7 +75,7 @@ def run():
                     if req.url.startswith(('http://','https://')) and not req.url.startswith(base):
                         denied.append((label,'unexpected_network',urlparse(req.url).hostname,urlparse(req.url).path))
                 ctx.on('request',observe)
-                page=ctx.new_page()
+                page=ctx.new_page();page.set_default_timeout(8000)
                 page.on('pageerror',lambda e: errors.append(str(e)))
                 page.goto(base+'index.html',wait_until='load')
                 def check(name,fn):
@@ -69,7 +103,7 @@ def run():
                 def activated():
                     page.wait_for_function("navigator.serviceWorker.controller!==null",timeout=20000)
                     assert page.evaluate("navigator.serviceWorker.controller.scriptURL")==base+'sw.js'
-                    assert VERSION in page.title()
+                    assert VERSION in page.title(),page.title()
                     names=page.evaluate('caches.keys()');assert CACHE in names,names
                 def cached():
                     names=page.evaluate("async cache=> (await (await caches.open(cache)).keys()).map(r=>r.url)",CACHE)
@@ -87,14 +121,15 @@ def run():
                     assert any(t.get('text')=='QA REGI036 tarea online '+label for t in page.evaluate('(k)=>JSON.parse(localStorage.getItem(k)||"[]")',KEY))
                 def offline_launch():
                     # Disable networking before navigating to the manifest start URL.
+                    server_state['offline']=True
                     ctx.set_offline(True)
                     response=page.goto(base+'index.html?source=pwa',wait_until='load',timeout=20000)
-                    assert response and response.ok and response.from_service_worker
-                    assert VERSION in page.title()
-                    assert page.evaluate('navigator.onLine') is False
+                    assert response and response.ok and response.from_service_worker, f'navigation: {response.status if response else None}; service_worker={response.from_service_worker if response else None}; url={page.url}; title={page.title()}'
+                    assert VERSION in page.title(),page.title()
+                    assert page.evaluate('navigator.onLine') is False,'DevTools offline flag not observed'
                     page.wait_for_function('navigator.serviceWorker.controller!==null')
                     page.locator('#nav button[data-view="tareas"]').click()
-                    assert page.get_by_text('QA REGI036 tarea online '+label,exact=True).is_visible()
+                    assert page.get_by_text('QA REGI036 tarea online '+label,exact=True).is_visible(),'online task missing from offline UI'
                 def offline_emblem():
                     page.wait_for_function("Array.from(document.querySelectorAll('.peluc-original-emblem')).some(e=>e.complete&&e.naturalWidth>0)",timeout=7000)
                 def offline_task():
@@ -104,7 +139,7 @@ def run():
                     page.get_by_text('QA REGI036 tarea offline '+label,exact=True).wait_for(state='visible')
                 def offline_reload():
                     response=page.reload(wait_until='load',timeout=20000)
-                    assert response and response.ok and response.from_service_worker
+                    assert response and response.ok and response.from_service_worker, f'navigation: {response.status if response else None}; service_worker={response.from_service_worker if response else None}; url={page.url}; title={page.title()}'
                     page.locator('#nav button[data-view="tareas"]').click()
                     tasks=page.evaluate('(k)=>JSON.parse(localStorage.getItem(k)||"[]")',KEY)
                     names=[t.get('text') for t in tasks]
@@ -121,7 +156,7 @@ def run():
             check('no unexpected network attempts',lambda:assert_empty(denied))
             print('SUMMARY',json.dumps({'tested_commit':os.environ.get('GITHUB_SHA','local'),'version':VERSION,
                 'passed':sum(v for _,_,v in report),'total':len(report),'live_external_requests':0,'physical_installation':False,
-                'chromium':browser.version,'unexpected_blocked_requests':len(denied)}),flush=True)
+                'chromium':browser.version,'unexpected_blocked_requests':len(denied),'refused_loopback_offline_requests':server_state['offline_connections']}),flush=True)
             return 0 if all(v for _,_,v in report) else 1
         finally:
             browser.close()

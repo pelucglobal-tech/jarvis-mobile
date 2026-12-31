@@ -1,9 +1,11 @@
 "use strict";
-const CACHE_NAME = "regi-mobile-v0.8.79";
+const CACHE_NAME = "regi-mobile-v0.8.80";
 const CACHE_PREFIX = "regi-mobile-";
 const CORE = [
   "./",
   "./index.html",
+  "./index.html?source=pwa",
+  "./peluc-emblem.webp.b64",
   "./regi-production-pipeline.js",
   "./regi-backup-transaction.js",
   "./regi-operations-status.js",
@@ -72,9 +74,10 @@ self.addEventListener("fetch", event => {
       }
       return response;
     }).catch(async () => {
-      const cached = await caches.match(request);
+      const cache = await caches.open(CACHE_NAME);
+      const cached = await cache.match(request);
       if (cached) return cached;
-      if (request.mode === "navigate") return caches.match("./index.html");
+      if (request.mode === "navigate") return cache.match("./index.html");
       throw new Error("REGI offline resource unavailable");
     })
   );

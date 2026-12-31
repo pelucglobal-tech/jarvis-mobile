@@ -1,0 +1,45 @@
+name: REGI-018 isolated Chromium voice controls QA
+
+on:
+  push:
+    branches:
+      - "work/chatgpt/REGI-018"
+    paths:
+      - ".github/workflows/regi018-isolated-voice-qa.yml"
+      - "scripts/qa_regi018_voice_browser.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regi018-isolated-voice-qa
+  cancel-in-progress: true
+
+jobs:
+  isolated-voice-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify unchanged candidate runtime
+        run: |
+          set -euo pipefail
+          git diff --exit-code d7cc29b7e60c853c32d30b57d9fc3d1349c37799 HEAD -- preview/v0835
+      - name: Install pinned browser test runtime
+        run: |
+          python3 -m pip install --disable-pip-version-check --no-cache-dir 'playwright==1.62.0'
+          python3 -m playwright install chromium
+      - name: Run real UI with isolated simulated Web Speech events
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import subprocess
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              chromium = p.chromium.executable_path
+          subprocess.run(['python3', 'scripts/qa_regi018_voice_browser.py', '--root', '.', '--chromium', chromium], check=True)
+          PY

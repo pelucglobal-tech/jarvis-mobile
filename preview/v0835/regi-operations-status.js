@@ -5,7 +5,7 @@
   if (root) root.REGI_OPERATIONS_STATUS = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const BUILD = '0.8.78';
+  const BUILD = '0.8.79';
   function localDay(date = new Date()) {
     return [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
   }

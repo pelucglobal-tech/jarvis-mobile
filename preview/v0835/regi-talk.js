@@ -13,6 +13,7 @@
     const q = key(text);
     if (/^(adios|para|basta|silencio|hasta luego)$/.test(q)) return "stop";
     if (/^(si|no|confirmo|vale|adelante|hazlo|cancela)$/.test(q)) return "ignore";
+    if (globalThis.REGI_RESEARCH_REQUEST?.recognizes(text)) return "research";
     if (globalThis.REGI_BROWSER_COMMAND?.recognizes(text)) return "browser";
     if (sensitive.test(q) || (typeof globalThis.REGI_BRAIN?.isSensitive === "function" && globalThis.REGI_BRAIN.isSensitive(text)) || /^(borra|borrar|elimina|eliminar|autoriza|aprueba|activa|publica|envia|restaura|sincroniza|compra|paga)/.test(q)) return "screen_only";
     if (/^(crea|crear|creame|anade|agrega|apunta|nueva|completa|completar|termina|terminar|marca|recuerda|acuerdate)\b/.test(q)) return "confirm";

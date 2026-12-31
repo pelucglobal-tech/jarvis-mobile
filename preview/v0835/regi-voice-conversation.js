@@ -17,7 +17,7 @@
       const command = document.getElementById('command');
       const prompt = String(command && command.value || '').trim();
       const approve = document.getElementById('regiApproveLearning');
-      const browserCommand=window.REGI_BROWSER_COMMAND?.recognizes(prompt);
+      const browserCommand=window.REGI_BROWSER_COMMAND?.recognizes(prompt)||window.REGI_RESEARCH_REQUEST?.recognizes(prompt);
       if(browserCommand){clearLearningCandidate();return originalRunCommand.apply(this,args);}
       const blockedPrompt = secretLike(prompt);
       if (blockedPrompt) { clearLearningCandidate(); }
@@ -96,7 +96,7 @@
         }
         if (secretLike(transcript)) { command.value=''; clearLearningCandidate(); status('La transcripción parece contener datos sensibles. No se ha enviado ni guardado.'); return; }
         command.value = transcript;
-        if(window.REGI_BROWSER_COMMAND?.recognizes(transcript))clearLearningCandidate();
+        if(window.REGI_BROWSER_COMMAND?.recognizes(transcript)||window.REGI_RESEARCH_REQUEST?.recognizes(transcript))clearLearningCandidate();
         else lastSpokenPrompt = transcript;
         status('Transcripción lista. Revisa el texto y pulsa «Enviar» para que REGI procese el mensaje.');
         if (typeof window.setReply === 'function') {

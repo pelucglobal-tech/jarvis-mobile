@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createGuard} from './regi017_guard.mjs';
+const config={model:'fixture',limit:1,expiresAt:200,confirmed:true,clock:()=>100};
+const fake=async()=>({ok:true});
+for(const [name,override] of [['unconfirmed',{confirmed:false}],['expired',{expiresAt:100}],['invalid limit',{limit:0}],['invalid clock',{clock:()=>NaN}]]) test(name,async()=>{let calls=0;await assert.rejects(createGuard({...config,...override})('fixture',async()=>{calls++}));assert.equal(calls,0)});
+test('model mismatch',async()=>{await assert.rejects(createGuard(config)('other',fake))});
+test('concurrent limit',async()=>{const run=createGuard(config);const first=run('fixture',fake);await assert.rejects(run('fixture',fake));await first});
+for(const status of [403,429]) test('stop '+status,async()=>{const run=createGuard({...config,limit:3});await assert.rejects(run('fixture',async()=>({status})));await assert.rejects(run('fixture',fake))});
+test('provider exception stops',async()=>{const run=createGuard({...config,limit:3});await assert.rejects(run('fixture',async()=>{throw Error('fixture')}));await assert.rejects(run('fixture',fake))});

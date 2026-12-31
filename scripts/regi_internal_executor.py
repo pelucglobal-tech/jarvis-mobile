@@ -814,6 +814,119 @@ def reconcile_current_results(events: list[dict]) -> dict:
             "external_actions": 0, "ai_calls": 0, "spending_eur": 0,
             "scope_note": "Only compares current offline handler outputs; does not execute receiving agents or verify production."}
 
+# Classify operations by their actual input scope, not by their success counter.
+# A successful fixture validates a rule only; it is not operational progress.
+FIXTURE_OPERATIONS = frozenset({
+    "research_source_triage", "automated_income_screen", "education_topic_plan",
+    "infrastructure_preflight", "cross_department_coordination", "support_triage",
+    "privacy_preflight", "localization_quality", "channel_metrics_readiness",
+    "accessibility_review", "rights_clearance_preflight", "claims_quality_review",
+    "digital_product_readiness",
+})
+REPOSITORY_OPERATIONS = frozenset({
+    "department_audit", "content_queue_review", "registry_evidence_audit",
+    "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit",
+    "department_review_plan", "sync_continuity", "support_integration",
+    "digital_product_portfolio", "zero_cost_policy", "multi_area_readiness_matrix",
+    "owner_decision_queue", "agent_roster_reconciliation", "agent_handler_coverage",
+})
+
+
+def build_cycle_delivery_report(events: list[dict], registry: list[dict]) -> dict:
+    """Derive a per-department review map from this cycle's measured results.
+
+    A task is executed once regardless of how many departments its evidence
+    relates to. Fixture successes never count as repository evidence, and
+    neither kind enables a profile, clears an integration gate, or permits
+    external actions. Only task IDs, status and result hashes are projected.
+    """
+    if FIXTURE_OPERATIONS & REPOSITORY_OPERATIONS or (
+        not set(HANDLERS) <= (FIXTURE_OPERATIONS | REPOSITORY_OPERATIONS)
+    ):
+        raise ValueError("cycle_operation_scope_unclassified")
+    ids = {f"D{i:02d}" for i in range(1, 43)}
+    if len(registry) != len(ids) or {row.get("id") for row in registry} != ids:
+        raise ValueError("cycle_department_registry_invalid")
+    if len({event.get("task_id") for event in events}) != len(events):
+        raise ValueError("cycle_duplicate_task_evidence")
+    by_operation = {event["operation"]: event for event in events}
+    if len(by_operation) != len(events):
+        raise ValueError("cycle_duplicate_operation_evidence")
+    if not set(by_operation) <= set(HANDLERS):
+        raise ValueError("cycle_unknown_operation")
+    roster = by_operation.get("agent_roster_reconciliation", {})
+    roster_result = roster.get("result", {}) if roster.get("status") == "completed" else {}
+    related = {dep: set() for dep in ids}
+    for profile in roster_result.get("mapped_profiles", []):
+        dep = profile.get("department_id")
+        if dep not in ids or not set(profile.get("bounded_handlers", [])) <= set(HANDLERS):
+            raise ValueError("cycle_profile_mapping_invalid")
+        related[dep].update(profile.get("bounded_handlers", []))
+    # These departments have pre-existing profiles and are not represented in
+    # mapped_profiles (which covers the 61 new catalog records).
+    related["D12"].update(("digital_product_portfolio", "content_queue_review"))
+    related["D14"].update(("skill_registry_audit", "research_source_triage"))
+    related["D13"].clear()
+    def entry(event):
+        result = event.get("result")
+        completed = event.get("status") == "completed"
+        return {
+            "task_id": event["task_id"], "operation": event["operation"],
+            "status": event["status"],
+            "input_scope": ("synthetic_fixture" if event["operation"] in FIXTURE_OPERATIONS
+                            else "repository_read_or_report"),
+            "result_sha256": _result_fingerprint(result) if completed and isinstance(result, dict) else None,
+        }
+    tasks = [entry(event) for event in events]
+    rows = []
+    for row in sorted(registry, key=lambda x: x["id"]):
+        dep = row["id"]
+        evidence = [entry(by_operation[op]) for op in sorted(related[dep]) if op in by_operation]
+        nreal = sum(x["status"] == "completed" and x["input_scope"] == "repository_read_or_report" for x in evidence)
+        nfixtures = sum(x["status"] == "completed" and x["input_scope"] == "synthetic_fixture" for x in evidence)
+        rows.append({
+            "department_id": dep, "automation_mode": row["automationMode"],
+            "excluded_by_owner": dep == "D13",
+            "related_repository_results": nreal, "related_fixture_tests": nfixtures,
+            "related_failed_tasks": sum(x["status"] == "failed" for x in evidence),
+            "evidence": evidence,
+            "result_scope": "shared_task_evidence_not_department_execution",
+            "autonomous_agent_active": False,
+        })
+    # Reuse the current real operations queue, never a stale artifact or invented
+    # fixture. Expose identifiers and review requirements, not raw records.
+    queue_event = by_operation.get("owner_decision_queue", {})
+    queue_result = queue_event.get("result", {}) if queue_event.get("status") == "completed" else {}
+    packets = []
+    for item in queue_result.get("queue", []):
+        dep = item.get("department_id")
+        if dep not in ids or dep == "D13" or item.get("execution_authorized") is not False:
+            raise ValueError("cycle_unsafe_review_packet")
+        packets.append({
+            "department_id": dep, "priority": item["priority"],
+            "review_kind": item["review_kind"], "review_role": item["review_role"],
+            "next_step": item["next_step"],
+            "acceptance_criteria": item["acceptance_criteria"],
+            "state": "prepared_not_executed", "source_task_id": queue_event["task_id"],
+            "execution_authorized": False,
+        })
+    if len({x["department_id"] for x in packets}) != len(packets):
+        raise ValueError("cycle_duplicate_review_packet")
+    return {
+        "mode": "bounded_cycle_delivery_evidence",
+        "tasks_completed_repository_scope": sum(x["status"] == "completed" and x["input_scope"] == "repository_read_or_report" for x in tasks),
+        "tasks_completed_fixture_scope": sum(x["status"] == "completed" and x["input_scope"] == "synthetic_fixture" for x in tasks),
+        "tasks_failed": sum(x["status"] == "failed" for x in tasks),
+        "unique_tasks": len(tasks), "task_evidence": tasks,
+        "departments_reported": len(rows), "department_evidence": rows,
+        "review_packets_prepared": len(packets), "review_packets": packets,
+        "agent_profiles_activated": 0, "ai_calls": 0, "external_actions": 0, "spending_eur": 0,
+        "limitations": ["Fixture tests do not establish real-world results.",
+                        "Department links reuse shared task evidence; do not sum them as additional executions.",
+                        "Review packets are prepared, not executed; no permission is granted."],
+    }
+
+
 def build_handoff_queue(events: list[dict]) -> list[dict]:
     """Prepare explicit review handoffs; never executes the receiving role."""
     queue = []
@@ -1023,7 +1136,10 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
     if peer_review_audit["status"] != "deterministic_safety_screen_validated":
         raise RuntimeError("internal_peer_review_audit_failed")
     coordination = reconcile_current_results(events)
-    summary = {"worker": "REGI_BOUNDED_INTERNAL_EXECUTOR", "run_id": identity,
+    registry = json.loads((ROOT / "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json").read_text(encoding="utf-8"))
+    delivery_report = build_cycle_delivery_report(events, registry["departments"])
+    summary = {"worker": "REGI_BOUNDED_INTERNAL_EXECUTOR",
+               "cycle_delivery_evidence": delivery_report, "run_id": identity,
                "agent_role_summary": role_summary,
                "agent_orders": agent_orders,
                "handoff_queue": handoff_queue,

@@ -673,5 +673,55 @@ class InternalExecutorTests(unittest.TestCase):
             self.assertEqual(events[-1]["error_type"], "ValueError")
             self.assertNotIn("do not expose details", journal.read_text(encoding="utf-8"))
 
+
+class CycleDeliveryEvidenceTests(unittest.TestCase):
+    def registry(self):
+        from regi_internal_executor import ROOT
+        return json.loads((ROOT / "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json").read_text())["departments"]
+
+    def test_scopes_and_shared_department_links_are_distinct(self):
+        from regi_internal_executor import build_cycle_delivery_report, FIXTURE_OPERATIONS, REPOSITORY_OPERATIONS
+        self.assertEqual(FIXTURE_OPERATIONS | REPOSITORY_OPERATIONS, set(HANDLERS))
+        self.assertFalse(FIXTURE_OPERATIONS & REPOSITORY_OPERATIONS)
+        events = [
+            {"task_id":"r1","operation":"research_source_triage","status":"completed","result":{"fixture_records":3}},
+            {"task_id":"p1","operation":"digital_product_portfolio","status":"completed","result":{"products_ready":3}},
+            {"task_id":"s1","operation":"sync_continuity","status":"failed"},
+        ]
+        report = build_cycle_delivery_report(events,self.registry())
+        self.assertEqual(report["unique_tasks"],3)
+        self.assertEqual(report["tasks_completed_repository_scope"],1)
+        self.assertEqual(report["tasks_completed_fixture_scope"],1)
+        self.assertEqual(report["tasks_failed"],1)
+        self.assertEqual(report["departments_reported"],42)
+        self.assertTrue(all(not row["autonomous_agent_active"] for row in report["department_evidence"]))
+        excluded = next(r for r in report["department_evidence"] if r["department_id"]=="D13")
+        self.assertTrue(excluded["excluded_by_owner"])
+        self.assertEqual(excluded["evidence"],[])
+        self.assertEqual(report["agent_profiles_activated"],0)
+        self.assertEqual(report["spending_eur"],0)
+
+    def test_real_queue_packets_remain_prepared_and_have_source(self):
+        from regi_internal_executor import build_cycle_delivery_report
+        item = {"department_id":"D08","priority":3,"review_kind":"internal_review",
+                "review_role":"coordinator","next_step":"human_review_required",
+                "acceptance_criteria":"Check evidence","execution_authorized":False}
+        event = {"task_id":"q1","operation":"owner_decision_queue","status":"completed","result":{"queue":[item]}}
+        report=build_cycle_delivery_report([event],self.registry())
+        self.assertEqual(report["review_packets_prepared"],1)
+        packet=report["review_packets"][0]
+        self.assertEqual(packet["source_task_id"],"q1")
+        self.assertFalse(packet["execution_authorized"])
+        self.assertEqual(packet["state"],"prepared_not_executed")
+        item["execution_authorized"]=True
+        with self.assertRaisesRegex(ValueError,"unsafe_review_packet"):
+            build_cycle_delivery_report([event],self.registry())
+
+    def test_duplicate_task_evidence_rejected(self):
+        from regi_internal_executor import build_cycle_delivery_report
+        event={"task_id":"a","operation":"department_audit","status":"completed","result":{}}
+        with self.assertRaisesRegex(ValueError,"duplicate_task_evidence"):
+            build_cycle_delivery_report([event,event],self.registry())
+
 if __name__ == "__main__":
     unittest.main()

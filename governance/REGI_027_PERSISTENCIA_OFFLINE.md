@@ -1,0 +1,9 @@
+# REGI-027 — Revisión del contador de cuota local
+
+El ZIP aportado por el propietario `REGI017_persistencia_offline.zip` (SHA256 68f384566c4de655057cced9389a63b74af9f74db7a000c707f875214f9afcef) se examinó y sus cuatro hashes coinciden. Las seis pruebas originales se reprodujeron en SQLite real local (6/6 PASS). Candidata base b298befce12206159248aeaf6049d40a6119293e.
+
+Carencias encontradas: el límite y vencimiento eran argumentos renovables en cada llamada; la base perdida podía recrearse; no existía marca persistente de llamada en curso y había casos de reloj malformado/retroceso. La corrección aislada en `scripts/regi027_quota_persistence.py` fija modelo, tope de tres y vencimiento máximo de 15 minutos al inicializar un fichero nuevo de forma exclusiva; abre exclusivamente ficheros existentes en lectura/escritura, usa transacciones SQLite con un billete activo, contabiliza antes de una simulación, no reembolsa ni renueva, se detiene ante error, reloj inválido, retroceso o vencimiento. Si una operación queda inconclusa, no se reabre de forma automática. Conserva la marca de tiempo incluso en solicitudes rechazadas con reloj válido.
+
+23/23 pruebas reforzadas en bases SQLite temporales reales, incluida concurrencia de 24 solicitudes desde hilos, seis procesos independientes, reinicio de proceso, recuento fijado, reloj retrocedido, duplicados, corrupción y parada 403/429 simulada.
+
+Este módulo es exclusivamente laboratorio offline. No ejecuta ninguna inferencia, no prueba cuota de cuenta, no es un contador D1/Worker ni se conecta a él. El reloj y ruta deben ser fiables; no impide manipulación del fichero, restauración de snapshot ni que un operador cree explícitamente otra base. No se toca la rama original REGI-017, producción, facturación o permisos. La autorización de cuota e inferencia real continúa pendiente.

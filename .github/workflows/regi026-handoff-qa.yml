@@ -7,6 +7,13 @@ on:
     paths:
       - "scripts/regi026_*"
       - "scripts/test_regi026_*"
+      - "scripts/regi022_*"
+      - "scripts/test_regi022_*"
+      - "scripts/regi027_*"
+      - "scripts/test_regi027_*"
+      - "scripts/regi028_*"
+      - "scripts/test_regi028_*"
+      - "governance/REGI_022_*"
       - "scripts/regi014_coordination_guard.py"
       - "scripts/test_regi014_coordination_guard.py"
       - ".github/workflows/regi026-handoff-qa.yml"
@@ -33,3 +40,4 @@ jobs:
         run: |
           python -m unittest -v test_regi014_coordination_guard
           python -m unittest discover -p 'test_regi026_*.py' -v
+          python -m unittest -v test_regi022_lesson_review test_regi027_quota_persistence test_regi028_review_freshness

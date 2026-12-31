@@ -1,0 +1,340 @@
+1
+00:00:00,000 --> 00:00:05,606
+¿Te gustaría que una IA te ayudara
+con tareas mientras haces otras cosas?
+
+2
+00:00:05,606 --> 00:00:10,000
+Delegar puede ahorrar tiempo,
+pero también exige límites.
+
+3
+00:00:10,000 --> 00:00:12,822
+Un asistente que responde
+ofrece información.
+
+4
+00:00:12,822 --> 00:00:16,503
+Un agente puede consultar
+herramientas y realizar acciones.
+
+5
+00:00:16,503 --> 00:00:20,000
+Por eso el riesgo cambia
+cuando pasa de hablar a actuar.
+
+6
+00:00:20,000 --> 00:00:24,444
+La idea de esta lección es
+sencilla: el agente prepara,
+
+7
+00:00:24,444 --> 00:00:30,000
+tú revisas y tú apruebas. No confundas
+rapidez con permiso ilimitado.
+
+8
+00:00:30,000 --> 00:00:34,354
+Antes de delegar, pregunta
+qué información puede ver.
+
+9
+00:00:34,354 --> 00:00:40,000
+Dale acceso solo a los datos
+imprescindibles para esa tarea concreta.
+
+10
+00:00:40,000 --> 00:00:44,761
+Pregunta qué puede recordar.
+Revisa qué información guarda,
+
+11
+00:00:44,761 --> 00:00:50,000
+durante cuánto tiempo y si puedes
+consultar o borrar esa memoria.
+
+12
+00:00:50,000 --> 00:00:54,640
+Pregunta qué puede hacer en
+tu nombre. Leer un calendario
+
+13
+00:00:54,640 --> 00:01:00,000
+no significa que también deba
+enviar invitaciones o cambiar citas.
+
+14
+00:01:00,000 --> 00:01:04,615
+Pregunta dónde se envían tus
+datos. Comprueba qué proveedor
+
+15
+00:01:04,615 --> 00:01:10,000
+procesa la información y qué
+aplicaciones o servicios reciben acceso.
+
+16
+00:01:10,000 --> 00:01:14,305
+Pregunta si la tarea afecta a
+otras personas. Un correo puede
+
+17
+00:01:14,305 --> 00:01:20,000
+incluir datos de clientes, compañeros o
+familiares que no han autorizado ese uso.
+
+18
+00:01:20,000 --> 00:01:24,558
+Empieza con permisos de solo
+lectura cuando sean suficientes.
+
+19
+00:01:24,558 --> 00:01:30,000
+No concedas acceso general a cuentas,
+archivos o contactos por comodidad.
+
+20
+00:01:30,000 --> 00:01:35,092
+Evita opciones como permitir siempre si
+no comprendes su alcance. Una autorización
+
+21
+00:01:35,092 --> 00:01:40,000
+permanente puede convertir una tarea
+pequeña en una capacidad demasiado amplia.
+
+22
+00:01:40,000 --> 00:01:44,074
+Exige confirmación antes de
+enviar mensajes, publicar,
+
+23
+00:01:44,074 --> 00:01:50,000
+compartir archivos, borrar información,
+pagar, contratar o aceptar condiciones.
+
+24
+00:01:50,000 --> 00:01:54,645
+Antes de confirmar, comprueba
+destinatario, contenido, importe, fecha y
+
+25
+00:01:54,645 --> 00:02:00,000
+archivos adjuntos. No apruebes una acción
+solo porque el resumen parezca correcto.
+
+26
+00:02:00,000 --> 00:02:01,707
+Una web, un correo o un PDF
+
+27
+00:02:01,707 --> 00:02:05,670
+pueden contener órdenes ocultas
+para intentar desviar al agente.
+
+28
+00:02:05,670 --> 00:02:10,000
+El contenido que lee no debe convertirse
+automáticamente en una orden.
+
+29
+00:02:10,000 --> 00:02:12,944
+Ninguna medida elimina
+por completo ese riesgo.
+
+30
+00:02:12,944 --> 00:02:16,196
+La defensa práctica es
+limitar permisos y evitar que
+
+31
+00:02:16,196 --> 00:02:20,000
+el agente pueda ejecutar acciones
+sensibles sin confirmación.
+
+32
+00:02:20,000 --> 00:02:24,452
+Evita combinar en una sola tarea
+contenido desconocido, acceso a
+
+33
+00:02:24,452 --> 00:02:30,000
+información privada y capacidad de actuar.
+Divide el trabajo y revisa cada paso.
+
+34
+00:02:30,000 --> 00:02:35,359
+No compartas más datos personales de otras
+personas de los necesarios. Si puedes,
+
+35
+00:02:35,359 --> 00:02:40,000
+sustituye nombres, direcciones y
+cifras reales por ejemplos ficticios.
+
+36
+00:02:40,000 --> 00:02:44,696
+Delegar no es desentenderse.
+Revisa el historial de actividad
+
+37
+00:02:44,696 --> 00:02:50,000
+y comprueba también en las aplicaciones
+qué cambios se han producido.
+
+38
+00:02:50,000 --> 00:02:54,569
+Antes de activar una tarea programada,
+aprende cómo detenerla y cómo
+
+39
+00:02:54,569 --> 00:03:00,000
+retirar sus accesos. Comprueba que puedes
+hacerlo sin depender del propio agente.
+
+40
+00:03:00,000 --> 00:03:04,666
+Limita cuánto dura una tarea periódica,
+qué información utiliza y qué
+
+41
+00:03:04,666 --> 00:03:10,000
+puede hacer mientras no estás presente.
+Elimina las tareas que ya no necesites.
+
+42
+00:03:10,000 --> 00:03:14,859
+Protege las cuentas conectadas con
+contraseñas únicas y verificación
+
+43
+00:03:14,859 --> 00:03:20,000
+en dos pasos. Instala solo conectores
+y complementos de origen conocido.
+
+44
+00:03:20,000 --> 00:03:22,261
+Imagina que quieres ordenar facturas.
+
+45
+00:03:22,261 --> 00:03:27,023
+Puedes pedir al agente que clasifique
+copias ficticias y te entregue una tabla,
+
+46
+00:03:27,023 --> 00:03:30,000
+sin enviar nada ni modificar
+archivos originales.
+
+47
+00:03:30,000 --> 00:03:34,901
+Después revisas la tabla, corriges
+errores y decides si quieres continuar.
+
+48
+00:03:34,901 --> 00:03:40,000
+La primera fase es análisis; cualquier
+cambio real requiere permiso separado.
+
+49
+00:03:40,000 --> 00:03:42,937
+En cambio, pedir que lea
+correos desconocidos,
+
+50
+00:03:42,937 --> 00:03:47,062
+encuentre facturas y pague
+automáticamente mezcla datos privados,
+
+51
+00:03:47,062 --> 00:03:50,000
+contenido no confiable
+y una acción económica.
+
+52
+00:03:50,000 --> 00:03:54,774
+Divide ese encargo: primero prepara
+una lista sin pagar; después verifica
+
+53
+00:03:54,774 --> 00:04:00,000
+proveedor e importe; por último, decide
+tú si realizas el pago fuera del agente.
+
+54
+00:04:00,000 --> 00:04:05,038
+Recuerda las cinco preguntas: qué
+puede ver, qué puede recordar,
+
+55
+00:04:05,038 --> 00:04:10,000
+qué puede hacer, dónde envía los
+datos y a quién puede afectar.
+
+56
+00:04:10,000 --> 00:04:15,362
+Antes de delegar, define objetivo,
+datos permitidos, acciones prohibidas,
+
+57
+00:04:15,362 --> 00:04:20,000
+duración, confirmación necesaria
+y forma de detener el proceso.
+
+58
+00:04:20,000 --> 00:04:24,805
+Detén la tarea, desconecta el acceso
+afectado y revisa qué información se
+
+59
+00:04:24,805 --> 00:04:30,000
+consultó o compartió. Cambia credenciales
+si sospechas que se han comprometido.
+
+60
+00:04:30,000 --> 00:04:32,784
+Un agente puede
+equivocarse o ser engañado.
+
+61
+00:04:32,784 --> 00:04:35,000
+Las instrucciones escritas ayudan,
+
+62
+00:04:35,000 --> 00:04:40,000
+pero no sustituyen controles técnicos
+de permisos, registros y confirmaciones.
+
+63
+00:04:40,000 --> 00:04:44,817
+Los proveedores también deben ofrecer
+permisos claros, historial de actividad,
+
+64
+00:04:44,817 --> 00:04:50,000
+confirmaciones para acciones importantes y
+una forma inmediata de detener el agente.
+
+65
+00:04:50,000 --> 00:04:54,074
+Elige una tarea sencilla.
+Escribe qué puede consultar,
+
+66
+00:04:54,074 --> 00:05:00,000
+qué debe preparar, qué no puede hacer y
+en qué momento debe pedirte aprobación.
+
+67
+00:05:00,000 --> 00:05:02,662
+La autonomía útil no
+significa carta blanca.
+
+68
+00:05:02,662 --> 00:05:05,207
+Empieza con tareas pequeñas y reversibles,
+
+69
+00:05:05,207 --> 00:05:10,000
+mide los resultados y conserva siempre
+el control de las decisiones importantes.

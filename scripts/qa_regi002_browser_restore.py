@@ -75,9 +75,18 @@ def populate(page, marker, voice, token):
 
 def export(page, path, kind='export'):
     nav(page, 'seguridad')
-    with page.expect_download(timeout=15000) as di:
-        btn = '#seguridad button[onclick="exportBackup()"]' if kind == 'export' else '#seguridad button[onclick="importBackup()"]'
-        page.locator(btn).click()
+    btn = '#seguridad button[onclick="exportBackup()"]' if kind == 'export' else '#seguridad button[onclick="importBackup()"]'
+    if kind == 'export':
+        with page.expect_download(timeout=15000) as di:
+            page.locator(btn).click()
+    else:
+        # FileReader.onload triggers a download and then an asynchronous alert.
+        # Await both rather than assuming a resolved click/download means prompt fired.
+        with page.expect_event('dialog', timeout=15000) as safety_prompt:
+            with page.expect_download(timeout=15000) as di:
+                page.locator(btn).click()
+        dialog = safety_prompt.value
+        assert dialog.type=='alert' and 'Aún no se ha cambiado ningún dato' in dialog.message, f'Unexpected safety dialog: {(dialog.type, dialog.message)}'
     download = di.value
     assert download.suggested_filename.startswith('REGI_backup_')
     download.save_as(path)
@@ -146,7 +155,6 @@ def run(root, chromium):
             nav(dst,'seguridad'); dst.locator('#backupFile').set_input_files(source_path)
             first_path=tmp/'target_before_cancel.json'; saved=export(dst,first_path,'prepare')
             assert saved['data'][TASKS]==target_tasks and saved['data'][MEMORY]==target_memory
-            assert 'Aún no se ha cambiado ningún dato' in dst_logs[-1][1]
             assert_current(dst,target_tasks,target_memory,'expressive',dst_profile)
             assert dst.evaluate('getRegiOwnerToken()')==TARGET_TOKEN
             passed('first import downloaded a target safety copy; original task/memory/voice/profile remain')

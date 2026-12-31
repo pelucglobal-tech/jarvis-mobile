@@ -648,7 +648,7 @@ class InternalExecutorTests(unittest.TestCase):
             def run():
                 with patch("regi_internal_executor.HANDLERS", handlers), patch(
                     "regi_internal_executor.OUT", Path(tmp) / "out"
-                ):
+                ), patch("regi_profile_reviewers.run_profile_reviews", return_value={"review_jobs_failed": 0}):
                     result_box.append(execute(PLAN, Path(tmp) / "journal.jsonl", "cap-test"))
             thread = threading.Thread(target=run)
             thread.start()
@@ -722,6 +722,51 @@ class CycleDeliveryEvidenceTests(unittest.TestCase):
         event={"task_id":"a","operation":"department_audit","status":"completed","result":{}}
         with self.assertRaisesRegex(ValueError,"duplicate_task_evidence"):
             build_cycle_delivery_report([event,event],self.registry())
+
+
+class ProfileReviewExecutionTests(unittest.TestCase):
+    def test_complete_real_cycle_executes_six_named_development_reviewers(self):
+        import os
+        from regi_profile_reviewers import PROFILES
+        from regi_internal_executor import ROOT
+        cwd=Path.cwd()
+        try:
+            os.chdir(ROOT)  # Match the workflow's real CLI entrypoint.
+            with tempfile.TemporaryDirectory() as tmp, patch("regi_internal_executor.OUT", Path(tmp)/"out"):
+                report=execute(PLAN,Path(tmp)/"journal.jsonl","profile-pilot")
+        finally:
+            os.chdir(cwd)
+        reviewers=report["profile_review_execution"]
+        self.assertEqual(report["tasks_completed"],28)
+        self.assertEqual(reviewers["unique_profile_review_jobs_executed"],6)
+        self.assertEqual(reviewers["review_jobs_passed"],6)
+        self.assertEqual({r["profile_id"] for r in reviewers["results"]},set(PROFILES))
+        self.assertEqual(reviewers["autonomous_agents_activated"],0)
+        for row in reviewers["results"]:
+            self.assertTrue(row["checks"])
+            self.assertTrue(row["input_task_ids"])
+            self.assertFalse(row["profile_permissions_changed"])
+            self.assertFalse(row["persistent_agent_activation"])
+            self.assertEqual(row["spending_eur"],0)
+        from regi_profile_reviewers import run_profile_reviews
+        delivery=report["cycle_delivery_evidence"]
+        delivery["task_evidence"][0]["result_sha256"]="0"*64
+        tampered=run_profile_reviews(root=ROOT, run_id="tampered-test",
+            expected_tasks=[(t["task_id"],t["operation"]) for t in PLAN],
+            events=report["events"], delivery=delivery, handoffs=report["handoff_queue"],
+            peer_reviews=report["peer_review_queue"],
+            catalog=json.loads((ROOT/"preview/v0835/regi-org-catalog-v1.json").read_text()),
+            ledger=json.loads((ROOT/"agents/REGI_AUTONOMY_EVIDENCE_LEDGER.json").read_text()))
+        self.assertEqual(tampered["review_jobs_failed"],1)
+        self.assertEqual(next(r for r in tampered["results"] if r["profile_id"]=="A025")["status"],"review_failed")
+
+    def test_reviewer_flags_do_not_allow_unsafe_result(self):
+        from regi_profile_reviewers import walk_flags
+        self.assertEqual(walk_flags({"external_actions":False,"nested":{"spending_eur":0}}),[])
+        self.assertIn("nonzero_or_unverified_spending_eur",walk_flags({"nested":{"spending_eur":1}}))
+        self.assertIn("unsafe_deployment_authorized",walk_flags({"deployment_authorized":True}))
+        self.assertIn("unsafe_secrets_read",walk_flags({"secrets_read":True}))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -1138,8 +1138,20 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
     coordination = reconcile_current_results(events)
     registry = json.loads((ROOT / "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json").read_text(encoding="utf-8"))
     delivery_report = build_cycle_delivery_report(events, registry["departments"])
+    # Only a complete, successful cycle triggers owner-authorized fixed review
+    # jobs; partial/failed plans never imply activation.
+    profile_reviews = {"mode": "not_run_incomplete_cycle", "unique_profile_review_jobs_executed": 0,
+                       "review_jobs_passed": 0, "review_jobs_failed": 0, "results": []}
+    if len(normalized) == len(PLAN) and all(e["status"] == "completed" for e in events):
+        from regi_profile_reviewers import run_profile_reviews
+        catalog = json.loads((ROOT / "preview/v0835/regi-org-catalog-v1.json").read_text(encoding="utf-8"))
+        ledger = json.loads((ROOT / "agents/REGI_AUTONOMY_EVIDENCE_LEDGER.json").read_text(encoding="utf-8"))
+        profile_reviews = run_profile_reviews(root=ROOT, run_id=identity, expected_tasks=normalized,
+            events=events, delivery=delivery_report, handoffs=handoff_queue, peer_reviews=peer_review_queue,
+            catalog=catalog, ledger=ledger)
     summary = {"worker": "REGI_BOUNDED_INTERNAL_EXECUTOR",
-               "cycle_delivery_evidence": delivery_report, "run_id": identity,
+               "cycle_delivery_evidence": delivery_report,
+               "profile_review_execution": profile_reviews, "run_id": identity,
                "agent_role_summary": role_summary,
                "agent_orders": agent_orders,
                "handoff_queue": handoff_queue,
@@ -1158,6 +1170,8 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     if coordination["blocked"]:
         raise RuntimeError("internal_cross_role_reconciliation_failed")
+    if profile_reviews["review_jobs_failed"]:
+        raise RuntimeError("internal_profile_review_failed")
     if summary["tasks_failed"]:
         raise RuntimeError("internal_execution_task_failed")
     return summary
@@ -1166,6 +1180,8 @@ if __name__ == "__main__":
     try:
         result = execute()
         print(f"REGI bounded executor: {result['tasks_completed']}/{result['tasks_total']} internal tasks completed")
+        reviewers = result["profile_review_execution"]
+        print(f"REGI bounded profile reviewers: {reviewers['review_jobs_passed']}/{reviewers['unique_profile_review_jobs_executed']} passed; autonomous agents activated: 0")
     except (OSError, ValueError, RuntimeError) as exc:
         print(f"REGI executor blocked safely: {exc}", file=sys.stderr)
         raise SystemExit(1)

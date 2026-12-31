@@ -16,7 +16,7 @@ Responsables propuestos, no confirmados hasta que reserven. P0 desbloquea ejecuc
 
 | ID | Prioridad | Departamentos | Entregable / criterio de aceptación | Responsable propuesto | Estado / reserva / evidencia |
 |---|---|---|---|---|---|
-| REGI-001 | P0 | D07 D29 D30 D35 | Verificar plan gratuito y modelo autorizado, límites y protección de cuota; comparar health público con ruta MCP. Sin inferencia, credenciales ni cambio de facturación. | ChatGPT (revisión técnica) | POR TOMAR; sin reserva |
+| REGI-001 | P0 | D07 D29 D30 D35 | Verificar plan gratuito y modelo autorizado, límites y protección de cuota; comparar health público con ruta MCP. Sin inferencia, credenciales ni cambio de facturación. | ChatGPT (revisión técnica) | EN CURSO; ChatGPT; 2026-12-31 08:22 UTC; vence 12:22 UTC; rama `work/chatgpt/REGI-001`; archivo previsto `governance/REGI_001_AUDITORIA_COSTE_MCP.md`; solo auditoría y evidencia pública |
 | REGI-002 | P0 | D31 D38 D33 | Prueba de recuperación completa en perfil de navegador aislado con datos ficticios: exportar, cancelar, confirmar, recargar, preservar identidad. | ChatGPT (QA aislado) | POR TOMAR; regresiones simuladas 8/8 ya aprobadas, evitar repetir |
 | REGI-003 | P0 | D07 D18 D31 D41 | Aceptación móvil/PC: sede, instalación, voz y copia local; prueba física con propietario, sin tocar producción. | Nexo + propietario | BLOQUEADO por prueba física; agendada 01/01 |
 | REGI-004 | P0 | D01 D11 D32 D36 D42 | Matriz de tareas internas que tienen handler comprobable; medir resultados, cancelación, idempotencia, permisos; piloto de coordinación sin declarar agentes activos ficticios. | Nexo | POR TOMAR; base 28/28 |

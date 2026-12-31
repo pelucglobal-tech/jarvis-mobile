@@ -22,7 +22,7 @@ KEY = 'peluc_jarvis_tasks_v03'
 
 @contextlib.contextmanager
 def serve():
-    state={'offline':False,'offline_connections':0,'served_offline':0}
+    state={'offline':False,'offline_connections':0}
     class Handler(http.server.SimpleHTTPRequestHandler):
         def log_message(self,*_):
             pass
@@ -126,7 +126,10 @@ def run():
                     response=page.goto(base+'index.html?source=pwa',wait_until='load',timeout=20000)
                     assert response and response.ok and response.from_service_worker, f'navigation: {response.status if response else None}; service_worker={response.from_service_worker if response else None}; url={page.url}; title={page.title()}'
                     assert VERSION in page.title(),page.title()
-                    assert page.evaluate('navigator.onLine') is False,'DevTools offline flag not observed'
+                    # navigator.onLine can report an available network interface even while
+                    # the origin is unreachable; prove the actual request cannot succeed.
+                    print('OFFLINE_INTERFACE_DIAGNOSTIC',label,page.evaluate('navigator.onLine'),flush=True)
+                    assert page.evaluate("async ()=>{try{await fetch('./__regi036_uncached_probe__?offline=1',{cache:'no-store'});return false;}catch(_){return true;}}"),'uncached network probe unexpectedly resolved'
                     page.wait_for_function('navigator.serviceWorker.controller!==null')
                     page.locator('#nav button[data-view="tareas"]').click()
                     assert page.get_by_text('QA REGI036 tarea online '+label,exact=True).is_visible(),'online task missing from offline UI'

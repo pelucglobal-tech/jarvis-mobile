@@ -29,6 +29,7 @@ Responsables propuestos, no confirmados hasta que reserven. P0 desbloquea ejecuc
 | REGI-011 | P2 | D06 D09 D24 | Diseñar conexiones y vistas de solo lectura; publicación, contacto y cuentas requieren aprobación específica. | ChatGPT (diseño) | BLOQUEADO en integraciones externas |
 | REGI-012 | P2 | D13 | Mantener exclusión operativa establecida por propietario. No asignar ni ejecutar microtareas. | Ninguno | CANCELADO/excluido |
 | REGI-013 | P0 | D07 D30 D31 D33 D38 D42 | Revisar integración de parches y CI completa, documentación de versión, decisión de despliegue separada; no fusionar automáticamente. | Nexo (único integrador) | BLOQUEADO por aceptación, autorización y validaciones |
+| REGI-014 | P1 | D01 D07 D32 D42 | Validador offline del registro compartido; detecta reservas caducadas, solapamientos, ramas incorrectas y duplicados, prepara reserva con SHA esperado sin escribir en remoto. | ChatGPT | EN CURSO; ChatGPT; 2026-12-31 08:34 UTC; vence 12:34 UTC; rama `work/chatgpt/REGI-014`; archivos previstos `scripts/regi014_coordination_guard.py`, `scripts/test_regi014_coordination_guard.py`, `governance/REGI_014_COORDINATION_GUARD.md`; sin producción |
  
 ## Evidencia inicial (no confundir con autonomía)
 - Main: [Dispatcher 31/12, 08:33 CET](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52924271696), 28/28 tareas acotadas por reglas, cinco jobs correctos. [API 0.5.1](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52923604959) saludable 08:28 CET. No prueba llamada de IA real ni disponibilidad MCP.

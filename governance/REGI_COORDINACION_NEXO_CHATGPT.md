@@ -53,6 +53,8 @@ Responsables propuestos, no confirmados hasta que reserven. P0 desbloquea ejecuc
 
 | REGI-027 | P0 | D07 D29 D30 D33 D35 | Revisar paquete de persistencia del guardia entregado por Pedro y probar concurrencia/limitación offline sin adoptar permisos ni activar IA. | Nexo | EN CURSO; Nexo; 2026-12-31 10:43 UTC; vence 14:43 UTC; rama `work/nexo/REGI-027`; archivos previstos `scripts/regi027_*`, `scripts/test_regi027_*`, `governance/REGI_027_*`; sin producción ni inferencia |
 
+| REGI-028 | P1 | D07 D33 D32 D42 | Revisar el nuevo módulo de vigencia de evidencias entregado por Pedro: pruebas, caducidad, coincidencia SHA y límites, sin duplicar la coordinación ni el control de entregables. | Nexo | EN CURSO; Nexo; 2026-12-31 10:45 UTC; vence 14:45 UTC; rama `work/nexo/REGI-028`; archivos previstos `scripts/regi028_*`, `scripts/test_regi028_*`, `governance/REGI_028_*`; sin producción |
+
 ## Evidencia inicial (no confundir con autonomía)
 - Main: [Dispatcher 31/12, 08:33 CET](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52924271696), 28/28 tareas acotadas por reglas, cinco jobs correctos. [API 0.5.1](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52923604959) saludable 08:28 CET. No prueba llamada de IA real ni disponibilidad MCP.
 - PR 202: 643 pruebas locales acumuladas, 11/11 comprobaciones CI del HEAD. [Últimas regresiones de restauración](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52842963139): protección de perfil y credenciales, con simulación; no prueba de navegador físico. 7/11 puertas de autonomía documentadas; 4 pendientes (cuota, inferencia real, restauración aislada real, aceptación Android-PC).

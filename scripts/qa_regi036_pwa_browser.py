@@ -132,14 +132,14 @@ def run():
                     assert page.evaluate("async ()=>{try{await fetch('./__regi036_uncached_probe__?offline=1',{cache:'no-store'});return false;}catch(_){return true;}}"),'uncached network probe unexpectedly resolved'
                     page.wait_for_function('navigator.serviceWorker.controller!==null')
                     page.locator('#nav button[data-view="tareas"]').click()
-                    assert page.get_by_text('QA REGI036 tarea online '+label,exact=True).is_visible(),'online task missing from offline UI'
+                    assert page.locator('#taskList').get_by_text('QA REGI036 tarea online '+label,exact=True).is_visible(),'online task missing from offline UI'
                 def offline_emblem():
                     page.wait_for_function("Array.from(document.querySelectorAll('.peluc-original-emblem')).some(e=>e.complete&&e.naturalWidth>0)",timeout=7000)
                 def offline_task():
                     page.locator('#taskText').fill('QA REGI036 tarea offline '+label)
                     page.locator('#taskSuccessCriteria').fill('Datos ficticios sin conexión')
                     page.locator('button[onclick="addTask()"]').click()
-                    page.get_by_text('QA REGI036 tarea offline '+label,exact=True).wait_for(state='visible')
+                    page.locator('#taskList').get_by_text('QA REGI036 tarea offline '+label,exact=True).wait_for(state='visible')
                 def offline_reload():
                     response=page.reload(wait_until='load',timeout=20000)
                     assert response and response.ok and response.from_service_worker, f'navigation: {response.status if response else None}; service_worker={response.from_service_worker if response else None}; url={page.url}; title={page.title()}'
@@ -149,7 +149,7 @@ def run():
                     assert names.count('QA REGI036 tarea offline '+label)==1
                     assert names.count('QA REGI036 tarea online '+label)==1
                     assert not any('QA REGI036 tarea' in str(n) and not str(n).endswith(label) for n in names)
-                    assert page.get_by_text('QA REGI036 tarea offline '+label,exact=True).is_visible()
+                    assert page.locator('#taskList').get_by_text('QA REGI036 tarea offline '+label,exact=True).is_visible()
                 for name,fn in [('manifest and real PNG dimensions',manifest),('real activated worker and exact build',activated),
                     ('complete initial precache',cached),('online synthetic task',online_task),('offline manifest start URL and persisted task',offline_launch),
                     ('offline corporate emblem',offline_emblem),('offline local task creation',offline_task),('offline reload retains both tasks with isolation',offline_reload)]:

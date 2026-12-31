@@ -65,3 +65,21 @@ test("credential-shaped prompts are not retained as learning candidates", async 
   assert.equal(window.regiLastConversationPrompt, "");
   assert.equal(approve.disabled,true);
 });
+
+test("late events from a stopped manual recognition cannot change the active transcript", async () => {
+  const command={value:""}, reply={textContent:""}, instances=[];
+  let secondCapture=0;
+  class SR {constructor(){instances.push(this)} start(){} abort(){}}
+  const window={SpeechRecognition:SR,setVoiceStatus(){},setReply(v){reply.textContent=v},addEventListener(){},startRegiMicVisualizer(){secondCapture++},stopRegiMicVisualizer(){}};
+  const document={readyState:"loading",addEventListener(){},getElementById(id){return {command,reply}[id]||null}};
+  vm.runInNewContext(source,{window,document});
+  window.startVoice(); const old=instances[0];
+  window.startVoice(); const live=instances[1];
+  old.onend(); await old.onresult({results:[[{transcript:"stale"}]]});
+  assert.equal(command.value,"");
+  live.onstart();await live.onresult({results:[[{transcript:"nueva"}]]});
+  assert.equal(command.value,"nueva");
+  assert.equal(secondCapture,0,"no additional audio stream competes with recognition");
+  window.stopVoice();await live.onresult({results:[[{transcript:"late"}]]});
+  assert.equal(command.value,"nueva");
+});

@@ -69,18 +69,23 @@
     }
     try {
       if (activeRecognition) {
-        try { activeRecognition.abort(); } catch (_) {}
+        const previous = activeRecognition; activeRecognition = null;
+        try { previous.abort(); } catch (_) {}
       }
-      activeRecognition = new SR();
-      activeRecognition.lang = 'es-ES';
-      activeRecognition.interimResults = false;
-      activeRecognition.maxAlternatives = 1;
-      activeRecognition.onstart = function () {
+      const current = new SR();
+      activeRecognition = current;
+      current.lang = 'es-ES';
+      current.interimResults = false;
+      current.maxAlternatives = 1;
+      current.onstart = function () {
+        if (activeRecognition !== current) return;
         status('Te escucho. Habla con REGI en español.');
         if (typeof window.setReply === 'function') window.setReply('Te escucho. Cuando termines, podrás revisar el texto antes de enviarlo.', false);
-        if (typeof window.startRegiMicVisualizer === 'function') window.startRegiMicVisualizer();
+        // SpeechRecognition owns the microphone. Avoid a second getUserMedia
+        // stream for the visualizer, which can compete on older Android.
       };
-      activeRecognition.onresult = async function (event) {
+      current.onresult = async function (event) {
+        if (activeRecognition !== current) return;
         const transcript = String(event.results && event.results[0] && event.results[0][0] && event.results[0][0].transcript || '').trim();
         if (!transcript) {
           status('No he entendido el mensaje. Pulsa Hablar e inténtalo otra vez.');
@@ -89,22 +94,24 @@
         if (secretLike(transcript)) { command.value=''; clearLearningCandidate(); status('La transcripción parece contener datos sensibles. No se ha enviado ni guardado.'); return; }
         command.value = transcript;
         lastSpokenPrompt = transcript;
-        status('Mensaje reconocido. REGI está preparando la respuesta…');
         status('Transcripción lista. Revisa el texto y pulsa «Enviar» para que REGI procese el mensaje.');
         if (typeof window.setReply === 'function') {
           window.setReply('He transcrito tu mensaje. Revísalo y pulsa «Enviar» cuando quieras que REGI responda.', false);
         }
       };
-      activeRecognition.onerror = function (event) {
+      current.onerror = function (event) {
+        if (activeRecognition !== current) return;
         const denied = event && event.error === 'not-allowed';
         status(denied ? 'Permiso de micrófono denegado. Actívalo para este sitio en el navegador.' : 'No se pudo reconocer la voz. Comprueba el micrófono e inténtalo de nuevo.');
       };
-      activeRecognition.onend = function () {
+      current.onend = function () {
+        if (activeRecognition !== current) return;
         if (typeof window.stopRegiMicVisualizer === 'function') window.stopRegiMicVisualizer();
         activeRecognition = null;
       };
-      activeRecognition.start();
+      current.start();
     } catch (_) {
+      activeRecognition = null;
       status('No se pudo iniciar el micrófono. Comprueba los permisos del navegador.');
     }
   };
@@ -112,8 +119,8 @@
   window.stopVoice = function stopVoiceConversation() {
     if (typeof window.regiStopHandsFree === "function") window.regiStopHandsFree();
     if (activeRecognition) {
-      try { activeRecognition.abort(); } catch (_) {}
-      activeRecognition = null;
+      const previous = activeRecognition; activeRecognition = null;
+      try { previous.abort(); } catch (_) {}
     }
     if (typeof window.stopRegiMicVisualizer === 'function') window.stopRegiMicVisualizer();
     status('Escucha detenida. Puedes volver a hablar cuando quieras.');

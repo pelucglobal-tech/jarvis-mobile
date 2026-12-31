@@ -1,0 +1,293 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-12-31",
+  "input_count": 7,
+  "candidate_count": 7,
+  "duplicate_count": 0,
+  "rejected_count": 0,
+  "review_queues": {
+    "D04": [
+      "0c34092ef14a8443e41130a1ea446b1df3de61ca4172ab3657525d65f115b392",
+      "68cd1030a1d159af729d592f7074ebde1d500764425ce16f044f9924920d0534"
+    ],
+    "D07": [
+      "16f017d184c387224171fb2431958c734eb0de7172882c7d5037e3a96bc72de7",
+      "72a89686d7673bd5af7ceb81b03fc029fca62cd4312cf073f08c3cb270a32ba0",
+      "a6cfd713aa14de462ab7e8d77f88d2a7313c74228a23405c377fce60b046cd91"
+    ],
+    "D11": [
+      "256c70f60952f9276d3052bcc3ba72e6944904441d4b8890c3ac27fe4cb330b6"
+    ],
+    "D14": [
+      "0c34092ef14a8443e41130a1ea446b1df3de61ca4172ab3657525d65f115b392",
+      "68cd1030a1d159af729d592f7074ebde1d500764425ce16f044f9924920d0534",
+      "72a89686d7673bd5af7ceb81b03fc029fca62cd4312cf073f08c3cb270a32ba0",
+      "a6cfd713aa14de462ab7e8d77f88d2a7313c74228a23405c377fce60b046cd91"
+    ],
+    "D15": [
+      "c3236565ba65a3d4c4e32f705427b83e8e4121327be33f0c2187d4f38282f1f1"
+    ],
+    "D16": [
+      "c3236565ba65a3d4c4e32f705427b83e8e4121327be33f0c2187d4f38282f1f1"
+    ],
+    "D17": [
+      "0c34092ef14a8443e41130a1ea446b1df3de61ca4172ab3657525d65f115b392"
+    ],
+    "D18": [
+      "c3236565ba65a3d4c4e32f705427b83e8e4121327be33f0c2187d4f38282f1f1"
+    ],
+    "D19": [
+      "c3236565ba65a3d4c4e32f705427b83e8e4121327be33f0c2187d4f38282f1f1"
+    ],
+    "D20": [
+      "c3236565ba65a3d4c4e32f705427b83e8e4121327be33f0c2187d4f38282f1f1"
+    ],
+    "D23": [
+      "68cd1030a1d159af729d592f7074ebde1d500764425ce16f044f9924920d0534"
+    ],
+    "D26": [
+      "16f017d184c387224171fb2431958c734eb0de7172882c7d5037e3a96bc72de7",
+      "256c70f60952f9276d3052bcc3ba72e6944904441d4b8890c3ac27fe4cb330b6",
+      "a6cfd713aa14de462ab7e8d77f88d2a7313c74228a23405c377fce60b046cd91"
+    ],
+    "D27": [
+      "0c34092ef14a8443e41130a1ea446b1df3de61ca4172ab3657525d65f115b392"
+    ],
+    "D28": [
+      "0c34092ef14a8443e41130a1ea446b1df3de61ca4172ab3657525d65f115b392"
+    ],
+    "D30": [
+      "a6cfd713aa14de462ab7e8d77f88d2a7313c74228a23405c377fce60b046cd91"
+    ],
+    "D31": [
+      "72a89686d7673bd5af7ceb81b03fc029fca62cd4312cf073f08c3cb270a32ba0"
+    ],
+    "D32": [
+      "256c70f60952f9276d3052bcc3ba72e6944904441d4b8890c3ac27fe4cb330b6",
+      "72a89686d7673bd5af7ceb81b03fc029fca62cd4312cf073f08c3cb270a32ba0"
+    ],
+    "D33": [
+      "16f017d184c387224171fb2431958c734eb0de7172882c7d5037e3a96bc72de7",
+      "256c70f60952f9276d3052bcc3ba72e6944904441d4b8890c3ac27fe4cb330b6",
+      "a6cfd713aa14de462ab7e8d77f88d2a7313c74228a23405c377fce60b046cd91"
+    ],
+    "D34": [
+      "0c34092ef14a8443e41130a1ea446b1df3de61ca4172ab3657525d65f115b392",
+      "16f017d184c387224171fb2431958c734eb0de7172882c7d5037e3a96bc72de7",
+      "68cd1030a1d159af729d592f7074ebde1d500764425ce16f044f9924920d0534",
+      "c3236565ba65a3d4c4e32f705427b83e8e4121327be33f0c2187d4f38282f1f1"
+    ],
+    "D36": [
+      "16f017d184c387224171fb2431958c734eb0de7172882c7d5037e3a96bc72de7",
+      "256c70f60952f9276d3052bcc3ba72e6944904441d4b8890c3ac27fe4cb330b6",
+      "72a89686d7673bd5af7ceb81b03fc029fca62cd4312cf073f08c3cb270a32ba0"
+    ],
+    "D37": [
+      "0c34092ef14a8443e41130a1ea446b1df3de61ca4172ab3657525d65f115b392"
+    ],
+    "D38": [
+      "16f017d184c387224171fb2431958c734eb0de7172882c7d5037e3a96bc72de7",
+      "72a89686d7673bd5af7ceb81b03fc029fca62cd4312cf073f08c3cb270a32ba0"
+    ],
+    "D39": [
+      "0c34092ef14a8443e41130a1ea446b1df3de61ca4172ab3657525d65f115b392",
+      "68cd1030a1d159af729d592f7074ebde1d500764425ce16f044f9924920d0534"
+    ],
+    "D40": [
+      "c3236565ba65a3d4c4e32f705427b83e8e4121327be33f0c2187d4f38282f1f1"
+    ],
+    "D41": [
+      "68cd1030a1d159af729d592f7074ebde1d500764425ce16f044f9924920d0534"
+    ],
+    "D42": [
+      "256c70f60952f9276d3052bcc3ba72e6944904441d4b8890c3ac27fe4cb330b6",
+      "a6cfd713aa14de462ab7e8d77f88d2a7313c74228a23405c377fce60b046cd91"
+    ]
+  },
+  "candidates": [
+    {
+      "evidence_id": "0c34092ef14a8443e41130a1ea446b1df3de61ca4172ab3657525d65f115b392",
+      "source_url": "https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/licensing-a-repository",
+      "observed_date": "2026-12-31",
+      "source_status": "observed_public",
+      "rights_mode": "reference_only_no_copy",
+      "departments": [
+        "D04",
+        "D14",
+        "D17",
+        "D27",
+        "D28",
+        "D34",
+        "D37",
+        "D39"
+      ],
+      "publisher": "GitHub Docs",
+      "title": "Licensing a repository",
+      "claim": "Que un repositorio sea visible no implica por sí mismo autorización general para reproducir, modificar o redistribuir su contenido.",
+      "limitation": "Cada licencia y contenido deben comprobarse en su contexto; esta regla documental no es asesoramiento legal ni permiso de reutilización.",
+      "action": "Incorporar a la revisión de herramientas y recursos una comprobación de licencia, autor y uso previsto; mantener solo referencia si faltan derechos.",
+      "acceptance": "Un recurso ficticio de licencia desconocida queda marcado como referencia y no pasa a la cola de incorporación al producto.",
+      "review_status": "pending_review",
+      "auto_applied": false,
+      "execution_authorized": false,
+      "publication_authorized": false
+    },
+    {
+      "evidence_id": "16f017d184c387224171fb2431958c734eb0de7172882c7d5037e3a96bc72de7",
+      "source_url": "https://docs.python.org/3/library/unittest.html",
+      "observed_date": "2026-12-31",
+      "source_status": "observed_public",
+      "rights_mode": "reference_only_no_copy",
+      "departments": [
+        "D07",
+        "D26",
+        "D33",
+        "D34",
+        "D36",
+        "D38"
+      ],
+      "publisher": "Python Software Foundation documentation",
+      "title": "unittest — Unit testing framework",
+      "claim": "Las pruebas independientes reducen el acoplamiento por estado compartido; el marco unittest dispone de preparación y limpieza por caso.",
+      "limitation": "La biblioteca de pruebas no cubre por sí misma la integración entre dispositivos ni demuestra que las funciones del producto sean correctas.",
+      "action": "Usar directorios temporales y entradas independientes para las pruebas de investigación, en vez de escribir sobre la memoria activa.",
+      "acceptance": "Ejecutar dos veces la suite local con los mismos fixtures sin contaminar otra prueba ni dejar escrituras fuera del área temporal.",
+      "review_status": "pending_review",
+      "auto_applied": false,
+      "execution_authorized": false,
+      "publication_authorized": false
+    },
+    {
+      "evidence_id": "256c70f60952f9276d3052bcc3ba72e6944904441d4b8890c3ac27fe4cb330b6",
+      "source_url": "https://docs.github.com/en/actions/concepts/workflows-and-actions/workflow-artifacts",
+      "observed_date": "2026-12-31",
+      "source_status": "observed_public",
+      "rights_mode": "reference_only_no_copy",
+      "departments": [
+        "D11",
+        "D26",
+        "D32",
+        "D33",
+        "D36",
+        "D42"
+      ],
+      "publisher": "GitHub Docs",
+      "title": "Workflow artifacts",
+      "claim": "Un flujo de Actions puede conservar los resultados de una ejecución como artefactos para que se consulten después.",
+      "limitation": "Los artefactos tienen caducidad y límites de almacenamiento; la existencia de un archivo no acredita el contenido ni garantiza coste cero.",
+      "action": "Definir para resultados de pruebas un esquema mínimo de manifiesto que relacione commit, suite, fecha y suma SHA-256 sin adjuntar datos privados.",
+      "acceptance": "En una ejecución local ficticia, un revisor reconstruye qué suite produjo el archivo y detecta su modificación mediante la suma.",
+      "review_status": "pending_review",
+      "auto_applied": false,
+      "execution_authorized": false,
+      "publication_authorized": false
+    },
+    {
+      "evidence_id": "68cd1030a1d159af729d592f7074ebde1d500764425ce16f044f9924920d0534",
+      "source_url": "https://www.w3.org/International/questions/qa-html-language-declarations",
+      "observed_date": "2026-12-31",
+      "source_status": "observed_public",
+      "rights_mode": "reference_only_no_copy",
+      "departments": [
+        "D04",
+        "D14",
+        "D23",
+        "D34",
+        "D39",
+        "D41"
+      ],
+      "publisher": "W3C Internationalization",
+      "title": "Declaring language in HTML",
+      "claim": "El idioma predominante del contenido HTML se declara en el elemento raíz y los fragmentos en otros idiomas pueden llevar su propia declaración.",
+      "limitation": "El atributo de idioma no traduce el contenido ni acredita calidad lingüística, pronunciación o accesibilidad completa.",
+      "action": "Añadir al checklist de internacionalización una comprobación de idioma de página y fragmentos traducidos para tres documentos ficticios.",
+      "acceptance": "Cada documento tiene etiqueta de idioma correcta; los fragmentos bilingües están identificados y una persona revisa sentido y terminología.",
+      "review_status": "pending_review",
+      "auto_applied": false,
+      "execution_authorized": false,
+      "publication_authorized": false
+    },
+    {
+      "evidence_id": "72a89686d7673bd5af7ceb81b03fc029fca62cd4312cf073f08c3cb270a32ba0",
+      "source_url": "https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Offline_and_background_operation",
+      "observed_date": "2026-12-31",
+      "source_status": "observed_public",
+      "rights_mode": "reference_only_no_copy",
+      "departments": [
+        "D07",
+        "D14",
+        "D31",
+        "D32",
+        "D36",
+        "D38"
+      ],
+      "publisher": "MDN Web Docs",
+      "title": "Offline and background operation",
+      "claim": "El navegador controla la vida del service worker: puede finalizarlo cuando no tiene trabajo y reactivarlo ante eventos posteriores.",
+      "limitation": "No demuestra persistencia continua ni compatibilidad de Background Sync en Android 9. Cualquier ejecución depende del dispositivo y navegador.",
+      "action": "Diseñar una prueba con datos ficticios que registre un trabajo, cierre el cliente y simule reinicio del proceso sin afirmar continuidad 24/7.",
+      "acceptance": "Tras reiniciar se recupera el estado persistido; el trabajo no se duplica y se documenta si el evento de reanudación no se produce.",
+      "review_status": "pending_review",
+      "auto_applied": false,
+      "execution_authorized": false,
+      "publication_authorized": false
+    },
+    {
+      "evidence_id": "a6cfd713aa14de462ab7e8d77f88d2a7313c74228a23405c377fce60b046cd91",
+      "source_url": "https://cheatsheetseries.owasp.org/cheatsheets/Input_Validation_Cheat_Sheet.html",
+      "observed_date": "2026-12-31",
+      "source_status": "observed_public",
+      "rights_mode": "reference_only_no_copy",
+      "departments": [
+        "D07",
+        "D14",
+        "D26",
+        "D30",
+        "D33",
+        "D42"
+      ],
+      "publisher": "OWASP",
+      "title": "Input Validation Cheat Sheet",
+      "claim": "Comprobar el tipo y forma de una entrada no sustituye comprobar su validez respecto a las reglas de negocio.",
+      "limitation": "La validación no sustituye autorización, protección frente a inyección ni otras defensas; la fuente no certifica el estado del código REGI.",
+      "action": "Aplicar un control sintáctico y semántico a la cola de investigación que filtre departamentos excluidos, fuentes no admitidas y fechas futuras.",
+      "acceptance": "Pruebas offline con formatos válidos pero inválidos según la política devuelven rechazo y jamás activan una tarea.",
+      "review_status": "pending_review",
+      "auto_applied": false,
+      "execution_authorized": false,
+      "publication_authorized": false
+    },
+    {
+      "evidence_id": "c3236565ba65a3d4c4e32f705427b83e8e4121327be33f0c2187d4f38282f1f1",
+      "source_url": "https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded",
+      "observed_date": "2026-12-31",
+      "source_status": "observed_public",
+      "rights_mode": "reference_only_no_copy",
+      "departments": [
+        "D15",
+        "D16",
+        "D18",
+        "D19",
+        "D20",
+        "D34",
+        "D40"
+      ],
+      "publisher": "W3C WAI",
+      "title": "Understanding SC 1.2.2: Captions (Prerecorded)",
+      "claim": "El criterio de accesibilidad para audio pregrabado sincronizado contempla subtítulos sincronizados; existe una excepción específica para alternativa textual debidamente identificada.",
+      "limitation": "Un archivo SRT por sí solo no garantiza sincronía, cobertura del audio relevante ni conformidad completa con WCAG.",
+      "action": "Establecer una revisión editorial de tres puntos: cobertura del habla y sonidos relevantes, sincronía e identificación clara del hablante cuando sea necesaria.",
+      "acceptance": "Una persona puede reproducir un clip original de prueba, comparar audio y subtítulos y detectar omisiones o desfases.",
+      "review_status": "pending_review",
+      "auto_applied": false,
+      "execution_authorized": false,
+      "publication_authorized": false
+    }
+  ],
+  "duplicates": [],
+  "rejected": [],
+  "automatic_execution": false,
+  "provider_calls": 0,
+  "external_actions": false,
+  "rights_note": "Reference only; not a copyright license or approval to reproduce assets."
+}

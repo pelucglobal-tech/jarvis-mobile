@@ -74,8 +74,26 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   assert.equal(state.errors.length,0,JSON.stringify(state.errors));
   assert.ok(classSet.has('regi-3d-ready'));assert.ok(state.renders>0);
   assert.equal(state.pixelRatio,1.45);assert.equal(status.textContent,'3D REAL · REGI TOWER');
-  let pickable=0,furniture=0;state.scene.traverse(obj=>{if(obj.isMesh&&obj.material?.visible===false)pickable++;if(obj.isInstancedMesh)furniture++});
-  assert.equal(pickable,42);assert.equal(furniture,36);assert.ok(state.panel.children[0].textContent.includes('REGI TOWER'));
+  let pickable=0,furniture=0,architecture=0,originalBoxes=0,plaza=false;
+  state.scene.traverse(obj=>{
+    if(obj.isMesh&&obj.material?.visible===false)pickable++;
+    if(obj.isInstancedMesh){
+      if(obj.name==='Arquitectura estática agrupada'){
+        architecture++;originalBoxes+=obj.count;
+        assert.equal(obj.material.transparent,false);
+        assert.ok(obj.boundingSphere.radius>0);
+        const m=new real.Matrix4(),v=new real.Vector3(),q=new real.Quaternion(),scale=new real.Vector3();
+        for(let i=0;i<obj.count;i++){
+          obj.getMatrixAt(i,m);m.decompose(v,q,scale);
+          assert.ok(scale.x>0&&scale.y>0&&scale.z>0);
+          if(obj.parent.name==='REGI floor 1'&&v.z>10&&scale.x>28)plaza=true;
+        }
+      } else furniture++;
+    }
+  });
+  assert.equal(pickable,42);assert.equal(furniture,36);
+  assert.ok(architecture>=18);assert.ok(originalBoxes>=architecture*3);assert.ok(plaza);
+  console.log('HQ architecture: '+originalBoxes+' static opaque boxes grouped into '+architecture+' instanced meshes');assert.ok(state.panel.children[0].textContent.includes('REGI TOWER'));
   assert.ok(state.panel.children[1].textContent.includes('42 departamentos · 6 plantas de 7 salas'));
   const floors=state.scene.children.filter(x=>x.name.startsWith('REGI floor '));
   assert.equal(floors.length,6);

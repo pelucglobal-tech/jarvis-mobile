@@ -20,7 +20,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 230);
     const LEVELS=6, ROOMS_PER_LEVEL=7, FLOOR_SPACING=5.1, BASE_Y=-12.75;
     const floorY=level=>BASE_Y+level*FLOOR_SPACING;
-    const home = new THREE.Vector3(38, 29, 48);
+    const home = new THREE.Vector3(40, 30, 52);
     const center = new THREE.Vector3(0, 1.6, 0);
     camera.position.copy(home);
     const controls = new OrbitControls(camera, canvas);
@@ -55,6 +55,27 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     const screenMat=new THREE.MeshStandardMaterial({map:screenTexture,emissive:0xffffff,emissiveMap:screenTexture,emissiveIntensity:1.10,roughness:.45,metalness:.1});
     const wallGlass=new THREE.MeshStandardMaterial({color:0x32688d,transparent:true,opacity:.22,metalness:.1,roughness:.14,depthWrite:false});
     const displayGlass=material(0x102e4c,.55,.18), deskMat=material(0xa6c0cd,.28,.45), chairMat=material(0x182744,.15,.65);
+    // Static opaque architectural pieces can share one instanced draw per material per floor.
+    // Keep transparent glass and interactive room groups separate for sorting and selection.
+    const architecturalBox=new THREE.BoxGeometry(1,1,1);
+    function batchFloorArchitecture(floor){
+      const buckets=new Map();
+      for(const child of floor.children.slice()){
+        if(!child.isMesh||child.isInstancedMesh||child.geometry?.type!=='BoxGeometry'||child.material.transparent)continue;
+        if(!buckets.has(child.material))buckets.set(child.material,[]);
+        buckets.get(child.material).push(child);
+      }
+      for(const [mat,meshes] of buckets){
+        if(meshes.length<2)continue;
+        const batch=new THREE.InstancedMesh(architecturalBox,mat,meshes.length);
+        meshes.forEach((mesh,i)=>{
+          const {width,height,depth}=mesh.geometry.parameters;
+          scale.set(width,height,depth);matrix.compose(mesh.position,mesh.quaternion,scale);batch.setMatrixAt(i,matrix);
+          floor.remove(mesh);mesh.geometry.dispose();
+        });
+        batch.name='Arquitectura estática agrupada';batch.computeBoundingSphere();floor.add(batch);
+      }
+    }
     const floorGroups=[],pods=[], COLORS={idle:0x43b5f7,pending:0xffac55,done:0x3cddb2,running:0xef6cff};
     const positions=[];
     // Wide U-shaped cutaway: three rear suites and two in each wing.
@@ -86,7 +107,21 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     for(let level=0;level<LEVELS;level++){
       const y=floorY(level), floor=new THREE.Group(); floor.name='REGI floor '+(level+1);scene.add(floor);floorGroups.push(floor);
       // The ground floor supports the whole tower; higher floors leave the central atrium open.
-      if(level===0){platform(floor,27.2,18.3,y,0,-.55);platform(floor,27.8,18.8,y-.58,0,-.55);}
+      if(level===0){
+        platform(floor,27.2,18.3,y,0,-.55);platform(floor,27.8,18.8,y-.58,0,-.55);
+        // An open entrance plaza extends the real footprint, without inventing departments.
+        platform(floor,28.6,6.1,y-.29,0,10.8);
+        for(let i=0;i<3;i++)box(9.4,.15,1.05,0,y-.22-i*.17,13.55+i*.82,deck,floor);
+        for(const x of [-11.4,11.4]){
+          box(3.1,.24,3.8,x,y+.10,10.8,silver,floor);
+          box(2.9,.20,3.6,x,y+.25,10.8,deck,floor);
+          for(const z of [9.6,12.0])box(2.3,.52,.45,x,y+.54,z,deskMat,floor);
+        }
+        // Warm entrance accents are architectural, not status lights.
+        for(const x of [-4.6,4.6]){box(.24,2.7,.24,x,y+1.50,10.0,silver,floor);box(.10,2.42,.09,x,y+1.50,10.13,softWhite,floor);}
+        box(9.6,.24,1.75,0,y+2.86,10.05,metal,floor);
+        box(9.3,.08,.08,0,y+2.75,10.89,softWhite,floor);
+      }
       else {
         platform(floor,26.8,5.2,y,0,-6.55);
         platform(floor,6.7,12.6,y,-10.05,2.35);platform(floor,6.7,12.6,y,10.05,2.35);
@@ -97,6 +132,10 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       box(26.5,.18,.17,0,y+3.27,-9.08,silver,floor);
       for(let i=0;i<7;i++)box(.10,2.80,.11,-13.1+i*4.38,y+1.90,-9.08,silver,floor);
       for(const x of [-13.25,13.25])for(let i=0;i<5;i++)box(.11,2.80,.10,x,y+1.90,-8.9+i*4.35,silver,floor);
+      // Warm-white ceiling ribbons reveal the scale of the circulation gallery.
+      box(25.5,.075,.11,0,y+3.42,-6.55,softWhite,floor);
+      for(const x of [-11.8,11.8])box(.11,.075,10.5,x,y+3.42,2.48,softWhite,floor);
+      for(const x of [-12.9,12.9]){box(.25,3.65,.25,x,y+2.10,7.85,metal,floor);box(.08,3.1,.08,x,y+2.05,8.0,softWhite,floor);}
       // Central independent viewing rail and three data displays.
       for(const x of [-6.6,0,6.6]){box(3.7,1.24,.09,x,y+1.94,-8.84,displayGlass,floor);box(3.44,1.0,.045,x,y+1.94,-8.77,screenMat,floor);box(3.7,.055,.10,x,y+2.77,-8.69,softWhite,floor);}
       if(level>0){for(const x of [-6.7,6.7])box(.075,.95,11.9,x,y+.77,2.4,wallGlass,floor);box(13.4,.95,.075,0,y+.77,-3.9,wallGlass,floor);}
@@ -116,6 +155,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       });
       // Four plant/console pods give the rooms visual variety without expensive models.
       for(const x of [-5.1,5.1]){box(.90,.36,.90,x,y+.42,-2.9,metal,floor);const plant=add(new THREE.IcosahedronGeometry(.57,1),material(0x2d8464,.15,.78),floor);plant.position.set(x,y+.92,-2.9);}
+      batchFloorArchitecture(floor);
     }
     // Tall continuous glass core, with a recognizable bilateral brain above the sixth floor.
     const bottom=BASE_Y+.45, crown=floorY(LEVELS-1)+5.5;

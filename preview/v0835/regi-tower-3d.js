@@ -24,7 +24,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     const center = new THREE.Vector3(0, 1.6, 0);
     camera.position.copy(home);
     const controls = new OrbitControls(camera, canvas);
-    controls.target.copy(center); controls.enablePan=false; controls.enableDamping=true;
+    controls.target.copy(center); controls.enablePan=false; controls.enableDamping=!reducedMotion;
     controls.minDistance=13; controls.maxDistance=110; controls.minPolarAngle=.20; controls.maxPolarAngle=1.62;
     controls.autoRotate=!reducedMotion; controls.autoRotateSpeed=0.32;
     controls.update();
@@ -198,7 +198,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     function toggleMotionButton() {
       const button=el("button",reducedMotion?"Movimiento reducido del sistema":motionPaused?"Reanudar movimiento":"Pausar movimiento");
       button.type="button"; button.disabled=reducedMotion; button.setAttribute("aria-pressed", String(motionPaused));
-      button.onclick=()=>{ motionPaused=!motionPaused; controls.autoRotate=!motionPaused; button.textContent=motionPaused?"Reanudar movimiento":"Pausar movimiento"; button.setAttribute("aria-pressed",String(motionPaused)); };
+      button.onclick=()=>{ motionPaused=!motionPaused; controls.autoRotate=!motionPaused; controls.enableDamping=!motionPaused; updateRenderMode(); button.textContent=motionPaused?"Reanudar movimiento":"Pausar movimiento"; button.setAttribute("aria-pressed",String(motionPaused)); };
       return button;
     }
     function selectFloor(floor){
@@ -213,10 +213,11 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       const row=el('div','');row.className='regi-hq-view-buttons';
       const views=[[-1,'Torre completa'],...Array.from({length:LEVELS},(_,i)=>[i,'Planta '+(i+1)])];
       for(const [floor,label] of views){const button=el('button',label);button.type='button';button.setAttribute('aria-pressed',String(visibleFloor===floor));button.onclick=()=>selectFloor(floor);row.append(button);}
-      for(const [label,amount] of [['Acercar',.16],['Alejar',-.16]]){const button=el('button',label);button.type='button';button.onclick=()=>{camera.position.lerp(controls.target,amount);controls.update();};row.append(button);}
+      for(const [label,amount] of [['Acercar',.16],['Alejar',-.16]]){const button=el('button',label);button.type='button';button.onclick=()=>{camera.position.lerp(controls.target,amount);controls.update();invalidate();};row.append(button);}
       return row;
     }
     function showPanel() {
+      invalidate();
       const rows=pods.map(p=>p.row).filter(Boolean);
       const total=rows.reduce((sum,row)=>sum+row.pending.length,0);
       if (!selected || !selected.row) {
@@ -274,12 +275,27 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       camera.aspect=width/height;
       camera.fov=width<height?61:48;
       camera.updateProjectionMatrix();
+      invalidate();
     }
     let lastFrameAt=0, frameActive=false, onScreen=true, samples=0, slowSamples=0, adaptiveRatio=1;
+    let staticFrame=null;
+    function invalidate(){
+      if(!frameActive||!motionPaused||staticFrame!==null)return;
+      staticFrame=requestAnimationFrame(now=>{
+        staticFrame=null;
+        if(frameActive&&motionPaused)drawScene(now);
+      });
+    }
+    function cancelStaticFrame(){
+      if(staticFrame!==null){cancelAnimationFrame(staticFrame);staticFrame=null;}
+    }
     function render(now){
       if(now-lastFrameAt<33)return;
       const delta=lastFrameAt?now-lastFrameAt:33;lastFrameAt=now;
       if(++samples<=60&&delta>52&&delta<250)slowSamples++;if(samples===60&&slowSamples>23&&host.clientWidth<620){adaptiveRatio=.82;resize();}
+      drawScene(now);
+    }
+    function drawScene(now){
       const t=now*.001;
       if(!reducedMotion&&!motionPaused){
         drones.forEach(drone=>{ const k=(t*.25+drone.phase)%1; drone.group.position.copy(drone.pod.group.position);drone.group.position.x*=k;drone.group.position.z*=k; drone.group.visible=(visibleFloor<0||drone.pod.level===visibleFloor)&&!!drone.pod.row?.running; });
@@ -293,12 +309,21 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       controls.update();
       renderer.render(scene,camera);
     }
+    function updateRenderMode(){
+      cancelStaticFrame();
+      lastFrameAt=0;
+      renderer.setAnimationLoop(frameActive&&!motionPaused?render:null);
+      invalidate();
+    }
+    // OrbitControls emits change for real drag/pinch/wheel. Damping is disabled
+    // while static, so an input redraws once without an ongoing animation loop.
+    controls.addEventListener('change',invalidate);
     function setActive(){
       const next=onScreen && !document.hidden && host.classList.contains('regi-3d-ready');
       if(next===frameActive)return;
       frameActive=next;
       if(next){resize();refresh();}
-      renderer.setAnimationLoop(frameActive?render:null);
+      updateRenderMode();
     }
     const resizeObserver=new ResizeObserver(resize);
     resizeObserver.observe(host);
@@ -307,7 +332,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     document.addEventListener('visibilitychange',setActive);
     window.addEventListener('regi:sede-visible',()=>{ onScreen=true; if(host.classList.contains('regi-3d-ready')){resize();refresh();setActive();} });
     window.addEventListener('regi:hq-render-mode',event=>{panel.hidden=!event.detail?.interactive; if(event.detail?.interactive){resize();refresh();}setActive();});
-    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();renderer.setAnimationLoop(null);host.classList.remove('regi-3d-ready');panel.hidden=true;window.dispatchEvent(new CustomEvent('regi:hq-unavailable'));});
+    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();frameActive=false;cancelStaticFrame();renderer.setAnimationLoop(null);host.classList.remove('regi-3d-ready');panel.hidden=true;window.dispatchEvent(new CustomEvent('regi:hq-unavailable'));});
     canvas.addEventListener('webglcontextrestored',()=>{frameActive=false;setActive();});
     host.classList.add('regi-3d-ready');
     canvas.style.opacity='1';canvas.style.display='block';

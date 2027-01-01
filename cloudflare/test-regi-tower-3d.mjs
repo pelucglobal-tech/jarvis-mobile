@@ -18,7 +18,7 @@ test("REGI tower pauses rendering when hidden and resumes when the 3D area is vi
   assert.match(source, /new IntersectionObserver\(/);
   assert.match(source, /document\.addEventListener\('visibilitychange'/);
   assert.match(source, /regi:sede-visible/);
-  assert.match(source, /renderer\.setAnimationLoop\(frameActive\?render:null\)/);
+  assert.match(source, /renderer\.setAnimationLoop\(frameActive&&!motionPaused\?render:null\)/);
 });
 
 test("REGI tower respects reduced-motion preference and recovers from WebGL context loss", () => {
@@ -55,7 +55,8 @@ test("architectural model has six cutaway floors, 42 suites, a bilateral brain a
 test("the local model constructs six floors, forty-two selectable suites and a brain with real Three.js geometry", async () => {
   const vm=await import('node:vm');
   const {THREE:real}=await import('../preview/v0835/vendor/three-regi-0.187.0.js');
-  const state={renders:0,scene:null,errors:[],panel:null};
+  const state={renders:0,scene:null,errors:[],panel:null,loop:null};
+  let rafId=0;const frames=new Map();const requestAnimationFrame=fn=>{frames.set(++rafId,fn);return rafId};const cancelAnimationFrame=id=>frames.delete(id);const flushFrames=()=>{const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(240));};
   const listeners=new Map();const classSet=new Set();
   const context2d={createLinearGradient:()=>({addColorStop(){}}),fillRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};
   const make=tag=>({tagName:tag.toUpperCase(),style:{},children:[],textContent:'',hidden:false,setAttribute(k,v){this[k]=v},addEventListener(){},append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},getContext:()=>context2d});
@@ -63,12 +64,12 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   const canvas=make('canvas'),status=make('div');
   const document={querySelector:()=>host,getElementById:id=>id==='regi-tower-3d'?canvas:status,createElement:make,head:{appendChild(){}},addEventListener(){},hidden:false};
   const window={WebGLRenderingContext:function(){},matchMedia:()=>({matches:false}),devicePixelRatio:3,REGI_HQ_DIRECTORY:{summarize:d=>d.map(r=>({...r,pending:[]}))},addEventListener:(name,fn)=>listeners.set(name,fn),dispatchEvent:e=>listeners.get(e.type)?.(e)};
-  class Renderer {constructor(){this.shadowMap={};}setPixelRatio(value){state.pixelRatio=value}setSize(){}setAnimationLoop(fn){if(fn)fn(200)}render(scene){state.scene=scene;state.renders++;scene.updateMatrixWorld(true)}}
-  class Controls {constructor(){this.target=new real.Vector3()}update(){}}
+  class Renderer {constructor(){this.shadowMap={};}setPixelRatio(value){state.pixelRatio=value}setSize(){}setAnimationLoop(fn){state.loop=fn;if(fn)fn(200)}render(scene){state.scene=scene;state.renders++;scene.updateMatrixWorld(true)}}
+  class Controls {constructor(){this.target=new real.Vector3()}update(){}addEventListener(){}}
   class Observer {constructor(){}observe(){}}
   class Event {constructor(type,values={}){this.type=type;this.detail=values.detail}}
   const departments=Array.from({length:42},(_,i)=>({id:`D${String(i+1).padStart(2,'0')}`,name:`D${i+1}`,purpose:'test'}));
-  const sandbox={THREE:{...real,WebGLRenderer:Renderer},OrbitControls:Controls,document,window,ResizeObserver:Observer,IntersectionObserver:Observer,CustomEvent:Event,localStorage:{getItem:()=>null},fetch:async()=>({json:async()=>({departments})}),console:{warn:(...x)=>state.errors.push(x)}};
+  const sandbox={requestAnimationFrame,cancelAnimationFrame,THREE:{...real,WebGLRenderer:Renderer},OrbitControls:Controls,document,window,ResizeObserver:Observer,IntersectionObserver:Observer,CustomEvent:Event,localStorage:{getItem:()=>null},fetch:async()=>({json:async()=>({departments})}),console:{warn:(...x)=>state.errors.push(x)}};
   vm.runInNewContext(source.replace(/^import[^;]+;\s*$/m,''),sandbox,{filename:'regi-tower-simulation.js'});
   await new Promise(resolve=>setImmediate(resolve));
   assert.equal(state.errors.length,0,JSON.stringify(state.errors));
@@ -104,5 +105,11 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   window.dispatchEvent(new Event('regi:hq-selected',{detail:{id:'D08',source:'directory'}}));
   assert.deepEqual(floors.map(f=>f.visible),[false,true,false,false,false,false]);assert.equal(state.panel.children[0].textContent,'D8');assert.equal(state.panel.children[1].textContent,'Planta 2 · Sala 1');
   buttons()[0].onclick();assert.ok(floors.every(f=>f.visible));
+  const motion=()=>state.panel.children.find(n=>n.tagName==='BUTTON'&&/movimiento/i.test(n.textContent));
+  motion().onclick();assert.equal(state.loop,null);assert.equal(frames.size,1);
+  flushFrames();const pausedRenders=state.renders;assert.equal(frames.size,0);
+  buttons()[2].onclick();assert.equal(frames.size,1);flushFrames();
+  assert.ok(state.renders>pausedRenders);assert.equal(frames.size,0);
+  motion().onclick();assert.equal(typeof state.loop,'function');assert.equal(frames.size,0);
 
 });

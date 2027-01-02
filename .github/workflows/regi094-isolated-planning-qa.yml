@@ -1,0 +1,32 @@
+name: REGI-094 isolated planning QA
+
+on:
+  push:
+    branches:
+      - "work/nexo/REGI-094"
+    paths:
+      - ".github/workflows/regi094-isolated-planning-qa.yml"
+      - "scripts/regi094_*"
+      - "scripts/test_regi094_*"
+      - "scripts/regi_profile_reviewers.py"
+      - "scripts/regi052_profile_permissions.py"
+
+permissions:
+  contents: read
+
+jobs:
+  planning-review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Reconcile current planning evidence
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -m unittest discover -s scripts -p 'test_regi094_*.py' -v
+          python3 scripts/regi_internal_executor.py

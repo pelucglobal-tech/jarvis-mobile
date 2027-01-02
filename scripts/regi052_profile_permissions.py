@@ -13,6 +13,7 @@ LEGACY_PROFILES={f"E{i:03d}" for i in range(1,6)}
 # Independently reviewed fixed reviewer identity, catalogue role and operation.
 # A new mapping requires an explicit reviewed update. No permission is granted.
 EXPECTED_REVIEWERS={
+    "A055": ("D36","milestone_dependency_review","Operaciones y planificación","Organiza hitos, dependencias y reportes de progreso."),
     "A045": ("D26","checkpoint_documentary_review","Gestión documental","Organiza documentación, versiones y evidencias internas."),
     "A057": ("D38","corpus_integrity_recovery_review","Riesgos y continuidad","Identifica riesgos, controles ausentes y planes de recuperación."),
     "A051": ("D32","workflow_scope_review","Automatización de flujos","Diseña automatizaciones con puertas de aprobación y pruebas offline."),
@@ -134,7 +135,7 @@ def inventory_review(root,catalog_input,reviewers,department_result,roster_resul
         "all_5_legacy_profiles_missing_permissions_explicitly_ungranted":legacy_ok,
         "owner_and_zero_cost_policy_intact":owner_gate,
         "excluded_d13_legacy_profile_not_eligible":d13,
-        "17_fixed_reviewer_identities_and_operations_exact":reviewer_identity_checks(catalog,reviewers),
+        "18_fixed_reviewer_identities_and_operations_exact":reviewer_identity_checks(catalog,reviewers),
         "reviewers_in_eligible_departments_only":all(reg[dep].get("automationMode") in {"existing_pipeline","scheduled_audit","manual_review"} and dep!="D13" for dep,_,_,_ in EXPECTED_REVIEWERS.values()),
         "current_cycle_roster_matches_actual_catalogue":roster_ok,
     }

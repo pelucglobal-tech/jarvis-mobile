@@ -725,7 +725,7 @@ class CycleDeliveryEvidenceTests(unittest.TestCase):
 
 
 class ProfileReviewExecutionTests(unittest.TestCase):
-    def test_complete_real_cycle_executes_eleven_named_bounded_reviewers(self):
+    def test_complete_real_cycle_executes_twelve_named_bounded_reviewers(self):
         import os
         from regi_profile_reviewers import PROFILES
         from regi_internal_executor import ROOT
@@ -738,8 +738,8 @@ class ProfileReviewExecutionTests(unittest.TestCase):
             os.chdir(cwd)
         reviewers=report["profile_review_execution"]
         self.assertEqual(report["tasks_completed"],28)
-        self.assertEqual(reviewers["unique_profile_review_jobs_executed"],11)
-        self.assertEqual(reviewers["review_jobs_passed"],11)
+        self.assertEqual(reviewers["unique_profile_review_jobs_executed"],12)
+        self.assertEqual(reviewers["review_jobs_passed"],12)
         self.assertEqual({r["profile_id"] for r in reviewers["results"]},set(PROFILES))
         self.assertEqual(reviewers["autonomous_agents_activated"],0)
         product=next(r for r in reviewers["results"] if r["profile_id"]=="A044")
@@ -747,6 +747,12 @@ class ProfileReviewExecutionTests(unittest.TestCase):
         self.assertEqual(product["review_details"]["guide_templates_count"],25)
         self.assertEqual(len(product["review_details"]["sample_mapping"]),5)
         self.assertFalse(product["review_details"]["sales_enabled"])
+        rights=next(r for r in reviewers["results"] if r["profile_id"]=="A047")
+        self.assertEqual(rights["department_id"],"D28")
+        self.assertEqual(rights["input_task_ids"],["REGI-INT-018"])
+        self.assertEqual(rights["review_details"]["pending_category_count"],11)
+        self.assertEqual(rights["review_details"]["release_status"],"blocked_pending_rights_evidence")
+        self.assertFalse(rights["review_details"]["rights_verified"])
         for row in reviewers["results"]:
             self.assertTrue(row["checks"])
             self.assertTrue(row["input_task_ids"])

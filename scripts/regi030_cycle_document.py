@@ -100,7 +100,8 @@ def render_cycle(summary: dict, reference: str) -> str:
               "- A010: control editorial y límites de aprobación, no derechos ni venta.",
               "- A017: coherencia de fuentes curadas y propuestas, no comprobación externa.",
               "- A061: reconciliación de evidencias compartidas, no ejecución independiente de departamentos.",
-              "- A044: integridad y correspondencia del catálogo público de borradores; no valida derechos, precio, IVA, cuenta, pasarela ni ventas.", ""]
+              "- A044: integridad y correspondencia del catálogo público de borradores; no valida derechos, precio, IVA, cuenta, pasarela ni ventas.",
+              "- A047: inventario de evidencias de derechos pendientes del kit y pilotos; no verifica licencias ni desbloquea distribución.", ""]
     return "\n".join(lines)
 
 

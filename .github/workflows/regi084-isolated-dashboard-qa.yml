@@ -1,0 +1,48 @@
+name: REGI-084 isolated offline dashboard QA
+
+on:
+  push:
+    branches:
+      - "work/nexo/REGI-084"
+    paths:
+      - ".github/workflows/regi084-isolated-dashboard-qa.yml"
+      - "scripts/regi070_*"
+      - "scripts/test_regi070_*"
+      - "scripts/regi084_*"
+      - "scripts/test_regi084_*"
+      - "scripts/qa_regi084_dashboard_browser.py"
+
+permissions:
+  contents: read
+
+jobs:
+  isolated-dashboard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check exact commit and offline dashboard
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -m unittest discover -s scripts -p 'test_regi070_*.py' -v
+          python3 -m unittest discover -s scripts -p 'test_regi084_*.py' -v
+          python3 scripts/regi084_dashboard.py --output "$RUNNER_TEMP/regi084.html"
+      - name: Install pinned Chromium test runtime
+        run: |
+          python3 -m pip install --disable-pip-version-check --no-cache-dir 'playwright==1.62.0'
+          python3 -m playwright install chromium
+      - name: Browser acceptance with network disabled
+        run: python3 scripts/qa_regi084_dashboard_browser.py --html "$RUNNER_TEMP/regi084.html" --screenshots "$RUNNER_TEMP/regi084-renders"
+      - name: Preserve synthetic browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regi084-offline-renders
+          path: ${{ runner.temp }}/regi084-renders
+          retention-days: 7
+          if-no-files-found: warn

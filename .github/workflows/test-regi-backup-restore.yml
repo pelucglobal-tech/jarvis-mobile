@@ -1,0 +1,47 @@
+name: REGI backup restore regression
+
+on:
+  pull_request:
+    paths:
+      - "preview/v0835/regi-cloud-sync-ui.js"
+      - "preview/v0835/regi-cloud-sync-snapshot.js"
+      - "preview/v0835/regi-cloud-sync-workflow.js"
+      - "preview/v0835/test-regi-cloud-sync-workflow.js"
+      - "preview/v0835/test-regi-cloud-sync-*.js"
+      - "preview/v0835/test-regi-backup-*.js"
+      - "preview/v0835/regi-backup-transaction.js"
+      - "preview/v0835/index.html"
+      - ".github/workflows/test-regi-backup-restore.yml"
+  push:
+    branches:
+      - "fix/backup-restore-transaction-*"
+    paths:
+      - "preview/v0835/regi-cloud-sync-ui.js"
+      - "preview/v0835/regi-cloud-sync-snapshot.js"
+      - "preview/v0835/regi-cloud-sync-workflow.js"
+      - "preview/v0835/test-regi-cloud-sync-workflow.js"
+      - "preview/v0835/test-regi-cloud-sync-*.js"
+      - "preview/v0835/test-regi-backup-*.js"
+      - "preview/v0835/regi-backup-transaction.js"
+      - "preview/v0835/index.html"
+      - ".github/workflows/test-regi-backup-restore.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  backup-restore-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Check UI syntax
+        run: node --check preview/v0835/regi-cloud-sync-ui.js
+      - name: Test snapshot validation, partial-write rollback and rollback failure
+        run: node --test preview/v0835/test-regi-cloud-sync-snapshot.js
+      - name: Test backup inspection and explicit restore UI
+        run: node --test preview/v0835/test-regi-cloud-sync-ui-backup-readonly.js
+      - name: Test Android-PC sync, revision conflicts and category preservation
+        run: node --test preview/v0835/test-regi-cloud-sync-workflow.js
+      - name: Test full simulated device backup and restore, without API or real data
+        run: node --test preview/v0835/test-regi-backup-transaction.js preview/v0835/test-regi-backup-import-integration.js

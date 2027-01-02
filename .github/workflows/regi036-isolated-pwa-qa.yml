@@ -1,0 +1,26 @@
+name: REGI-036 isolated PWA offline QA
+on:
+  push:
+    branches:
+      - "work/nexo/REGI-036"
+permissions:
+  contents: read
+concurrency:
+  group: regi036-isolated-pwa-qa
+  cancel-in-progress: true
+jobs:
+  pwa-offline-qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check exact commit
+        run: test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Install pinned Chromium test runtime
+        run: |
+          python3 -m pip install --disable-pip-version-check --no-cache-dir 'playwright==1.62.0'
+          python3 -m playwright install chromium
+      - name: Run isolated real browser checks
+        run: python3 scripts/qa_regi036_pwa_browser.py

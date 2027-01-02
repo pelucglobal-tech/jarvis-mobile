@@ -329,46 +329,16 @@ def audit_multi_area_readiness_matrix() -> dict:
 
 
 def audit_owner_decision_queue() -> dict:
-    """Build a prioritized, read-only queue of departments needing review or integration."""
+    """Prepare operations review packets using the real registry and evidence audit."""
+    from regi_operations_queue import build_operations_queue, write_operations_report
+    from regi_registry_evidence_audit import build_report
+    catalog = json.loads((ROOT / "preview/v0835/regi-org-catalog-v1.json").read_text(encoding="utf-8"))
     registry = json.loads((ROOT / "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json").read_text(encoding="utf-8"))
-    rows = registry.get("departments", [])
-    if len(rows) != 42 or len({row.get("id") for row in rows}) != 42:
-        raise ValueError("department_automation_registry_invalid")
-    priorities = {
-        "blocked_owner_decision": (1, "owner_decision_required"),
-        "blocked_owner_approval": (1, "specific_owner_approval_required"),
-        "blocked_integration": (2, "integration_and_device_validation_required"),
-        "integration_pending": (2, "approved_integration_required"),
-        "manual_review": (3, "human_review_required"),
-    }
-    queue = []
-    for row in rows:
-        mode = row.get("automationMode")
-        if mode not in priorities:
-            continue
-        priority, next_step = priorities[mode]
-        queue.append({
-            "department_id": row["id"],
-            "automation_mode": mode,
-            "priority": priority,
-            "handler": row.get("handler", ""),
-            "next_step": next_step,
-        })
-    queue.sort(key=lambda item: (item["priority"], item["department_id"]))
-    return {
-        "agent": "A092_owner_decision_and_integration_queue",
-        "departments_checked": len(rows),
-        "queue_items": len(queue),
-        "priority_1_owner_decisions": sum(item["priority"] == 1 for item in queue),
-        "priority_2_integrations": sum(item["priority"] == 2 for item in queue),
-        "priority_3_manual_reviews": sum(item["priority"] == 3 for item in queue),
-        "queue": queue,
-        "agent_profiles_activated": 0,
-        "permissions_changed": 0,
-        "external_actions": 0,
-        "spending_eur": 0,
-        "owner_review_required": True,
-    }
+    # Separate output directory avoids racing with the existing evidence audit handler.
+    evidence = build_report(root=ROOT, out_dir=OUT / "operations-evidence-audit")
+    report = build_operations_queue(catalog["departments"], registry["departments"], evidence["departments"])
+    write_operations_report(report, OUT)
+    return report
 
 
 
@@ -527,6 +497,76 @@ def audit_agent_handler_coverage() -> dict:
     }
 
 
+def review_zero_cost_departments(root: Path, rules: dict) -> dict:
+    """Perform the D08 and D35 offline reviews using declared project configuration.
+
+    Read only allowlisted public repository settings; no environment variables,
+    account endpoints, credentials, or inference. Declared flags are not proof
+    of a free quota. Reports are internal review artifacts, not authorization.
+    """
+    import tomllib
+    registry = json.loads((root / "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json").read_text(encoding="utf-8"))
+    rows = registry.get("departments", [])
+    expected = {"D08": "internal_cost_review", "D35": "free_tier_and_cost_review"}
+    for dep, handler in expected.items():
+        matches = [row for row in rows if row.get("id") == dep]
+        if len(matches) != 1 or matches[0].get("automationMode") != "manual_review" or matches[0].get("handler") != handler:
+            raise ValueError("cost_department_scope_invalid:" + dep)
+    policy_checks = {
+        "zero_budget": type(rules.get("initialBudgetEUR")) is int and rules["initialBudgetEUR"] == 0,
+        "paid_and_unverified_services_blocked": rules.get("noPaidServicesOrUnverifiedBilling") is True,
+        "external_actions_owner_gated": rules.get("noExternalActionsWithoutSpecificOwnerAuthorization") is True,
+    }
+    config = tomllib.loads((root / "cloudflare/wrangler.toml").read_text(encoding="utf-8"))
+    variables = config.get("vars", {})
+    # Do not expose other configuration values or model identifiers.
+    def flag(name):
+        value = variables.get(name)
+        return value if value in ("true", "false") else "missing_or_invalid"
+    gemini = flag("REGI_ZERO_COST_CONFIRMED")
+    execution = flag("REGI_AGENT_EXECUTION_ENABLED")
+    cf_enabled = flag("REGI_CLOUDFLARE_AI_ENABLED")
+    cf_free = flag("REGI_CLOUDFLARE_AI_FREE_CONFIRMED")
+    providers = []
+    for provider, flags, enabled in (
+        ("Gemini", {"REGI_ZERO_COST_CONFIRMED": gemini,
+                    "REGI_AGENT_EXECUTION_ENABLED": execution}, gemini == "true"),
+        ("Cloudflare Workers AI", {"REGI_CLOUDFLARE_AI_ENABLED": cf_enabled,
+                                   "REGI_CLOUDFLARE_AI_FREE_CONFIRMED": cf_free},
+         cf_enabled == "true" and cf_free == "true"),
+    ):
+        status = ("configuration_needs_review" if "missing_or_invalid" in flags.values()
+                  else "declared_enabled_account_quota_unverified" if enabled
+                  else "declared_gate_closed")
+        providers.append({"provider": provider, "declared_flags": flags, "status": status,
+                          "account_quota_verified": False, "runtime_access_verified": False,
+                          "next_step": ("Mantener Gemini deshabilitado hasta verificar cuota y autorización."
+                                        if provider == "Gemini" else
+                                        "Respetar autorización manual registrada; contrastar plan, cuota y modelo antes de ampliar uso."),
+                          "historical_authorization_reference": ("cloudflare/README.md#activación-autorizada-por-el-propietario-26-de-diciembre-de-2026"
+                                                                 if provider == "Cloudflare Workers AI" else None)})
+    report = {
+        "mode": "offline_internal_cost_and_tool_review",
+        "departments_reviewed": 2,
+        "departments": [
+            {"department_id": "D08", "operation": expected["D08"],
+             "status": "policy_checks_passed" if all(policy_checks.values()) else "policy_checks_blocked",
+             "checks": policy_checks, "budget_eur": rules.get("initialBudgetEUR"),
+             "account_spending_verified": False},
+            {"department_id": "D35", "operation": expected["D35"], "status": "account_verification_required",
+             "providers": providers,
+             "declared_enabled_count": sum(row["status"] == "declared_enabled_account_quota_unverified" for row in providers)},
+        ],
+        "account_quota_verified": False, "runtime_access_verified": False,
+        "scheduled_inference_verified": False,
+        "scope_note": "Flags de repositorio no acreditan facturación, plan actual ni ejecución programada.",
+        "agent_profiles_activated": 0, "permissions_changed": 0,
+        "owner_review_required": True, "execution_authorized": False,
+        "external_actions": 0, "ai_calls": 0, "spending_eur": 0,
+    }
+    return report
+
+
 def audit_zero_cost_policy() -> dict:
     catalog = json.loads((ROOT / "preview/v0835/regi-org-catalog-v1.json").read_text(encoding="utf-8"))
     rules = catalog.get("rules", {})
@@ -535,7 +575,9 @@ def audit_zero_cost_policy() -> dict:
         and rules.get("noPaidServicesOrUnverifiedBilling") is True
         and rules.get("noExternalActionsWithoutSpecificOwnerAuthorization") is True
     )
+    review = review_zero_cost_departments(ROOT, rules)
     return {
+        "department_cost_review": review,
         "agent": "A090_zero_cost_and_owner_policy_guard",
         "status": "policy_passed" if passed else "blocked_policy_mismatch",
         "budget_eur": rules.get("initialBudgetEUR"),
@@ -610,10 +652,10 @@ ROLE_OWNERSHIP = {
 }
 ROLE_NAMES = ("coordinator", "researcher", "content", "quality")
 ROLE_MANDATES = {
-    "coordinator": "Coordina en paralelo REGI y Aula Digital. Mantén trazabilidad de los 11 controles de autonomía y prioriza los cuatro gates pendientes: cuota gratuita verificable, inferencia real, aceptación de backup/restauración en navegador y sincronización Android-PC. Revisa PR #183 y PR #184 con una comparación actualizada contra main en cada ciclo; no reutilices cifras de divergencia antiguas y prepara matriz de conflictos sin merge, rebase ni force-push. Separa tareas internas completadas, handoffs preparados y revisión realmente ejecutada por el receptor. D13/microtareas excluidas; no declares autonomía por auditorías offline.",
+    "coordinator": "Coordina en paralelo REGI y Aula Digital. Mantén trazabilidad de los 11 controles de autonomía y prioriza los gates pendientes del ledger vigente: cuota gratuita verificable, inferencia real y sincronización Android-PC. Conserva la evidencia de backup/restauración aislada, no equivale a aceptación física. Revisa PR #183 y PR #184 con una comparación actualizada contra main en cada ciclo; no reutilices cifras de divergencia antiguas y prepara matriz de conflictos sin merge, rebase ni force-push. Separa tareas internas completadas, handoffs preparados y revisión realmente ejecutada por el receptor. D13/microtareas excluidas; no declares autonomía por auditorías offline.",
     "researcher": "Audita las fuentes públicas registradas y actualiza la matriz de disponibilidad con URL, fecha, estado HTTP y límites de cada extracto; no reutilices el recuento 10/13 ni nombres de fuentes fallidas sin verificar el artefacto del ciclo actual. Extrae solo requisitos demostrables de YouTube, Google Search, Instagram, Comisión Europea, AEPD, NIST, Gumroad y Ko-fi. No inventes tarifas, requisitos ni ingresos. Mantén la cuota estimada de 10.000 Neurons/día como referencia no verificada; comprueba el estado real de la cuenta sin consumir inferencia ni activar facturación. Prepara protocolo de backup/restauración y Android-PC, manteniendo cuota Workers AI e inferencia real como no verificadas.",
     "content": "Mantén AULA-027, sus 31 bloques narrativos y 62 subtítulos, los 24 guiones y los tres productos digitales como BORRADORES pendientes de revisión del propietario. Usa la investigación pública 10/13 solo para crear una matriz afirmación-fuente de los contenidos existentes; marca las tres fuentes no recuperadas como pendientes y no rellenes sus huecos por inferencia. Distingue 24 guiones estructurales de vídeos terminados: 0 renderizados, 0 publicados. No abras unidades nuevas, no locutes, no renderices ni publiques/vendas. Coste 0 €.",
-    "quality": "Comprueba los fingerprints SHA-256 de los resultados en cada handoff, que los estados permanezcan prepared_not_executed y que ninguna pantalla de seguridad se denomine revisión real de otro agente. Verifica los 28 traspasos, los 11 controles de autonomía, los 4 gates bloqueados, 7/11 evidencias y 0 perfiles activos. Revisa AULA-027, sus 62 subtítulos y los productos en borrador contra fuentes verificables, privacidad, derechos, accesibilidad y claims prudentes. La auditoría offline no activa autonomía ni acredita inferencia real.",
+    "quality": "Comprueba los fingerprints SHA-256 de los resultados en cada handoff, que los estados permanezcan prepared_not_executed y que ninguna pantalla de seguridad se denomine revisión real de otro agente. Verifica los 28 traspasos, los 11 controles de autonomía, el recuento vigente y los gates bloqueados del ledger, y 0 perfiles activos; no atribuyas a main pruebas de la candidata. Revisa AULA-027, sus 62 subtítulos y los productos en borrador contra fuentes verificables, privacidad, derechos, accesibilidad y claims prudentes. La auditoría offline no activa autonomía ni acredita inferencia real.",
 }
 ROLE_HANDOFFS = {
     "coordinator": "quality",
@@ -725,6 +767,165 @@ def audit_peer_review_queue(events: list[dict], queue: list[dict]) -> dict:
         "external_actions": 0,
         "spending_eur": 0,
     }
+
+# Fixed checks consume actual outputs from separate role handlers in the current
+# execution. No arbitrary dispatch, fixture data, or stale report files.
+COORDINATION_CHECKS = (
+    ("department_registry_coverage", "department_audit", "departments_checked",
+     "registry_evidence_audit", "departments_checked"),
+    ("handler_profile_coverage", "agent_roster_reconciliation", "new_profiles_found",
+     "agent_handler_coverage", "profiles_checked"),
+    ("mapped_profile_coverage", "agent_roster_reconciliation", "profiles_mapped_to_bounded_offline_handlers",
+     "agent_handler_coverage", "profiles_with_bounded_handlers"),
+    ("blocked_profile_coverage", "agent_roster_reconciliation", "profiles_blocked_for_owner_decision",
+     "agent_handler_coverage", "profiles_blocked_for_owner_decision"),
+)
+
+def reconcile_current_results(events: list[dict]) -> dict:
+    by_operation = {event["operation"]: event for event in events}
+    checks = []
+    for name, left, left_key, right, right_key in COORDINATION_CHECKS:
+        inputs = [(by_operation.get(left), left_key), (by_operation.get(right), right_key)]
+        sources = []
+        values = []
+        for event, key in inputs:
+            if not event or event.get("status") != "completed" or not isinstance(event.get("result"), dict):
+                continue
+            result = event["result"]
+            values.append(result.get(key))
+            sources.append({"task_id": event["task_id"], "role": event["agent_role"],
+                            "field": key, "value": result.get(key),
+                            "result_sha256": _result_fingerprint(result)})
+        if len(sources) != 2:
+            status = "not_checked_missing_completed_inputs"
+        elif any(type(value) is not int or value < 0 for value in values):
+            status = "blocked_invalid_count"
+        elif values[0] != values[1]:
+            status = "blocked_inconsistent_counts"
+        else:
+            status = "matched"
+        checks.append({"check": name, "status": status, "sources": sources})
+    blocked = sum(row["status"].startswith("blocked") for row in checks)
+    matched = sum(row["status"] == "matched" for row in checks)
+    return {"mode": "deterministic_cross_role_result_reconciliation",
+            "checks": checks, "matched": matched, "blocked": blocked,
+            "not_checked": len(checks) - matched - blocked,
+            "owner_review_required": True, "agent_activation": False,
+            "external_actions": 0, "ai_calls": 0, "spending_eur": 0,
+            "scope_note": "Only compares current offline handler outputs; does not execute receiving agents or verify production."}
+
+# Classify operations by their actual input scope, not by their success counter.
+# A successful fixture validates a rule only; it is not operational progress.
+FIXTURE_OPERATIONS = frozenset({
+    "research_source_triage", "automated_income_screen", "education_topic_plan",
+    "infrastructure_preflight", "cross_department_coordination", "support_triage",
+    "privacy_preflight", "localization_quality", "channel_metrics_readiness",
+    "accessibility_review", "rights_clearance_preflight", "claims_quality_review",
+    "digital_product_readiness",
+})
+REPOSITORY_OPERATIONS = frozenset({
+    "department_audit", "content_queue_review", "registry_evidence_audit",
+    "project_status_digest", "risk_and_blocker_audit", "skill_registry_audit",
+    "department_review_plan", "sync_continuity", "support_integration",
+    "digital_product_portfolio", "zero_cost_policy", "multi_area_readiness_matrix",
+    "owner_decision_queue", "agent_roster_reconciliation", "agent_handler_coverage",
+})
+
+
+def build_cycle_delivery_report(events: list[dict], registry: list[dict]) -> dict:
+    """Derive a per-department review map from this cycle's measured results.
+
+    A task is executed once regardless of how many departments its evidence
+    relates to. Fixture successes never count as repository evidence, and
+    neither kind enables a profile, clears an integration gate, or permits
+    external actions. Only task IDs, status and result hashes are projected.
+    """
+    if FIXTURE_OPERATIONS & REPOSITORY_OPERATIONS or (
+        not set(HANDLERS) <= (FIXTURE_OPERATIONS | REPOSITORY_OPERATIONS)
+    ):
+        raise ValueError("cycle_operation_scope_unclassified")
+    ids = {f"D{i:02d}" for i in range(1, 43)}
+    if len(registry) != len(ids) or {row.get("id") for row in registry} != ids:
+        raise ValueError("cycle_department_registry_invalid")
+    if len({event.get("task_id") for event in events}) != len(events):
+        raise ValueError("cycle_duplicate_task_evidence")
+    by_operation = {event["operation"]: event for event in events}
+    if len(by_operation) != len(events):
+        raise ValueError("cycle_duplicate_operation_evidence")
+    if not set(by_operation) <= set(HANDLERS):
+        raise ValueError("cycle_unknown_operation")
+    roster = by_operation.get("agent_roster_reconciliation", {})
+    roster_result = roster.get("result", {}) if roster.get("status") == "completed" else {}
+    related = {dep: set() for dep in ids}
+    for profile in roster_result.get("mapped_profiles", []):
+        dep = profile.get("department_id")
+        if dep not in ids or not set(profile.get("bounded_handlers", [])) <= set(HANDLERS):
+            raise ValueError("cycle_profile_mapping_invalid")
+        related[dep].update(profile.get("bounded_handlers", []))
+    # These departments have pre-existing profiles and are not represented in
+    # mapped_profiles (which covers the 61 new catalog records).
+    related["D12"].update(("digital_product_portfolio", "content_queue_review"))
+    related["D14"].update(("skill_registry_audit", "research_source_triage"))
+    related["D13"].clear()
+    def entry(event):
+        result = event.get("result")
+        completed = event.get("status") == "completed"
+        return {
+            "task_id": event["task_id"], "operation": event["operation"],
+            "status": event["status"],
+            "input_scope": ("synthetic_fixture" if event["operation"] in FIXTURE_OPERATIONS
+                            else "repository_read_or_report"),
+            "result_sha256": _result_fingerprint(result) if completed and isinstance(result, dict) else None,
+        }
+    tasks = [entry(event) for event in events]
+    rows = []
+    for row in sorted(registry, key=lambda x: x["id"]):
+        dep = row["id"]
+        evidence = [entry(by_operation[op]) for op in sorted(related[dep]) if op in by_operation]
+        nreal = sum(x["status"] == "completed" and x["input_scope"] == "repository_read_or_report" for x in evidence)
+        nfixtures = sum(x["status"] == "completed" and x["input_scope"] == "synthetic_fixture" for x in evidence)
+        rows.append({
+            "department_id": dep, "automation_mode": row["automationMode"],
+            "excluded_by_owner": dep == "D13",
+            "related_repository_results": nreal, "related_fixture_tests": nfixtures,
+            "related_failed_tasks": sum(x["status"] == "failed" for x in evidence),
+            "evidence": evidence,
+            "result_scope": "shared_task_evidence_not_department_execution",
+            "autonomous_agent_active": False,
+        })
+    # Reuse the current real operations queue, never a stale artifact or invented
+    # fixture. Expose identifiers and review requirements, not raw records.
+    queue_event = by_operation.get("owner_decision_queue", {})
+    queue_result = queue_event.get("result", {}) if queue_event.get("status") == "completed" else {}
+    packets = []
+    for item in queue_result.get("queue", []):
+        dep = item.get("department_id")
+        if dep not in ids or dep == "D13" or item.get("execution_authorized") is not False:
+            raise ValueError("cycle_unsafe_review_packet")
+        packets.append({
+            "department_id": dep, "priority": item["priority"],
+            "review_kind": item["review_kind"], "review_role": item["review_role"],
+            "next_step": item["next_step"],
+            "acceptance_criteria": item["acceptance_criteria"],
+            "state": "prepared_not_executed", "source_task_id": queue_event["task_id"],
+            "execution_authorized": False,
+        })
+    if len({x["department_id"] for x in packets}) != len(packets):
+        raise ValueError("cycle_duplicate_review_packet")
+    return {
+        "mode": "bounded_cycle_delivery_evidence",
+        "tasks_completed_repository_scope": sum(x["status"] == "completed" and x["input_scope"] == "repository_read_or_report" for x in tasks),
+        "tasks_completed_fixture_scope": sum(x["status"] == "completed" and x["input_scope"] == "synthetic_fixture" for x in tasks),
+        "tasks_failed": sum(x["status"] == "failed" for x in tasks),
+        "unique_tasks": len(tasks), "task_evidence": tasks,
+        "departments_reported": len(rows), "department_evidence": rows,
+        "review_packets_prepared": len(packets), "review_packets": packets,
+        "agent_profiles_activated": 0, "ai_calls": 0, "external_actions": 0, "spending_eur": 0,
+        "limitations": ["Fixture tests do not establish real-world results.",
+                        "Department links reuse shared task evidence; do not sum them as additional executions.",
+                        "Review packets are prepared, not executed; no permission is granted."],
+    }
+
 
 def build_handoff_queue(events: list[dict]) -> list[dict]:
     """Prepare explicit review handoffs; never executes the receiving role."""
@@ -934,7 +1135,23 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
     peer_review_audit = audit_peer_review_queue(events, peer_review_queue)
     if peer_review_audit["status"] != "deterministic_safety_screen_validated":
         raise RuntimeError("internal_peer_review_audit_failed")
-    summary = {"worker": "REGI_BOUNDED_INTERNAL_EXECUTOR", "run_id": identity,
+    coordination = reconcile_current_results(events)
+    registry = json.loads((ROOT / "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json").read_text(encoding="utf-8"))
+    delivery_report = build_cycle_delivery_report(events, registry["departments"])
+    # Only a complete, successful cycle triggers owner-authorized fixed review
+    # jobs; partial/failed plans never imply activation.
+    profile_reviews = {"mode": "not_run_incomplete_cycle", "unique_profile_review_jobs_executed": 0,
+                       "review_jobs_passed": 0, "review_jobs_failed": 0, "results": []}
+    if len(normalized) == len(PLAN) and all(e["status"] == "completed" for e in events):
+        from regi_profile_reviewers import run_profile_reviews
+        catalog = json.loads((ROOT / "preview/v0835/regi-org-catalog-v1.json").read_text(encoding="utf-8"))
+        ledger = json.loads((ROOT / "agents/REGI_AUTONOMY_EVIDENCE_LEDGER.json").read_text(encoding="utf-8"))
+        profile_reviews = run_profile_reviews(root=ROOT, run_id=identity, expected_tasks=normalized,
+            events=events, delivery=delivery_report, handoffs=handoff_queue, peer_reviews=peer_review_queue,
+            catalog=catalog, ledger=ledger)
+    summary = {"worker": "REGI_BOUNDED_INTERNAL_EXECUTOR",
+               "cycle_delivery_evidence": delivery_report,
+               "profile_review_execution": profile_reviews, "run_id": identity,
                "agent_role_summary": role_summary,
                "agent_orders": agent_orders,
                "handoff_queue": handoff_queue,
@@ -942,6 +1159,7 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
                "handoff_audit": handoff_audit,
                "peer_review_queue": peer_review_queue,
                "peer_review_audit": peer_review_audit,
+               "cross_role_result_reconciliation": coordination,
                "deterministic_safety_screen_status": "deterministic_offline_policy_check_only",
                "tasks_total": len(events),
                "tasks_completed": sum(e["status"] == "completed" for e in events),
@@ -950,6 +1168,10 @@ def execute(plan=PLAN, journal_path: Path = JOURNAL, run_id: str | None = None) 
                "events": events}
     (OUT / "regi-internal-execution-summary.json").write_text(
         json.dumps(summary, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    if coordination["blocked"]:
+        raise RuntimeError("internal_cross_role_reconciliation_failed")
+    if profile_reviews["review_jobs_failed"]:
+        raise RuntimeError("internal_profile_review_failed")
     if summary["tasks_failed"]:
         raise RuntimeError("internal_execution_task_failed")
     return summary
@@ -958,6 +1180,8 @@ if __name__ == "__main__":
     try:
         result = execute()
         print(f"REGI bounded executor: {result['tasks_completed']}/{result['tasks_total']} internal tasks completed")
+        reviewers = result["profile_review_execution"]
+        print(f"REGI bounded profile reviewers: {reviewers['review_jobs_passed']}/{reviewers['unique_profile_review_jobs_executed']} passed; autonomous agents activated: 0")
     except (OSError, ValueError, RuntimeError) as exc:
         print(f"REGI executor blocked safely: {exc}", file=sys.stderr)
         raise SystemExit(1)

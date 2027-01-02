@@ -6,10 +6,11 @@ from regi_skill_loader import load_skill, load_all_skills, SKILL_PATHS
 ROOT = Path(__file__).resolve().parents[1]
 
 class RegiSkillLoaderTests(unittest.TestCase):
-    def test_loads_exactly_four_allowlisted_skills(self):
+    def test_loads_exactly_five_allowlisted_skills(self):
         loaded = load_all_skills()
         self.assertEqual(list(loaded), list(SKILL_PATHS))
-        self.assertEqual(len(loaded), 4)
+        self.assertEqual(len(loaded), 5)
+        self.assertIn("operations", loaded)
         self.assertTrue(all(item["execution_authorized"] is False for item in loaded.values()))
         self.assertTrue(all(item["external_actions"] == 0 for item in loaded.values()))
 

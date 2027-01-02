@@ -1,4 +1,4 @@
-name: REGI - Autonomous Research Cycle
+name: REGI - Offline Curated Research Preparation
 
 on:
   workflow_dispatch:
@@ -12,143 +12,34 @@ concurrency:
 
 jobs:
   research:
-    name: Research official opportunities and prepare next actions
+    if: github.ref == 'refs/heads/main'
+    name: Prepare offline review cards from curated public references
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 5
     steps:
-      - name: Check required secret
-        env:
-          REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify local review-card safeguards
         run: |
-          test -n "$REGI_OWNER_TOKEN" || { echo "REGI_OWNER_TOKEN is missing"; exit 1; }
-
-      - name: Fetch current information from official sources
+          cd scripts
+          python -m unittest -v test_regi029_source_review test_regi033_review_cards
+      - name: Prepare pending cards only using the curated repository corpus
         run: |
-          mkdir -p output
-          python3 - <<'PY'
-          import json, re, time
-          from html.parser import HTMLParser
-          from urllib.request import Request, urlopen
-
-          SOURCES = [
-            ("TELUS Digital AI Community — vacantes en España", "https://jobs.telusdigital.com/search/cfm5/ai-community-artificial-intelligence/jobs/in/country/spain?ns_category=artificial-intelligence"),
-            ("Prolific — países admitidos para participantes", "https://participant-help.prolific.com/en/articles/445007-who-can-participate-in-studies-on-prolific"),
-            ("OneForma — proyectos abiertos", "https://www.oneforma.com/projects/"),
-            ("OneForma — proyectos de español", "https://www.oneforma.com/projects/language/spanish/?category=ai-training"),
-            ("Clickworker — información oficial para trabajadores", "https://www.clickworker.com/clickworker/"),
-            ("Outlier — países donde se permite trabajar", "https://outlier.ai/legal/flexible-working-guidelines"),
-            ("Outlier — oportunidades disponibles", "https://app.outlier.ai/opportunities"),
-            ("CrowdGen by Appen — criterios de asignación de proyectos", "https://crowdgen.com/docs/project-faq/general-project-faq/project-allocation-criteria/"),
-            ("CrowdGen by Appen — información para colaboradores", "https://crowdgen.com/experts/"),
-            ("RWS TrainAI — vacantes remotas", "https://jobs.lever.co/rws/?workplaceType=remote"),
-            ("RWS — Generative Audio Evaluation Spanish Spain", "https://jobs.lever.co/rws/131622c9-967d-40ca-b307-7995126f67c7"),
-            ("RWS — Search Engine Evaluator Spanish Spain", "https://jobs.lever.co/rws/05913cea-a24e-4994-a571-0b242216d767"),
-          ]
-
-          class TextExtractor(HTMLParser):
-              def __init__(self):
-                  super().__init__(); self.parts=[]; self.skip=0
-              def handle_starttag(self, tag, attrs):
-                  if tag in ("script","style","noscript","svg"): self.skip += 1
-              def handle_endtag(self, tag):
-                  if tag in ("script","style","noscript","svg") and self.skip: self.skip -= 1
-              def handle_data(self, data):
-                  if not self.skip:
-                      s=" ".join(data.split())
-                      if s: self.parts.append(s)
-
-          results=[]
-          for title,url in SOURCES:
-              item={"title":title,"url":url,"checked_at_utc":time.strftime("%Y-%m-%d %H:%M UTC",time.gmtime())}
-              try:
-                  req=Request(url,headers={"User-Agent":"Mozilla/5.0 (compatible; REGIResearch/1.0)"})
-                  with urlopen(req,timeout=22) as r:
-                      raw=r.read(900000).decode("utf-8","replace")
-                      item["http_status"]=r.status
-                  p=TextExtractor(); p.feed(raw)
-                  full=re.sub(r"\s+"," "," ".join(p.parts))
-                  terms=re.compile(r"Spain|Spanish|A Coruña|country|countries|location|eligible|eligibility|remote|project|payment|payout|fee|cost|age|residency",re.I)
-                  hits=[]
-                  for m in terms.finditer(full):
-                      start=max(0,m.start()-105); end=min(len(full),m.end()+115)
-                      snippet=full[start:end].strip()
-                      if snippet and all(abs(start-old_start)>100 for _,old_start,_ in hits):
-                          priority=0 if re.search(r"Spain|Spanish|A Coruña",snippet,re.I) else 1
-                          hits.append((priority,start,snippet))
-                  hits.sort(key=lambda x:(x[0],x[1]))
-                  selected=[]
-                  for _,_,snippet in hits:
-                      if len(selected)>=2: break
-                      selected.append(snippet)
-                  item["excerpt"]=" ... ".join(selected)[:350] if selected else full[:350]
-                  item["fetch_ok"]=True
-              except Exception as e:
-                  item["fetch_ok"]=False
-                  item["error"]=str(e)[:180]
-                  item["excerpt"]=""
-              results.append(item)
-          with open("output/sources.json","w",encoding="utf-8") as f:
-              json.dump(results,f,ensure_ascii=False,indent=2)
-          with open("output/sources.txt","w",encoding="utf-8") as f:
-              for x in results:
-                  f.write(f"SOURCE: {x['title']}\nURL: {x['url']}\nFETCH_OK: {x['fetch_ok']} HTTP: {x.get('http_status','n/a')}\nEXCERPT: {x['excerpt'] or x.get('error','No se pudo obtener contenido')}\n\n")
-          PY
-
-      - name: Ask REGI to analyze all source extracts
-        env:
-          REGI_OWNER_TOKEN: ${{ secrets.REGI_OWNER_TOKEN }}
-        run: |
-          python3 - <<'PY'
-          import json, pathlib
-          sources=pathlib.Path("output/sources.txt").read_text(encoding="utf-8")
-          prompt = """Eres REGI, coordinadora de PELUC GLOBAL GROUP. El propietario reside en España y solo domina español. Analiza TODAS las fuentes oficiales para oportunidades remotas que pueda realizar una persona que solo domina español. Prioridad: tareas monolingües en español, sin captar clientes, sin cuotas ni inversión inicial.
-          Excluye como recomendación principal cualquier proyecto que exija inglés u otro idioma, traducción entre dos idiomas o interpretación bilingüe. Puedes mencionarlo como NO APTO y explicar el idioma que exige. Distingue claramente los puestos que solo piden español de los que piden inglés y español. Para cada candidato apto indica país, modalidad, requisitos, pago y enlace solo si constan. No conviertas cifras globales en oportunidades españolas. Si el extracto no basta, escribe "no confirmado". Informe completo de máximo 240 palabras. No registres cuentas, no solicites trabajos, no envíes mensajes, no publiques, no compres ni asumas compromisos. Termina obligatoriamente con la línea exacta: FIN INFORME REGI.
-          EXTRACTOS:
-          """ + sources
-          if len(prompt)>7900:
-              raise SystemExit(f"Input too long ({len(prompt)} chars); refusing to silently truncate source evidence.")
-          with open("output/request.json","w",encoding="utf-8") as f:
-              json.dump({"provider":"gemini","message":prompt},f,ensure_ascii=False)
-          PY
-          set +x
-          session_http=$(curl --silent --show-error --output output/session.json --write-out "%{http_code}" \
-            --max-time 20 -X POST "https://regi-api.pelucglobal.workers.dev/api/auth/session" \
-            -H "Authorization: Bearer $REGI_OWNER_TOKEN" -H "Accept: application/json")
-          test "$session_http" = "200" || { echo "REGI owner session could not be created; HTTP $session_http"; exit 1; }
-          SESSION_TOKEN=$(jq -r '.accessToken // empty' output/session.json)
-          SESSION_TTL=$(jq -r '.expiresIn // 0' output/session.json)
-          test "${#SESSION_TOKEN}" -ge 32
-          test "$SESSION_TTL" = "900"
-          rm -f output/session.json
-          unset REGI_OWNER_TOKEN
-          http_code=$(curl --silent --show-error --output output/response.json --write-out "%{http_code}" \
-            --max-time 100 -X POST "https://regi-api.pelucglobal.workers.dev/api/ai/chat" \
-            -H "Authorization: Bearer $SESSION_TOKEN" \
-            -H "Content-Type: application/json" --data-binary @output/request.json)
-          unset SESSION_TOKEN
-          echo "REGI API HTTP status: $http_code"
-          test "$http_code" = "200" || { cat output/response.json; exit 1; }
-          jq -e '.ok == true and (.result.text | type == "string" and length > 0 and endswith("FIN INFORME REGI"))' output/response.json >/dev/null || { echo "REGI report incomplete: end marker missing"; cat output/response.json; exit 1; }
-          {
-            echo "# REGI — Informe de investigación autónoma"
-            echo
-            echo "- Fecha y hora de extracción UTC: $(date -u +'%Y-%m-%d %H:%M')"
-            echo "- Alcance: oportunidades internacionales accesibles desde España"
-            echo "- Proveedor: $(jq -r '.result.provider // "no indicado"' output/response.json)"
-            echo "- Modelo: $(jq -r '.result.model // "no indicado"' output/response.json)"
-            echo
-            jq -r '.result.text' output/response.json
-          } > output/informe-regi.md
-          jq '{ok, result: {provider: .result.provider, model: .result.model}}' output/response.json > output/estado.json
-
-      - name: Save private report and source evidence
+          set -euo pipefail
+          mkdir -p output/nightly-review-cards
+          python scripts/regi033_review_cards.py output/nightly-review-cards > output/nightly-review-summary.json
+      - name: Save review-only public reference cards
         uses: actions/upload-artifact@v4
         with:
-          name: regi-autonomous-report-${{ github.run_id }}
+          name: regi-offline-curated-review-${{ github.run_id }}
           path: |
-            output/informe-regi.md
-            output/estado.json
-            output/sources.json
-            output/sources.txt
+            output/nightly-review-summary.json
+            output/nightly-review-cards/*.json
           retention-days: 14
           if-no-files-found: error

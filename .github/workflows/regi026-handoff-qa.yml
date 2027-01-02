@@ -1,0 +1,86 @@
+name: REGI - Independent handoff QA
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "scripts/regi026_*"
+      - "scripts/test_regi026_*"
+      - "scripts/regi022_*"
+      - "scripts/test_regi022_*"
+      - "scripts/regi027_*"
+      - "scripts/test_regi027_*"
+      - "cloudflare/regi032_*"
+      - "cloudflare/d1-regi032-lease-schema.sql"
+      - "cloudflare/test-regi032-*"
+      - "cloudflare/test_regi032_*"
+      - "scripts/regi033_*"
+      - "scripts/test_regi033_*"
+      - "governance/REGI_033_*"
+      - "scripts/regi031_*"
+      - "scripts/test_regi031_*"
+      - "scripts/regi030_*"
+      - "scripts/test_regi030_*"
+      - "scripts/regi028_*"
+      - "scripts/test_regi028_*"
+      - "governance/REGI_022_*"
+      - "scripts/regi014_coordination_guard.py"
+      - "scripts/test_regi014_coordination_guard.py"
+      - ".github/workflows/regi026-handoff-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-handoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify the offline inference guard (mock only)
+        run: node --test scripts/test_regi026_inference_guard.mjs
+      - name: Verify coordination and Python handoff checks
+        working-directory: scripts
+        run: |
+          python -m unittest -v test_regi014_coordination_guard
+          python -m unittest discover -p 'test_regi026_*.py' -v
+          python -m unittest -v test_regi022_lesson_review test_regi027_quota_persistence test_regi028_review_freshness
+          python -m unittest -v test_regi030_cycle_document
+      - name: Generate the internal document from a fresh bounded cycle
+        run: python scripts/regi030_cycle_document.py --reference "${{ github.sha }}" --output "${{ runner.temp }}/regi030-cycle.md"
+      - name: Produce and verify reproducible editorial draft package
+        run: |
+          cd scripts
+          python -m unittest -v test_regi031_aula_bundle
+          cd ..
+          mkdir -p "${{ runner.temp }}/regi031-bundles"
+          python scripts/regi031_aula_bundle.py --output-dir "${{ runner.temp }}/regi031-bundles"
+          python scripts/regi031_aula_bundle.py --output-dir "${{ runner.temp }}/regi031-bundles"
+      - name: Verify durable pilot strictly offline with fake binding and SQLite
+        run: |
+          node --test cloudflare/test-regi032-guard.mjs cloudflare/test-cloudflare-ai-chat.mjs cloudflare/test-ai-chat-endpoint.mjs cloudflare/test-agent-execution-api.mjs cloudflare/test-health-endpoint.mjs
+          python cloudflare/test_regi032_lease_schema.py
+      - name: Materialize scoped learning cards and verify idempotence
+        run: |
+          python -m unittest discover -s scripts -p 'test_regi033_*.py' -v
+          mkdir -p "${{ runner.temp }}/regi033-cards"
+          python scripts/regi033_review_cards.py "${{ runner.temp }}/regi033-cards" > "${{ runner.temp }}/regi033-first.json"
+          python scripts/regi033_review_cards.py "${{ runner.temp }}/regi033-cards" > "${{ runner.temp }}/regi033-second.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          root=Path(os.environ['RUNNER_TEMP'])
+          first=json.loads((root/'regi033-first.json').read_text())
+          second=json.loads((root/'regi033-second.json').read_text())
+          assert first['source_count']==7 and first['department_count']==26 and first['card_count']==45
+          assert first['files_created']==26 and second['files_created']==0 and second['files_reused']==26
+          assert len(list((root/'regi033-cards').glob('*.json')))==26
+          print(first, second)
+          PY

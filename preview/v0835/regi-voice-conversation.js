@@ -5,6 +5,8 @@
   'use strict';
   let activeRecognition = null;
   let lastSpokenPrompt = '';
+  const secretLike = value => typeof window.REGI_BRAIN?.isSensitive==='function' && window.REGI_BRAIN.isSensitive(value);
+  function clearLearningCandidate(){ lastSpokenPrompt=''; window.regiLastConversationPrompt=''; const button=document.getElementById('regiApproveLearning'); if(button){button.disabled=true;button.textContent='Dato sensible · no se puede guardar';} }
 
   // Capture both typed and spoken turns before the existing chat handler clears the input.
   // This only prepares a candidate learning record; saving still requires an explicit owner click.
@@ -14,16 +16,39 @@
     window.runCommand = async function (...args) {
       const command = document.getElementById('command');
       const prompt = String(command && command.value || '').trim();
-      if (prompt) {
+      const approve = document.getElementById('regiApproveLearning');
+      const browserCommand=window.REGI_BROWSER_COMMAND?.recognizes(prompt)||window.REGI_RESEARCH_REQUEST?.recognizes(prompt);
+      if(browserCommand){clearLearningCandidate();return originalRunCommand.apply(this,args);}
+      const blockedPrompt = secretLike(prompt);
+      if (blockedPrompt) { clearLearningCandidate(); }
+      else if (prompt) {
         lastSpokenPrompt = prompt;
         window.regiLastConversationPrompt = prompt;
-        const approve = document.getElementById('regiApproveLearning');
         if (approve) {
-          approve.disabled = false;
-          approve.textContent = 'Guardar esta conversación como aprendizaje';
+          approve.disabled = true;
+          approve.textContent = 'Esperando la respuesta de REGI…';
         }
       }
-      return originalRunCommand.apply(this, args);
+      try {
+        const result = await originalRunCommand.apply(this, args);
+        const answer = String(document.getElementById('reply')?.textContent || '').trim();
+        const sensitive = blockedPrompt || secretLike(answer);
+        if(sensitive) clearLearningCandidate();
+        const incomplete = !answer || /preparando tu respuesta|procesando tu mensaje|consultando Gemini|preparado para recibir|te escucho|no se pudo completar la consulta/i.test(answer);
+        if (approve && prompt && !sensitive) {
+          approve.disabled = incomplete;
+          approve.textContent = incomplete
+            ? 'Respuesta pendiente · no se puede guardar todavía'
+            : 'Guardar esta conversación como aprendizaje';
+        }
+        return result;
+      } catch (error) {
+        if (approve && prompt) {
+          approve.disabled = true;
+          approve.textContent = 'Respuesta no disponible · no se puede guardar';
+        }
+        throw error;
+      }
     };
   }
 
@@ -36,6 +61,8 @@
   }
 
   window.startVoice = function startVoiceConversation() {
+    const stoppedHandsFree = typeof window.regiStopHandsFree === "function" && window.regiStopHandsFree() === true;
+    if (!stoppedHandsFree && typeof window.regiCancelSpeech === "function") window.regiCancelSpeech();
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const command = document.getElementById('command');
     if (!SR || !command) {
@@ -45,53 +72,67 @@
     }
     try {
       if (activeRecognition) {
-        try { activeRecognition.abort(); } catch (_) {}
+        const previous = activeRecognition; activeRecognition = null;
+        try { previous.abort(); } catch (_) {}
       }
-      activeRecognition = new SR();
-      activeRecognition.lang = 'es-ES';
-      activeRecognition.interimResults = false;
-      activeRecognition.maxAlternatives = 1;
-      activeRecognition.onstart = function () {
+      const current = new SR();
+      activeRecognition = current;
+      current.lang = 'es-ES';
+      current.interimResults = false;
+      current.maxAlternatives = 1;
+      current.onstart = function () {
+        if (activeRecognition !== current) return;
         status('Te escucho. Habla con REGI en español.');
-        if (typeof window.setReply === 'function') window.setReply('Te escucho. Cuando termines, enviaré tu mensaje a REGI.', false);
-        if (typeof window.startRegiMicVisualizer === 'function') window.startRegiMicVisualizer();
+        if (typeof window.setReply === 'function') window.setReply('Te escucho. Cuando termines, podrás revisar el texto antes de enviarlo.', false);
+        // SpeechRecognition owns the microphone. Avoid a second getUserMedia
+        // stream for the visualizer, which can compete on older Android.
       };
-      activeRecognition.onresult = async function (event) {
+      current.onresult = async function (event) {
+        if (activeRecognition !== current) return;
         const transcript = String(event.results && event.results[0] && event.results[0][0] && event.results[0][0].transcript || '').trim();
         if (!transcript) {
           status('No he entendido el mensaje. Pulsa Hablar e inténtalo otra vez.');
           return;
         }
+        if (secretLike(transcript)) { command.value=''; clearLearningCandidate(); status('La transcripción parece contener datos sensibles. No se ha enviado ni guardado.'); return; }
         command.value = transcript;
-        lastSpokenPrompt = transcript;
-        status('Mensaje reconocido. REGI está preparando la respuesta…');
+        if(window.REGI_BROWSER_COMMAND?.recognizes(transcript)||window.REGI_RESEARCH_REQUEST?.recognizes(transcript))clearLearningCandidate();
+        else lastSpokenPrompt = transcript;
         status('Transcripción lista. Revisa el texto y pulsa «Enviar» para que REGI procese el mensaje.');
         if (typeof window.setReply === 'function') {
           window.setReply('He transcrito tu mensaje. Revísalo y pulsa «Enviar» cuando quieras que REGI responda.', false);
         }
       };
-      activeRecognition.onerror = function (event) {
+      current.onerror = function (event) {
+        if (activeRecognition !== current) return;
         const denied = event && event.error === 'not-allowed';
         status(denied ? 'Permiso de micrófono denegado. Actívalo para este sitio en el navegador.' : 'No se pudo reconocer la voz. Comprueba el micrófono e inténtalo de nuevo.');
       };
-      activeRecognition.onend = function () {
+      current.onend = function () {
+        if (activeRecognition !== current) return;
         if (typeof window.stopRegiMicVisualizer === 'function') window.stopRegiMicVisualizer();
         activeRecognition = null;
       };
-      activeRecognition.start();
+      current.start();
     } catch (_) {
+      activeRecognition = null;
       status('No se pudo iniciar el micrófono. Comprueba los permisos del navegador.');
     }
   };
 
   window.stopVoice = function stopVoiceConversation() {
+    window.regiCancelBrowserCommand?.();
+    const stoppedHandsFree = typeof window.regiStopHandsFree === "function" && window.regiStopHandsFree() === true;
     if (activeRecognition) {
-      try { activeRecognition.stop(); } catch (_) {}
-      activeRecognition = null;
+      const previous = activeRecognition; activeRecognition = null;
+      try { previous.abort(); } catch (_) {}
     }
     if (typeof window.stopRegiMicVisualizer === 'function') window.stopRegiMicVisualizer();
+    if (!stoppedHandsFree) {
+      if (typeof window.regiCancelSpeech === "function") window.regiCancelSpeech();
+      else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    }
     status('Escucha detenida. Puedes volver a hablar cuando quieras.');
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
   };
 
   async function copyRegiReply(reply, button) {
@@ -155,7 +196,8 @@
       button.addEventListener('click', function () {
         const answer = String(reply.textContent || '').trim();
         const prompt = String(window.regiLastConversationPrompt || lastSpokenPrompt || document.getElementById('command')?.value || '').trim();
-        if (!prompt || !answer || /consultando Gemini|preparado para recibir/i.test(answer)) {
+        if(secretLike(prompt)||secretLike(answer)){clearLearningCandidate();status('No se guardan credenciales ni datos sensibles como aprendizaje.');return;}
+        if (!prompt || !answer || /preparando tu respuesta|procesando tu mensaje|consultando Gemini|preparado para recibir|te escucho|no se pudo completar la consulta/i.test(answer)) {
           status('Primero completa una conversación para poder guardarla.');
           return;
         }

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "generated_at_utc": "2026-12-26T11:10:00Z",
+  "generated_at_utc": "2026-12-31T08:47:42Z",
   "evidence_policy": "Only controls supported by successful CI/API deployment evidence are marked verified. A CI pass proves the tested code path, not uninterrupted operation or user-device acceptance.",
   "gates": {
     "live_model_quota_verified": {
@@ -58,13 +58,10 @@
       "reason": "Duplicate source-task handling and queue concurrency regression tests passed."
     },
     "backup_restore_verified": {
-      "verified": false,
-      "evidence_ref": [
-        "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51779833308",
-        "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/51780451234"
-      ],
-      "verified_at": null,
-      "reason": "The draft PR #183 now connects the actual local importBackup() UI path to restoreLegacyBackup() and the verified transactional adapter, including allowlist/schema checks, read-back verification and fail-closed rollback. Its Cloud Sync Client Safety suite passed 126/126. Stacked draft PR #184 adds VM-based execution of the actual importBackup() handler and passes 146/146, including schema 4/7, cancellation, invalid versions, partial-write rollback, silent-write detection and unverified-rollback handling. Both PRs remain unmerged and undeployed; no real disposable-browser acceptance has been performed. Therefore this gate remains false."
+      "verified": true,
+      "evidence_ref": "https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52934016867/job/163883554429",
+      "verified_at": "2026-12-31T08:47:42Z",
+      "reason": "Candidate v0.8.76, SHA 11eea96c6c6bba169e845e94478d6251ef112eca, completed 15/15 real isolated Chromium phases (REGI-016), extending ChatGPT REGI-002 run 52933194678 (10/10). Actual UI download, cancel, confirmed restore, reload, two-profile manual return, invalid schema and nested synthetic credentials blocked, partial and silent write rollback verified, unverified rollback critical alert without reload, zero uncaught page errors and zero external app requests. Only synthetic browser profiles; no production, cloud, physical Android/PC or live inference. Evidence applies to tested recovery flow, not broader autonomy."
     },
     "android_pc_sync_verified": {
       "verified": false,

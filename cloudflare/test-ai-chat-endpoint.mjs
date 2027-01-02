@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "./worker.js";
+import { makePilotFixture } from "./regi032_test_fixture.mjs";
 
 const OWNER_TOKEN = "regi-owner-token-for-chat-tests-0001";
 
@@ -15,13 +16,11 @@ function request(body) {
   });
 }
 
-test("chat confirms a real Cloudflare Workers AI inference and reports its provider", async () => {
+test("chat with mocked durable pilot and mocked binding reports the selected provider", async () => {
   const calls = [];
   const env = {
+    ...makePilotFixture().env,
     REGI_OWNER_TOKEN: OWNER_TOKEN,
-    REGI_CLOUDFLARE_AI_ENABLED: "true",
-    REGI_CLOUDFLARE_AI_FREE_CONFIRMED: "true",
-    REGI_CLOUDFLARE_AI_MODEL: "@cf/zai-org/glm-4.7-flash",
     AI: {
       run: async (model, input) => {
         calls.push({ model, input });

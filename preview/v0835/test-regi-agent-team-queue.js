@@ -60,3 +60,42 @@ test("partial failure preserves the campaign key so retry reuses prior idempoten
   assert.ok(second.requests.every(item => item.body.metadata.sourceTaskId.includes(campaign)));
   assert.equal(second.values.has("regi.multiAreaCampaign.v1"), false);
 });
+
+
+test("all six workstreams are queued as internal-only with D13 excluded", async () => {
+  const h = harness();
+  await h.run();
+  assert.equal(h.requests.length, 6);
+  for (const request of h.requests) {
+    assert.equal(request.path, "/api/jobs");
+    assert.equal(request.token, "synthetic-session");
+    assert.equal(request.body.scope, "internal");
+    assert.equal(request.body.metadata.executionPolicy, "scheduled_offline_internal_only");
+    assert.equal(request.body.metadata.scheduledExecutionRequested, true);
+    assert.equal(request.body.metadata.excludedDepartment, "D13");
+    assert.match(request.body.description, /D13\/microtareas queda fuera/);
+    assert.match(request.body.description, /sin acciones externas, gasto, publicación ni contacto/);
+    assert.equal(JSON.stringify(request.body.steps), JSON.stringify([
+      { id: "multi_area_internal_review", title: "Revisión coordinada local por los cuatro roles" }
+    ]));
+  }
+  assert.ok(h.requests.every(request => request.body.metadata.sourceTaskId.startsWith("regi-multi-area:campaign-")));
+});
+
+test("workstream creation fails closed when owner session is unavailable", async () => {
+  const h = harness();
+  const context = {
+    MULTI_AREA_CAMPAIGN_KEY: "regi.multiAreaCampaign.v1",
+    byId: () => ({ disabled: false, textContent: "" }),
+    window: {},
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+    api: async () => { throw new Error("must not create a job"); },
+    refreshAgentQueue: async () => {},
+    showMessage: (message, kind) => h.messages.push({ message, kind })
+  };
+  vm.runInNewContext(declarations + "\n" + handler + "\nthis.run = enqueueAllWorkstreams;", context);
+  await context.run();
+  assert.equal(h.messages.length, 1);
+  assert.equal(h.messages[0].kind, "error");
+  assert.match(h.messages[0].message, /sesión del propietario/);
+});

@@ -1,0 +1,45 @@
+name: REGI - Offline CLI integration QA
+
+on:
+  push:
+    branches:
+      - work/nexo/REGI-082
+    paths:
+      - "scripts/regi026_knowledge_*.py"
+      - "scripts/regi033_review_cards.py"
+      - "scripts/regi06[1-69]_*.py"
+      - "scripts/regi064_fixture.json"
+      - "scripts/test_regi06[1-69]_*.py"
+      - "scripts/test_regi082_integration_safety.py"
+      - "governance/REGI_06[1-69]_*"
+      - ".github/workflows/regi082-isolated-cli-qa.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  offline-cli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Verify originals, fixtures, offline integration and safety
+        run: |
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          python scripts/regi069_cli.py --prepare-snapshots "$tmp/copias"
+          REGI066_SNAPSHOTS="$tmp/copias" PYTHONPATH=scripts python -m unittest -v \
+            test_regi026_knowledge_queue test_regi033_review_cards \
+            test_regi061_knowledge_search test_regi062_inventory test_regi063_capacity \
+            test_regi064_queue test_regi065_experiments test_regi066_interop \
+            test_regi069_cli test_regi082_integration_safety
+          python scripts/regi069_cli.py --demo-request > "$tmp/request.json"
+          python scripts/regi069_cli.py --request "$tmp/request.json" --output "$tmp/result"
+          python scripts/regi069_cli.py --verify-output "$tmp/result"

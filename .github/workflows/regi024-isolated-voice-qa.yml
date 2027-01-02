@@ -1,0 +1,58 @@
+name: REGI-024 independent isolated Chromium voice QA
+
+on:
+  push:
+    branches:
+      - "work/nexo/REGI-024"
+    paths:
+      - ".github/workflows/regi024-isolated-voice-qa.yml"
+      - "scripts/qa_regi024_voice_browser.py"
+      - "preview/v0835/index.html"
+      - "preview/v0835/regi-talk.js"
+      - "preview/v0835/regi-voice-conversation.js"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: regi024-isolated-voice-qa
+  cancel-in-progress: true
+
+jobs:
+  isolated-voice-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout isolated branch
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Verify exact branch and bounded runtime changes
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git diff --name-only 59b75e26516a3b36678d1a5c27c65d2a3951b3ac HEAD -- preview/v0835 | while read -r name; do
+            case "$name" in
+              preview/v0835/index.html|preview/v0835/regi-talk.js|preview/v0835/regi-voice-conversation.js|preview/v0835/regi-operations-status.js|preview/v0835/sw.js|preview/v0835/test-regi-cloud-sync-integration.js|preview/v0835/test-regi-operations-status.js|preview/v0835/test-regi-talk.js|preview/v0835/test-regi-voice-conversation.mjs) ;;
+              *) echo "Unexpected runtime change: $name"; exit 1;;
+            esac
+          done
+          echo "Exact tested commit: $GITHUB_SHA"
+      - name: Ensure assertions are enabled
+        run: python3 -c 'assert __debug__'
+      - name: Install pinned browser test runtime
+        run: |
+          python3 -m pip install --disable-pip-version-check --no-cache-dir 'playwright==1.62.0'
+          python3 -m playwright install chromium
+      - name: Run real UI with isolated simulated Web Speech events
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import subprocess
+          from playwright.sync_api import sync_playwright
+          with sync_playwright() as p:
+              chromium = p.chromium.executable_path
+          subprocess.run(['python3', 'scripts/qa_regi024_voice_browser.py', '--root', '.', '--chromium', chromium], check=True)
+          PY
+

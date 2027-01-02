@@ -1,0 +1,373 @@
+{
+  "checkpoint_after_commit": {
+    "approval": "NO_EVALUADA",
+    "classification": "OFFLINE_SYNTHETIC_QUEUE_NOT_REAL_EXECUTION",
+    "events": [
+      {
+        "attempt": 0,
+        "event": "queued",
+        "job_id": "DEMO-SUM",
+        "seq": 1
+      },
+      {
+        "attempt": 0,
+        "event": "queued",
+        "job_id": "DEMO-DIGEST",
+        "seq": 2
+      },
+      {
+        "attempt": 0,
+        "event": "queued",
+        "job_id": "DEMO-CANCEL",
+        "seq": 3
+      },
+      {
+        "attempt": 0,
+        "event": "cancelled",
+        "job_id": "DEMO-CANCEL",
+        "seq": 4
+      },
+      {
+        "attempt": 1,
+        "event": "claimed",
+        "job_id": "DEMO-DIGEST",
+        "seq": 5
+      },
+      {
+        "attempt": 1,
+        "event": "recovered",
+        "job_id": "DEMO-DIGEST",
+        "seq": 6
+      },
+      {
+        "attempt": 2,
+        "event": "claimed",
+        "job_id": "DEMO-DIGEST",
+        "seq": 7
+      },
+      {
+        "attempt": 2,
+        "event": "committed",
+        "job_id": "DEMO-DIGEST",
+        "seq": 8
+      }
+    ],
+    "external_actions": 0,
+    "jobs": [
+      {
+        "attempts": 0,
+        "id": "DEMO-CANCEL",
+        "state": "cancelled"
+      },
+      {
+        "attempts": 2,
+        "id": "DEMO-DIGEST",
+        "state": "complete"
+      },
+      {
+        "attempts": 0,
+        "id": "DEMO-SUM",
+        "state": "pending"
+      }
+    ],
+    "max_attempts": 3,
+    "real_jobs_executed": 0,
+    "synthetic_results": [
+      {
+        "attempt": 2,
+        "job_id": "DEMO-DIGEST",
+        "payload": {
+          "op": "digest",
+          "value": "b343984b80fb189936f20b5fc4f928ffa0f61d0c23e5d071c95b17c69785d061"
+        },
+        "sha256": "ff8a22de53348bc2434ed30a9105160886348e123db52269d2498bf7aa4127a9"
+      }
+    ]
+  },
+  "checkpoint_before_commit": {
+    "approval": "NO_EVALUADA",
+    "classification": "OFFLINE_SYNTHETIC_QUEUE_NOT_REAL_EXECUTION",
+    "events": [
+      {
+        "attempt": 0,
+        "event": "queued",
+        "job_id": "DEMO-SUM",
+        "seq": 1
+      },
+      {
+        "attempt": 0,
+        "event": "queued",
+        "job_id": "DEMO-DIGEST",
+        "seq": 2
+      },
+      {
+        "attempt": 0,
+        "event": "queued",
+        "job_id": "DEMO-CANCEL",
+        "seq": 3
+      },
+      {
+        "attempt": 0,
+        "event": "cancelled",
+        "job_id": "DEMO-CANCEL",
+        "seq": 4
+      },
+      {
+        "attempt": 1,
+        "event": "claimed",
+        "job_id": "DEMO-DIGEST",
+        "seq": 5
+      }
+    ],
+    "external_actions": 0,
+    "jobs": [
+      {
+        "attempts": 0,
+        "id": "DEMO-CANCEL",
+        "state": "cancelled"
+      },
+      {
+        "attempts": 1,
+        "id": "DEMO-DIGEST",
+        "state": "running"
+      },
+      {
+        "attempts": 0,
+        "id": "DEMO-SUM",
+        "state": "pending"
+      }
+    ],
+    "max_attempts": 3,
+    "real_jobs_executed": 0,
+    "synthetic_results": []
+  },
+  "crash_after_commit": {
+    "exit_code": 72
+  },
+  "crash_before_commit": {
+    "exit_code": 71
+  },
+  "failure": {
+    "approval": "NO_EVALUADA",
+    "classification": "OFFLINE_SYNTHETIC_QUEUE_NOT_REAL_EXECUTION",
+    "events": [
+      {
+        "attempt": 0,
+        "event": "queued",
+        "job_id": "DEMO-SUM",
+        "seq": 1
+      },
+      {
+        "attempt": 0,
+        "event": "queued",
+        "job_id": "DEMO-DIGEST",
+        "seq": 2
+      },
+      {
+        "attempt": 0,
+        "event": "queued",
+        "job_id": "DEMO-CANCEL",
+        "seq": 3
+      },
+      {
+        "attempt": 0,
+        "event": "cancelled",
+        "job_id": "DEMO-CANCEL",
+        "seq": 4
+      },
+      {
+        "attempt": 1,
+        "event": "claimed",
+        "job_id": "DEMO-DIGEST",
+        "seq": 5
+      },
+      {
+        "attempt": 1,
+        "event": "recovered",
+        "job_id": "DEMO-DIGEST",
+        "seq": 6
+      },
+      {
+        "attempt": 2,
+        "event": "claimed",
+        "job_id": "DEMO-DIGEST",
+        "seq": 7
+      },
+      {
+        "attempt": 2,
+        "event": "committed",
+        "job_id": "DEMO-DIGEST",
+        "seq": 8
+      },
+      {
+        "attempt": 1,
+        "event": "claimed",
+        "job_id": "DEMO-SUM",
+        "seq": 9
+      },
+      {
+        "attempt": 1,
+        "event": "failed_fixture",
+        "job_id": "DEMO-SUM",
+        "seq": 10
+      }
+    ],
+    "external_actions": 0,
+    "jobs": [
+      {
+        "attempts": 0,
+        "id": "DEMO-CANCEL",
+        "state": "cancelled"
+      },
+      {
+        "attempts": 2,
+        "id": "DEMO-DIGEST",
+        "state": "complete"
+      },
+      {
+        "attempts": 1,
+        "id": "DEMO-SUM",
+        "state": "failed"
+      }
+    ],
+    "max_attempts": 3,
+    "real_jobs_executed": 0,
+    "synthetic_results": [
+      {
+        "attempt": 2,
+        "job_id": "DEMO-DIGEST",
+        "payload": {
+          "op": "digest",
+          "value": "b343984b80fb189936f20b5fc4f928ffa0f61d0c23e5d071c95b17c69785d061"
+        },
+        "sha256": "ff8a22de53348bc2434ed30a9105160886348e123db52269d2498bf7aa4127a9"
+      }
+    ]
+  },
+  "final": {
+    "approval": "NO_EVALUADA",
+    "classification": "OFFLINE_SYNTHETIC_QUEUE_NOT_REAL_EXECUTION",
+    "events": [
+      {
+        "attempt": 0,
+        "event": "queued",
+        "job_id": "DEMO-SUM",
+        "seq": 1
+      },
+      {
+        "attempt": 0,
+        "event": "queued",
+        "job_id": "DEMO-DIGEST",
+        "seq": 2
+      },
+      {
+        "attempt": 0,
+        "event": "queued",
+        "job_id": "DEMO-CANCEL",
+        "seq": 3
+      },
+      {
+        "attempt": 0,
+        "event": "cancelled",
+        "job_id": "DEMO-CANCEL",
+        "seq": 4
+      },
+      {
+        "attempt": 1,
+        "event": "claimed",
+        "job_id": "DEMO-DIGEST",
+        "seq": 5
+      },
+      {
+        "attempt": 1,
+        "event": "recovered",
+        "job_id": "DEMO-DIGEST",
+        "seq": 6
+      },
+      {
+        "attempt": 2,
+        "event": "claimed",
+        "job_id": "DEMO-DIGEST",
+        "seq": 7
+      },
+      {
+        "attempt": 2,
+        "event": "committed",
+        "job_id": "DEMO-DIGEST",
+        "seq": 8
+      },
+      {
+        "attempt": 1,
+        "event": "claimed",
+        "job_id": "DEMO-SUM",
+        "seq": 9
+      },
+      {
+        "attempt": 1,
+        "event": "failed_fixture",
+        "job_id": "DEMO-SUM",
+        "seq": 10
+      },
+      {
+        "attempt": 1,
+        "event": "retry_requested",
+        "job_id": "DEMO-SUM",
+        "seq": 11
+      },
+      {
+        "attempt": 2,
+        "event": "claimed",
+        "job_id": "DEMO-SUM",
+        "seq": 12
+      },
+      {
+        "attempt": 2,
+        "event": "committed",
+        "job_id": "DEMO-SUM",
+        "seq": 13
+      }
+    ],
+    "external_actions": 0,
+    "jobs": [
+      {
+        "attempts": 0,
+        "id": "DEMO-CANCEL",
+        "state": "cancelled"
+      },
+      {
+        "attempts": 2,
+        "id": "DEMO-DIGEST",
+        "state": "complete"
+      },
+      {
+        "attempts": 2,
+        "id": "DEMO-SUM",
+        "state": "complete"
+      }
+    ],
+    "max_attempts": 3,
+    "real_jobs_executed": 0,
+    "synthetic_results": [
+      {
+        "attempt": 2,
+        "job_id": "DEMO-DIGEST",
+        "payload": {
+          "op": "digest",
+          "value": "b343984b80fb189936f20b5fc4f928ffa0f61d0c23e5d071c95b17c69785d061"
+        },
+        "sha256": "ff8a22de53348bc2434ed30a9105160886348e123db52269d2498bf7aa4127a9"
+      },
+      {
+        "attempt": 2,
+        "job_id": "DEMO-SUM",
+        "payload": {
+          "op": "sum",
+          "value": 12
+        },
+        "sha256": "49d9c3be4a170379ef2a1c2f05b680484886c667a62ab82f4760c5138e95b48a"
+      }
+    ]
+  },
+  "final_report_sha256": "7da099ee35ad5fdcc80bfe518146560132827806d4843ec12ac8ea20b31dc3c5",
+  "replay_identical": true
+}

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "./worker.js";
+import { makePilotFixture } from "./regi032_test_fixture.mjs";
 
 const token = "agent-test-token-".padEnd(48, "x");
 const base = "https://regi-api.pelucglobal.workers.dev";
@@ -395,14 +396,13 @@ test("scheduled queue worker marks malformed internal jobs failed rather than re
 });
 
 
-test("individual agent uses Cloudflare Workers AI only with both owner-confirmed flags", async () => {
+test("individual agent uses mocked Workers AI only with durable pilot", async () => {
   const s = store();
   let calls = 0;
   const env = {
-    ...makeEnv(s, false),
+    ...makeEnv(s, false), ...makePilotFixture(s.db).env,
+    REGI_OWNER_TOKEN: token,
     REGI_AGENT_EXECUTION_ENABLED: "true",
-    REGI_CLOUDFLARE_AI_ENABLED: "true",
-    REGI_CLOUDFLARE_AI_FREE_CONFIRMED: "true",
     AI: {
       async run(model, input) {
         calls++;
@@ -429,80 +429,39 @@ test("individual agent uses Cloudflare Workers AI only with both owner-confirmed
   assert.equal(saved.provider, "cloudflare_workers_ai");
 });
 
-test("four-agent team uses each role-specific portable skill with Cloudflare Workers AI", async () => {
-  const s = store();
-  let calls = 0;
-  const prompts = [];
-  const env = {
-    ...makeEnv(s, false),
-    REGI_AGENT_EXECUTION_ENABLED: "true",
-    REGI_CLOUDFLARE_AI_ENABLED: "true",
-    REGI_CLOUDFLARE_AI_FREE_CONFIRMED: "true",
-    AI: {
-      async run(model, input) {
-        calls++;
-        prompts.push(input.messages[0].content);
-        assert.equal(model, "@cf/zai-org/glm-4.7-flash");
-        assert.deepEqual(input.chat_template_kwargs, { enable_thinking: false, clear_thinking: true });
-        assert.equal(input.max_completion_tokens, 700);
-        assert.equal(input.messages[1].role, "user");
-        return { response: "Resultado revisable del equipo." };
-      }
-    }
-  };
-  const res = await worker.fetch(teamReq({ jobId }), env);
-  const body = await res.json();
-  assert.equal(res.status, 200);
-  assert.equal(body.mode, "cloudflare_workers_ai");
-  assert.equal(body.provider, "cloudflare_workers_ai");
-  assert.equal(body.providerCalls, 4);
-  assert.equal(body.externalActions, false);
-  assert.equal(calls, 4);
-  assert.equal(body.results.length, 4);
-  assert.ok(body.results.every(item => item.mode === "cloudflare_workers_ai" && item.permissions.useAI === true));
-  assert.ok(prompts.some(prompt => prompt.includes("Convertir objetivos aprobados")));
-  assert.ok(prompts.some(prompt => prompt.includes("Producir investigación útil")));
-  assert.ok(prompts.some(prompt => prompt.includes("Crear materiales didácticos útiles")));
-  assert.ok(prompts.some(prompt => prompt.includes("Detectar fallos de exactitud")));
-  assert.ok(prompts.every(prompt => prompt.includes("\n\nSKILL OPERATIVA REGI")));
-  assert.ok(prompts.every(prompt => !prompt.includes("\\\\n\\\\nSKILL OPERATIVA REGI")));
-  const saved = JSON.parse(s.jobs.get(jobId).payload_json).agentExecutions;
-  assert.equal(saved.length, 4);
-  assert.ok(saved.every(item => item.provider === "cloudflare_workers_ai"));
+test("four-agent team stays offline because pilot allows at most three attempts", async () => {
+  const s=store();
+  let calls=0;
+  const env={...makeEnv(s,false),...makePilotFixture(s.db).env,REGI_OWNER_TOKEN:token,
+    REGI_AGENT_EXECUTION_ENABLED:"true",AI:{async run(){calls++;throw Error("must stay offline");}}};
+  const res=await worker.fetch(teamReq({jobId}),env);
+  const body=await res.json();
+  assert.equal(res.status,200);
+  assert.equal(body.mode,"offline_rules");
+  assert.equal(body.provider,"local");
+  assert.equal(body.providerCalls,0);
+  assert.equal(body.externalActions,false);
+  assert.equal(calls,0);
+  assert.equal(body.results.length,4);
+  assert.ok(body.results.every(item=>item.mode==="offline_rules" && item.permissions.useAI===false));
+  const saved=JSON.parse(s.jobs.get(jobId).payload_json).agentExecutions;
+  assert.equal(saved.length,4);
+  assert.ok(saved.every(item=>item.provider==="local"));
 });
 
-test("four-agent Workers AI team executes sequentially to respect free-tier throughput", async () => {
-  const s = store();
-  let active = 0;
-  let maxActive = 0;
-  let calls = 0;
-  const env = {
-    ...makeEnv(s, false),
-    REGI_AGENT_EXECUTION_ENABLED: "true",
-    REGI_CLOUDFLARE_AI_ENABLED: "true",
-    REGI_CLOUDFLARE_AI_FREE_CONFIRMED: "true",
-    AI: {
-      async run() {
-        calls++;
-        active++;
-        maxActive = Math.max(maxActive, active);
-        await new Promise(resolve => setTimeout(resolve, 5));
-        active--;
-        return { response: "Borrador secuencial de prueba." };
-      }
-    }
-  };
-  const res = await worker.fetch(teamReq({ jobId }), env);
-  const body = await res.json();
-  assert.equal(res.status, 200);
-  assert.equal(body.providerCalls, 4);
-  assert.equal(calls, 4);
-  assert.equal(maxActive, 1);
-  assert.equal(body.mode, "cloudflare_workers_ai");
-  assert.equal(s.jobs.get(jobId).status, "completed");
+test("legacy Cloudflare flags never fall back to Gemini for agent work", async () => {
+  const s=store();
+  let calls=0;
+  const env={...makeEnv(s,true),REGI_CLOUDFLARE_AI_ENABLED:"true",REGI_CLOUDFLARE_AI_FREE_CONFIRMED:"true",
+    AI:{async run(){calls++;throw Error("forbidden");}}};
+  const res=await worker.fetch(req({jobId,agentType:"quality"}),env);
+  const body=await res.json();
+  assert.equal(res.status,200);
+  assert.equal(body.mode,"offline_rules");
+  assert.equal(calls,0);
 });
 
-test("agent status reports Cloudflare AI disabled by default and enabled only after both confirmations", async () => {
+test("agent status reports Cloudflare AI disabled by default and only available with mocked durable pilot", async () => {
   const s = store();
   const off = await worker.fetch(statusReq(), makeEnv(s, false));
   const offBody = await off.json();
@@ -510,10 +469,9 @@ test("agent status reports Cloudflare AI disabled by default and enabled only af
   assert.equal(offBody.executionMode, "offline_rules");
   assert.equal(offBody.cloudflareWorkersAIExecutionEnabled, false);
   const onEnv = {
-    ...makeEnv(s, false),
+    ...makeEnv(s, false), ...makePilotFixture(s.db).env,
+    REGI_OWNER_TOKEN: token,
     REGI_AGENT_EXECUTION_ENABLED: "true",
-    REGI_CLOUDFLARE_AI_ENABLED: "true",
-    REGI_CLOUDFLARE_AI_FREE_CONFIRMED: "true",
     AI: { async run() { throw new Error("status must not invoke inference"); } }
   };
   const on = await worker.fetch(statusReq(), onEnv);
@@ -521,4 +479,25 @@ test("agent status reports Cloudflare AI disabled by default and enabled only af
   assert.equal(on.status, 200);
   assert.equal(onBody.executionMode, "cloudflare_workers_ai");
   assert.equal(onBody.cloudflareWorkersAIExecutionEnabled, true);
+});
+
+test("chat and individual agent share the same durable three-attempt quota",async()=>{
+  const s=store();
+  let calls=0;
+  const {env:pilot,state}=makePilotFixture(s.db);
+  const env={...makeEnv(s,false),...pilot,REGI_OWNER_TOKEN:token,REGI_AGENT_EXECUTION_ENABLED:"true",
+    AI:{async run(){calls++;return {response:"fixture response"};}}};
+  const chat=()=>new Request(base+"/api/ai/chat",{method:"POST",
+    headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},
+    body:JSON.stringify({provider:"cloudflare_workers_ai",message:"Hola"})});
+  for(let i=0;i<2;i++){
+    const r=await worker.fetch(chat(),env);
+    assert.equal((await r.json()).mode,"cloudflare_workers_ai");
+  }
+  const route=await worker.fetch(req({jobId,agentType:"quality"}),env);
+  assert.equal((await route.json()).mode,"cloudflare_workers_ai");
+  const blocked=await worker.fetch(chat(),env);
+  assert.equal((await blocked.json()).mode,"offline_rules");
+  assert.equal(calls,3);
+  assert.equal(state.row.used,3);
 });

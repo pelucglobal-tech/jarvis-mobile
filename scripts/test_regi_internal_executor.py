@@ -214,8 +214,8 @@ class InternalExecutorTests(unittest.TestCase):
                          ["plan_work", "spec_project", "test_change"])
         self.assertEqual(report["skills_callable"], 3)
         self.assertEqual(report["portable_skills_loaded"],
-                         ["content", "coordinator", "quality", "researcher"])
-        self.assertEqual(report["portable_skill_count"], 4)
+                         ["content", "coordinator", "operations", "quality", "researcher"])
+        self.assertEqual(report["portable_skill_count"], 5)
         self.assertFalse(report["portable_skills_execution_authorized"])
         self.assertEqual(report["planner_status"], "plan_validated")
         self.assertEqual(report["validated_plan_order"], [
@@ -347,6 +347,66 @@ class InternalExecutorTests(unittest.TestCase):
 
 
 
+    def test_operations_queue_excludes_d13_and_separates_owner_and_internal_review(self):
+        from regi_internal_executor import audit_owner_decision_queue
+        with tempfile.TemporaryDirectory() as tmp, patch("regi_internal_executor.OUT", Path(tmp)):
+            report = audit_owner_decision_queue()
+            output = json.loads((Path(tmp) / "regi-operations-review-queue.json").read_text(encoding="utf-8"))
+            self.assertEqual(output["queue"], report["queue"])
+            self.assertTrue((Path(tmp) / "regi-operations-review-queue.md").is_file())
+        rows = report["queue"]
+        self.assertEqual(report["excluded_department_ids"], ["D13"])
+        self.assertEqual(report["departments_eligible"], 41)
+        self.assertEqual(report["queue_items"] + report["repository_evidence_gap_items"]
+                         + report["existing_or_scheduled_with_repository_evidence"], 41)
+        self.assertNotIn("D13", {r["department_id"] for r in rows})
+        self.assertEqual([r["department_id"] for r in rows if r["priority"] == 3][:3],
+                         ["D12", "D14", "D41"])
+        for row in rows:
+            self.assertEqual(row["owner_decision_needed_now"], row["priority"] == 1)
+            self.assertFalse(row["execution_authorized"])
+            self.assertTrue(row["review_role"] and row["review_artifact"] and row["acceptance_criteria"] and row["scope"])
+        self.assertFalse(report["runtime_success_verified"])
+        self.assertFalse(report["execution_authorized"])
+        self.assertEqual(report["ai_calls"], 0)
+
+    def test_operations_queue_keeps_repository_evidence_gaps_separate_and_validates_join(self):
+        from copy import deepcopy
+        from regi_operations_queue import build_operations_queue
+        from regi_registry_evidence_audit import build_report
+        root = Path(__file__).resolve().parents[1]
+        catalog = json.loads((root / "preview/v0835/regi-org-catalog-v1.json").read_text(encoding="utf-8"))["departments"]
+        registry = json.loads((root / "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json").read_text(encoding="utf-8"))["departments"]
+        with tempfile.TemporaryDirectory() as tmp:
+            evidence = build_report(root=root, out_dir=Path(tmp))["departments"]
+        missing = next(row for row in evidence if row["department_id"] == "D07")
+        missing["status"] = "evidence_missing"
+        snapshot = deepcopy((catalog, registry, evidence))
+        result = build_operations_queue(catalog, registry, evidence)
+        self.assertEqual((catalog, registry, evidence), snapshot)
+        gap = next(row for row in result["repository_evidence_gap_queue"] if row["department_id"] == "D07")
+        self.assertEqual(gap["evidence_status"], "evidence_missing")
+        self.assertEqual(gap["automation_mode"], "existing_pipeline")
+        self.assertFalse(gap["execution_authorized"])
+        self.assertFalse(gap["runtime_success_verified"])
+        self.assertNotIn("D07", {row["department_id"] for row in result["queue"]})
+        invalid = deepcopy(evidence)
+        invalid[0]["handler"] = "unrelated_handler"
+        with self.assertRaisesRegex(ValueError, "operations_stale_evidence"):
+            build_operations_queue(catalog, registry, invalid)
+        invalid = deepcopy(evidence)
+        invalid[0]["department_id"] = invalid[1]["department_id"]
+        with self.assertRaisesRegex(ValueError, "operations_department_ids_mismatch"):
+            build_operations_queue(catalog, registry, invalid)
+        invalid = deepcopy(evidence)
+        next(row for row in invalid if row["status"] == "evidence_present")["trigger_verified"] = False
+        with self.assertRaisesRegex(ValueError, "operations_evidence_inconsistent"):
+            build_operations_queue(catalog, registry, invalid)
+        invalid = deepcopy(evidence)
+        next(row for row in invalid if row["department_id"] == "D12")["status"] = "evidence_present"
+        with self.assertRaisesRegex(ValueError, "operations_evidence_status_invalid"):
+            build_operations_queue(catalog, registry, invalid)
+
     def test_agent_roster_reconciliation_maps_supported_profiles_and_keeps_unmapped_inactive(self):
         from regi_internal_executor import audit_agent_roster_reconciliation
         report = audit_agent_roster_reconciliation()
@@ -442,6 +502,78 @@ class InternalExecutorTests(unittest.TestCase):
             self.assertEqual(result["agent_role_summary"]["coordinator"]["tasks_completed"], 1)
             self.assertEqual(result["agent_role_summary"]["content"]["tasks_completed"], 1)
 
+    def test_current_run_cross_role_reconciliation_records_evidence(self):
+        plan = [
+            {"task_id": "left", "operation": "department_audit"},
+            {"task_id": "right", "operation": "registry_evidence_audit"},
+        ]
+        for count, expected in ((42, "matched"), (41, "blocked_inconsistent_counts"),
+                                (True, "blocked_invalid_count")):
+            with self.subTest(count=count), tempfile.TemporaryDirectory() as tmp:
+                out = Path(tmp) / "out"
+                with patch("regi_internal_executor.HANDLERS", {
+                    "department_audit": lambda: {"departments_checked": 42},
+                    "registry_evidence_audit": lambda: {"departments_checked": count},
+                }), patch("regi_internal_executor.OUT", out):
+                    if expected == "matched":
+                        execute(plan, Path(tmp) / "journal.jsonl", "reconcile-test")
+                    else:
+                        with self.assertRaisesRegex(RuntimeError, "internal_cross_role_reconciliation_failed"):
+                            execute(plan, Path(tmp) / "journal.jsonl", "reconcile-test")
+                summary = json.loads((out / "regi-internal-execution-summary.json").read_text())
+                result = summary["cross_role_result_reconciliation"]
+                self.assertEqual(result["checks"][0]["status"], expected)
+                self.assertEqual(result["not_checked"], 3)
+                self.assertEqual(result["blocked"], int(expected.startswith("blocked")))
+                self.assertEqual([row["role"] for row in result["checks"][0]["sources"]],
+                                 ["coordinator", "researcher"])
+                self.assertTrue(all(len(row["result_sha256"]) == 64 for row in result["checks"][0]["sources"]))
+                self.assertTrue(result["owner_review_required"])
+                self.assertFalse(result["agent_activation"])
+
+    def test_cost_department_reviews_from_real_configuration(self):
+        from regi_internal_executor import audit_zero_cost_policy
+        plan = [{"task_id": "cost", "operation": "zero_cost_policy"}]
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "out"
+            with patch("regi_internal_executor.OUT", out):
+                report = execute(plan, Path(tmp) / "journal.jsonl", "cost-review")
+            result = report["events"][0]["result"]["department_cost_review"]
+            self.assertEqual(result["departments_reviewed"], 2)
+            self.assertEqual([row["department_id"] for row in result["departments"]], ["D08", "D35"])
+            self.assertEqual(result["departments"][0]["status"], "policy_checks_passed")
+            self.assertEqual(result["departments"][1]["status"], "account_verification_required")
+            self.assertTrue(all(not row["account_quota_verified"] for row in result["departments"][1]["providers"]))
+            self.assertFalse(result["execution_authorized"])
+            self.assertEqual(result["agent_profiles_activated"], 0)
+            self.assertEqual(result["spending_eur"], 0)
+            self.assertEqual(result["ai_calls"], 0)
+            self.assertEqual(result["external_actions"], 0)
+            self.assertEqual(json.loads((out / "regi-internal-execution-summary.json").read_text())
+                             ["events"][0]["result"]["department_cost_review"], result)
+
+    def test_cost_department_review_blocks_scope_mismatch_and_handles_unknown_flags(self):
+        from regi_internal_executor import review_zero_cost_departments
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "governance").mkdir()
+            (root / "cloudflare").mkdir()
+            registry = root / "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json"
+            rows = [
+                {"id": "D08", "automationMode": "manual_review", "handler": "internal_cost_review"},
+                {"id": "D35", "automationMode": "manual_review", "handler": "free_tier_and_cost_review"},
+            ]
+            registry.write_text(json.dumps({"departments": rows}))
+            (root / "cloudflare/wrangler.toml").write_text('[vars]\nREGI_CLOUDFLARE_AI_ENABLED = "true"\n')
+            review = review_zero_cost_departments(root, {"initialBudgetEUR": 1})
+            self.assertEqual(review["departments"][0]["status"], "policy_checks_blocked")
+            self.assertTrue(all(row["status"] == "configuration_needs_review"
+                                for row in review["departments"][1]["providers"]))
+            rows[1]["automationMode"] = "blocked_owner_decision"
+            registry.write_text(json.dumps({"departments": rows}))
+            with self.assertRaisesRegex(ValueError, "cost_department_scope_invalid:D35"):
+                review_zero_cost_departments(root, {})
+
     def test_runs_only_registered_internal_handlers_and_journals(self):
         with tempfile.TemporaryDirectory() as tmp:
             journal = Path(tmp) / "journal.jsonl"
@@ -478,7 +610,10 @@ class InternalExecutorTests(unittest.TestCase):
                 release.wait(timeout=2)
                 with lock:
                     active -= 1
-                return {"ok": True}
+                # Provide the count fields consumed by current-run reconciliation.
+                return {"ok": True, "departments_checked": 42, "new_profiles_found": 61,
+                        "profiles_checked": 61, "profiles_mapped_to_bounded_offline_handlers": 55,
+                        "profiles_with_bounded_handlers": 55, "profiles_blocked_for_owner_decision": 6}
             handlers = {
                 "department_audit": handler,
                 "content_queue_review": handler,
@@ -513,7 +648,7 @@ class InternalExecutorTests(unittest.TestCase):
             def run():
                 with patch("regi_internal_executor.HANDLERS", handlers), patch(
                     "regi_internal_executor.OUT", Path(tmp) / "out"
-                ):
+                ), patch("regi_profile_reviewers.run_profile_reviews", return_value={"review_jobs_failed": 0}):
                     result_box.append(execute(PLAN, Path(tmp) / "journal.jsonl", "cap-test"))
             thread = threading.Thread(target=run)
             thread.start()
@@ -537,6 +672,156 @@ class InternalExecutorTests(unittest.TestCase):
             self.assertEqual([event["status"] for event in events], ["started", "failed"])
             self.assertEqual(events[-1]["error_type"], "ValueError")
             self.assertNotIn("do not expose details", journal.read_text(encoding="utf-8"))
+
+
+class CycleDeliveryEvidenceTests(unittest.TestCase):
+    def registry(self):
+        from regi_internal_executor import ROOT
+        return json.loads((ROOT / "governance/REGI_DEPARTMENT_AUTOMATION_REGISTRY_V1.json").read_text())["departments"]
+
+    def test_scopes_and_shared_department_links_are_distinct(self):
+        from regi_internal_executor import build_cycle_delivery_report, FIXTURE_OPERATIONS, REPOSITORY_OPERATIONS
+        self.assertEqual(FIXTURE_OPERATIONS | REPOSITORY_OPERATIONS, set(HANDLERS))
+        self.assertFalse(FIXTURE_OPERATIONS & REPOSITORY_OPERATIONS)
+        events = [
+            {"task_id":"r1","operation":"research_source_triage","status":"completed","result":{"fixture_records":3}},
+            {"task_id":"p1","operation":"digital_product_portfolio","status":"completed","result":{"products_ready":3}},
+            {"task_id":"s1","operation":"sync_continuity","status":"failed"},
+        ]
+        report = build_cycle_delivery_report(events,self.registry())
+        self.assertEqual(report["unique_tasks"],3)
+        self.assertEqual(report["tasks_completed_repository_scope"],1)
+        self.assertEqual(report["tasks_completed_fixture_scope"],1)
+        self.assertEqual(report["tasks_failed"],1)
+        self.assertEqual(report["departments_reported"],42)
+        self.assertTrue(all(not row["autonomous_agent_active"] for row in report["department_evidence"]))
+        excluded = next(r for r in report["department_evidence"] if r["department_id"]=="D13")
+        self.assertTrue(excluded["excluded_by_owner"])
+        self.assertEqual(excluded["evidence"],[])
+        self.assertEqual(report["agent_profiles_activated"],0)
+        self.assertEqual(report["spending_eur"],0)
+
+    def test_real_queue_packets_remain_prepared_and_have_source(self):
+        from regi_internal_executor import build_cycle_delivery_report
+        item = {"department_id":"D08","priority":3,"review_kind":"internal_review",
+                "review_role":"coordinator","next_step":"human_review_required",
+                "acceptance_criteria":"Check evidence","execution_authorized":False}
+        event = {"task_id":"q1","operation":"owner_decision_queue","status":"completed","result":{"queue":[item]}}
+        report=build_cycle_delivery_report([event],self.registry())
+        self.assertEqual(report["review_packets_prepared"],1)
+        packet=report["review_packets"][0]
+        self.assertEqual(packet["source_task_id"],"q1")
+        self.assertFalse(packet["execution_authorized"])
+        self.assertEqual(packet["state"],"prepared_not_executed")
+        item["execution_authorized"]=True
+        with self.assertRaisesRegex(ValueError,"unsafe_review_packet"):
+            build_cycle_delivery_report([event],self.registry())
+
+    def test_duplicate_task_evidence_rejected(self):
+        from regi_internal_executor import build_cycle_delivery_report
+        event={"task_id":"a","operation":"department_audit","status":"completed","result":{}}
+        with self.assertRaisesRegex(ValueError,"duplicate_task_evidence"):
+            build_cycle_delivery_report([event,event],self.registry())
+
+
+class ProfileReviewExecutionTests(unittest.TestCase):
+    def test_complete_real_cycle_executes_eighteen_named_bounded_reviewers(self):
+        import os
+        from regi_profile_reviewers import PROFILES
+        from regi_internal_executor import ROOT
+        cwd=Path.cwd()
+        try:
+            os.chdir(ROOT)  # Match the workflow's real CLI entrypoint.
+            with tempfile.TemporaryDirectory() as tmp, patch("regi_internal_executor.OUT", Path(tmp)/"out"):
+                from regi054_workflow_review import workflow_review
+                static_checks, _ = workflow_review(ROOT)
+                if all(static_checks.values()):
+                    report=execute(PLAN,Path(tmp)/"journal.jsonl","profile-pilot")
+                else:
+                    with self.assertRaisesRegex(RuntimeError,"internal_profile_review_failed"):
+                        execute(PLAN,Path(tmp)/"journal.jsonl","profile-pilot")
+                    report=json.loads((Path(tmp)/"out/regi-internal-execution-summary.json").read_text())
+        finally:
+            os.chdir(cwd)
+        reviewers=report["profile_review_execution"]
+        self.assertEqual(report["tasks_completed"],28)
+        self.assertEqual(reviewers["unique_profile_review_jobs_executed"],18)
+        self.assertEqual(reviewers["review_jobs_passed"],18 if all(static_checks.values()) else 17)
+        self.assertEqual({r["profile_id"] for r in reviewers["results"]},set(PROFILES))
+        self.assertEqual(reviewers["autonomous_agents_activated"],0)
+        product=next(r for r in reviewers["results"] if r["profile_id"]=="A044")
+        self.assertEqual(product["department_id"],"D25")
+        self.assertEqual(product["review_details"]["guide_templates_count"],25)
+        self.assertEqual(len(product["review_details"]["sample_mapping"]),5)
+        self.assertFalse(product["review_details"]["sales_enabled"])
+        rights=next(r for r in reviewers["results"] if r["profile_id"]=="A047")
+        self.assertEqual(rights["department_id"],"D28")
+        self.assertEqual(rights["input_task_ids"],["REGI-INT-018"])
+        self.assertEqual(rights["review_details"]["pending_category_count"],11)
+        self.assertEqual(rights["review_details"]["release_status"],"blocked_pending_rights_evidence")
+        self.assertFalse(rights["review_details"]["rights_verified"])
+        ux=next(r for r in reviewers["results"] if r["profile_id"]=="A060")
+        self.assertEqual(ux["department_id"],"D41")
+        self.assertEqual(ux["input_task_ids"],["REGI-INT-017"])
+        self.assertEqual(ux["review_details"]["department_count"],42)
+        self.assertFalse(ux["review_details"]["wcag_compliance_verified"])
+        self.assertFalse(ux["review_details"]["physical_device_verified"])
+        permissions=next(r for r in reviewers["results"] if r["profile_id"]=="A033")
+        self.assertEqual(permissions["department_id"],"D11")
+        self.assertEqual(permissions["input_task_ids"],["REGI-INT-001","REGI-INT-027"])
+        self.assertEqual(permissions["review_details"]["profiles_checked"],66)
+        self.assertEqual(permissions["review_details"]["legacy_missing_permission_cells"],15)
+        self.assertFalse(permissions["review_details"]["live_account_permissions_verified"])
+        self.assertFalse(permissions["review_details"]["execution_authorized"])
+        workflow=next(r for r in reviewers["results"] if r["profile_id"]=="A051")
+        self.assertEqual(workflow["department_id"],"D32")
+        self.assertEqual(workflow["input_task_ids"],["REGI-INT-003"])
+        self.assertEqual(workflow["checks"],static_checks)
+        self.assertEqual(workflow["status"],"review_passed" if all(static_checks.values()) else "review_failed")
+        self.assertFalse(workflow["review_details"]["workflow_execution_authorized"])
+        continuity=next(r for r in reviewers["results"] if r["profile_id"]=="A057")
+        self.assertEqual(continuity["department_id"],"D38")
+        self.assertEqual(continuity["input_task_ids"],["REGI-INT-005"])
+        self.assertEqual(continuity["review_details"]["card_count"],45)
+        self.assertEqual(continuity["review_details"]["detected_faults"],{"AUSENTE":1,"CAMBIADO":1,"COINCIDE":5})
+        self.assertFalse(continuity["review_details"]["real_memory_recovered"])
+        self.assertFalse(continuity["review_details"]["cross_device_verified"])
+        documentary=next(r for r in reviewers["results"] if r["profile_id"]=="A045")
+        self.assertEqual(documentary["department_id"],"D26")
+        self.assertEqual(documentary["input_task_ids"],["REGI-INT-003"])
+        self.assertEqual(documentary["review_details"]["stage_result_counts"],[0,1,1,2])
+        self.assertFalse(documentary["review_details"]["real_queue_verified"])
+        planning=next(r for r in reviewers["results"] if r["profile_id"]=="A055")
+        self.assertEqual(planning["department_id"],"D36")
+        self.assertEqual(planning["input_task_ids"],["REGI-INT-004","REGI-INT-005","REGI-INT-021","REGI-INT-026"])
+        self.assertEqual(planning["review_details"]["milestones_reported"],6)
+        self.assertFalse(planning["review_details"]["execution_authorized"])
+        self.assertNotIn("A050",PROFILES)
+        for row in reviewers["results"]:
+            self.assertTrue(row["checks"])
+            self.assertTrue(row["input_task_ids"])
+            self.assertFalse(row["profile_permissions_changed"])
+            self.assertFalse(row["persistent_agent_activation"])
+            self.assertEqual(row["spending_eur"],0)
+        from regi_profile_reviewers import run_profile_reviews
+        delivery=report["cycle_delivery_evidence"]
+        delivery["task_evidence"][0]["result_sha256"]="0"*64
+        tampered=run_profile_reviews(root=ROOT, run_id="tampered-test",
+            expected_tasks=[(t["task_id"],t["operation"]) for t in PLAN],
+            events=report["events"], delivery=delivery, handoffs=report["handoff_queue"],
+            peer_reviews=report["peer_review_queue"],
+            catalog=json.loads((ROOT/"preview/v0835/regi-org-catalog-v1.json").read_text()),
+            ledger=json.loads((ROOT/"agents/REGI_AUTONOMY_EVIDENCE_LEDGER.json").read_text()))
+        self.assertEqual(tampered["review_jobs_failed"],2 if all(static_checks.values()) else 3)
+        self.assertEqual(next(r for r in tampered["results"] if r["profile_id"]=="A025")["status"],"review_failed")
+
+    def test_reviewer_flags_do_not_allow_unsafe_result(self):
+        from regi_profile_reviewers import walk_flags
+        self.assertEqual(walk_flags({"external_actions":False,"nested":{"spending_eur":0}}),[])
+        self.assertIn("nonzero_or_unverified_spending_eur",walk_flags({"nested":{"spending_eur":1}}))
+        self.assertIn("unsafe_deployment_authorized",walk_flags({"deployment_authorized":True}))
+        self.assertIn("unsafe_secrets_read",walk_flags({"secrets_read":True}))
+
 
 if __name__ == "__main__":
     unittest.main()

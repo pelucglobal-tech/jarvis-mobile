@@ -113,3 +113,20 @@ test("HQ explicit framing accounts for live sticky nav height and preserves focu
  frame.handlers.click();assert.equal(focused,true);assert.equal(scrolled.top,308);assert.equal(scrolled.behavior,"instant");
  assert.equal(canvas.style.display,"none","framing must not implicitly start 3D");
 });
+
+test("HQ recovered context remains in last static mode until explicit Explore",async()=>{
+ const vm=require("node:vm"),fs=require("node:fs"),path=require("node:path"),source=fs.readFileSync(path.join(__dirname,"regi-hq-loader.js"),"utf8");
+ const node=()=>({style:{},handlers:{},attrs:{},classList:{toggle(k,v){this[k]=v}},setAttribute(k,v){this.attrs[k]=v},addEventListener(k,f){this.handlers[k]=f}});
+ const host=node(),image=node();host.querySelector=()=>image;
+ const ids=Object.fromEntries(["regi3dStatus","regiHQArt","regiHQTower","regiHQCampus","regiHQExplore","regi-tower-3d"].map(k=>[k,node()]));
+ const listeners={},renderModes=[];let imports=0;
+ const window={addEventListener(k,f){listeners[k]=f},dispatchEvent(e){if(e.type==="regi:hq-render-mode")renderModes.push(e.detail.interactive);listeners[e.type]?.(e)}};
+ class Event {constructor(type,options={}){this.type=type;this.detail=options.detail}}
+ vm.runInNewContext(source.replace("await import('./regi-tower-3d.js')","await loadModel()"),{document:{querySelector:()=>host,getElementById:k=>ids[k]},window,CustomEvent:Event,loadModel:async()=>{imports++;window.dispatchEvent(new Event("regi:hq-ready"))}});
+ ids.regiHQCampus.handlers.click();
+ await ids.regiHQExplore.handlers.click();assert.equal(imports,1);assert.equal(renderModes.at(-1),true);
+ window.dispatchEvent(new Event("regi:hq-unavailable"));assert.equal(renderModes.at(-1),false);
+ window.dispatchEvent(new Event("regi:hq-context-restored"));assert.equal(renderModes.at(-1),false);assert.equal(ids["regi-tower-3d"].style.display,"none");
+ assert.match(ids.regi3dStatus.textContent,/VISTA CAMPUS.*3D RECUPERADO/);assert.equal(ids.regiHQCampus.attrs["aria-pressed"],"true");
+ await ids.regiHQExplore.handlers.click();assert.equal(imports,1);assert.equal(renderModes.at(-1),true);assert.equal(ids["regi-tower-3d"].style.display,"block");
+});

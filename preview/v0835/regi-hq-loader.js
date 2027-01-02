@@ -8,8 +8,8 @@
  let ready=false,busy=false,interactive=false,staticMode='concept';
  const STATIC={
    concept:{src:'./regi-hq-tower-v2.webp',label:'VISTA ARQUITECTURA · ILUSTRACIÓN DE DISEÑO',alt:'Ilustración isométrica del diseño de REGI: seis niveles de oficinas acristaladas y cerebro holográfico, sin actividad en directo'},
-   tower:{src:'./regi-hq-static-tower.webp',label:'VISTA TORRE REAL · CAPTURA DEL MODELO v0.8.96',alt:'Captura del modelo REGI v0.8.96 de seis plantas y cerebro central, sin actividad en directo'},
-   campus:{src:'./regi-hq-static-campus.webp',label:'VISTA CAMPUS · CAPTURA DEL MODELO v0.8.96',alt:'Captura del modelo REGI v0.8.96 con campus y entorno ilustrativo, sin actividad en directo'}
+   tower:{src:'./regi-hq-static-tower.webp',label:'VISTA TORRE REAL · CAPTURA DEL MODELO v0.8.100',alt:'Captura del modelo REGI v0.8.100 de seis plantas y cerebro central, sin actividad en directo'},
+   campus:{src:'./regi-hq-static-campus.webp',label:'VISTA CAMPUS · CAPTURA DEL MODELO v0.8.100',alt:'Captura del modelo REGI v0.8.100 con campus y entorno ilustrativo, sin actividad en directo'}
  };
  const frameButton=document.getElementById('regiHQFrame'), nav=document.getElementById('nav'), view=document.getElementById('sede3d');
  // Measure only when layout changes or the user requests explicit framing.
@@ -44,6 +44,12 @@
  function unavailable(){ready=false;interactive=false;busy=false;paint();status.textContent=STATIC[staticMode].label+' · 3D NO DISPONIBLE EN ESTE NAVEGADOR';}
  window.addEventListener('regi:hq-ready',()=>{ready=true;busy=false;paint();});
  window.addEventListener('regi:hq-unavailable',unavailable);
+ window.addEventListener('regi:hq-context-restored',()=>{
+   // Restoration is not permission to re-enter 3D. A new explicit click
+   // reuses the already-restored model; no second module instance.
+   ready=true;busy=false;interactive=false;paint();
+   status.textContent=STATIC[staticMode].label+' · 3D RECUPERADO: PULSA EXPLORAR EN 3D';
+ });
  function staticView(mode){staticMode=mode;interactive=false;if(image){image.src=STATIC[mode].src;image.alt=STATIC[mode].alt;}paint();}
  artButton.addEventListener('click',()=>staticView('concept'));
  if(towerButton)towerButton.addEventListener('click',()=>staticView('tower'));

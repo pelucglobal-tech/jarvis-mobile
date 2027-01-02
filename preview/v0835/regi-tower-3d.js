@@ -270,7 +270,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     // Keep terrain and trees below the tower, outside the pickable room graph.
     const campus=new THREE.Group();campus.name='REGI campus exterior';scene.add(campus);
     const ground=BASE_Y-.77, gardenMat=material(0x316949,.04,.88),
-      pathMat=material(0x8c817d,.10,.65), poolMat=material(0x245d92,.28,.22),
+      pathMat=material(0xb4a18d,.12,.58), poolMat=material(0x1e75a0,.36,.19),
       leafMat=material(0xffffff,.04,.88), trunkMat=material(0x423e37,.18,.84),
       pathLight=glow(0xffce97,1.38), lawnMat=material(0x314d47,.02,.94);
     // Raised landscaped base, contiguous promenade and entrance path connected to the existing stairs.
@@ -285,6 +285,11 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       box(.09,.045,31.8,x+(x<0?1.12:-1.12),ground+.28,1.65,pathLight,campus);
     }
     for(const z of [-13.9,19.65])box(34.5,.10,1.85,0,ground+.2,z,pathMat,campus);
+    for(const x of [-7.2,7.2]){
+      box(2.6,.32,1.45,x,ground+.30,13.3,metal,campus);
+      box(2.38,.13,1.28,x,ground+.53,13.3,gardenMat,campus);
+      box(2.33,.06,.10,x,ground+.48,14.05,pathLight,campus);
+    }
     for(const x of [-15.0,15.0])for(const z of [-7.0,4.0,10.75])box(3.0,.10,1.45,x,ground+.20,z,pathMat,campus);
     for(const x of [-17,17])for(let i=0;i<14;i++)box(2.42,.022,.035,x,ground+.26,-13.1+i*2.15,metal,campus);
     for(const x of [-4.25,4.25]){
@@ -322,6 +327,8 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       }
       for(const dz of [0,-.8,-1.6])box(5.58,.12,.19,x,ground+2.12,pavilionZ+dz,metal,campus);
       box(4.35,.15,.65,x,ground+.61,pavilionZ-.70,deskMat,campus);
+      box(5.42,.065,.09,x,ground+2.03,pavilionZ+.04,pathLight,campus);
+      for(const dx of [-2.5,2.5])box(.095,.065,1.56,x+dx,ground+2.03,pavilionZ-.8,pathLight,campus);
       for(const dx of [-1.6,1.6])box(.25,.37,.53,x+dx,ground+.36,pavilionZ-.70,metal,campus);
       // Three static ripples highlight still water; no reflection pass or animation.
       for(let i=0;i<3;i++)box(3.0+i*.8,.02,.025,x,ground+.54,16.12+i*.63,edgeBlue,campus);
@@ -502,7 +509,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     const surroundingsBounds=campusBounds.clone().union(new THREE.Box3().setFromObject(urban));
     const panoramaBounds=towerBounds.clone().union(surroundingsBounds);
     const towerDirection=new THREE.Vector3(46,27,59).normalize();
-    const campusDirection=new THREE.Vector3(46,36,59).normalize();
+    const campusDirection=new THREE.Vector3(46,41,59).normalize();
     let overviewFramed=false;
     function frameOverview(){
       overviewFramed=true;
@@ -642,6 +649,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     window.addEventListener("regi:tasks-updated", refresh);
     window.addEventListener('regi:hq-activity-updated',refresh);
     function resize(){
+      if(contextLost)return;
       const width=Math.max(1,host.clientWidth), height=Math.max(1,host.clientHeight);
       const dpr=Math.min(window.devicePixelRatio||1,width<620?1.45:1.80);
       renderer.setPixelRatio(Math.max(1,dpr*adaptiveRatio));
@@ -653,7 +661,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       camera.updateProjectionMatrix();
       invalidate();
     }
-    let lastFrameAt=0, frameActive=false, onScreen=true, samples=0, slowSamples=0, adaptiveRatio=1;
+    let lastFrameAt=0, frameActive=false, onScreen=true, samples=0, slowSamples=0, adaptiveRatio=1, contextLost=false;
     let staticFrame=null;
     function invalidate(){
       if(!frameActive||!motionPaused||staticFrame!==null)return;
@@ -700,7 +708,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     // while static, so an input redraws once without an ongoing animation loop.
     controls.addEventListener('change',invalidate);
     function setActive(){
-      const next=onScreen && !document.hidden && host.classList.contains('regi-3d-ready');
+      const next=!contextLost && onScreen && !document.hidden && host.classList.contains('regi-3d-ready');
       if(next===frameActive)return;
       frameActive=next;
       if(next){resize();refresh();}
@@ -713,8 +721,15 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     document.addEventListener('visibilitychange',setActive);
     window.addEventListener('regi:sede-visible',()=>{ onScreen=true; if(host.classList.contains('regi-3d-ready')){resize();refresh();setActive();} });
     window.addEventListener('regi:hq-render-mode',event=>{panel.hidden=!event.detail?.interactive; if(event.detail?.interactive){resize();refresh();}else {if(focusedRoom&&selected)returnToSelectedFloor();focusedRoom=null;syncRoomLabel();}setActive();});
-    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();frameActive=false;cancelStaticFrame();renderer.setAnimationLoop(null);host.classList.remove('regi-3d-ready');focusedRoom=null;syncRoomLabel();panel.hidden=true;window.dispatchEvent(new CustomEvent('regi:hq-unavailable'));});
-    canvas.addEventListener('webglcontextrestored',()=>{frameActive=false;setActive();});
+    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();contextLost=true;frameActive=false;cancelStaticFrame();renderer.setAnimationLoop(null);host.classList.remove('regi-3d-ready');focusedRoom=null;syncRoomLabel();panel.hidden=true;window.dispatchEvent(new CustomEvent('regi:hq-unavailable'));});
+    canvas.addEventListener('webglcontextrestored',()=>{
+      if(!contextLost||renderer.getContext().isContextLost())return;
+      // Three.js rebuilds its GPU resources in its earlier restoration listener.
+      // Keep the static view; the loader can reuse this existing renderer only
+      // after a fresh explicit Explore click, never start a second loop/import.
+      contextLost=false;frameActive=false;cancelStaticFrame();renderer.setAnimationLoop(null);
+      window.dispatchEvent(new CustomEvent('regi:hq-context-restored'));
+    });
     host.classList.add('regi-3d-ready');
     canvas.style.opacity='1';canvas.style.display='block';
     window.dispatchEvent(new CustomEvent('regi:hq-ready'));

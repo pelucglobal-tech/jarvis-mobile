@@ -1,5 +1,5 @@
 "use strict";
-const CACHE_NAME = "regi-mobile-v0.8.100";
+const CACHE_NAME = "regi-mobile-v0.8.101";
 const CACHE_PREFIX = "regi-mobile-";
 const CORE = [
   "./",

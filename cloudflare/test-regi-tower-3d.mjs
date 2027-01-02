@@ -61,10 +61,10 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   const context2d={fillText(){},createLinearGradient:()=>({addColorStop(){}}),fillRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};
   const make=tag=>({tagName:tag.toUpperCase(),style:{},children:[],textContent:'',hidden:false,setAttribute(k,v){this[k]=v},addEventListener(){},append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},getContext:()=>context2d});
   const host={clientWidth:360,clientHeight:405,classList:{add:x=>classSet.add(x),remove:x=>classSet.delete(x),contains:x=>classSet.has(x)},insertAdjacentElement(_,node){state.panel=node},append(node){state.roomLabel=node}};
-  const canvas=make('canvas'),status=make('div');
+  const canvas=make('canvas'),status=make('div'),canvasListeners=new Map();canvas.addEventListener=(name,fn)=>canvasListeners.set(name,fn);
   const document={querySelector:()=>host,getElementById:id=>id==='regi-tower-3d'?canvas:status,createElement:make,head:{appendChild(){}},addEventListener(){},hidden:false};
-  const window={WebGLRenderingContext:function(){},matchMedia:()=>({matches:false}),devicePixelRatio:3,REGI_HQ_DIRECTORY:{summarize:d=>d.map(r=>({...r,pending:[]}))},addEventListener:(name,fn)=>listeners.set(name,fn),dispatchEvent:e=>listeners.get(e.type)?.(e)};
-  class Renderer {constructor(){this.shadowMap={};}setPixelRatio(value){state.pixelRatio=value}setSize(){}setAnimationLoop(fn){state.loop=fn;if(fn)fn(200)}render(scene,camera){state.camera=camera;state.scene=scene;state.renders++;scene.updateMatrixWorld(true)}}
+  const window={WebGLRenderingContext:function(){},matchMedia:()=>({matches:false}),devicePixelRatio:3,REGI_HQ_DIRECTORY:{summarize:d=>d.map(r=>({...r,pending:[]}))},addEventListener:(name,fn)=>listeners.set(name,fn),dispatchEvent:e=>{(state.events??=[]).push(e.type);listeners.get(e.type)?.(e)}};
+  class Renderer {constructor(){this.shadowMap={};}setPixelRatio(value){state.pixelRatio=value}setSize(){}getContext(){return {isContextLost:()=>!!state.glLost}}setAnimationLoop(fn){state.loop=fn;if(fn)fn(200)}render(scene,camera){state.camera=camera;state.scene=scene;state.renders++;scene.updateMatrixWorld(true)}}
   class Controls {constructor(camera){this.camera=camera;this.target=new real.Vector3();state.controls=this}update(){this.camera.lookAt(this.target);this.camera.updateMatrixWorld(true)}addEventListener(){}}
   class Observer {constructor(){}observe(){}}
   class Event {constructor(type,values={}){this.type=type;this.detail=values.detail}}
@@ -233,5 +233,17 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   assert.equal(state.roomLabel.textContent,'D17 · D17');
   findRoomButton('Cerrar').onclick();flushFrames();assert.equal(state.roomLabel.hidden,true);
   motion().onclick();assert.equal(typeof state.loop,'function');assert.equal(frames.size,0);
+  // Context-loss state machine keeps the same renderer inactive until a
+  // restored (non-lost) GL context and an explicit loader mode event.
+  state.glLost=true;let prevented=false;
+  canvasListeners.get('webglcontextlost')({preventDefault(){prevented=true}});
+  assert.equal(prevented,true);assert.equal(state.loop,null);assert.equal(frames.size,0);assert.equal(classSet.has('regi-3d-ready'),false);
+  const lostRenders=state.renders;
+  canvasListeners.get('webglcontextrestored')();assert.equal(state.events.filter(x=>x==='regi:hq-context-restored').length,0);
+  state.glLost=false;canvasListeners.get('webglcontextrestored')();
+  assert.equal(state.events.filter(x=>x==='regi:hq-context-restored').length,1);assert.equal(state.loop,null);assert.equal(classSet.has('regi-3d-ready'),false);assert.equal(state.renders,lostRenders);
+  canvasListeners.get('webglcontextrestored')();assert.equal(state.events.filter(x=>x==='regi:hq-context-restored').length,1);
+  classSet.add('regi-3d-ready');window.dispatchEvent(new Event('regi:hq-render-mode',{detail:{interactive:true}}));
+  assert.equal(typeof state.loop,'function');assert.ok(state.renders>lostRenders);
 
 });

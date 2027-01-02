@@ -1,0 +1,5 @@
+# REGI-042 · Vistas diferenciadas de la sede
+Base: 6c43d3d45f7e5de7a85d42227deb7a555edd27b7 (v0.8.85).
+Candidata v0.8.86. Campus panorámico por defecto: encuadre de la envolvente arquitectónica con margen de giro en función de la dimensión limitante del campo de visión. Torre completa: foco sobre el edificio, ocultando paisaje y contexto urbano decorativos. Ambas conservan seis plantas y 42 salas; los controles de planta conservan su función. No se añaden departamentos, agentes ni actividad.
+Pruebas: geometría real Three.js en simulación del renderer, selección única y visibilidad, proyección en formato móvil, cámara más cercana en torre, retorno a campus; aceptación Chromium aislada mediante workflow de rama, capturas de las dos perspectivas y regresión de reposo y fallback. Los resultados remotos se registran tras ejecución, no se presuponen.
+No acredita rendimiento físico ni instalación en S8/PC. Sin inferencia, red externa de aplicación, gasto, producción ni modificación de vista privada v0.8.77.

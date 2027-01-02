@@ -64,8 +64,8 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   const canvas=make('canvas'),status=make('div');
   const document={querySelector:()=>host,getElementById:id=>id==='regi-tower-3d'?canvas:status,createElement:make,head:{appendChild(){}},addEventListener(){},hidden:false};
   const window={WebGLRenderingContext:function(){},matchMedia:()=>({matches:false}),devicePixelRatio:3,REGI_HQ_DIRECTORY:{summarize:d=>d.map(r=>({...r,pending:[]}))},addEventListener:(name,fn)=>listeners.set(name,fn),dispatchEvent:e=>listeners.get(e.type)?.(e)};
-  class Renderer {constructor(){this.shadowMap={};}setPixelRatio(value){state.pixelRatio=value}setSize(){}setAnimationLoop(fn){state.loop=fn;if(fn)fn(200)}render(scene){state.scene=scene;state.renders++;scene.updateMatrixWorld(true)}}
-  class Controls {constructor(){this.target=new real.Vector3()}update(){}addEventListener(){}}
+  class Renderer {constructor(){this.shadowMap={};}setPixelRatio(value){state.pixelRatio=value}setSize(){}setAnimationLoop(fn){state.loop=fn;if(fn)fn(200)}render(scene,camera){state.camera=camera;state.scene=scene;state.renders++;scene.updateMatrixWorld(true)}}
+  class Controls {constructor(camera){this.camera=camera;this.target=new real.Vector3()}update(){this.camera.lookAt(this.target);this.camera.updateMatrixWorld(true)}addEventListener(){}}
   class Observer {constructor(){}observe(){}}
   class Event {constructor(type,values={}){this.type=type;this.detail=values.detail}}
   const departments=Array.from({length:42},(_,i)=>({id:`D${String(i+1).padStart(2,'0')}`,name:`D${i+1}`,purpose:'test'}));
@@ -117,11 +117,17 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   assert.equal(floors.length,6);
   for(const floor of floors){let count=0;floor.traverse(o=>{if(o.isMesh&&o.material?.visible===false)count++});assert.equal(count,7);}
   const buttons=()=>state.panel.children.at(-1).children;
-  assert.equal(buttons().length,9);assert.equal(buttons()[0]['aria-pressed'],'true');
-  buttons()[6].onclick();assert.deepEqual(floors.map(f=>f.visible),[false,false,false,false,false,true]);assert.equal(campus.visible,false);assert.equal(urban.visible,false);assert.equal(buttons()[6]['aria-pressed'],'true');
+  assert.equal(buttons().length,10);assert.equal(buttons()[0]['aria-pressed'],'true');
+  buttons()[7].onclick();assert.deepEqual(floors.map(f=>f.visible),[false,false,false,false,false,true]);assert.equal(campus.visible,false);assert.equal(urban.visible,false);assert.equal(buttons()[7]['aria-pressed'],'true');
   window.dispatchEvent(new Event('regi:hq-selected',{detail:{id:'D08',source:'directory'}}));
   assert.deepEqual(floors.map(f=>f.visible),[false,true,false,false,false,false]);assert.equal(campus.visible,false);assert.equal(urban.visible,false);assert.equal(state.panel.children[0].textContent,'D8');assert.equal(state.panel.children[1].textContent,'Planta 2 · Sala 1');
   buttons()[0].onclick();assert.ok(floors.every(f=>f.visible));assert.equal(campus.visible,true);assert.equal(urban.visible,true);
+  const panoramicDistance=state.camera.position.length();
+  const fit=(bounds)=>{state.camera.updateMatrixWorld(true);for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){
+    const v=new real.Vector3(x,y,z).project(state.camera);assert.ok(Math.abs(v.x)<1&&Math.abs(v.y)<1,JSON.stringify(v.toArray()));
+  }};
+  fit(envelope.clone().union(contextBounds));buttons()[1].onclick();assert.ok(floors.every(f=>f.visible));assert.equal(campus.visible,false);assert.equal(urban.visible,false);assert.ok(state.camera.position.length()<panoramicDistance);
+  assert.equal(buttons().filter(b=>b['aria-pressed']==='true').length,1);buttons()[0].onclick();assert.equal(campus.visible,true);assert.equal(urban.visible,true);
   const motion=()=>state.panel.children.find(n=>n.tagName==='BUTTON'&&/movimiento/i.test(n.textContent));
   motion().onclick();assert.equal(state.loop,null);assert.equal(frames.size,1);
   flushFrames();const pausedRenders=state.renders;assert.equal(frames.size,0);

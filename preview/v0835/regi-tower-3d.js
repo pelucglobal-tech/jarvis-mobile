@@ -17,7 +17,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x020611);
     scene.fog = new THREE.FogExp2(0x020611, 0.006);
-    const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 230);
+    const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 340);
     const LEVELS=6, ROOMS_PER_LEVEL=7, FLOOR_SPACING=5.1, BASE_Y=-12.75;
     const floorY=level=>BASE_Y+level*FLOOR_SPACING;
     const home = new THREE.Vector3(46, 34, 59);
@@ -25,7 +25,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     camera.position.copy(home);
     const controls = new OrbitControls(camera, canvas);
     controls.target.copy(center); controls.enablePan=false; controls.enableDamping=!reducedMotion;
-    controls.minDistance=13; controls.maxDistance=110; controls.minPolarAngle=.20; controls.maxPolarAngle=1.62;
+    controls.minDistance=13; controls.maxDistance=240; controls.minPolarAngle=.20; controls.maxPolarAngle=1.62;
     controls.autoRotate=!reducedMotion; controls.autoRotateSpeed=0.32;
     controls.update();
     const sky=new THREE.HemisphereLight(0xbdeaff, 0x18223d, 2.5); scene.add(sky);
@@ -277,7 +277,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     style.textContent='.regi-grand-atrium.regi-3d-ready{min-height:clamp(580px,82svh,920px);display:block}.regi-grand-atrium.regi-3d-ready>:not(canvas):not(.regi-const-panel):not(.regi-hq-status){display:none}.regi-grand-atrium .regi-tower-3d{touch-action:none;filter:none}.regi-const-panel{position:relative;z-index:6;margin:12px 0 18px;max-height:none;overflow:visible;padding:16px;border-radius:16px;background:linear-gradient(125deg,rgba(8,24,46,.94),rgba(8,16,30,.94));border:1px solid #4f9bd1;color:#eaf4ff;font-size:14px;box-shadow:0 12px 30px #0008}.regi-const-panel strong{display:block;color:#a8eafe;font-size:16px;letter-spacing:.04em}.regi-const-panel div{margin-top:5px;line-height:1.45}.regi-const-panel button{min-height:44px;margin:6px 5px 0 0;padding:8px 11px;border:1px solid #386595;background:#142b46;color:#ecf7ff;border-radius:8px}.regi-hq-view-buttons button[aria-pressed=true]{background:#24597a;border-color:#91daf4;color:#fff}.regi-hq-view-buttons{display:flex;flex-wrap:wrap;gap:3px}';
     document.head.appendChild(style);
     const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
-    let departments=[], selected=null, motionPaused=reducedMotion, visibleFloor=-1;
+    let departments=[], selected=null, motionPaused=reducedMotion, visibleFloor=-2;
     canvas.setAttribute("aria-describedby", "regi-hq-access-help");
 
     function describe(row) {
@@ -290,17 +290,33 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       button.onclick=()=>{ motionPaused=!motionPaused; controls.autoRotate=!motionPaused; controls.enableDamping=!motionPaused; updateRenderMode(); button.textContent=motionPaused?"Reanudar movimiento":"Pausar movimiento"; button.setAttribute("aria-pressed",String(motionPaused)); };
       return button;
     }
+    // Fit the complete visible architecture into the limiting viewport angle,
+    // with an orbit-safe margin. Both overview modes keep all 42 rooms.
+    const towerBounds=new THREE.Box3();
+    for(const group of [...floorGroups,towerCore])towerBounds.union(new THREE.Box3().setFromObject(group));
+    const panoramaBounds=towerBounds.clone().union(new THREE.Box3().setFromObject(campus)).union(new THREE.Box3().setFromObject(urban));
+    const overviewDirection=new THREE.Vector3(46,34,59).normalize();
+    let overviewFramed=false;
+    function frameOverview(){
+      overviewFramed=true;
+      const sphere=(visibleFloor===-2?panoramaBounds:towerBounds).getBoundingSphere(new THREE.Sphere());
+      const vertical=THREE.MathUtils.degToRad(camera.fov/2);
+      const horizontal=Math.atan(Math.tan(vertical)*camera.aspect);
+      const distance=Math.min(controls.maxDistance,sphere.radius*1.08/Math.sin(Math.min(vertical,horizontal)));
+      controls.target.copy(sphere.center);
+      camera.position.copy(sphere.center).addScaledVector(overviewDirection,distance);
+    }
     function selectFloor(floor){
-      visibleFloor=floor;floorGroups.forEach((group,i)=>group.visible=floor<0||i===floor);towerCore.visible=floor<0||floor===LEVELS-1;campus.visible=floor<0;urban.visible=floor<0;
-      if(floor<0){camera.position.copy(home);controls.target.copy(center);}
+      visibleFloor=floor;floorGroups.forEach((group,i)=>group.visible=floor<0||i===floor);towerCore.visible=floor<0||floor===LEVELS-1;campus.visible=floor===-2;urban.visible=floor===-2;
+      if(floor<0){frameOverview();}
       else {const y=floorY(floor);camera.position.set(21,y+15,28);controls.target.set(0,y+.9,-.6);}
       // Focus the selected floor instead of leaving the camera looking at the whole building.
-      if(selected&&floor>=0&&selected.level!==floor)selected=null;
+      if(selected&&(floor<0||selected.level!==floor))selected=null;
       controls.update();showPanel();
     }
     function viewButtons() {
       const row=el('div','');row.className='regi-hq-view-buttons';
-      const views=[[-1,'Torre completa'],...Array.from({length:LEVELS},(_,i)=>[i,'Planta '+(i+1)])];
+      const views=[[-2,'Campus panorámico'],[-1,'Torre completa'],...Array.from({length:LEVELS},(_,i)=>[i,'Planta '+(i+1)])];
       for(const [floor,label] of views){const button=el('button',label);button.type='button';button.setAttribute('aria-pressed',String(visibleFloor===floor));button.onclick=()=>selectFloor(floor);row.append(button);}
       for(const [label,amount] of [['Acercar',.16],['Alejar',-.16]]){const button=el('button',label);button.type='button';button.onclick=()=>{camera.position.lerp(controls.target,amount);controls.update();invalidate();};row.append(button);}
       return row;
@@ -310,7 +326,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       const rows=pods.map(p=>p.row).filter(Boolean);
       const total=rows.reduce((sum,row)=>sum+row.pending.length,0);
       if (!selected || !selected.row) {
-        panel.replaceChildren(el('strong','REGI TOWER · CONSTELACIÓN'), el('div', rows.length+' departamentos · '+LEVELS+' plantas de '+ROOMS_PER_LEVEL+' salas · '+total+' tareas pendientes. Campus exterior ilustrativo: jardines y paseos. Entorno urbano ilustrativo, sin áreas operativas adicionales. Arrastra para girar o elige una planta.'), el('div','Violeta: ejecución interna reciente registrada · Ámbar: tareas pendientes · Verde: completadas · Azul: sin pendientes registrados'),toggleMotionButton(),viewButtons());
+        panel.replaceChildren(el('strong','REGI TOWER · CONSTELACIÓN'), el('div', rows.length+' departamentos · '+LEVELS+' plantas de '+ROOMS_PER_LEVEL+' salas · '+total+' tareas pendientes. Campus exterior ilustrativo: jardines y paseos. Entorno urbano ilustrativo, sin áreas operativas adicionales. Elige Campus panorámico para ver el entorno o Torre completa para enfocar el edificio. Arrastra para girar o elige una planta.'), el('div','Violeta: ejecución interna reciente registrada · Ámbar: tareas pendientes · Verde: completadas · Azul: sin pendientes registrados'),toggleMotionButton(),viewButtons());
         return;
       }
       const row=selected.row;
@@ -361,8 +377,10 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       const dpr=Math.min(window.devicePixelRatio||1,width<620?1.45:1.80);
       renderer.setPixelRatio(Math.max(1,dpr*adaptiveRatio));
       renderer.setSize(width,height,false);
+      const previousAspect=camera.aspect;
       camera.aspect=width/height;
       camera.fov=width<height?61:52;
+      if(visibleFloor<0&&(!overviewFramed||Math.abs(camera.aspect-previousAspect)>.001)){frameOverview();controls.update();}
       camera.updateProjectionMatrix();
       invalidate();
     }

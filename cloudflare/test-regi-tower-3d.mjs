@@ -139,20 +139,23 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   assert.ok(contextBoxes>60);
   console.log('HQ urban context: '+urban.children.length+' mesh groups, '+contextBoxes+' grouped static pieces; height '+(contextBounds.max.y-contextBounds.min.y).toFixed(2));
   console.log('HQ campus envelope '+JSON.stringify(envelope.getSize(new real.Vector3()).toArray())+'; '+campus.children.length+' mesh groups; 12 trees, 2 crowns each.');
-  assert.ok(architecture>=18);assert.ok(originalBoxes>=architecture*3);assert.ok(plaza);
+  assert.ok(architecture>=18&&architecture<=80);assert.ok(originalBoxes>=architecture*3);assert.ok(plaza);
   console.log('HQ architecture: '+originalBoxes+' static opaque boxes grouped into '+architecture+' instanced meshes');assert.ok(state.panel.children[0].textContent.includes('REGI TOWER'));
   assert.ok(state.panel.children[1].textContent.includes('42 departamentos · 6 plantas de 7 salas'));
   const floors=state.scene.children.filter(x=>x.name.startsWith('REGI floor '));
   assert.equal(floors.length,6);
   for(const floor of floors){
     let count=0;floor.traverse(o=>{if(o.isMesh&&o.material?.visible===false)count++});assert.equal(count,7);
-    assert.deepEqual([...new Set(floor.userData.suiteVariants)].sort(),['descanso','estaciones','laboratorio','reunión']);
+    assert.deepEqual([...new Set(floor.userData.suiteVariants)].sort(),['biblioteca','descanso','estaciones','laboratorio','reunión']);
     assert.equal(floor.userData.suiteVariants.length,7);
     const bats=floor.children.filter(o=>o.name.startsWith('REGI mobiliario · '));
-    assert.equal(bats.length,6);assert.ok(bats.reduce((n,o)=>n+o.count,0)<=65);
+    assert.equal(bats.length,6);assert.ok(bats.reduce((n,o)=>n+o.count,0)<=105);
+    const seats=bats.find(o=>o.name.endsWith('Asientos')), bookMatrix=new real.Matrix4(),bookPosition=new real.Vector3(),bookRotation=new real.Quaternion(),bookSize=new real.Vector3();
+    let books=0;for(let i=0;i<seats.count;i++){seats.getMatrixAt(i,bookMatrix);bookMatrix.decompose(bookPosition,bookRotation,bookSize);if(Math.abs(bookSize.x-.16)<.001&&Math.abs(bookSize.z-.30)<.001)books++;}
+    assert.equal(books,18,'each floor has actual 18 colored book volumes in the existing furniture batch');
     const tops=bats.find(o=>o.name.endsWith('Mesas')),m=new real.Matrix4(),v=new real.Vector3(),q=new real.Quaternion(),sc=new real.Vector3();
     const widths=[];for(let i=0;i<tops.count;i++){tops.getMatrixAt(i,m);m.decompose(v,q,sc);widths.push(sc.x);}
-    assert.ok(new Set(widths.map(x=>x.toFixed(2))).size===4,'four materially distinct desk widths');
+    assert.ok(new Set(widths.map(x=>x.toFixed(2))).size>=5,'five or more distinct dimensions, including bookshelves');
   }
   assert.notEqual(brain.scale.x,1,'live architectural pulse changes the scale only with animation');
   assert.match(state.panel.children[2].textContent,/decorativos/);

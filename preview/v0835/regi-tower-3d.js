@@ -101,11 +101,11 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       box(w,.05,.06,x,y+.13,z+d/2,cyan,group);box(w,.05,.06,x,y+.13,z-d/2,purple,group);
       box(.06,.05,d,x-w/2,y+.13,z,cyan,group);box(.06,.05,d,x+w/2,y+.13,z,purple,group);
     }
-    // Four illustrative suite layouts, using the same six batches on each
+    // Five illustrative suite layouts, using the same six batches on each
     // floor. No mapping to actual staff or work activity is implied.
     const furnitureTop=material(0xffffff,.13,.50), furnitureSeat=material(0xffffff,.10,.65);
-    const furnitureBox=new THREE.BoxGeometry(1,1,1);
-    const furnitureVariants=['estaciones','reunión','laboratorio','descanso','estaciones','reunión','laboratorio'];
+    const furnitureBox=new THREE.BoxGeometry(1,1,1), readingLight=glow(0xffe6c1,.42);
+    const furnitureVariants=['estaciones','reunión','laboratorio','descanso','biblioteca','reunión','laboratorio'];
     function buildFurniture(group, y, level) {
       const items=Array.from({length:6},()=>[]);
       const variants=[];
@@ -124,10 +124,20 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
         const kind=furnitureVariants[(i+level)%furnitureVariants.length];variants.push(kind);
         if(kind==='reunión'){
           table(st,0,.91,.0,2.60,1.30,oak);chair(st,-.80,1.08,ivory);chair(st,.80,1.08,ivory);chair(st,0,-1.0,blue,Math.PI);
-          monitor(st,0,1.58,-1.18,1.20,.66);
+          monitor(st,0,1.58,-1.18,1.20,.66);item(2,st,0,1.03,.22,.46,.10,.34,ivory);
         }else if(kind==='laboratorio'){
           table(st,0,1.02,-.12,2.44,1.02,ivory);chair(st,0,1.05,blue);
-          monitor(st,-.58,1.60,-.32,.90,.54);monitor(st,.58,1.60,-.32,.90,.54);
+          monitor(st,-.58,1.60,-.32,.90,.54);monitor(st,.58,1.60,-.32,.90,.54);item(2,st,.46,1.13,.21,.38,.09,.26,warm);
+        }else if(kind==='biblioteca'){
+          // Open bookcase facing the atrium and a compact reading table.
+          table(st,0,.91,.60,1.52,.84,oak);chair(st,0,1.37,blue);
+          for(const dy of [.45,1.02,1.59,2.13])item(0,st,0,dy,-1.34,2.42,.10,.46,oak);
+          for(const x of [-1.17,0,1.17])item(0,st,x,1.28,-1.34,.10,1.83,.46,oak);
+          for(let shelf=0;shelf<3;shelf++)for(let book=0;book<6;book++){
+            const h=[.28,.39,.33][(shelf+book)%3];
+            item(2,st,-.96+book*.37,.50+shelf*.57+h/2,-1.30,.16,h,.30,[blue,ivory,leather,warm][(shelf+book)%4]);
+          }
+          item(2,st,.46,1.03,.60,.39,.11,.27,ivory);
         }else if(kind==='descanso'){
           table(st,0,.59,.22,1.35,.90,warm,.16);
           for(const [x,angle] of [[-1.10,-Math.PI/2],[1.10,Math.PI/2]]){
@@ -136,7 +146,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
           }
         }else{
           table(st,0,.91,0,1.95,.86,warm);chair(st,0,.96,blue);
-          monitor(st,-.47,1.37,-.20);monitor(st,.47,1.37,-.20);
+          monitor(st,-.47,1.37,-.20);monitor(st,.47,1.37,-.20);item(2,st,0,1.015,.28,.67,.07,.29,ivory);
         }
       });
       group.userData.suiteVariants=variants;
@@ -195,8 +205,20 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
         const group=new THREE.Group();group.position.set(s.x,y+.30,s.z);group.rotation.y=s.angle;floor.add(group);
         const mesh=add(new THREE.BoxGeometry(4.0,2.6,3.9),proxyMat,group);mesh.position.y=1.30;
         // Room divisions are built in local space, with open access toward the atrium.
-        for(const x of [-2.25,2.25]){box(.065,1.72,3.28,x,1.08,-.15,wallGlass,group);box(.11,.08,3.28,x,1.98,-.15,silver,group);}
-        box(1.35,.72,.68,0,.38,-1.27,metal,group);box(1.38,.05,.70,0,.78,-1.27,deskMat,group);
+        for(const x of [-2.25,2.25]){box(.065,1.72,3.28,x,1.08,-.15,wallGlass,group);box(.11,.08,3.28,x,1.98,-.15,silver,group);for(const z of [-1.73,1.43])box(.095,1.82,.095,x,1.08,z,silver,group);}
+        if(floor.userData.suiteVariants[j]!=='biblioteca'){
+          box(1.35,.72,.68,0,.38,-1.27,metal,group);box(1.38,.05,.70,0,.78,-1.27,deskMat,group);
+        }
+        // Static reading/desk light strips and overhead frame, no additional lights or shadows.
+        box(3.55,.10,.28,0,2.68,-.08,silver,group);
+        box(3.35,.04,.16,0,2.61,-.08,readingLight,group);
+        // Flatten only opaque static trims into the existing floor batches.
+        // Leave glass, invisible pick proxies and status markers in each room.
+        for(const child of group.children.slice()){
+          if(!child.isMesh||child.material.transparent||child.geometry?.type!=='BoxGeometry')continue;
+          child.position.applyQuaternion(group.quaternion).add(group.position);
+          child.quaternion.premultiply(group.quaternion);floor.add(child);
+        }
         const markerMat=new THREE.MeshStandardMaterial({color:COLORS.idle,emissive:COLORS.idle,emissiveIntensity:.60,roughness:.75,transparent:true,opacity:.18,depthWrite:false});const front=add(new THREE.BoxGeometry(4.05,.055,3.45),markerMat,group);front.position.y=.025;
         // Platform marker is visible but very thin, so seating and monitors remain visible.
         const link=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(s.x-1.0,y+.34,s.z+1.1),new THREE.Vector3(s.x+1.0,y+.34,s.z+1.1)]);
@@ -219,6 +241,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     for(const x of [-23.8,23.8])box(.12,.06,39.6,x,ground+.17,2,edgeBlue,campus);
     for(const z of [-17.8,21.8])box(47.6,.06,.12,0,ground+.17,z,edgeBlue,campus);
     box(4.5,.10,6.8,0,ground+.20,18.3,pathMat,campus);
+    for(const z of [16.00,17.35,18.70,20.05,21.40])box(4.21,.025,.08,0,ground+.265,z,metal,campus);
     for(const x of [-2.08,2.08])box(.075,.035,6.8,x,ground+.28,18.3,pathLight,campus);
     for(const x of [-17,17]){
       box(2.5,.10,31.8,x,ground+.2,1.65,pathMat,campus);
@@ -232,6 +255,12 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
         box(4.45,.38,6.0,x,ground+.30,z,metal,campus);
         box(4.08,.12,5.65,x,ground+.55,z,gardenMat,campus);
         treePositions.push([x-.74,z-1.42],[x+.75,z+1.25]);
+        // Low seating at the path edge and planted boxes: decorative, not occupied.
+        const inward=x+(x<0?2.45:-2.45);
+        box(.55,.14,2.05,inward,ground+.67,z,deskMat,campus);
+        for(const dz of [-.79,.79])box(.40,.39,.22,inward,ground+.42,z+dz,metal,campus);
+        box(.62,.42,1.25,x,ground+.80,z,metal,campus);
+        box(.48,.16,1.11,x,ground+1.09,z,gardenMat,campus);
       }
     }
     for(const x of [-10.7,10.7]){
@@ -453,7 +482,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       const rows=pods.map(p=>p.row).filter(Boolean);
       const total=rows.reduce((sum,row)=>sum+row.pending.length,0);
       if (!selected || !selected.row) {
-        panel.replaceChildren(el('strong','REGI TOWER · CONSTELACIÓN'), el('div', rows.length+' departamentos · '+LEVELS+' plantas de '+ROOMS_PER_LEVEL+' salas · '+total+' tareas pendientes. Campus exterior ilustrativo: jardines y paseos. Entorno urbano ilustrativo, sin áreas operativas adicionales. Elige Campus panorámico para ver el entorno o Torre completa para enfocar el edificio. Arrastra para girar o elige una planta.'), el('div','Violeta: ejecución interna reciente registrada · Ámbar: tareas pendientes · Verde: completadas · Azul: sin pendientes registrados. El pulso y conexiones del cerebro son decorativos; el mobiliario es ilustrativo.'),toggleMotionButton(),viewButtons());
+        panel.replaceChildren(el('strong','REGI TOWER · CONSTELACIÓN'), el('div', rows.length+' departamentos · '+LEVELS+' plantas de '+ROOMS_PER_LEVEL+' salas · '+total+' tareas pendientes. Campus exterior ilustrativo: jardines y paseos. Entorno urbano ilustrativo, sin áreas operativas adicionales. Elige Campus panorámico para ver el entorno o Torre completa para enfocar el edificio. Arrastra para girar o elige una planta.'), el('div','Violeta: ejecución interna reciente registrada · Ámbar: tareas pendientes · Verde: completadas · Azul: sin pendientes registrados. El pulso y conexiones del cerebro son decorativos; el mobiliario y la biblioteca son ilustrativos.'),toggleMotionButton(),viewButtons());
         return;
       }
       const row=selected.row;

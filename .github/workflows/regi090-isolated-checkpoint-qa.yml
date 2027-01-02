@@ -1,0 +1,39 @@
+name: REGI-090 isolated synthetic checkpoint QA
+
+on:
+  push:
+    branches:
+      - "work/nexo/REGI-090"
+    paths:
+      - ".github/workflows/regi090-isolated-checkpoint-qa.yml"
+      - "scripts/regi071_*"
+      - "scripts/test_regi071_*"
+      - "governance/REGI_071_*"
+      - "scripts/regi090_*"
+      - "scripts/test_regi090_*"
+
+permissions:
+  contents: read
+
+jobs:
+  checkpoint-rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Exact source and synthetic interruption tests
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          PYTHONPATH=scripts python3 -c 'from regi090_supervisor import verify_originals; print(verify_originals())'
+          python3 -m unittest discover -s scripts -p 'test_regi071_*.py' -v
+          python3 -m unittest discover -s scripts -p 'test_regi090_*.py' -v
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          python3 scripts/regi071_demo.py > "$tmp/demo.json"
+          cmp "$tmp/demo.json" governance/REGI_071_DEMO.json
+          python3 scripts/regi090_supervisor.py

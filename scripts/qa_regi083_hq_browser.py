@@ -174,7 +174,9 @@ class HQ:
             assert self.sel.input_value() == "D02", "native directory keyboard change failed"
         taps = self.p.locator(VIEW + " .regi-hq-navigation button").evaluate_all(
             "(nodes)=>nodes.map(n=>({label:n.innerText,w:n.getBoundingClientRect().width,h:n.getBoundingClientRect().height}))")
-        assert len(taps) == 4 and all(b["w"] >= 44 and b["h"] >= 44 for b in taps), taps
+        expected_labels={"Vista arquitectónica","Vista torre real","Vista campus","Explorar en 3D","Encuadrar sede"}
+        assert len(taps) == 5 and {b["label"] for b in taps} == expected_labels, taps
+        assert all(b["w"] >= 44 and b["h"] >= 44 for b in taps), taps
         layout = self.p.evaluate("""()=> {
           const viewport=document.documentElement.clientWidth;
           const selectors=['#sede3d','.regi-hq-navigation','.regi-grand-atrium','#regi-hq-department'];

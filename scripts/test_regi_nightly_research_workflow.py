@@ -1,63 +1,70 @@
 #!/usr/bin/env python3
-"""Static safety tests for REGI's owner-triggered AI research workflow.
-
-These tests inspect the workflow only; they never call Gemini or any external API.
-"""
+"""Static guard and offline preparation tests; never dispatch or contact a service."""
+import json
 from pathlib import Path
+import tempfile
 import unittest
 
-ROOT = Path(__file__).resolve().parents[1]
-WORKFLOW = ROOT / ".github/workflows/regi-nightly-research.yml"
+from regi054_workflow_review import inspect, mapping_sections, main_guard
+from regi033_review_cards import materialize
 
+ROOT=Path(__file__).resolve().parents[1]
+WORKFLOW=ROOT/".github/workflows/regi-nightly-research.yml"
 
 class NightlyResearchWorkflowSafetyTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.source = WORKFLOW.read_text(encoding="utf-8")
+        cls.source=WORKFLOW.read_text(encoding="utf-8")
+        cls.review=inspect(WORKFLOW.name,cls.source)
 
-    def test_ai_research_is_manual_only(self):
-        self.assertIn("workflow_dispatch:", self.source)
-        self.assertNotIn("  schedule:", self.source)
-        self.assertNotIn("  push:", self.source)
-        self.assertNotIn("  pull_request:", self.source)
+    def test_manual_only_main_and_read_only(self):
+        self.assertEqual(self.review["events"],["workflow_dispatch"])
+        self.assertFalse(self.review["findings"])
+        root=mapping_sections(list(enumerate(self.source.splitlines(),1)),0)
+        jobs=mapping_sections(root["jobs"]["children"],2)
+        research=mapping_sections(jobs["research"]["children"],4)
+        self.assertTrue(main_guard(research))
+        self.assertIn("persist-credentials: false",self.source)
 
-    def test_owner_token_is_only_used_to_create_short_lived_session(self):
-        self.assertIn("https://regi-api.pelucglobal.workers.dev/api/auth/session", self.source)
-        self.assertIn('Authorization: Bearer $REGI_OWNER_TOKEN', self.source)
-        self.assertIn('test "$SESSION_TTL" = "900"', self.source)
-        self.assertIn("unset REGI_OWNER_TOKEN", self.source)
-        self.assertIn('Authorization: Bearer $SESSION_TOKEN', self.source)
-        chat_start = self.source.index('http_code=$(curl')
-        chat_end = self.source.index('echo "REGI API HTTP status:', chat_start)
-        chat_call = self.source[chat_start:chat_end]
-        self.assertIn('-H "Authorization: Bearer $SESSION_TOKEN"', chat_call)
-        self.assertNotIn("REGI_OWNER_TOKEN", chat_call)
+    def test_no_secret_owner_session_or_live_provider_reference(self):
+        self.assertEqual(self.review["secret_reference_jobs"],0)
+        self.assertEqual(self.review["production_reference_jobs"],0)
+        self.assertEqual(self.review["deployment_reference_jobs"],0)
+        for marker in ("secrets.","REGI_OWNER_TOKEN","SESSION_TOKEN","/api/auth/session","/api/ai/chat",
+                       "gemini","urlopen","curl ","requests."):
+            self.assertNotIn(marker,self.source)
 
-    def test_session_is_not_logged_or_saved_as_an_artifact(self):
-        self.assertIn("rm -f output/session.json", self.source)
-        self.assertIn("unset SESSION_TOKEN", self.source)
-        self.assertNotIn('echo "$SESSION_TOKEN"', self.source)
-        self.assertNotIn("output/session.json\n", self.source.split("path:", 1)[-1])
+    def test_only_curated_offline_review_script(self):
+        self.assertIn("python scripts/regi033_review_cards.py output/nightly-review-cards",self.source)
+        self.assertNotIn("regi_learning_memory",self.source)
+        self.assertNotIn("regi_safe_source_research.py",self.source)
+        self.assertIn("test_regi029_source_review test_regi033_review_cards",self.source)
 
-    def test_ai_request_remains_explicitly_gemini_only(self):
-        self.assertIn('json.dump({"provider":"gemini","message":prompt}', self.source)
-        self.assertIn("https://regi-api.pelucglobal.workers.dev/api/ai/chat", self.source)
+    def test_prepared_cards_actual_local_cli_payload_remains_gated(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            directory=Path(tmp)
+            result=materialize(directory)
+            self.assertGreater(result["files_created"],0)
+            self.assertFalse(result["automatic_execution"])
+            self.assertFalse(result["external_sources_verified"])
+            for p in directory.glob("*.json"):
+                bundle=json.loads(p.read_text())
+                self.assertNotEqual(bundle["department_id"],"D13")
+                self.assertFalse(bundle["automatic_execution"])
+                self.assertEqual(bundle["provider_calls"],0)
+                self.assertFalse(bundle["external_actions"])
+                for card in bundle["cards"]:
+                    self.assertEqual(card["review_status"],"pending_review")
+                    self.assertTrue(card["owner_review_required"])
+                    self.assertFalse(card["execution_authorized"])
+                    self.assertFalse(card["publication_authorized"])
 
-    def test_research_cannot_apply_for_jobs_or_take_external_actions(self):
-        for phrase in (
-            "No registres cuentas",
-            "no solicites trabajos",
-            "no envíes mensajes",
-            "no publiques",
-            "no compres",
-            "asumas compromisos",
-        ):
-            with self.subTest(phrase=phrase):
-                self.assertIn(phrase, self.source)
+    def test_report_artifact_only_review_cards_and_limited_retention(self):
+        self.assertIn("retention-days: 14",self.source)
+        self.assertIn("output/nightly-review-summary.json",self.source)
+        self.assertIn("output/nightly-review-cards/*.json",self.source)
+        self.assertNotIn("output/**",self.source)
+        self.assertNotIn("output/session",self.source)
 
-    def test_report_artifact_has_limited_retention(self):
-        self.assertIn("retention-days: 14", self.source)
-
-
-if __name__ == "__main__":
+if __name__=="__main__":
     unittest.main(verbosity=2)

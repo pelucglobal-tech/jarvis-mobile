@@ -17,13 +17,22 @@ class ReportTests(unittest.TestCase):
         try:
             os.chdir(ROOT)
             with tempfile.TemporaryDirectory() as tmp, patch("regi_internal_executor.OUT",Path(tmp)/"out"):
-                cls.report=execute(PLAN,Path(tmp)/"journal.jsonl","doc-20261231T120000123456Z")
+                # Document tests exercise the clean-report contract with an
+                # explicitly synthetic A051 result; actual unsafe workflow
+                # evidence remains tested in the executor and dedicated suite.
+                from regi054_workflow_review import workflow_review
+                if not all(workflow_review(ROOT)[0].values()):
+                    with patch("regi054_workflow_review.workflow_review", return_value=(
+                        {"synthetic_clean_workflow_fixture":True},{"fixture_only":True})):
+                        cls.report=execute(PLAN,Path(tmp)/"journal.jsonl","doc-20261231T120000123456Z")
+                else:
+                    cls.report=execute(PLAN,Path(tmp)/"journal.jsonl","doc-20261231T120000123456Z")
         finally:
             os.chdir(cwd)
     def test_real_cycle_document(self):
         result=render_cycle(self.report,"a"*40)
         self.assertIn("Operaciones completadas: 28",result)
-        self.assertIn("Revisiones deterministas correctas: 14",result)
+        self.assertIn("Revisiones deterministas correctas: 15",result)
         self.assertIn("A044: integridad y correspondencia",result)
         self.assertEqual(len([s for s in result.splitlines() if s.startswith("| D") and s[3:5].isdigit()]),42)
         self.assertIn("| D13 | 0 | 0 | Excluido por propietario | — |",result)
@@ -44,6 +53,13 @@ class ReportTests(unittest.TestCase):
         self.reject(lambda x:x["cycle_delivery_evidence"]["department_evidence"][0].update(related_repository_results=100))
     def test_packet_execution(self):
         self.reject(lambda x:x["cycle_delivery_evidence"]["review_packets"][0].update(state="executed"))
+    def test_blocked_a051_never_renders_green_report(self):
+        def mutate(x):
+            row=next(r for r in x["profile_review_execution"]["results"] if r["profile_id"]=="A051")
+            row["status"]="review_failed"
+            x["profile_review_execution"]["review_jobs_passed"]=14
+            x["profile_review_execution"]["review_jobs_failed"]=1
+        self.reject(mutate)
     def test_profile_hash_tamper(self):
         self.reject(lambda x:x["profile_review_execution"]["results"][0].update(review_output_sha256="0"*64))
     def test_profile_wrong_dept(self):

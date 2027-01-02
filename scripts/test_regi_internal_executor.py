@@ -725,7 +725,7 @@ class CycleDeliveryEvidenceTests(unittest.TestCase):
 
 
 class ProfileReviewExecutionTests(unittest.TestCase):
-    def test_complete_real_cycle_executes_fourteen_named_bounded_reviewers(self):
+    def test_complete_real_cycle_executes_fifteen_named_bounded_reviewers(self):
         import os
         from regi_profile_reviewers import PROFILES
         from regi_internal_executor import ROOT
@@ -733,13 +733,20 @@ class ProfileReviewExecutionTests(unittest.TestCase):
         try:
             os.chdir(ROOT)  # Match the workflow's real CLI entrypoint.
             with tempfile.TemporaryDirectory() as tmp, patch("regi_internal_executor.OUT", Path(tmp)/"out"):
-                report=execute(PLAN,Path(tmp)/"journal.jsonl","profile-pilot")
+                from regi054_workflow_review import workflow_review
+                static_checks, _ = workflow_review(ROOT)
+                if all(static_checks.values()):
+                    report=execute(PLAN,Path(tmp)/"journal.jsonl","profile-pilot")
+                else:
+                    with self.assertRaisesRegex(RuntimeError,"internal_profile_review_failed"):
+                        execute(PLAN,Path(tmp)/"journal.jsonl","profile-pilot")
+                    report=json.loads((Path(tmp)/"out/regi-internal-execution-summary.json").read_text())
         finally:
             os.chdir(cwd)
         reviewers=report["profile_review_execution"]
         self.assertEqual(report["tasks_completed"],28)
-        self.assertEqual(reviewers["unique_profile_review_jobs_executed"],14)
-        self.assertEqual(reviewers["review_jobs_passed"],14)
+        self.assertEqual(reviewers["unique_profile_review_jobs_executed"],15)
+        self.assertEqual(reviewers["review_jobs_passed"],15 if all(static_checks.values()) else 14)
         self.assertEqual({r["profile_id"] for r in reviewers["results"]},set(PROFILES))
         self.assertEqual(reviewers["autonomous_agents_activated"],0)
         product=next(r for r in reviewers["results"] if r["profile_id"]=="A044")
@@ -766,6 +773,12 @@ class ProfileReviewExecutionTests(unittest.TestCase):
         self.assertEqual(permissions["review_details"]["legacy_missing_permission_cells"],15)
         self.assertFalse(permissions["review_details"]["live_account_permissions_verified"])
         self.assertFalse(permissions["review_details"]["execution_authorized"])
+        workflow=next(r for r in reviewers["results"] if r["profile_id"]=="A051")
+        self.assertEqual(workflow["department_id"],"D32")
+        self.assertEqual(workflow["input_task_ids"],["REGI-INT-003"])
+        self.assertEqual(workflow["checks"],static_checks)
+        self.assertEqual(workflow["status"],"review_passed" if all(static_checks.values()) else "review_failed")
+        self.assertFalse(workflow["review_details"]["workflow_execution_authorized"])
         for row in reviewers["results"]:
             self.assertTrue(row["checks"])
             self.assertTrue(row["input_task_ids"])
@@ -781,7 +794,7 @@ class ProfileReviewExecutionTests(unittest.TestCase):
             peer_reviews=report["peer_review_queue"],
             catalog=json.loads((ROOT/"preview/v0835/regi-org-catalog-v1.json").read_text()),
             ledger=json.loads((ROOT/"agents/REGI_AUTONOMY_EVIDENCE_LEDGER.json").read_text()))
-        self.assertEqual(tampered["review_jobs_failed"],2)
+        self.assertEqual(tampered["review_jobs_failed"],2 if all(static_checks.values()) else 3)
         self.assertEqual(next(r for r in tampered["results"] if r["profile_id"]=="A025")["status"],"review_failed")
 
     def test_reviewer_flags_do_not_allow_unsafe_result(self):

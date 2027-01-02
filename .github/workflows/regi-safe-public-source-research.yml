@@ -80,7 +80,7 @@ jobs:
         run: python scripts/test_regi_safe_source_research.py
 
   background-work:
-    if: github.event_name != 'pull_request'
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     name: Research and prepare supervised work report
     runs-on: ubuntu-latest
     timeout-minutes: 8

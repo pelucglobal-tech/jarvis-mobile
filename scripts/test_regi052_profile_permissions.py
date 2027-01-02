@@ -33,7 +33,7 @@ class ProfileInventoryTests(unittest.TestCase):
         checks,details=self.review()
         self.assertTrue(all(checks.values()),checks)
         self.assertEqual(details["profiles_checked"],66)
-        self.assertEqual(details["reviewer_registry_count"],14)
+        self.assertEqual(details["reviewer_registry_count"],15)
         self.assertEqual(details["legacy_missing_permission_cells"],15)
         self.assertEqual(details["excluded_legacy_profile"],"E002")
         self.assertFalse(details["live_account_permissions_verified"])
@@ -65,7 +65,7 @@ class ProfileInventoryTests(unittest.TestCase):
         bad[pid]=("D11","publish")
         self.assertFalse(reviewer_identity_checks(self.catalog,bad))
         self.reviewers=bad
-        self.assertFalse(self.review()[0]["14_fixed_reviewer_identities_and_operations_exact"])
+        self.assertFalse(self.review()[0]["15_fixed_reviewer_identities_and_operations_exact"])
         self.reviewers=expected_reviewer_registry()
         profile=next(x for x in self.catalog["agents"] if x["id"]==pid)
         profile["permissions"].pop("spend")

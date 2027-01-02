@@ -209,6 +209,43 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     }
     batchFloorArchitecture(campus);
 
+    // A restrained urban context gives the campus scale, without introducing real facilities.
+    // The muted buildings are illustrative silhouettes, lower than two HQ floors and outside its footprint.
+    const urban=new THREE.Group();urban.name='REGI entorno urbano ilustrativo';scene.add(urban);
+    const streetMat=material(0x172334,.15,.87), curbMat=material(0x384b5b,.20,.64),
+      facadeMat=material(0x22394c,.32,.50), roofMat=material(0x314d60,.45,.48),
+      windowMat=glow(0x6187a2,.16), roadMark=material(0x8caaad,.10,.65);
+    const streetY=ground-.16;
+    // Streets follow the campus terrace; crossings connect the pedestrian approach.
+    for(const z of [-20.65,24.65]){
+      box(58.6,.09,5.25,0,streetY,z,streetMat,urban);
+      box(58.6,.10,.26,0,streetY+.04,z+(z<0?2.45:-2.45),curbMat,urban);
+      for(let x=-25;x<=25;x+=5){
+        if(z>0&&Math.abs(x)<4)continue; // keep the central crossing clear
+        box(2.4,.025,.075,x,streetY+.06,z,roadMark,urban);
+      }
+    }
+    for(const x of [-26.65,26.65]){
+      box(5.25,.09,39.9,x,streetY,2,streetMat,urban);
+      box(.26,.10,39.9,x+(x<0?2.45:-2.45),streetY+.04,2,curbMat,urban);
+      for(let z=-15;z<=19;z+=5)box(.075,.025,2.4,x,streetY+.06,z,roadMark,urban);
+    }
+    for(let i=0;i<8;i++)box(.36,.03,4.7,-1.89+i*.54,streetY+.065,24.65,roadMark,urban);
+    box(4.5,.12,3.8,0,streetY+.06,29.3,curbMat,urban);
+    const silhouettes=[[-24,-30,8,7,3.5],[-10,-31,10,7,5.1],[12,-30,10,8,4.3],[25,-29.5,8,7,3.7],[-34,-7,7,10,4.6],[34,-6,7,10,4.0]];
+    // These are static architecture only. Keep the facades subdued against REGI's bright tower.
+    for(const [x,z,w,d,h] of silhouettes){
+      box(w+.8,.21,d+.8,x,streetY+.15,z,curbMat,urban);
+      box(w,h,d,x,streetY+.26+h/2,z,facadeMat,urban);
+      box(w+.22,.18,d+.22,x,streetY+.26+h+.09,z,roofMat,urban);
+      box(w*.50,.42,d*.48,x,streetY+.26+h+.39,z,roofMat,urban);
+      for(let y=1.1;y<h-.25;y+=1.3){
+        box(w*.76,.24,.055,x,streetY+.26+y,z+d/2+.028,windowMat,urban);
+        box(.055,.24,d*.70,x+(x<0?w/2+.028:-w/2-.028),streetY+.26+y,z,windowMat,urban);
+      }
+    }
+    batchFloorArchitecture(urban);
+
     // Tall continuous glass core, with a recognizable bilateral brain above the sixth floor.
     const bottom=BASE_Y+.45, crown=floorY(LEVELS-1)+5.5;
     const towerCore=new THREE.Group();towerCore.name='REGI central brain core';scene.add(towerCore);
@@ -254,7 +291,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       return button;
     }
     function selectFloor(floor){
-      visibleFloor=floor;floorGroups.forEach((group,i)=>group.visible=floor<0||i===floor);towerCore.visible=floor<0||floor===LEVELS-1;campus.visible=floor<0;
+      visibleFloor=floor;floorGroups.forEach((group,i)=>group.visible=floor<0||i===floor);towerCore.visible=floor<0||floor===LEVELS-1;campus.visible=floor<0;urban.visible=floor<0;
       if(floor<0){camera.position.copy(home);controls.target.copy(center);}
       else {const y=floorY(floor);camera.position.set(21,y+15,28);controls.target.set(0,y+.9,-.6);}
       // Focus the selected floor instead of leaving the camera looking at the whole building.
@@ -273,7 +310,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       const rows=pods.map(p=>p.row).filter(Boolean);
       const total=rows.reduce((sum,row)=>sum+row.pending.length,0);
       if (!selected || !selected.row) {
-        panel.replaceChildren(el('strong','REGI TOWER · CONSTELACIÓN'), el('div', rows.length+' departamentos · '+LEVELS+' plantas de '+ROOMS_PER_LEVEL+' salas · '+total+' tareas pendientes. Campus exterior ilustrativo: jardines y paseos. Arrastra para girar o elige una planta.'), el('div','Violeta: ejecución interna reciente registrada · Ámbar: tareas pendientes · Verde: completadas · Azul: sin pendientes registrados'),toggleMotionButton(),viewButtons());
+        panel.replaceChildren(el('strong','REGI TOWER · CONSTELACIÓN'), el('div', rows.length+' departamentos · '+LEVELS+' plantas de '+ROOMS_PER_LEVEL+' salas · '+total+' tareas pendientes. Campus exterior ilustrativo: jardines y paseos. Entorno urbano ilustrativo, sin áreas operativas adicionales. Arrastra para girar o elige una planta.'), el('div','Violeta: ejecución interna reciente registrada · Ámbar: tareas pendientes · Verde: completadas · Azul: sin pendientes registrados'),toggleMotionButton(),viewButtons());
         return;
       }
       const row=selected.row;

@@ -58,7 +58,7 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   const state={renders:0,scene:null,errors:[],panel:null,loop:null};
   let rafId=0;const frames=new Map();const requestAnimationFrame=fn=>{frames.set(++rafId,fn);return rafId};const cancelAnimationFrame=id=>frames.delete(id);const flushFrames=()=>{const pending=[...frames.values()];frames.clear();pending.forEach(fn=>fn(240));};
   const listeners=new Map();const classSet=new Set();
-  const context2d={createLinearGradient:()=>({addColorStop(){}}),fillRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};
+  const context2d={fillText(){},createLinearGradient:()=>({addColorStop(){}}),fillRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};
   const make=tag=>({tagName:tag.toUpperCase(),style:{},children:[],textContent:'',hidden:false,setAttribute(k,v){this[k]=v},addEventListener(){},append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},getContext:()=>context2d});
   const host={clientWidth:360,clientHeight:405,classList:{add:x=>classSet.add(x),remove:x=>classSet.delete(x),contains:x=>classSet.has(x)},insertAdjacentElement(_,node){state.panel=node}};
   const canvas=make('canvas'),status=make('div');
@@ -92,6 +92,10 @@ test("the local model constructs six floors, forty-two selectable suites and a b
       } else if(obj.name.startsWith('Campus · '))landscapeInstances+=obj.count;else furniture++;
     }
   });
+  const pelucSign=state.scene.getObjectByName('Identidad arquitectónica · PELUC GLOBAL GROUP');
+  const regiSign=state.scene.getObjectByName('Identidad arquitectónica · REGI');
+  assert.equal(pelucSign.parent.name,'REGI floor 1');assert.equal(regiSign.parent.name,'REGI central brain core');
+  for(const sign of [pelucSign,regiSign]){assert.equal(sign.geometry.type,'PlaneGeometry');assert.equal(sign.material.map.image.width,512);assert.equal(sign.material.map.image.height,128);assert.equal(sign.material.toneMapped,false);}
   assert.equal(pickable,42);assert.equal(furniture,36);assert.equal(landscapeInstances,36);
   const campus=state.scene.getObjectByName('REGI campus exterior');
   assert.ok(campus.visible);

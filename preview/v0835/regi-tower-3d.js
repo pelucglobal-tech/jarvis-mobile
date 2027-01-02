@@ -53,6 +53,19 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     ctx.fillStyle='#82d5f8';for(let i=0;i<5;i++)ctx.fillRect(79,10+i*8,21+(i*7%22),2);ctx.fillStyle='#bb85ff';ctx.fillRect(79,52,37,2);
     const screenTexture=new THREE.CanvasTexture(screenCanvas);screenTexture.colorSpace=THREE.SRGBColorSpace;
     const screenMat=new THREE.MeshStandardMaterial({map:screenTexture,emissive:0xffffff,emissiveMap:screenTexture,emissiveIntensity:1.10,roughness:.45,metalness:.1});
+    // Architectural identification on the actual entrance and tower crown.
+    // Two small local textures, no external fonts, animation, or new pick targets.
+    function identitySign(parent,label,width,height,x,y,z){
+      const textureCanvas=document.createElement('canvas');textureCanvas.width=512;textureCanvas.height=128;
+      const labelCtx=textureCanvas.getContext('2d');labelCtx.fillStyle='#071a35';labelCtx.fillRect(0,0,512,128);
+      labelCtx.fillStyle='#58d8f6';labelCtx.fillRect(8,8,496,4);labelCtx.fillRect(8,116,496,4);
+      labelCtx.fillStyle='#ecf8ff';labelCtx.font=label==='REGI'?'bold 88px sans-serif':'bold 42px sans-serif';
+      labelCtx.textAlign='center';labelCtx.textBaseline='middle';labelCtx.fillText(label,256,66,472);
+      const tex=new THREE.CanvasTexture(textureCanvas);tex.colorSpace=THREE.SRGBColorSpace;
+      const mat=new THREE.MeshBasicMaterial({map:tex,color:0xffffff,toneMapped:false});
+      const sign=add(new THREE.PlaneGeometry(width,height),mat,parent);sign.position.set(x,y,z);
+      sign.name='Identidad arquitectónica · '+label;
+    }
     const wallGlass=new THREE.MeshStandardMaterial({color:0x32688d,transparent:true,opacity:.22,metalness:.1,roughness:.14,depthWrite:false});
     const displayGlass=material(0x102e4c,.55,.18), deskMat=material(0xa6c0cd,.28,.45), chairMat=material(0x182744,.15,.65);
     // Static opaque architectural pieces can share one instanced draw per material per floor.
@@ -121,6 +134,8 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
         for(const x of [-4.6,4.6]){box(.24,2.7,.24,x,y+1.50,10.0,silver,floor);box(.10,2.42,.09,x,y+1.50,10.13,softWhite,floor);}
         box(9.6,.24,1.75,0,y+2.86,10.05,metal,floor);
         box(9.3,.08,.08,0,y+2.75,10.89,softWhite,floor);
+        box(9.4,.88,.18,0,y+3.19,10.90,metal,floor);
+        identitySign(floor,'PELUC GLOBAL GROUP',9.18,.72,0,y+3.19,11.01);
       }
       else {
         platform(floor,26.8,5.2,y,0,-6.55);
@@ -266,6 +281,9 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       }return group;
     }
     const core=new THREE.Group();core.position.set(0,crown-2.0,0);core.add(brainHemisphere(-1),brainHemisphere(1));towerCore.add(core);
+    // A front-facing crown plate remains above the transparent central brain.
+    box(5.5,1.35,.20,0,crown+.65,1.60,metal,towerCore);
+    identitySign(towerCore,'REGI',5.28,1.16,0,crown+.65,1.72);
     const shell=add(new THREE.SphereGeometry(1.94,16,12),new THREE.MeshBasicMaterial({color:0x6badff,transparent:true,opacity:.055,wireframe:true}));shell.position.copy(core.position);towerCore.add(shell);
     const drones=pods.filter((_,i)=>i%8===0).map((pod,i)=>({group:add(new THREE.SphereGeometry(.10,6,6),cyan),pod,phase:i*.7}));
 

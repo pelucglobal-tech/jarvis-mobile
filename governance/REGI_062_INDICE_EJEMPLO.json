@@ -1,0 +1,105 @@
+{
+  "approval": "NO_EVALUADA",
+  "bytes_read": 59,
+  "duplicates": [
+    {
+      "kind": "RUTA",
+      "rows": [
+        1,
+        5
+      ]
+    },
+    {
+      "kind": "SHA_ESPERADO",
+      "rows": [
+        1,
+        4
+      ]
+    },
+    {
+      "kind": "SHA_REAL",
+      "rows": [
+        1,
+        4,
+        5
+      ]
+    }
+  ],
+  "needs_review": true,
+  "physical_counts": {
+    "AUSENTE": 1,
+    "CAMBIADO": 2,
+    "COINCIDE": 3
+  },
+  "rows": [
+    {
+      "actual_sha256": "bd303954852735f47896919662d0e7d4475682e4ca9cb822e77cf35ef9d9eb42",
+      "declared_state": "PREPARADO",
+      "id": "DEMO-A",
+      "path": "one.txt",
+      "physical_status": "COINCIDE",
+      "row": 1,
+      "sha256": "bd303954852735f47896919662d0e7d4475682e4ca9cb822e77cf35ef9d9eb42",
+      "size_bytes": 14,
+      "version": "1"
+    },
+    {
+      "actual_sha256": "c0c2fe7de392cf3f34288d62d315ab7edb41c339c08acb63b1b3d9ca1531fc1b",
+      "declared_state": "PREPARADO",
+      "id": "DEMO-A",
+      "path": "next.txt",
+      "physical_status": "CAMBIADO",
+      "row": 2,
+      "sha256": "3a04037eb2f43ad23ca869fff0c0c02c34255e3e28f9806d2cc52e3695f8a88e",
+      "size_bytes": 16,
+      "version": "2"
+    },
+    {
+      "actual_sha256": null,
+      "declared_state": "PENDIENTE",
+      "id": "DEMO-B",
+      "path": "missing.txt",
+      "physical_status": "AUSENTE",
+      "row": 3,
+      "sha256": "208f39b4105d4cf000087697ffbee826bb6af2d600b83387727829d20bb9a8a7",
+      "size_bytes": null,
+      "version": "1"
+    },
+    {
+      "actual_sha256": "bd303954852735f47896919662d0e7d4475682e4ca9cb822e77cf35ef9d9eb42",
+      "declared_state": "BLOQUEADO",
+      "id": "DEMO-C",
+      "path": "copy.txt",
+      "physical_status": "COINCIDE",
+      "row": 4,
+      "sha256": "bd303954852735f47896919662d0e7d4475682e4ca9cb822e77cf35ef9d9eb42",
+      "size_bytes": 14,
+      "version": "1"
+    },
+    {
+      "actual_sha256": "bd303954852735f47896919662d0e7d4475682e4ca9cb822e77cf35ef9d9eb42",
+      "declared_state": "VERIFICADO",
+      "id": "DEMO-D",
+      "path": "one.txt",
+      "physical_status": "CAMBIADO",
+      "row": 5,
+      "sha256": "95243696b7b7c50c7fad224ae1c01de4df9f12807e99f143752426d10d4152e5",
+      "size_bytes": 14,
+      "version": "1"
+    },
+    {
+      "actual_sha256": "8a4e2b1fed9ccaca98c147117ac1df9db120191472cdd8d75bf2e8f09af38017",
+      "declared_state": "PREPARADO",
+      "id": "DEMO-E",
+      "path": "other.txt",
+      "physical_status": "COINCIDE",
+      "row": 6,
+      "sha256": "8a4e2b1fed9ccaca98c147117ac1df9db120191472cdd8d75bf2e8f09af38017",
+      "size_bytes": 15,
+      "version": "1"
+    }
+  ],
+  "schema": 1,
+  "scope": "MANIFIESTO_EXPLICITO_SOLO_LECTURA",
+  "unique_paths": 5
+}

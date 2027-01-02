@@ -1,6 +1,6 @@
 """Owner-authorized bounded reviewer pilot: deterministic, no network/AI.
 
-The seventeen fixed jobs are associated with real catalogue profile IDs. Each runs
+The eighteen fixed jobs are associated with real catalogue profile IDs. Each runs
 once after a complete internal cycle; it reads only repository assets and that
 cycle's result evidence. This does not activate persistent agent permissions.
 """
@@ -29,6 +29,7 @@ PROFILES = {
     "A033": ("D11", "profile_permission_inventory"),
     "A051": ("D32", "workflow_scope_review"),
     "A045": ("D26", "checkpoint_documentary_review"),
+    "A055": ("D36", "milestone_dependency_review"),
     "A057": ("D38", "corpus_integrity_recovery_review"),
 }
 ASSETS = (
@@ -136,7 +137,10 @@ def run_profile_reviews(*, root: Path, run_id: str, expected_tasks, events,
     from regi054_workflow_review import workflow_review
     from regi086_corpus_recovery import recovery_review
     from regi092_document_review import document_review
+    from regi094_planning_review import planning_review
+    planning_ops=["project_status_digest","risk_and_blocker_audit","owner_decision_queue","sync_continuity"]
     extra_handlers = {
+        "milestone_dependency_review": (lambda: planning_review(root,{op:result(op) for op in planning_ops},ledger), planning_ops),
         "checkpoint_documentary_review": (lambda: document_review(root,result("registry_evidence_audit")), ["registry_evidence_audit"]),
         "corpus_integrity_recovery_review": (lambda: recovery_review(root,result("risk_and_blocker_audit")), ["risk_and_blocker_audit"]),
         "workflow_scope_review": (lambda: workflow_review(root), ["registry_evidence_audit"]),
@@ -174,6 +178,7 @@ def run_profile_reviews(*, root: Path, run_id: str, expected_tasks, events,
                     else "actual_catalogue_and_reviewer_registry_identity_scope" if task=="profile_permission_inventory"
                     else "actual_versioned_workflow_scope_and_permission_review" if task=="workflow_scope_review"
                     else "pinned_documentary_chain_and_supervised_synthetic_checkpoint" if task=="checkpoint_documentary_review"
+                    else "current_repository_milestones_and_review_only_dependencies" if task=="milestone_dependency_review"
                     else "actual_curated_corpus_and_fictional_cli_recovery_rehearsal" if task=="corpus_integrity_recovery_review"
                     else "current_cycle_repository_assets_and_result_evidence"),
                 "review_details":details, "review_output_sha256":digest({"checks": checks, "details": details}),"started_at_utc":started,
@@ -189,4 +194,4 @@ def run_profile_reviews(*, root: Path, run_id: str, expected_tasks, events,
             "review_jobs_failed":sum(r["status"]=="review_failed" for r in results),
             "results":results,"autonomous_agents_activated":0,"permissions_changed":0,
             "ai_calls":0,"external_actions":0,"spending_eur":0,
-            "scope_note":"Seventeen separate fixed reviewer functions executed after the original 28 jobs; review passed means the checks completed, not editorial approval, source re-verification, independent department execution or persistent agents."}
+            "scope_note":"Eighteen separate fixed reviewer functions executed after the original 28 jobs; review passed means the checks completed, not editorial approval, source re-verification, independent department execution or persistent agents."}

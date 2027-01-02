@@ -9,7 +9,7 @@
  function paint(){
    host.classList.toggle('regi-3d-ready',interactive&&ready);
    if(canvas){canvas.style.display=interactive&&ready?'block':'none';canvas.style.opacity=interactive&&ready?'1':'0';}
-   status.textContent=interactive&&ready?'3D REAL · EXPLORACIÓN':busy?'CARGANDO MODELO 3D LOCAL…':campus?'VISTA CAMPUS · CAPTURA DEL MODELO v0.8.87':'VISTA ARQUITECTÓNICA · CAPTURA DEL MODELO v0.8.87';
+   status.textContent=interactive&&ready?'3D REAL · EXPLORACIÓN':busy?'CARGANDO MODELO 3D LOCAL…':campus?'VISTA CAMPUS · CAPTURA DEL MODELO v0.8.89':'VISTA ARQUITECTÓNICA · CAPTURA DEL MODELO v0.8.89';
    artButton.setAttribute('aria-pressed',String(!interactive&&!campus));
    if(campusButton)campusButton.setAttribute('aria-pressed',String(!interactive&&campus));explore.setAttribute('aria-pressed',String(interactive&&ready));
    explore.disabled=busy;
@@ -18,7 +18,7 @@
  function unavailable(){ready=false;interactive=false;busy=false;paint();status.textContent=(campus?'VISTA CAMPUS':'VISTA ARQUITECTÓNICA')+' · 3D NO DISPONIBLE EN ESTE NAVEGADOR';}
  window.addEventListener('regi:hq-ready',()=>{ready=true;busy=false;paint();});
  window.addEventListener('regi:hq-unavailable',unavailable);
- function staticView(showCampus){campus=showCampus;interactive=false;if(image){image.src=showCampus?'./regi-hq-static-campus.webp':'./regi-hq-static-tower.webp';image.alt=showCampus?'Captura del modelo REGI v0.8.87 con campus y entorno ilustrativo, sin actividad en directo':'Captura del modelo REGI v0.8.87 de seis plantas y cerebro central, sin actividad en directo';}paint();}
+ function staticView(showCampus){campus=showCampus;interactive=false;if(image){image.src=showCampus?'./regi-hq-static-campus.webp':'./regi-hq-static-tower.webp';image.alt=showCampus?'Captura del modelo REGI v0.8.89 con campus y entorno ilustrativo, sin actividad en directo':'Captura del modelo REGI v0.8.89 de seis plantas y cerebro central, sin actividad en directo';}paint();}
  artButton.addEventListener('click',()=>staticView(false));
  if(campusButton)campusButton.addEventListener('click',()=>staticView(true));
  explore.addEventListener('click',async()=>{

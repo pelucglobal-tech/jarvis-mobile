@@ -1,0 +1,213 @@
+{
+  "as_of": "2027-01-02",
+  "owner_slots": {
+    "ALPHA": 2,
+    "BETA": 1
+  },
+  "tasks": [
+    {
+      "id": "BASE",
+      "work_key": "base",
+      "owner": "ALPHA",
+      "status": "complete",
+      "scope": "internal",
+      "urgency": 1,
+      "due": null,
+      "depends_on": [],
+      "evidence": "verified",
+      "evidence_ref": "FIXTURE-EVIDENCE"
+    },
+    {
+      "id": "ACTIVE",
+      "work_key": "active",
+      "owner": "BETA",
+      "status": "in_progress",
+      "scope": "internal",
+      "urgency": 1,
+      "due": null,
+      "depends_on": [],
+      "evidence": "none",
+      "evidence_ref": null
+    },
+    {
+      "id": "LEARN",
+      "work_key": "learn",
+      "owner": "ALPHA",
+      "status": "queued",
+      "scope": "internal",
+      "urgency": 3,
+      "due": "2027-01-01",
+      "depends_on": [
+        "BASE"
+      ],
+      "evidence": "prepared",
+      "evidence_ref": "FIXTURE-001"
+    },
+    {
+      "id": "DOC",
+      "work_key": "doc",
+      "owner": "ALPHA",
+      "status": "queued",
+      "scope": "internal",
+      "urgency": 2,
+      "due": null,
+      "depends_on": [],
+      "evidence": "none",
+      "evidence_ref": null
+    },
+    {
+      "id": "TRAIN",
+      "work_key": "train",
+      "owner": "ALPHA",
+      "status": "queued",
+      "scope": "internal",
+      "urgency": 1,
+      "due": null,
+      "depends_on": [],
+      "evidence": "none",
+      "evidence_ref": null
+    },
+    {
+      "id": "WAIT",
+      "work_key": "wait",
+      "owner": "ALPHA",
+      "status": "queued",
+      "scope": "internal",
+      "urgency": 1,
+      "due": null,
+      "depends_on": [
+        "LEARN"
+      ],
+      "evidence": "none",
+      "evidence_ref": null
+    },
+    {
+      "id": "UNAVAILABLE",
+      "work_key": "unavailable",
+      "owner": "BETA",
+      "status": "queued",
+      "scope": "internal",
+      "urgency": 1,
+      "due": null,
+      "depends_on": [],
+      "evidence": "none",
+      "evidence_ref": null
+    },
+    {
+      "id": "LOOP_A",
+      "work_key": "loop_a",
+      "owner": "ALPHA",
+      "status": "queued",
+      "scope": "internal",
+      "urgency": 1,
+      "due": null,
+      "depends_on": [
+        "LOOP_B"
+      ],
+      "evidence": "none",
+      "evidence_ref": null
+    },
+    {
+      "id": "LOOP_B",
+      "work_key": "loop_b",
+      "owner": "ALPHA",
+      "status": "queued",
+      "scope": "internal",
+      "urgency": 1,
+      "due": null,
+      "depends_on": [
+        "LOOP_A"
+      ],
+      "evidence": "none",
+      "evidence_ref": null
+    },
+    {
+      "id": "LOOP_CHILD",
+      "work_key": "loop_child",
+      "owner": "ALPHA",
+      "status": "queued",
+      "scope": "internal",
+      "urgency": 1,
+      "due": null,
+      "depends_on": [
+        "LOOP_B"
+      ],
+      "evidence": "none",
+      "evidence_ref": null
+    },
+    {
+      "id": "MISSING",
+      "work_key": "missing",
+      "owner": "ALPHA",
+      "status": "queued",
+      "scope": "internal",
+      "urgency": 1,
+      "due": null,
+      "depends_on": [
+        "UNKNOWN"
+      ],
+      "evidence": "none",
+      "evidence_ref": null
+    },
+    {
+      "id": "DUP_A",
+      "work_key": "same-work",
+      "owner": "ALPHA",
+      "status": "queued",
+      "scope": "internal",
+      "urgency": 1,
+      "due": null,
+      "depends_on": [],
+      "evidence": "none",
+      "evidence_ref": null
+    },
+    {
+      "id": "DUP_B",
+      "work_key": "same-work",
+      "owner": "ALPHA",
+      "status": "queued",
+      "scope": "internal",
+      "urgency": 1,
+      "due": null,
+      "depends_on": [],
+      "evidence": "none",
+      "evidence_ref": null
+    },
+    {
+      "id": "AMBIG",
+      "work_key": "ambig",
+      "owner": "ALPHA",
+      "status": "queued",
+      "scope": "internal",
+      "urgency": 1,
+      "due": null,
+      "depends_on": [],
+      "evidence": "none",
+      "evidence_ref": null
+    },
+    {
+      "id": "AMBIG",
+      "work_key": "other",
+      "owner": "ALPHA",
+      "status": "queued",
+      "scope": "internal",
+      "urgency": 1,
+      "due": null,
+      "depends_on": [],
+      "evidence": "none",
+      "evidence_ref": null
+    },
+    {
+      "id": "EXTERNAL",
+      "work_key": "external",
+      "owner": "ALPHA",
+      "status": "queued",
+      "scope": "external",
+      "urgency": 1,
+      "due": null,
+      "depends_on": [],
+      "evidence": "none",
+      "evidence_ref": null
+    }
+  ]
+}

@@ -725,7 +725,7 @@ class CycleDeliveryEvidenceTests(unittest.TestCase):
 
 
 class ProfileReviewExecutionTests(unittest.TestCase):
-    def test_complete_real_cycle_executes_twelve_named_bounded_reviewers(self):
+    def test_complete_real_cycle_executes_thirteen_named_bounded_reviewers(self):
         import os
         from regi_profile_reviewers import PROFILES
         from regi_internal_executor import ROOT
@@ -738,8 +738,8 @@ class ProfileReviewExecutionTests(unittest.TestCase):
             os.chdir(cwd)
         reviewers=report["profile_review_execution"]
         self.assertEqual(report["tasks_completed"],28)
-        self.assertEqual(reviewers["unique_profile_review_jobs_executed"],12)
-        self.assertEqual(reviewers["review_jobs_passed"],12)
+        self.assertEqual(reviewers["unique_profile_review_jobs_executed"],13)
+        self.assertEqual(reviewers["review_jobs_passed"],13)
         self.assertEqual({r["profile_id"] for r in reviewers["results"]},set(PROFILES))
         self.assertEqual(reviewers["autonomous_agents_activated"],0)
         product=next(r for r in reviewers["results"] if r["profile_id"]=="A044")
@@ -753,6 +753,12 @@ class ProfileReviewExecutionTests(unittest.TestCase):
         self.assertEqual(rights["review_details"]["pending_category_count"],11)
         self.assertEqual(rights["review_details"]["release_status"],"blocked_pending_rights_evidence")
         self.assertFalse(rights["review_details"]["rights_verified"])
+        ux=next(r for r in reviewers["results"] if r["profile_id"]=="A060")
+        self.assertEqual(ux["department_id"],"D41")
+        self.assertEqual(ux["input_task_ids"],["REGI-INT-017"])
+        self.assertEqual(ux["review_details"]["department_count"],42)
+        self.assertFalse(ux["review_details"]["wcag_compliance_verified"])
+        self.assertFalse(ux["review_details"]["physical_device_verified"])
         for row in reviewers["results"]:
             self.assertTrue(row["checks"])
             self.assertTrue(row["input_task_ids"])

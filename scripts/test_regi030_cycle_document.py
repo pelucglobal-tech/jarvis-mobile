@@ -32,7 +32,7 @@ class ReportTests(unittest.TestCase):
     def test_real_cycle_document(self):
         result=render_cycle(self.report,"a"*40)
         self.assertIn("Operaciones completadas: 28",result)
-        self.assertIn("Revisiones deterministas correctas: 15",result)
+        self.assertIn("Revisiones deterministas correctas: 16",result)
         self.assertIn("A044: integridad y correspondencia",result)
         self.assertEqual(len([s for s in result.splitlines() if s.startswith("| D") and s[3:5].isdigit()]),42)
         self.assertIn("| D13 | 0 | 0 | Excluido por propietario | — |",result)
@@ -57,7 +57,7 @@ class ReportTests(unittest.TestCase):
         def mutate(x):
             row=next(r for r in x["profile_review_execution"]["results"] if r["profile_id"]=="A051")
             row["status"]="review_failed"
-            x["profile_review_execution"]["review_jobs_passed"]=14
+            x["profile_review_execution"]["review_jobs_passed"]=15
             x["profile_review_execution"]["review_jobs_failed"]=1
         self.reject(mutate)
     def test_profile_hash_tamper(self):

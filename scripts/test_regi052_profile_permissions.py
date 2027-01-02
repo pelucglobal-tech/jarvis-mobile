@@ -33,7 +33,7 @@ class ProfileInventoryTests(unittest.TestCase):
         checks,details=self.review()
         self.assertTrue(all(checks.values()),checks)
         self.assertEqual(details["profiles_checked"],66)
-        self.assertEqual(details["reviewer_registry_count"],15)
+        self.assertEqual(details["reviewer_registry_count"],16)
         self.assertEqual(details["legacy_missing_permission_cells"],15)
         self.assertEqual(details["excluded_legacy_profile"],"E002")
         self.assertFalse(details["live_account_permissions_verified"])
@@ -65,7 +65,7 @@ class ProfileInventoryTests(unittest.TestCase):
         bad[pid]=("D11","publish")
         self.assertFalse(reviewer_identity_checks(self.catalog,bad))
         self.reviewers=bad
-        self.assertFalse(self.review()[0]["15_fixed_reviewer_identities_and_operations_exact"])
+        self.assertFalse(self.review()[0]["16_fixed_reviewer_identities_and_operations_exact"])
         self.reviewers=expected_reviewer_registry()
         profile=next(x for x in self.catalog["agents"] if x["id"]==pid)
         profile["permissions"].pop("spend")
@@ -81,6 +81,12 @@ class ProfileInventoryTests(unittest.TestCase):
         checks,_=self.review()
         self.assertFalse(checks["excluded_d13_legacy_profile_not_eligible"])
         self.assertFalse(checks["reviewers_in_eligible_departments_only"])
+
+    def test_blocked_d31_is_not_admitted_as_reviewer(self):
+        changed=copy.deepcopy(self.reviewers)
+        changed["A050"]=("D31","corpus_integrity_recovery_review")
+        self.assertFalse(reviewer_identity_checks(self.catalog,changed))
+        self.assertNotIn("A050",expected_reviewer_registry())
 
     def test_cycle_evidence_and_passed_catalog_are_checked_against_disk(self):
         self.roster["mapped_profiles"][0]["department_id"]="D42"

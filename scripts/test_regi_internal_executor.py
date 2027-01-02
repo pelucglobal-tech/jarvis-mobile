@@ -725,7 +725,7 @@ class CycleDeliveryEvidenceTests(unittest.TestCase):
 
 
 class ProfileReviewExecutionTests(unittest.TestCase):
-    def test_complete_real_cycle_executes_fifteen_named_bounded_reviewers(self):
+    def test_complete_real_cycle_executes_sixteen_named_bounded_reviewers(self):
         import os
         from regi_profile_reviewers import PROFILES
         from regi_internal_executor import ROOT
@@ -745,8 +745,8 @@ class ProfileReviewExecutionTests(unittest.TestCase):
             os.chdir(cwd)
         reviewers=report["profile_review_execution"]
         self.assertEqual(report["tasks_completed"],28)
-        self.assertEqual(reviewers["unique_profile_review_jobs_executed"],15)
-        self.assertEqual(reviewers["review_jobs_passed"],15 if all(static_checks.values()) else 14)
+        self.assertEqual(reviewers["unique_profile_review_jobs_executed"],16)
+        self.assertEqual(reviewers["review_jobs_passed"],16 if all(static_checks.values()) else 15)
         self.assertEqual({r["profile_id"] for r in reviewers["results"]},set(PROFILES))
         self.assertEqual(reviewers["autonomous_agents_activated"],0)
         product=next(r for r in reviewers["results"] if r["profile_id"]=="A044")
@@ -779,6 +779,14 @@ class ProfileReviewExecutionTests(unittest.TestCase):
         self.assertEqual(workflow["checks"],static_checks)
         self.assertEqual(workflow["status"],"review_passed" if all(static_checks.values()) else "review_failed")
         self.assertFalse(workflow["review_details"]["workflow_execution_authorized"])
+        continuity=next(r for r in reviewers["results"] if r["profile_id"]=="A057")
+        self.assertEqual(continuity["department_id"],"D38")
+        self.assertEqual(continuity["input_task_ids"],["REGI-INT-005"])
+        self.assertEqual(continuity["review_details"]["card_count"],45)
+        self.assertEqual(continuity["review_details"]["detected_faults"],{"AUSENTE":1,"CAMBIADO":1,"COINCIDE":5})
+        self.assertFalse(continuity["review_details"]["real_memory_recovered"])
+        self.assertFalse(continuity["review_details"]["cross_device_verified"])
+        self.assertNotIn("A050",PROFILES)
         for row in reviewers["results"]:
             self.assertTrue(row["checks"])
             self.assertTrue(row["input_task_ids"])

@@ -96,7 +96,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
         batch.name='Arquitectura estática agrupada';batch.computeBoundingSphere();floor.add(batch);
       }
     }
-    const floorGroups=[],pods=[], COLORS={idle:0x43b5f7,pending:0xffac55,done:0x3cddb2,running:0xef6cff};
+    const floorGroups=[],pods=[], tierScales=[1,.98,.94,.90,.86,.82], COLORS={idle:0x43b5f7,pending:0xffac55,done:0x3cddb2,running:0xef6cff};
     const positions=[];
     // Wide U-shaped cutaway: three rear suites and two in each wing.
     for(const x of [-6.6,0,6.6])positions.push({x,z:-6.15,angle:0});
@@ -172,6 +172,9 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     }
     for(let level=0;level<LEVELS;level++){
       const y=floorY(level), floor=new THREE.Group(); floor.name='REGI floor '+(level+1);scene.add(floor);floorGroups.push(floor);
+      // Setbacks in plan only. The entire room/furniture/pick graph moves together;
+      // floor elevations and central shaft remain unchanged.
+      floor.scale.set(tierScales[level],1,tierScales[level]);
       // The ground floor supports the whole tower; higher floors leave the central atrium open.
       if(level===0){
         platform(floor,27.2,18.3,y,0,-.55);platform(floor,27.8,18.8,y-.58,0,-.55);
@@ -186,6 +189,10 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
         // Warm entrance accents are architectural, not status lights.
         for(const x of [-4.6,4.6]){box(.24,2.7,.24,x,y+1.50,10.0,silver,floor);box(.10,2.42,.09,x,y+1.50,10.13,softWhite,floor);}
         box(9.6,.24,1.75,0,y+2.86,10.05,metal,floor);
+        // Wider cantilever canopy with warm soffit and framing at the arrival.
+        box(10.3,.19,2.28,0,y+3.46,10.70,silver,floor);
+        box(9.9,.075,2.08,0,y+3.35,10.70,metal,floor);
+        for(const dx of [-4.75,4.75])box(.16,2.72,.16,dx,y+1.74,11.50,metal,floor);
         box(9.3,.08,.08,0,y+2.75,10.89,softWhite,floor);
         box(9.4,.88,.18,0,y+3.19,10.90,metal,floor);
         identitySign(floor,'PELUC GLOBAL GROUP',9.18,.72,0,y+3.19,11.01);
@@ -193,6 +200,17 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       else {
         platform(floor,26.8,5.2,y,0,-6.55);
         platform(floor,6.7,12.6,y,-10.05,2.35);platform(floor,6.7,12.6,y,10.05,2.35);
+        // Two open front terraces extend the wings, with shallow stepped
+        // overhangs and warm seating. They are architectural extensions, not rooms.
+        for(const x of [-10.05,10.05]){
+          platform(floor,6.45,1.28,y-.025,x,8.68);
+          box(6.10,.12,.12,x,y+1.23,9.30,silver,floor);
+          box(6.02,.09,.095,x,y+.50,9.30,purple,floor);
+          for(const dx of [-2.88,0,2.88])box(.13,.81,.16,x+dx,y+.84,9.30,silver,floor);
+          box(6.04,.71,.055,x,y+.86,9.30,wallGlass,floor);
+          box(2.24,.15,.48,x,y+.58,8.82,deskMat,floor);
+          for(const dx of [-.78,.78])box(.20,.29,.45,x+dx,y+.37,8.82,metal,floor);
+        }
       }
       // Glass curtain wall and narrow structural mullions (shared materials; no dynamic shadows).
       box(26.4,2.7,.065,0,y+1.92,-9.08,wallGlass,floor);
@@ -442,6 +460,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     // A front-facing crown plate remains above the transparent central brain.
     box(5.5,1.35,.20,0,crown+.65,1.60,metal,towerCore);
     identitySign(towerCore,'REGI',5.28,1.16,0,crown+.65,1.72);
+    const crownRim=hoop(3.35,crown+.04,purple,.085);crownRim.name='REGI corona arquitectónica';towerCore.add(crownRim);
     const pedestal=hoop(2.38,crown-3.72,magentaRing,.12);pedestal.name='REGI halo cerebral';towerCore.add(pedestal);
     const drones=pods.filter((_,i)=>i%8===0).map((pod,i)=>({group:add(new THREE.SphereGeometry(.10,6,6),cyan),pod,phase:i*.7}));
 
@@ -655,7 +674,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     function drawScene(now){
       const t=now*.001;
       if(!reducedMotion&&!motionPaused){
-        drones.forEach(drone=>{ const k=(t*.25+drone.phase)%1; drone.group.position.copy(drone.pod.group.position);drone.group.position.x*=k;drone.group.position.z*=k; drone.group.visible=(visibleFloor<0||drone.pod.level===visibleFloor)&&!!drone.pod.row?.running; });
+        drones.forEach(drone=>{ const k=(t*.25+drone.phase)%1; drone.pod.group.getWorldPosition(drone.group.position);drone.group.position.x*=k;drone.group.position.z*=k; drone.group.visible=(visibleFloor<0||drone.pod.level===visibleFloor)&&!!drone.pod.row?.running; });
         beacon.material.emissiveIntensity=.9+.28*Math.sin(t*1.6); core.rotation.y=t*.10;
         // A calm architectural heartbeat, independent of all task data.
         const pulse=Math.sin(t*1.6);core.scale.setScalar(1+.025*pulse);

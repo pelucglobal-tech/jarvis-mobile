@@ -152,6 +152,11 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   assert.ok(state.panel.children[1].textContent.includes('42 departamentos · 6 plantas de 7 salas'));
   const floors=state.scene.children.filter(x=>x.name.startsWith('REGI floor '));
   assert.equal(floors.length,6);
+  assert.deepEqual(floors.map(f=>f.scale.x),[1,.98,.94,.90,.86,.82]);
+  assert.ok(floors.every(f=>f.scale.y===1&&f.scale.z===f.scale.x));
+  const widthsByFloor=floors.map(f=>new real.Box3().setFromObject(f).getSize(new real.Vector3()).x);
+  assert.ok(widthsByFloor.slice(1).every((w,i)=>w<widthsByFloor[i]),'actual stepped silhouette narrows at each floor');
+  const crown=state.scene.getObjectByName('REGI corona arquitectónica');assert.equal(crown.geometry.parameters.radius,3.35);
   for(const floor of floors){
     let count=0;floor.traverse(o=>{if(o.isMesh&&o.material?.visible===false)count++});assert.equal(count,7);
     assert.deepEqual([...new Set(floor.userData.suiteVariants)].sort(),['biblioteca','descanso','estaciones','laboratorio','reunión']);

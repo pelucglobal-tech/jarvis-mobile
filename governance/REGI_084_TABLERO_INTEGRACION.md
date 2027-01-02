@@ -59,3 +59,26 @@ validación física Android/PC, WCAG completa ni aceptación del usuario.
 
 Sin escritura en producción, memoria activa, permisos, servicios,
 IA, publicación de contenido ni gastos.
+
+### Revisión del fallo de anchura en Chromium
+
+La primera ejecución remota (run 53284067534, job 165013201995)
+detectó que la anchura del documento superaba la del viewport
+(`document.documentElement.scrollWidth <= innerWidth`). No se
+declara esa prueba superada. El área de procedencia contenía hashes
+sin separación fuera de las celdas y las tarjetas, probable causa del
+desbordamiento. Se habilita ajuste de palabra global y específico
+de hashes, se limitan secciones, rejillas y contenedores de tablas a
+su anchura disponible, y se aplica diseño de tabla fijo (desplazamiento
+local si fuese necesario). No se oculta el desbordamiento de la página.
+
+Se conserva la aserción exacta de Chromium y se añade diagnóstico
+por viewport con dimensiones y elementos desbordados, sin contenido
+textual, más capturas sintéticas del tablero y procedencia antes
+de evaluar la anchura. Añadida quinta prueba estática de integración
+para impedir regresiones de las reglas CSS o recorte global.
+
+Nuevo HTML local: 25.168 bytes, SHA-256
+`0ca5267c81f3a3fad771a612491b0197ca188dc79d981ccbae4610648109a0fa`;
+mismo corpus, consultas, artefactos y cero ejecuciones. La verificación
+real de Chromium corregida queda pendiente del siguiente run.

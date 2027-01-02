@@ -28,6 +28,17 @@ class DashboardIntegrationTests(unittest.TestCase):
                 build(output)
             self.assertEqual(output.read_bytes(), raw)
 
+    def test_responsive_layout_wraps_evidence_and_contains_tables(self):
+        fixture = json.loads((ROOT / "scripts/regi070_fixture.json").read_bytes())
+        page = dashboard.render(fixture, {k: "a"*64 for k in fixture})
+        self.assertIn("body{margin:0;", page)
+        self.assertIn("font:16px/1.58 system-ui,sans-serif;overflow-wrap:anywhere}", page)
+        self.assertIn(".tablewrap{width:100%;max-width:100%;min-width:0;overflow-x:auto", page)
+        self.assertIn("table-layout:fixed", page)
+        self.assertIn("#evidencia li,#evidencia td{overflow-wrap:anywhere", page)
+        self.assertNotIn("overflow-x:hidden", page)
+        self.assertNotIn("overflow-x:clip", page)
+
     def test_manifest_protects_knowledge_even_when_index_matches(self):
         with tempfile.TemporaryDirectory() as local:
             root = Path(local)

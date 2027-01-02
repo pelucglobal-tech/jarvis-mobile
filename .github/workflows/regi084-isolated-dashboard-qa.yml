@@ -37,4 +37,12 @@ jobs:
           python3 -m pip install --disable-pip-version-check --no-cache-dir 'playwright==1.62.0'
           python3 -m playwright install chromium
       - name: Browser acceptance with network disabled
-        run: python3 scripts/qa_regi084_dashboard_browser.py --html "$RUNNER_TEMP/regi084.html"
+        run: python3 scripts/qa_regi084_dashboard_browser.py --html "$RUNNER_TEMP/regi084.html" --screenshots "$RUNNER_TEMP/regi084-renders"
+      - name: Preserve synthetic browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: regi084-offline-renders
+          path: ${{ runner.temp }}/regi084-renders
+          retention-days: 7
+          if-no-files-found: warn

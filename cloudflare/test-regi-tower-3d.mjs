@@ -103,11 +103,12 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   assert.equal(pelucSign.parent.name,'REGI floor 1');assert.equal(regiSign.parent.name,'REGI central brain core');
   for(const sign of [pelucSign,regiSign]){assert.equal(sign.geometry.type,'PlaneGeometry');assert.equal(sign.material.map.image.width,512);assert.equal(sign.material.map.image.height,128);assert.equal(sign.material.toneMapped,false);}
   const brain=state.scene.getObjectByName('REGI cerebro bilateral');
-  assert.equal(brain.children.length,2);
-  assert.deepEqual(brain.children.map(o=>o.name),['REGI hemisferio azul','REGI hemisferio violeta']);
+  assert.equal(brain.children.length,3);
+  assert.deepEqual(brain.children.slice(0,2).map(o=>o.name),['REGI hemisferio azul','REGI hemisferio violeta']);
+  const connections=brain.getObjectByName('REGI conexiones decorativas');assert.equal(connections.type,'LineSegments');assert.equal(connections.geometry.attributes.position.count,18);
   const brainBounds=new real.Box3().setFromObject(brain),brainSize=brainBounds.getSize(new real.Vector3());
   assert.ok(brainSize.x>4&&brainSize.x<4.7&&brainSize.y>2.65&&brainSize.y<3.2,'cortex prominence remains in glass shaft');
-  for(const [i,lobe] of brain.children.entries()){
+  for(const [i,lobe] of brain.children.slice(0,2).entries()){
     assert.equal(lobe.children.length,8,'one shell and seven cortical paths per lobe');
     assert.equal(lobe.getObjectByName('REGI corteza').material.color.getHex(),i===0?0x1750c9:0x7029b9);
     assert.ok(lobe.children.slice(1).every(o=>o.geometry.type==='TubeGeometry'&&o.geometry.parameters.radius===.065));
@@ -128,6 +129,7 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   assert.ok(campus.children.length<=15, 'campus draw groups should remain bounded');
   assert.equal(campus.getObjectByName('Campus · troncos').count,12);
   assert.equal(campus.getObjectByName('Campus · copas').count,24);
+  const foliage=campus.getObjectByName('Campus · copas'),leafA=new real.Color(),leafB=new real.Color();foliage.getColorAt(0,leafA);foliage.getColorAt(2,leafB);assert.notEqual(leafA.getHex(),leafB.getHex());
   const urban=state.scene.getObjectByName('REGI entorno urbano ilustrativo');
   assert.ok(urban.visible&&urban.children.length<=12);
   const contextBounds=new real.Box3().setFromObject(urban);
@@ -142,7 +144,18 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   assert.ok(state.panel.children[1].textContent.includes('42 departamentos · 6 plantas de 7 salas'));
   const floors=state.scene.children.filter(x=>x.name.startsWith('REGI floor '));
   assert.equal(floors.length,6);
-  for(const floor of floors){let count=0;floor.traverse(o=>{if(o.isMesh&&o.material?.visible===false)count++});assert.equal(count,7);}
+  for(const floor of floors){
+    let count=0;floor.traverse(o=>{if(o.isMesh&&o.material?.visible===false)count++});assert.equal(count,7);
+    assert.deepEqual([...new Set(floor.userData.suiteVariants)].sort(),['descanso','estaciones','laboratorio','reunión']);
+    assert.equal(floor.userData.suiteVariants.length,7);
+    const bats=floor.children.filter(o=>o.name.startsWith('REGI mobiliario · '));
+    assert.equal(bats.length,6);assert.ok(bats.reduce((n,o)=>n+o.count,0)<=65);
+    const tops=bats.find(o=>o.name.endsWith('Mesas')),m=new real.Matrix4(),v=new real.Vector3(),q=new real.Quaternion(),sc=new real.Vector3();
+    const widths=[];for(let i=0;i<tops.count;i++){tops.getMatrixAt(i,m);m.decompose(v,q,sc);widths.push(sc.x);}
+    assert.ok(new Set(widths.map(x=>x.toFixed(2))).size===4,'four materially distinct desk widths');
+  }
+  assert.notEqual(brain.scale.x,1,'live architectural pulse changes the scale only with animation');
+  assert.match(state.panel.children[2].textContent,/decorativos/);
   const buttons=()=>state.panel.children.at(-1).children;
   assert.equal(buttons().length,10);assert.equal(buttons()[0]['aria-pressed'],'true');
   buttons()[7].onclick();assert.deepEqual(floors.map(f=>f.visible),[false,false,false,false,false,true]);assert.equal(campus.visible,false);assert.equal(urban.visible,false);assert.equal(buttons()[7]['aria-pressed'],'true');
@@ -157,7 +170,7 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   assert.equal(buttons().filter(b=>b['aria-pressed']==='true').length,1);buttons()[0].onclick();assert.equal(campus.visible,true);assert.equal(urban.visible,true);
   const motion=()=>state.panel.children.find(n=>n.tagName==='BUTTON'&&/movimiento/i.test(n.textContent));
   motion().onclick();assert.equal(state.loop,null);assert.equal(frames.size,1);
-  flushFrames();const pausedRenders=state.renders;assert.equal(frames.size,0);
+  flushFrames();const pausedRenders=state.renders;assert.equal(frames.size,0);assert.equal(brain.scale.x,1);assert.equal(connections.material.opacity,.66);
   buttons()[2].onclick();assert.equal(frames.size,1);flushFrames();
   assert.ok(state.renders>pausedRenders);assert.equal(frames.size,0);
   window.dispatchEvent(new Event('regi:hq-selected',{detail:{id:'D16',source:'directory'}}));flushFrames();

@@ -1,0 +1,15 @@
+# REGI-074 — Interiores, cerebro decorativo vivo y campus
+
+Base candidata v0.8.93 a260be3a3eeba5bca94b88601c8fa229245f7662. Candidata v0.8.94.
+
+El objetivo visual es aproximarse a la ilustración original aprobada REGI (no una captura real ni un registro de agentes). En el modelo 3D real:
+- Cuatro composiciones ilustrativas reconocibles por planta: estaciones, mesa de reunión de madera con tres sillas, laboratorio con banco elevado y pantallas, descanso con dos sofás enfrentados y mesa baja. Distribución variada por planta, tonales cálidos (roble, arena, marfil) y tapizado azul. Las divisiones y la selección de los 42 departamentos permanecen; no asigna usos empresariales reales a esas salas.
+- Mobiliario usa la misma geometría cúbica compartida, seis lotes instanciados por planta (36 total) y hasta 65 piezas por planta frente a 63 antes. Escala y color por instancia, reutilizando materiales sin añadir fuentes luminosas, sombras ni postproceso.
+- Cerebro bilateral con una pulsación suave de escala ±2,5%, intensidad alterna azul/violeta y tres conexiones luminosas en la cisura (una malla de segmentos, 18 vértices). Solo se anima en el bucle ya existente cuando el movimiento está permitido; al pausar/reduced-motion se restablece una estética fija, cero redibujo continuo. Interfaz distingue expresamente estas señales decorativas de estados de trabajo reales.
+- Campus: caminos cálidos, dos guías luminosas estáticas en el acceso, variaciones de forma y color de árboles en sus dos lotes existentes, agua azul y fachadas exteriores con ventanas cálidas discretas. Conserva extensión y número de lotes campus (11 grupos; 12 troncos y 24 copas); dos piezas de camino dentro de agrupación existente. No simula actividad exterior.
+
+Se conservan 42 salas seleccionables, seis plantas, campus y entorno, encuadre, rótulo, foco/retorno, modo sin WebGL y render adaptativo. Concepto aprobado y capturas reales antiguas .89 se conservan; no se sustituyen con una imagen fabricada ni se cambia su etiqueta. La vista privada conceptual sigue separada de esta candidata.
+
+1.010 verificaciones locales superadas: 243 app, 168 Worker/MCP, 541 Python, 10 D1, 6 SQLite, 25 guardia IA, 11 sesión/voz, 6 bloques inline. El test geométrico real Three.js verifica cuatro anchuras, seis lotes/planta, máximo 65 piezas, colores distintos de copas, tres caminos de conexión, pulso en movimiento, restablecimiento en pausa y ausencia de render permanente; los cuatro focos de luz y geometría pickable permanecen.
+
+Harness Chromium REGI-074 compilado, preparado para CI aislada con pruebas previas de REGI-067 y captura limpia adicional de interiores, cerebro, campus/torre y sala. Verifica cero redibujos durante pausa de interior y cerebro. No hubo navegador local instalado ni captura real nueva; no se reclaman resultados visuales de dispositivo, FPS físicos ni paridad exacta con concepto. No se toca producción ni se activa un agente. Capturas .89 solo se actualizarán tras resultado real de CI, revisión visual y decisión del integrador.

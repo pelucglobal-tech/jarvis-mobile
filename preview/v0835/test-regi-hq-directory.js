@@ -95,3 +95,21 @@ test("owner-facing directory renders catalogued profiles and cloud status only a
  select.value="D02";select.listeners.change();assert.match(flatten(info),/Planta 1 · Sala 2/);assert.doesNotMatch(flatten(info),/Trabajo interno en ejecución registrado/);
  fail=true;await button.listeners.click();assert.equal(expiry,null);assert.equal(sandbox.REGI_HQ_ACTIVITY_ROWS()[0].running,false);assert.match(status.textContent,/No se pudo consultar la nube/);
 });
+
+test("HQ explicit framing accounts for live sticky nav height and preserves focus and scene",()=>{
+ const vm=require("node:vm"),fs=require("node:fs"),path=require("node:path");
+ const source=fs.readFileSync(path.join(__dirname,"regi-hq-loader.js"),"utf8");
+ let height=81,observed=null,callback=null,scrolled=null,focused=false,changed=[];
+ const node=()=>({style:{},handlers:{},classList:{toggle(){}},querySelector(){return null},setAttribute(){},addEventListener(name,fn){this.handlers[name]=fn;}});
+ const host=node();host.getBoundingClientRect=()=>({top:300});host.focus=opts=>{assert.equal(opts.preventScroll,true);focused=true;};
+ const nav=node();nav.getBoundingClientRect=()=>({height});const view=node();view.style.setProperty=(k,v)=>changed.push([k,v]);
+ const frame=node(),art=node(),explore=node(),status=node(),canvas=node();
+ const nodes={regi3dStatus:status,regiHQArt:art,regiHQExplore:explore,'regi-tower-3d':canvas,regiHQFrame:frame,nav,sede3d:view};
+ const window={scrollY:150,scrollTo:opts=>{scrolled=opts;},addEventListener(){},dispatchEvent(){}};
+ class ResizeObserver {constructor(fn){callback=fn;}observe(el){observed=el;}}
+ vm.runInNewContext(source,{document:{querySelector:()=>host,getElementById:id=>nodes[id]},window,ResizeObserver,CustomEvent:class{}});
+ assert.equal(observed,nav);assert.deepEqual(changed,[["--regi-hq-nav-offset","93px"]]);
+ height=130;callback();callback();assert.deepEqual(changed.at(-1),["--regi-hq-nav-offset","142px"]);assert.equal(changed.length,2);
+ frame.handlers.click();assert.equal(focused,true);assert.equal(scrolled.top,308);assert.equal(scrolled.behavior,"instant");
+ assert.equal(canvas.style.display,"none","framing must not implicitly start 3D");
+});

@@ -6,6 +6,26 @@
  if(!host||!status||!artButton||!explore)return;
  const campusButton=document.getElementById('regiHQCampus'), image=host.querySelector('.regi-hq-art');
  let ready=false,busy=false,interactive=false,campus=false;
+ const frameButton=document.getElementById('regiHQFrame'), nav=document.getElementById('nav'), view=document.getElementById('sede3d');
+ // Measure only when layout changes or the user requests explicit framing.
+ // Scoped to HQ; no modification to the sticky navigation or render cycle.
+ let navOffset=0;
+ function updateNavOffset(){
+   const value=Math.ceil(nav?.getBoundingClientRect().height||0)+12;
+   if(value!==navOffset){navOffset=value;view?.style.setProperty('--regi-hq-nav-offset',value+'px');}
+   return value;
+ }
+ if(nav&&view){
+   updateNavOffset();
+   if(typeof ResizeObserver==='function')new ResizeObserver(updateNavOffset).observe(nav);
+   else window.addEventListener('resize',updateNavOffset);
+ }
+ frameButton?.addEventListener('click',()=>{
+   const offset=updateNavOffset();
+   host.focus({preventScroll:true});
+   const top=Math.max(0,window.scrollY+host.getBoundingClientRect().top-offset);
+   window.scrollTo({top,behavior:'instant'});
+ });
  function paint(){
    host.classList.toggle('regi-3d-ready',interactive&&ready);
    if(canvas){canvas.style.display=interactive&&ready?'block':'none';canvas.style.opacity=interactive&&ready?'1':'0';}

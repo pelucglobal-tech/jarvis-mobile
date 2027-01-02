@@ -146,6 +146,16 @@ Responsables propuestos, no confirmados hasta que reserven. P0 desbloquea ejecuc
 
 | REGI-075 | P1 | D07 D11 D30 D32 D33 | Contrato privado offline de control de acciones, corregir hallazgos de paquete Claude y comprobar límites, sin runtime/acciones reales ni exponer datos privados. | Nexo | EN CURSO; Nexo; 2027-01-02 08:21 UTC; vence 11:21 UTC; rama `work/nexo/REGI-075`; archivos previstos `scripts/regi075*`, `scripts/test_regi075*`, `governance/REGI_075_CONTROL.md`; sin producción |
 
+| REGI-076 | P1 | D01 D11 D41 | Modelo de espacio de trabajo por departamento: consultar catálogo 42, tareas, perfiles, evidencias, bloqueos y acciones permitidas desde datos autorizados, sin activar agentes. | ChatGPT | POR TOMAR; rama independiente, pruebas offline y no alterar código reservado |
+
+| REGI-077 | P1 | D07 D41 D42 | Prototipo HTML offline independiente de mesa de trabajo de sala: navegar entre áreas y resultados, filtros, selección y accesibilidad; no tocar Sede real ni runtime. | ChatGPT | POR TOMAR; rama independiente, pruebas offline y no alterar código reservado |
+
+| REGI-078 | P1 | D01 D32 D33 | Captura de borradores de encargos internos por departamento, validar campos y límites, cancelación, revisión y exportación local; no ejecutar, no autenticar ni simular permisos vivos. | ChatGPT | POR TOMAR; rama independiente, pruebas offline y no alterar código reservado |
+
+| REGI-079 | P1 | D42 D26 D31 | Adaptador offline de resultados verificables por departamento desde informes del ciclo, separar actividad reciente acreditada, reposo y desconocido; no crear telemetría ni fingir trabajo. | ChatGPT | POR TOMAR; rama independiente, pruebas offline y no alterar código reservado |
+
+| REGI-080 | P1 | D04 D31 D34 D37 | Flujo offline de aprendizaje por departamento que consulte fichas 061, seleccione evidencia y prepare propuesta de práctica/revisión; no autoaplicar memoria ni modificar catálogo. | ChatGPT | POR TOMAR; rama independiente, pruebas offline y no alterar código reservado |
+
 ## Evidencia inicial (no confundir con autonomía)
 - Main: [Dispatcher 31/12, 08:33 CET](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52924271696), 28/28 tareas acotadas por reglas, cinco jobs correctos. [API 0.5.1](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52923604959) saludable 08:28 CET. No prueba llamada de IA real ni disponibilidad MCP.
 - PR 202: 643 pruebas locales acumuladas, 11/11 comprobaciones CI del HEAD. [Últimas regresiones de restauración](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52842963139): protección de perfil y credenciales, con simulación; no prueba de navegador físico. 7/11 puertas de autonomía documentadas; 4 pendientes (cuota, inferencia real, restauración aislada real, aceptación Android-PC).

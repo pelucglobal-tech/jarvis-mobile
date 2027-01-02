@@ -131,7 +131,7 @@ def run_request(req, corpus, output, root=ROOT, reference_date=None):
     origin=verify_origins(root)
     validate_request(req)
     # Only import modules once source bytes match the pinned manifest.
-    from regi061_knowledge_search import search
+    from regi088_corpus_gate import complete_searches
     from regi062_inventory import inventory
     from regi063_capacity import simulate
     from regi064_queue import plan
@@ -143,8 +143,7 @@ def run_request(req, corpus, output, root=ROOT, reference_date=None):
     config.update(req["capacity"])
     cap=simulate(config)
     check_capacity(cap,config)
-    hits=[search(corpus,item["text"],department=item["department"],limit=item["limit"],as_of=reference_date)
-          for item in req["queries"]]
+    hits=complete_searches(corpus,req["queries"],reference_date)
     for hit in hits:
         fail(hit["automatic_execution"] is False and hit["external_sources_verified"] is False, "knowledge_contract")
         fail(all(x["review_status"]=="pending_review" and x["execution_authorized"] is False

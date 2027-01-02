@@ -8,9 +8,10 @@ import sys
 import hashlib
 
 import regi070_dashboard as dashboard
-from regi069_cli import ROOT, demo_request, prepare_snapshots, run_request, verify_output, encode
+from regi069_cli import ROOT, demo_request, prepare_snapshots, run_request, verify_output, encode, validate_request
 from regi033_review_cards import materialize
 from regi066_interop import run_rehearsal
+from regi088_corpus_gate import verify_recorded_searches
 
 FILES = {"knowledge": "knowledge.json", "inventory": "index.json",
          "capacity": "capacity.json", "queue": "queue.json",
@@ -43,8 +44,17 @@ def render_verified_cli(output: Path, interop: Path) -> str:
         if name in EXPECTED:
             dashboard.require(hashes[key] == by_path[name], "archivo CLI modificado")
     dashboard.require(reports["status"]["manifest_sha256"] == manifest_hash, "manifiesto CLI modificado")
+    request, request_hash = dashboard.read_report(output / "request.json")
+    dashboard.require(request_hash == by_path["request.json"], "solicitud CLI modificada")
+    validate_request(request)
+    mode, day = verify_recorded_searches(reports["knowledge"], request)
     dashboard.require(verify_output(output) == result, "resultado CLI modificado")
-    return dashboard.render(reports, hashes)
+    document = dashboard.render(reports, hashes)
+    date_text = ("Fecha UTC explícita de referencia histórica" if mode == "explicit_reference_date"
+                 else "Fecha UTC declarada al generar la consulta")
+    note = (f"<p class=muted>{date_text}: {dashboard.esc(day)}. "
+            "No acredita vigencia actual ni revalida fuentes.</p>")
+    return document.replace('<section id="hechos">', note + '<section id="hechos">', 1)
 
 
 def build(destination: Path) -> dict:

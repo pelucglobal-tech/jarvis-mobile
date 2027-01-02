@@ -60,7 +60,7 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   const listeners=new Map();const classSet=new Set();
   const context2d={fillText(){},createLinearGradient:()=>({addColorStop(){}}),fillRect(){},beginPath(){},moveTo(){},lineTo(){},stroke(){}};
   const make=tag=>({tagName:tag.toUpperCase(),style:{},children:[],textContent:'',hidden:false,setAttribute(k,v){this[k]=v},addEventListener(){},append(...nodes){this.children.push(...nodes)},replaceChildren(...nodes){this.children=nodes},getContext:()=>context2d});
-  const host={clientWidth:360,clientHeight:405,classList:{add:x=>classSet.add(x),remove:x=>classSet.delete(x),contains:x=>classSet.has(x)},insertAdjacentElement(_,node){state.panel=node}};
+  const host={clientWidth:360,clientHeight:405,classList:{add:x=>classSet.add(x),remove:x=>classSet.delete(x),contains:x=>classSet.has(x)},insertAdjacentElement(_,node){state.panel=node},append(node){state.roomLabel=node}};
   const canvas=make('canvas'),status=make('div');
   const document={querySelector:()=>host,getElementById:id=>id==='regi-tower-3d'?canvas:status,createElement:make,head:{appendChild(){}},addEventListener(){},hidden:false};
   const window={WebGLRenderingContext:function(){},matchMedia:()=>({matches:false}),devicePixelRatio:3,REGI_HQ_DIRECTORY:{summarize:d=>d.map(r=>({...r,pending:[]}))},addEventListener:(name,fn)=>listeners.set(name,fn),dispatchEvent:e=>listeners.get(e.type)?.(e)};
@@ -150,19 +150,22 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   const selectedMesh=[];floors[2].traverse(obj=>{if(obj.isMesh&&obj.material?.visible===false)selectedMesh.push(obj)});
   const roomTarget=selectedMesh[1].getWorldPosition(new real.Vector3());
   findRoomButton('Enfocar sala seleccionada').onclick();assert.equal(frames.size,1);flushFrames();
-  assert.equal(state.panel['data-regi-camera-focus'],'D16');
+  assert.equal(state.panel['data-regi-camera-focus'],'D16');assert.equal(state.roomLabel.textContent,'D16 · D16');assert.equal(state.roomLabel.hidden,false);assert.equal(state.roomLabel.role,'note');
   assert.equal(findRoomButton('Enfocar sala seleccionada')['aria-pressed'],'true');
   assert.ok(Math.abs(state.camera.position.distanceTo(roomTarget)-16)<.001);
   const projected=roomTarget.clone().project(state.camera);assert.ok(Math.abs(projected.x)<.001&&Math.abs(projected.y)<.001);
   assert.equal(state.loop,null);assert.equal(frames.size,0);
   findRoomButton('Volver al encuadre de planta').onclick();assert.equal(frames.size,1);flushFrames();
-  assert.equal(state.panel['data-regi-camera-focus'],'');assert.equal(state.panel.children[0].textContent,'D16');
+  assert.equal(state.panel['data-regi-camera-focus'],'');assert.equal(state.roomLabel.hidden,true);assert.equal(state.roomLabel.textContent,'');assert.equal(state.panel.children[0].textContent,'D16');
   assert.equal(findRoomButton('Enfocar sala seleccionada')['aria-pressed'],'false');assert.ok(state.camera.position.distanceTo(roomTarget)>16);
   assert.equal(state.loop,null);assert.equal(frames.size,0);
   findRoomButton('Enfocar sala seleccionada').onclick();flushFrames();
   window.dispatchEvent(new Event('regi:hq-selected',{detail:{id:'D17',source:'directory'}}));flushFrames();
-  assert.equal(state.panel['data-regi-camera-focus'],'');assert.equal(state.panel.children[0].textContent,'D17');
+  assert.equal(state.panel['data-regi-camera-focus'],'');assert.equal(state.roomLabel.hidden,true);assert.equal(state.roomLabel.textContent,'');assert.equal(state.panel.children[0].textContent,'D17');
   assert.equal(state.loop,null);assert.equal(frames.size,0);
+  findRoomButton('Enfocar sala seleccionada').onclick();flushFrames();
+  assert.equal(state.roomLabel.textContent,'D17 · D17');
+  findRoomButton('Cerrar').onclick();flushFrames();assert.equal(state.roomLabel.hidden,true);
   motion().onclick();assert.equal(typeof state.loop,'function');assert.equal(frames.size,0);
 
 });

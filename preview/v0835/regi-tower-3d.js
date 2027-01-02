@@ -291,8 +291,16 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     panel.className='regi-const-panel';
     panel.setAttribute('aria-live','polite');
     host.insertAdjacentElement("afterend",panel);
+    // One DOM-only, noninteractive room identifier; no new geometry or render loop.
+    const roomLabel=document.createElement('div');
+    roomLabel.id='regi-hq-focused-room';
+    roomLabel.className='regi-hq-room-label';
+    roomLabel.hidden=true;
+    roomLabel.setAttribute('role','note');
+    host.append(roomLabel);
     const style=document.createElement('style');
     style.textContent='.regi-grand-atrium.regi-3d-ready{min-height:clamp(580px,82svh,920px);display:block}.regi-grand-atrium.regi-3d-ready>:not(canvas):not(.regi-const-panel):not(.regi-hq-status){display:none}.regi-grand-atrium .regi-tower-3d{touch-action:none;filter:none}.regi-const-panel{position:relative;z-index:6;margin:12px 0 18px;max-height:none;overflow:visible;padding:16px;border-radius:16px;background:linear-gradient(125deg,rgba(8,24,46,.94),rgba(8,16,30,.94));border:1px solid #4f9bd1;color:#eaf4ff;font-size:14px;box-shadow:0 12px 30px #0008}.regi-const-panel strong{display:block;color:#a8eafe;font-size:16px;letter-spacing:.04em}.regi-const-panel div{margin-top:5px;line-height:1.45}.regi-const-panel button{min-height:44px;margin:6px 5px 0 0;padding:8px 11px;border:1px solid #386595;background:#142b46;color:#ecf7ff;border-radius:8px}.regi-hq-view-buttons button[aria-pressed=true]{background:#24597a;border-color:#91daf4;color:#fff}.regi-hq-view-buttons{display:flex;flex-wrap:wrap;gap:3px}';
+    style.textContent+='#sede3d .regi-grand-atrium.regi-3d-ready>.regi-hq-room-label:not([hidden]){display:block!important;position:absolute;left:12px;bottom:12px;z-index:7;max-width:min(76%,400px);box-sizing:border-box;padding:8px 11px;border:1px solid #78c9ee;border-radius:10px;background:#071b30;color:#f2fbff;font-size:clamp(12px,2.1vw,15px);line-height:1.35;font-weight:650;overflow-wrap:anywhere;pointer-events:none;box-shadow:0 3px 12px #0008}#sede3d .regi-hq-room-label[hidden]{display:none!important}';
     document.head.appendChild(style);
     const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
     let departments=[], selected=null, focusedRoom=null, motionPaused=reducedMotion, visibleFloor=-2;
@@ -355,7 +363,14 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       for(const [label,amount] of [['Acercar',.16],['Alejar',-.16]]){const button=el('button',label);button.type='button';button.onclick=()=>{camera.position.lerp(controls.target,amount);controls.update();invalidate();};row.append(button);}
       return row;
     }
+    function syncRoomLabel(){
+      const row=focusedRoom===selected&&focusedRoom?.row;
+      const text=row&&host.classList.contains('regi-3d-ready')?row.id+' · '+row.name:'';
+      if(roomLabel.textContent!==text)roomLabel.textContent=text;
+      roomLabel.hidden=!text;
+    }
     function showPanel() {
+      syncRoomLabel();
       invalidate();
       const previousFocus=document.activeElement;
       const focusAction=previousFocus?.getAttribute?.('data-regi-room-action');
@@ -482,8 +497,8 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     observer.observe(host);
     document.addEventListener('visibilitychange',setActive);
     window.addEventListener('regi:sede-visible',()=>{ onScreen=true; if(host.classList.contains('regi-3d-ready')){resize();refresh();setActive();} });
-    window.addEventListener('regi:hq-render-mode',event=>{panel.hidden=!event.detail?.interactive; if(event.detail?.interactive){resize();refresh();}setActive();});
-    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();frameActive=false;cancelStaticFrame();renderer.setAnimationLoop(null);host.classList.remove('regi-3d-ready');panel.hidden=true;window.dispatchEvent(new CustomEvent('regi:hq-unavailable'));});
+    window.addEventListener('regi:hq-render-mode',event=>{panel.hidden=!event.detail?.interactive; if(event.detail?.interactive){resize();refresh();}else {if(focusedRoom&&selected)returnToSelectedFloor();focusedRoom=null;syncRoomLabel();}setActive();});
+    canvas.addEventListener('webglcontextlost',e=>{e.preventDefault();frameActive=false;cancelStaticFrame();renderer.setAnimationLoop(null);host.classList.remove('regi-3d-ready');focusedRoom=null;syncRoomLabel();panel.hidden=true;window.dispatchEvent(new CustomEvent('regi:hq-unavailable'));});
     canvas.addEventListener('webglcontextrestored',()=>{frameActive=false;setActive();});
     host.classList.add('regi-3d-ready');
     canvas.style.opacity='1';canvas.style.display='block';

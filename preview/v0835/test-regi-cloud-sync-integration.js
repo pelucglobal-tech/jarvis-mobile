@@ -14,8 +14,8 @@ const tower3d = fs.readFileSync(path.join(__dirname, "regi-tower-3d.js"), "utf8"
 const orgCatalogScript = fs.readFileSync(path.join(__dirname, "regi-org-catalog.js"), "utf8");
 const entryPage = fs.readFileSync(path.join(__dirname, "..", "..", "index.html"), "utf8");
 
-test("public entry page identifies the candidate v0.8.87 app without stale labels", () => {
-  assert.match(entryPage, /REGI MOBILE v0\.8\.87/);
+test("public entry page identifies the candidate v0.8.88 app without stale labels", () => {
+  assert.match(entryPage, /REGI MOBILE v0\.8\.88/);
   assert.doesNotMatch(entryPage, /v0\.8\.36/);
   assert.match(entryPage, /\.\/preview\/v0835\/index\.html/);
 });
@@ -107,7 +107,7 @@ test("owner sessions survive reload in tab storage and renew without the permane
 
 test("published cloud page registers its own versioned service worker", () => {
   assert.match(html, /navigator\.serviceWorker\.register\('\.\/sw\.js'\)/);
-  assert.match(html, /REGI MOBILE v0.8.87/);
+  assert.match(html, /REGI MOBILE v0.8.88/);
 });
 
 test("organizational catalog validates the approved 61 new agent profiles", () => {
@@ -117,7 +117,7 @@ test("organizational catalog validates the approved 61 new agent profiles", () =
 
 test("PWA precaches the internal agent panel and advances its owned cache version", () => {
   assert.match(html, /src="\.\/regi-agent-team-client\.js"/);
-  assert.match(serviceWorker, /regi-mobile-v0\.8\.87/);
+  assert.match(serviceWorker, /regi-mobile-v0\.8\.88/);
   assert.match(serviceWorker, /"\.\/regi-agent-team-client\.js"/);
   assert.match(html, /regi-department-command-center\.js/);
   assert.match(serviceWorker, /"\.\/regi-department-command-center\.js"/);
@@ -141,7 +141,7 @@ test("PWA precaches every local script loaded by the app for offline operation",
   const coreAssets = [...serviceWorker.matchAll(/"\.\/([^"]+)"/g)].map(match => match[1]);
   const missing = localScripts.filter(src => !coreAssets.includes(src));
   assert.deepEqual(missing, [], "every first-party app script must be included in the offline precache");
-  assert.match(serviceWorker, /const CACHE_NAME = "regi-mobile-v0\.8\.87"/);
+  assert.match(serviceWorker, /const CACHE_NAME = "regi-mobile-v0\.8\.88"/);
 });
 
 test("service worker removes only caches owned by REGI", () => {
@@ -220,12 +220,13 @@ test("an expiry callback from an older device session cannot clear a newer owner
 
 test("architectural illustration and local 3D mode are distinct and available offline", () => {
   const loader = fs.readFileSync(path.join(__dirname,"regi-hq-loader.js"),"utf8");
-  assert.match(html,/regi-hq-tower-v2\.webp/);
+  assert.match(html,/regi-hq-static-tower\.webp/);
+  assert.match(html,/Vista campus/);
   assert.match(html,/Vista arquitectónica/);
   assert.match(html,/Explorar en 3D/);
   assert.match(loader,/import\('\.\/regi-tower-3d\.js'\)/);
   assert.match(loader,/3D NO DISPONIBLE/);
-  for(const name of ["regi-hq-tower-v2.webp","regi-hq-loader.js","vendor/three-regi-0.187.0.js"]) assert.ok(serviceWorker.includes(name));
+  for(const name of ["regi-hq-static-tower.webp","regi-hq-static-campus.webp","regi-hq-loader.js","vendor/three-regi-0.187.0.js"]) assert.ok(serviceWorker.includes(name));
   assert.doesNotMatch(html,/cdn\.jsdelivr\.net\/npm\/three/);
 });
 

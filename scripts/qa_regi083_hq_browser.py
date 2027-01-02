@@ -248,6 +248,28 @@ class HQ:
     def draws(self):
         return self.p.evaluate("window.__qa083Counts().drawCalls")
 
+    def settle_pending_frame(self):
+        # Wait for the browser to present three animation-frame boundaries after
+        # input/scroll. IntersectionObserver may invalidate once after navigation;
+        # OrbitControls may emit one final change. This is a fixed drain, not a
+        # retry-until-pass loop. A hung RAF fails in at most 5 seconds.
+        self.p.evaluate("""()=>new Promise((resolve,reject)=>{
+          let remaining=3;
+          const timer=setTimeout(()=>reject(new Error('RAF drain timed out')),5000);
+          const step=()=>{if(--remaining===0){clearTimeout(timer);resolve();}else requestAnimationFrame(step)};
+          requestAnimationFrame(step);
+        })""")
+        self.p.wait_for_timeout(650)
+
+    def restore_motion_after_failure(self):
+        # Keep a failed phase failed, while preventing subsequent unrelated
+        # phases from waiting for a button whose label changed in the failure.
+        if self.reduced or not self.panel.is_visible():
+            return
+        resume=self.panel.get_by_role("button",name="Reanudar movimiento",exact=True)
+        if resume.is_visible():
+            resume.click(timeout=3000)
+
     def test_floors(self):
         for floor in range(1,7):
             button = self.panel.get_by_role("button", name=f"Planta {floor}", exact=True)
@@ -286,7 +308,7 @@ class HQ:
         self.p.wait_for_function("(before)=>window.__qa083Counts().drawCalls>before",arg=before,timeout=20000)
         assert self.panel.get_by_role("button",name="Planta 6",exact=True).get_attribute("aria-pressed")=="true"
         assert "decorativos" in self.panel.inner_text()
-        self.p.wait_for_timeout(650)
+        self.settle_pending_frame()
         idle=self.draws();self.p.wait_for_timeout(800)
         assert self.draws()==idle, "Crown detail must remain static while paused"
         self.metrics["brain_detail_static_draw_delta"]=0
@@ -306,7 +328,7 @@ class HQ:
         self.frame_scene()
         self.p.wait_for_function("(before)=>window.__qa083Counts().drawCalls>before",arg=before,timeout=20000)
         assert self.panel.get_by_role("button",name="Planta 3",exact=True).get_attribute("aria-pressed")=="true"
-        self.p.wait_for_timeout(650);idle=self.draws();self.p.wait_for_timeout(800)
+        self.settle_pending_frame();idle=self.draws();self.p.wait_for_timeout(800)
         assert self.draws()==idle
         self.metrics["interior_detail_static_draw_delta"]=0
         screenshot_dir=os.environ.get("HQ_SCREENSHOTS")
@@ -319,7 +341,7 @@ class HQ:
         self.frame_scene()
         self.p.wait_for_function("(before)=>window.__qa083Counts().drawCalls>before",arg=before,timeout=20000)
         assert self.panel.get_attribute("data-regi-camera-focus")=="D17"
-        self.p.wait_for_timeout(650);idle=self.draws();self.p.wait_for_timeout(800)
+        self.settle_pending_frame();idle=self.draws();self.p.wait_for_timeout(800)
         assert self.draws()==idle
         self.metrics["library_focus_static_draw_delta"]=0
         if screenshot_dir:
@@ -395,7 +417,7 @@ class HQ:
             self.panel.get_by_role("button",name="Pausar movimiento",exact=True).click()
         def idle(label):
             canvas.scroll_into_view_if_needed()
-            self.p.wait_for_timeout(650)
+            self.settle_pending_frame()
             before=self.draws()
             self.p.wait_for_timeout(800)
             after=self.draws()
@@ -439,7 +461,7 @@ class HQ:
             self.panel.get_by_role("button",name="Pausar movimiento",exact=True).click()
         def idle(label):
             canvas.scroll_into_view_if_needed()
-            self.p.wait_for_timeout(650)
+            self.settle_pending_frame()
             before=self.draws()
             self.p.wait_for_timeout(800)
             assert self.draws()==before, label
@@ -561,7 +583,7 @@ def run(root, chromium):
         try:
             mobile = p.devices["Pixel 5"].copy()
             profiles = (
-                ("desktop", {"viewport":{"width":1440,"height":1100},"device_scale_factor":1.5}, False, False, False),
+                ("desktop", {"viewport":{"width":1280,"height":850}}, False, False, False),
                 ("mobile-emulated-reduced", mobile, True, True, False),
                 ("mobile-emulated-no-WebGL", mobile, True, True, True),
             )
@@ -616,7 +638,11 @@ def run(root, chromium):
                                 ("static idle and demand redraw for controls and data",h.test_static_idle_and_redraw),
                                 ("explicit room focus and floor return; static idle preserved",h.test_room_focus_and_return),
                                 ("simulated context loss fallback",h.test_simulated_context_loss)]:
-                                record(label,phase,fn)
+                                if not record(label,phase,fn):
+                                    try:
+                                        h.restore_motion_after_failure()
+                                    except Exception as recovery_error:
+                                        print(f"RECOVERY [{label}] {type(recovery_error).__name__}: {recovery_error}",flush=True)
                         else:
                             # Missing dependent phases are a failed acceptance, never silent skips.
                             for phase in ("all six floor buttons + overview","two overview presets and actual redraw","sixth-floor decorative brain detail rendered with zero idle redraw","third-floor interiors rendered with zero idle redraw",

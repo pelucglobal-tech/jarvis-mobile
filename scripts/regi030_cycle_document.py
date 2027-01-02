@@ -105,6 +105,7 @@ def render_cycle(summary: dict, reference: str) -> str:
               "- A060: comprobaciones estáticas del código de navegación, directorio y alternativa de sede; no acredita comportamiento en navegador, dispositivos ni conformidad WCAG.",
               "- A033: identidades y estados de los 66 perfiles, permisos declarados y registro acotado de revisores; los permisos legados omitidos no se conceden ni se verifica acceso real.",
               "- A051: revisión estática de ramas, permisos y gates de workflows; no verifica ajustes de GitHub, credenciales, despliegue o seguridad absoluta.",
+              "- A045: cotejo documental de los originales 071 y ensayo supervisado 090; no acredita recuperación de cola real.",
               "- A057: ensayo local desechable de integridad, detección y regeneración del corpus y evidencias CLI/tablero; no acredita recuperación de memoria real, nube ni sincronización.", ""]
     return "\n".join(lines)
 

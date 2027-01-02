@@ -1,0 +1,32 @@
+name: REGI-092 isolated documentary QA
+
+on:
+  push:
+    branches:
+      - "work/nexo/REGI-092"
+    paths:
+      - ".github/workflows/regi092-isolated-documentary-qa.yml"
+      - "scripts/regi092_*"
+      - "scripts/test_regi092_*"
+      - "scripts/regi_profile_reviewers.py"
+      - "scripts/regi052_profile_permissions.py"
+
+permissions:
+  contents: read
+
+jobs:
+  documentary-rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify fixed source and synthetic documentary chain
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -m unittest discover -s scripts -p 'test_regi092_*.py' -v
+          python3 scripts/regi_internal_executor.py

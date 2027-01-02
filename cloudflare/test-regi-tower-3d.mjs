@@ -92,6 +92,12 @@ test("the local model constructs six floors, forty-two selectable suites and a b
       } else if(obj.name.startsWith('Campus · '))landscapeInstances+=obj.count;else furniture++;
     }
   });
+  const lights=state.scene.children.filter(c=>c.isLight);
+  assert.equal(lights.length,4,'no additional lights or shadow passes');
+  assert.equal(state.scene.getObjectByName('Luz general REGI').intensity,2.75);
+  assert.equal(state.scene.getObjectByName('Luz principal REGI').color.getHex(),0xfff0dc);
+  assert.equal(state.scene.getObjectByName('Luz de acceso REGI').position.z,18);
+  assert.equal(state.scene.fog.color.getHex(),0x081323);
   const pelucSign=state.scene.getObjectByName('Identidad arquitectónica · PELUC GLOBAL GROUP');
   const regiSign=state.scene.getObjectByName('Identidad arquitectónica · REGI');
   assert.equal(pelucSign.parent.name,'REGI floor 1');assert.equal(regiSign.parent.name,'REGI central brain core');

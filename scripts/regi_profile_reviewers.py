@@ -1,6 +1,6 @@
 """Owner-authorized bounded reviewer pilot: deterministic, no network/AI.
 
-The ten fixed jobs are associated with real catalogue profile IDs. Each runs
+The eleven fixed jobs are associated with real catalogue profile IDs. Each runs
 once after a complete internal cycle; it reads only repository assets and that
 cycle's result evidence. This does not activate persistent agent permissions.
 """
@@ -23,6 +23,7 @@ PROFILES = {
     "A010": ("D02", "editorial_release_gate_review"),
     "A017": ("D04", "curated_source_queue_review"),
     "A061": ("D42", "department_evidence_reconciliation"),
+    "A044": ("D25", "product_integrity_review"),
 }
 ASSETS = (
     "index.html", "preview/v0835/index.html", "preview/v0835/regi-cloud-sync-ui.js",
@@ -120,7 +121,9 @@ def run_profile_reviews(*, root: Path, run_id: str, expected_tasks, events,
     from regi029_aula_review import subtitle_review, editorial_review
     from regi029_source_review import source_review
     from regi029_department_review import department_review
+    from regi044_product_review import product_review
     extra_handlers = {
+        "product_integrity_review": (lambda: product_review(root, result("digital_product_portfolio")), ["digital_product_portfolio"]),
         "subtitle_draft_review": (lambda: subtitle_review(root), ["content_queue_review"]),
         "editorial_release_gate_review": (lambda: editorial_review(root), ["content_queue_review"]),
         "curated_source_queue_review": (lambda: source_review(root), ["research_source_triage"]),
@@ -145,6 +148,7 @@ def run_profile_reviews(*, root: Path, run_id: str, expected_tasks, events,
                 "status":status,"checks":checks,"input_task_ids":evidence_ids,
                 "review_input_scope": ("curated_repository_sources_offline" if task=="curated_source_queue_review"
                     else "public_repository_lesson_and_draft_assets" if task in ("subtitle_draft_review","editorial_release_gate_review")
+                    else "public_repository_product_integrity_and_cycle_portfolio_evidence" if task=="product_integrity_review"
                     else "current_cycle_repository_assets_and_result_evidence"),
                 "review_details":details, "review_output_sha256":digest({"checks": checks, "details": details}),"started_at_utc":started,
                 "finished_at_utc":datetime.now(timezone.utc).isoformat(),
@@ -159,4 +163,4 @@ def run_profile_reviews(*, root: Path, run_id: str, expected_tasks, events,
             "review_jobs_failed":sum(r["status"]=="review_failed" for r in results),
             "results":results,"autonomous_agents_activated":0,"permissions_changed":0,
             "ai_calls":0,"external_actions":0,"spending_eur":0,
-            "scope_note":"Ten separate fixed reviewer functions executed after the original 28 jobs; review passed means the checks completed, not editorial approval, source re-verification, independent department execution or persistent agents."}
+            "scope_note":"Eleven separate fixed reviewer functions executed after the original 28 jobs; review passed means the checks completed, not editorial approval, source re-verification, independent department execution or persistent agents."}

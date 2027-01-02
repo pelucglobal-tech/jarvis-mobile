@@ -99,7 +99,8 @@ def render_cycle(summary: dict, reference: str) -> str:
               "- A009: legibilidad de subtítulos provisionales, no sincronía de audio real.",
               "- A010: control editorial y límites de aprobación, no derechos ni venta.",
               "- A017: coherencia de fuentes curadas y propuestas, no comprobación externa.",
-              "- A061: reconciliación de evidencias compartidas, no ejecución independiente de departamentos.", ""]
+              "- A061: reconciliación de evidencias compartidas, no ejecución independiente de departamentos.",
+              "- A044: integridad y correspondencia del catálogo público de borradores; no valida derechos, precio, IVA, cuenta, pasarela ni ventas.", ""]
     return "\n".join(lines)
 
 
@@ -118,7 +119,7 @@ def main(argv=None):
         document = render_cycle(execute(run_id=run_id), args.reference)
         with args.output.open("x", encoding="utf-8") as file:
             file.write(document)
-        print("Documento interno generado: 28 operaciones y 10 revisiones reconciliadas.")
+        print(f"Documento interno generado: {len(PLAN)} operaciones y {len(PROFILES)} revisiones reconciliadas.")
         return 0
     except (OSError, ValueError, KeyError, TypeError, RuntimeError, AttributeError):
         print("REGI-030: informe bloqueado; entrada o evidencia inconsistente.", file=sys.stderr)

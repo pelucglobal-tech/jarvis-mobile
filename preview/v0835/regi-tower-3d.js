@@ -295,7 +295,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     style.textContent='.regi-grand-atrium.regi-3d-ready{min-height:clamp(580px,82svh,920px);display:block}.regi-grand-atrium.regi-3d-ready>:not(canvas):not(.regi-const-panel):not(.regi-hq-status){display:none}.regi-grand-atrium .regi-tower-3d{touch-action:none;filter:none}.regi-const-panel{position:relative;z-index:6;margin:12px 0 18px;max-height:none;overflow:visible;padding:16px;border-radius:16px;background:linear-gradient(125deg,rgba(8,24,46,.94),rgba(8,16,30,.94));border:1px solid #4f9bd1;color:#eaf4ff;font-size:14px;box-shadow:0 12px 30px #0008}.regi-const-panel strong{display:block;color:#a8eafe;font-size:16px;letter-spacing:.04em}.regi-const-panel div{margin-top:5px;line-height:1.45}.regi-const-panel button{min-height:44px;margin:6px 5px 0 0;padding:8px 11px;border:1px solid #386595;background:#142b46;color:#ecf7ff;border-radius:8px}.regi-hq-view-buttons button[aria-pressed=true]{background:#24597a;border-color:#91daf4;color:#fff}.regi-hq-view-buttons{display:flex;flex-wrap:wrap;gap:3px}';
     document.head.appendChild(style);
     const el=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
-    let departments=[], selected=null, motionPaused=reducedMotion, visibleFloor=-2;
+    let departments=[], selected=null, focusedRoom=null, motionPaused=reducedMotion, visibleFloor=-2;
     canvas.setAttribute("aria-describedby", "regi-hq-access-help");
 
     function describe(row) {
@@ -325,12 +325,28 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       camera.position.copy(sphere.center).addScaledVector(overviewDirection,distance);
     }
     function selectFloor(floor){
+      focusedRoom=null;
       visibleFloor=floor;floorGroups.forEach((group,i)=>group.visible=floor<0||i===floor);towerCore.visible=floor<0||floor===LEVELS-1;campus.visible=floor===-2;urban.visible=floor===-2;
       if(floor<0){frameOverview();}
       else {const y=floorY(floor);camera.position.set(21,y+15,28);controls.target.set(0,y+.9,-.6);}
       // Focus the selected floor instead of leaving the camera looking at the whole building.
       if(selected&&(floor<0||selected.level!==floor))selected=null;
       controls.update();showPanel();
+    }
+    function focusSelectedRoom(){
+      if(!selected||!selected.row)return;
+      if(visibleFloor!==selected.level)selectFloor(selected.level);
+      focusedRoom=selected;
+      // Target the existing room's pickable mesh, not a fictional point or new geometry.
+      const target=selected.mesh.getWorldPosition(new THREE.Vector3());
+      const direction=new THREE.Vector3().set(-target.x,10,3-target.z).normalize();
+      const distance=Math.max(controls.minDistance,16);
+      controls.target.copy(target);
+      camera.position.copy(target).addScaledVector(direction,distance);
+      controls.update();showPanel();
+    }
+    function returnToSelectedFloor(){
+      if(selected)selectFloor(selected.level);
     }
     function viewButtons() {
       const row=el('div','');row.className='regi-hq-view-buttons';
@@ -341,6 +357,9 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     }
     function showPanel() {
       invalidate();
+      const previousFocus=document.activeElement;
+      const focusAction=previousFocus?.getAttribute?.('data-regi-room-action');
+      panel.setAttribute('data-regi-camera-focus',focusedRoom?.row?.id||'');
       const rows=pods.map(p=>p.row).filter(Boolean);
       const total=rows.reduce((sum,row)=>sum+row.pending.length,0);
       if (!selected || !selected.row) {
@@ -350,8 +369,15 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       const row=selected.row;
       const speak=el('button','🔊 Escuchar'), back=el('button','Cerrar');
       speak.onclick=()=>{ if (!window.speechSynthesis) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(describe(row)); u.lang='es-ES'; speechSynthesis.speak(u); };
-      back.onclick=()=>{ selected=null; showPanel(); };
-      panel.replaceChildren(el('strong',row.name), el('div','Planta '+(selected.level+1)+' · Sala '+(pods.indexOf(selected)%ROOMS_PER_LEVEL+1)), el('div',row.purpose), el('div',describe(row)),el('div',(row.agents||[]).length+' perfiles · '+(row.running?'Hay una ejecución interna reciente registrada.':'Sin ejecución reciente verificada.')), speak, back,toggleMotionButton(),viewButtons());
+      back.onclick=()=>{if(focusedRoom)returnToSelectedFloor();selected=null; showPanel();};
+      const focus=el('button','Enfocar sala seleccionada'), floor=el('button','Volver al encuadre de planta');
+      focus.type=floor.type='button';
+      focus.setAttribute('aria-pressed',String(focusedRoom===selected));
+      focus.setAttribute('data-regi-room-action','focus');floor.setAttribute('data-regi-room-action','floor');
+      focus.onclick=focusSelectedRoom;floor.onclick=returnToSelectedFloor;
+      panel.replaceChildren(el('strong',row.name), el('div','Planta '+(selected.level+1)+' · Sala '+(pods.indexOf(selected)%ROOMS_PER_LEVEL+1)), el('div',row.purpose), el('div',describe(row)),el('div',(row.agents||[]).length+' perfiles · '+(row.running?'Hay una ejecución interna reciente registrada.':'Sin ejecución reciente verificada.')), focus,floor,speak, back,toggleMotionButton(),viewButtons());
+      if(focusAction==='focus')focus.focus?.({preventScroll:true});
+      if(focusAction==='floor')floor.focus?.({preventScroll:true});
     }
     function refresh() {
       let tasks=[];
@@ -380,13 +406,13 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       const hit=ray.intersectObjects(pods.filter(p=>visibleFloor<0||p.level===visibleFloor).map(p=>p.mesh))[0];
       if (hit) {
         const pod=pods.find(p=>p.mesh===hit.object);
-        if (pod?.row) { selected=pod; showPanel(); window.dispatchEvent(new CustomEvent("regi:hq-selected", {detail:{id:pod.row.id,source:"3d"}})); }
+        if (pod?.row) { const wasFocused=focusedRoom;selected=pod;if(wasFocused&&wasFocused!==pod)selectFloor(pod.level);else showPanel(); window.dispatchEvent(new CustomEvent("regi:hq-selected", {detail:{id:pod.row.id,source:"3d"}})); }
       }
     });
 
     window.addEventListener("regi:hq-selected", event=>{
       if (event.detail?.source !== "directory") return;
-      selected=pods.find(pod=>pod.row?.id===event.detail.id)||null; if(selected&&selected.level!==visibleFloor){selectFloor(selected.level);}else showPanel();
+      const previous=selected;selected=pods.find(pod=>pod.row?.id===event.detail.id)||null; if(selected&&(selected.level!==visibleFloor||(focusedRoom&&selected!==previous))){selectFloor(selected.level);}else {if(!selected)focusedRoom=null;showPanel();}
     });
     window.addEventListener("regi:tasks-updated", refresh);
     window.addEventListener('regi:hq-activity-updated',refresh);

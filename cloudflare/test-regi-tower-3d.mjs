@@ -143,6 +143,26 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   flushFrames();const pausedRenders=state.renders;assert.equal(frames.size,0);
   buttons()[2].onclick();assert.equal(frames.size,1);flushFrames();
   assert.ok(state.renders>pausedRenders);assert.equal(frames.size,0);
+  window.dispatchEvent(new Event('regi:hq-selected',{detail:{id:'D16',source:'directory'}}));flushFrames();
+  assert.equal(state.panel.children[0].textContent,'D16');
+  const roomButtons=()=>state.panel.children.filter(n=>n.tagName==='BUTTON');
+  const findRoomButton=label=>roomButtons().find(n=>n.textContent===label);
+  const selectedMesh=[];floors[2].traverse(obj=>{if(obj.isMesh&&obj.material?.visible===false)selectedMesh.push(obj)});
+  const roomTarget=selectedMesh[1].getWorldPosition(new real.Vector3());
+  findRoomButton('Enfocar sala seleccionada').onclick();assert.equal(frames.size,1);flushFrames();
+  assert.equal(state.panel['data-regi-camera-focus'],'D16');
+  assert.equal(findRoomButton('Enfocar sala seleccionada')['aria-pressed'],'true');
+  assert.ok(Math.abs(state.camera.position.distanceTo(roomTarget)-16)<.001);
+  const projected=roomTarget.clone().project(state.camera);assert.ok(Math.abs(projected.x)<.001&&Math.abs(projected.y)<.001);
+  assert.equal(state.loop,null);assert.equal(frames.size,0);
+  findRoomButton('Volver al encuadre de planta').onclick();assert.equal(frames.size,1);flushFrames();
+  assert.equal(state.panel['data-regi-camera-focus'],'');assert.equal(state.panel.children[0].textContent,'D16');
+  assert.equal(findRoomButton('Enfocar sala seleccionada')['aria-pressed'],'false');assert.ok(state.camera.position.distanceTo(roomTarget)>16);
+  assert.equal(state.loop,null);assert.equal(frames.size,0);
+  findRoomButton('Enfocar sala seleccionada').onclick();flushFrames();
+  window.dispatchEvent(new Event('regi:hq-selected',{detail:{id:'D17',source:'directory'}}));flushFrames();
+  assert.equal(state.panel['data-regi-camera-focus'],'');assert.equal(state.panel.children[0].textContent,'D17');
+  assert.equal(state.loop,null);assert.equal(frames.size,0);
   motion().onclick();assert.equal(typeof state.loop,'function');assert.equal(frames.size,0);
 
 });

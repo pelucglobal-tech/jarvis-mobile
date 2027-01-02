@@ -1,6 +1,6 @@
 """Owner-authorized bounded reviewer pilot: deterministic, no network/AI.
 
-The thirteen fixed jobs are associated with real catalogue profile IDs. Each runs
+The fourteen fixed jobs are associated with real catalogue profile IDs. Each runs
 once after a complete internal cycle; it reads only repository assets and that
 cycle's result evidence. This does not activate persistent agent permissions.
 """
@@ -26,6 +26,7 @@ PROFILES = {
     "A044": ("D25", "product_integrity_review"),
     "A047": ("D28", "rights_evidence_review"),
     "A060": ("D41", "ux_accessibility_review"),
+    "A033": ("D11", "profile_permission_inventory"),
 }
 ASSETS = (
     "index.html", "preview/v0835/index.html", "preview/v0835/regi-cloud-sync-ui.js",
@@ -63,6 +64,9 @@ def run_profile_reviews(*, root: Path, run_id: str, expected_tasks, events,
     outputs, so review results are deterministic cross-checks, not independent
     model opinions or independent production monitoring.
     """
+    from regi052_profile_permissions import reviewer_identity_checks, inventory_review
+    if not reviewer_identity_checks(catalog,PROFILES):
+        raise ValueError("reviewer_registry_identity_or_permissions_invalid")
     profiles={p["id"]:p for p in catalog["agents"]}
     by_operation={e["operation"]:e for e in events}
     by_id={e["task_id"]:e for e in events}
@@ -127,6 +131,7 @@ def run_profile_reviews(*, root: Path, run_id: str, expected_tasks, events,
     from regi046_rights_review import rights_review
     from regi048_ux_review import ux_review
     extra_handlers = {
+        "profile_permission_inventory": (lambda: inventory_review(root,catalog,PROFILES,result("department_audit"),result("agent_roster_reconciliation")), ["department_audit","agent_roster_reconciliation"]),
         "ux_accessibility_review": (lambda: ux_review(root, result("accessibility_review")), ["accessibility_review"]),
         "rights_evidence_review": (lambda: rights_review(root, result("rights_clearance_preflight")), ["rights_clearance_preflight"]),
         "product_integrity_review": (lambda: product_review(root, result("digital_product_portfolio")), ["digital_product_portfolio"]),
@@ -157,6 +162,7 @@ def run_profile_reviews(*, root: Path, run_id: str, expected_tasks, events,
                     else "public_repository_product_integrity_and_cycle_portfolio_evidence" if task=="product_integrity_review"
                     else "public_repository_draft_rights_declarations_and_fixture_blocker" if task=="rights_evidence_review"
                     else "actual_public_ui_source_static_checks_and_fixture_scope" if task=="ux_accessibility_review"
+                    else "actual_catalogue_and_reviewer_registry_identity_scope" if task=="profile_permission_inventory"
                     else "current_cycle_repository_assets_and_result_evidence"),
                 "review_details":details, "review_output_sha256":digest({"checks": checks, "details": details}),"started_at_utc":started,
                 "finished_at_utc":datetime.now(timezone.utc).isoformat(),
@@ -171,4 +177,4 @@ def run_profile_reviews(*, root: Path, run_id: str, expected_tasks, events,
             "review_jobs_failed":sum(r["status"]=="review_failed" for r in results),
             "results":results,"autonomous_agents_activated":0,"permissions_changed":0,
             "ai_calls":0,"external_actions":0,"spending_eur":0,
-            "scope_note":"Thirteen separate fixed reviewer functions executed after the original 28 jobs; review passed means the checks completed, not editorial approval, source re-verification, independent department execution or persistent agents."}
+            "scope_note":"Fourteen separate fixed reviewer functions executed after the original 28 jobs; review passed means the checks completed, not editorial approval, source re-verification, independent department execution or persistent agents."}

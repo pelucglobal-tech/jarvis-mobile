@@ -34,7 +34,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     const warmLight=new THREE.DirectionalLight(0xffd5a5,1.05);warmLight.name='Luz de acceso REGI';warmLight.position.set(-12,7,18);scene.add(warmLight);
     const material=(color,metalness=.6,roughness=.38)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
     const glow=(color,intensity=.9)=>new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:intensity,roughness:.36,metalness:.18});
-    const metal=material(0x26415d,.48,.40), deck=material(0x344c65,.26,.56), glass=material(0x183a54,.40,.22), dark=material(0x263344,.12,.92), silver=material(0x8cabc1,.48,.36);
+    const metal=material(0x26415d,.48,.40), deck=material(0x455b70,.28,.46), glass=material(0x183a54,.40,.22), dark=material(0x263344,.12,.92), silver=material(0xacc5d5,.56,.27);
     const cyan=glow(0x36dfff,1.8), amber=glow(0xffbf78,1.55), edgeBlue=glow(0x337ecb,.62);
     const add = (geometry, mat, parent=scene) => {const mesh=new THREE.Mesh(geometry,mat);parent.add(mesh);return mesh;};
     const cylinder=(r1,r2,h,y,mat,segments=12)=>{const mesh=add(new THREE.CylinderGeometry(r1,r2,h,segments),mat);mesh.position.y=y;return mesh;};
@@ -66,7 +66,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       const sign=add(new THREE.PlaneGeometry(width,height),mat,parent);sign.position.set(x,y,z);
       sign.name='Identidad arquitectónica · '+label;
     }
-    const wallGlass=new THREE.MeshStandardMaterial({color:0x32688d,transparent:true,opacity:.22,metalness:.1,roughness:.14,depthWrite:false});
+    const wallGlass=new THREE.MeshStandardMaterial({color:0x528eb4,transparent:true,opacity:.18,metalness:.1,roughness:.14,depthWrite:false});
     const displayGlass=material(0x102e4c,.55,.18), deskMat=material(0xa6c0cd,.28,.45), chairMat=material(0x182744,.15,.65);
     // Static opaque architectural pieces can share one instanced draw per material per floor.
     // Keep transparent glass and interactive room groups separate for sorting and selection.
@@ -98,7 +98,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     const glassPane=new THREE.BoxGeometry(1,1,1); const proxyMat=new THREE.MeshBasicMaterial({visible:false,transparent:true,opacity:0,depthWrite:false});
     function platform(group,w,d,y,x,z){
       box(w,.50,d,x,y,z,metal,group);box(w-.08,.08,d-.08,x,y+.29,z,deck,group);
-      box(w,.05,.06,x,y+.13,z+d/2,cyan,group);box(w,.05,.06,x,y+.13,z-d/2,purple,group);
+      box(w,.05,.06,x,y+.13,z+d/2,cyan,group);box(w,.09,.07,x,y-.08,z+d/2+.015,silver,group);box(w,.05,.06,x,y+.13,z-d/2,purple,group);
       box(.06,.05,d,x-w/2,y+.13,z,cyan,group);box(.06,.05,d,x+w/2,y+.13,z,purple,group);
     }
     // Five illustrative suite layouts, using the same six batches on each
@@ -189,7 +189,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       // Glass curtain wall and narrow structural mullions (shared materials; no dynamic shadows).
       box(26.4,2.7,.065,0,y+1.92,-9.08,wallGlass,floor);
       for(const x of [-13.25,13.25]){box(.065,2.7,17.4,x,y+1.92,-.40,wallGlass,floor);box(.16,.18,17.5,x,y+3.27,-.40,silver,floor);}
-      box(26.5,.18,.17,0,y+3.27,-9.08,silver,floor);
+      box(26.5,.18,.17,0,y+3.27,-9.08,silver,floor);box(26.5,.12,.17,0,y+.61,-9.08,silver,floor);
       for(let i=0;i<7;i++)box(.10,2.80,.11,-13.1+i*4.38,y+1.90,-9.08,silver,floor);
       for(const x of [-13.25,13.25])for(let i=0;i<5;i++)box(.11,2.80,.10,x,y+1.90,-8.9+i*4.35,silver,floor);
       // Warm-white ceiling ribbons reveal the scale of the circulation gallery.
@@ -233,7 +233,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     // Keep terrain and trees below the tower, outside the pickable room graph.
     const campus=new THREE.Group();campus.name='REGI campus exterior';scene.add(campus);
     const ground=BASE_Y-.77, gardenMat=material(0x316949,.04,.88),
-      pathMat=material(0xb6a68e,.10,.72), poolMat=material(0x247f9e,.28,.24),
+      pathMat=material(0xc0ad8e,.10,.65), poolMat=material(0x247f9e,.28,.24),
       leafMat=material(0xffffff,.04,.88), trunkMat=material(0x423e37,.18,.84),
       pathLight=glow(0xffdfaa,1.08);
     // Raised landscaped base, contiguous promenade and entrance path connected to the existing stairs.
@@ -248,6 +248,12 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       box(.09,.045,31.8,x+(x<0?1.12:-1.12),ground+.28,1.65,pathLight,campus);
     }
     for(const z of [-13.9,19.65])box(34.5,.10,1.85,0,ground+.2,z,pathMat,campus);
+    for(const x of [-4.25,4.25]){
+      box(2.4,.32,4.6,x,ground+.30,18.55,metal,campus);
+      box(2.20,.12,4.37,x,ground+.52,18.55,gardenMat,campus);
+      box(2.16,.045,.09,x,ground+.62,20.65,pathLight,campus);
+      for(const z of [17.10,18.52,19.96])box(1.48,.46,.74,x,ground+.84,z,gardenMat,campus);
+    }
     // Garden beds flanking the circulation, with low perimeter walls and illuminated pools.
     const treePositions=[];
     for(const x of [-21,21]){
@@ -420,21 +426,33 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       button.onclick=()=>{ motionPaused=!motionPaused; controls.autoRotate=!motionPaused; controls.enableDamping=!motionPaused; updateRenderMode(); button.textContent=motionPaused?"Reanudar movimiento":"Pausar movimiento"; button.setAttribute("aria-pressed",String(motionPaused)); };
       return button;
     }
-    // Fit the complete visible architecture into the limiting viewport angle,
-    // with an orbit-safe margin. Both overview modes keep all 42 rooms.
+    // Fit all real visible bounds over an entire automatic azimuth orbit, not a
+    // bounding sphere containing acres of empty sky. The limiting screen planes
+    // are solved analytically for each corner's radial distance and elevation.
     const towerBounds=new THREE.Box3();
     for(const group of [...floorGroups,towerCore])towerBounds.union(new THREE.Box3().setFromObject(group));
-    const panoramaBounds=towerBounds.clone().union(new THREE.Box3().setFromObject(campus)).union(new THREE.Box3().setFromObject(urban));
-    const overviewDirection=new THREE.Vector3(46,34,59).normalize();
+    const surroundingsBounds=new THREE.Box3().setFromObject(campus).union(new THREE.Box3().setFromObject(urban));
+    const panoramaBounds=towerBounds.clone().union(surroundingsBounds);
+    const overviewDirection=new THREE.Vector3(46,27,59).normalize();
     let overviewFramed=false;
     function frameOverview(){
       overviewFramed=true;
-      const sphere=(visibleFloor===-2?panoramaBounds:towerBounds).getBoundingSphere(new THREE.Sphere());
-      const vertical=THREE.MathUtils.degToRad(camera.fov/2);
-      const horizontal=Math.atan(Math.tan(vertical)*camera.aspect);
-      const distance=Math.min(controls.maxDistance,sphere.radius*1.08/Math.sin(Math.min(vertical,horizontal)));
-      controls.target.copy(sphere.center);
-      camera.position.copy(sphere.center).addScaledVector(overviewDirection,distance);
+      const panoramic=visibleFloor===-2;
+      const bounds=panoramic?[towerBounds,surroundingsBounds]:[towerBounds];
+      const target=(panoramic?panoramaBounds:towerBounds).getCenter(new THREE.Vector3());
+      const vertical=Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*.91;
+      const horizontal=vertical*camera.aspect;
+      const up=overviewDirection.y, flat=Math.sqrt(1-up*up);
+      let distance=controls.minDistance;
+      for(const b of bounds)for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){
+        const r=Math.hypot(x-target.x,z-target.z), h=y-target.y;
+        distance=Math.max(distance,
+          r*Math.hypot(flat,1/horizontal)+h*up,
+          r*Math.abs(flat-up/vertical)+h*(up+flat/vertical),
+          r*Math.abs(flat+up/vertical)+h*(up-flat/vertical));
+      }
+      controls.target.copy(target);
+      camera.position.copy(target).addScaledVector(overviewDirection,Math.min(controls.maxDistance,distance));
     }
     function selectFloor(floor){
       focusedRoom=null;

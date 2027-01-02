@@ -169,7 +169,19 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   const fit=(bounds)=>{state.camera.updateMatrixWorld(true);for(const x of [bounds.min.x,bounds.max.x])for(const y of [bounds.min.y,bounds.max.y])for(const z of [bounds.min.z,bounds.max.z]){
     const v=new real.Vector3(x,y,z).project(state.camera);assert.ok(Math.abs(v.x)<1&&Math.abs(v.y)<1,JSON.stringify(v.toArray()));
   }};
-  fit(envelope.clone().union(contextBounds));buttons()[1].onclick();assert.ok(floors.every(f=>f.visible));assert.equal(campus.visible,false);assert.equal(urban.visible,false);assert.ok(state.camera.position.length()<panoramicDistance);
+  const actualTower=new real.Box3();for(const obj of [...floors,state.scene.getObjectByName('REGI central brain core')])actualTower.union(new real.Box3().setFromObject(obj));
+  const surroundings=envelope.clone().union(contextBounds),combined=actualTower.clone().union(surroundings);
+  function orbitFit(targetBounds,boundsList){
+    const target=targetBounds.getCenter(new real.Vector3()),original=state.camera.position.clone(),offset=original.clone().sub(target),distance=offset.length();
+    const oldSphere=targetBounds.getBoundingSphere(new real.Sphere());
+    const vertical=real.MathUtils.degToRad(state.camera.fov/2),horizontal=Math.atan(Math.tan(vertical)*state.camera.aspect);
+    const oldDistance=oldSphere.radius*1.08/Math.sin(Math.min(vertical,horizontal));
+    assert.ok(distance<oldDistance*.97, 'tight framing should improve old bounding sphere');
+    for(let i=0;i<24;i++){state.camera.position.copy(target).add(offset.clone().applyAxisAngle(new real.Vector3(0,1,0),i*Math.PI/12));state.camera.lookAt(target);for(const b of boundsList)fit(b);}
+    state.camera.position.copy(original);state.camera.lookAt(target);state.camera.updateMatrixWorld(true);
+    console.log('HQ overview distance '+distance.toFixed(2)+' vs old sphere '+oldDistance.toFixed(2));
+  }
+  fit(surroundings);orbitFit(combined,[actualTower,surroundings]);buttons()[1].onclick();assert.ok(floors.every(f=>f.visible));assert.equal(campus.visible,false);assert.equal(urban.visible,false);assert.ok(state.camera.position.length()<panoramicDistance);orbitFit(actualTower,[actualTower]);
   assert.equal(buttons().filter(b=>b['aria-pressed']==='true').length,1);buttons()[0].onclick();assert.equal(campus.visible,true);assert.equal(urban.visible,true);
   const motion=()=>state.panel.children.find(n=>n.tagName==='BUTTON'&&/movimiento/i.test(n.textContent));
   motion().onclick();assert.equal(state.loop,null);assert.equal(frames.size,1);

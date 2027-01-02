@@ -132,6 +132,16 @@ Responsables propuestos, no confirmados hasta que reserven. P0 desbloquea ejecuc
 
 | REGI-068 | P1 | D07 D14 D29 D35 | Preflight local de motor IA gratuito y hardware: diagnóstico no invasivo, recomendaciones condicionadas, pruebas offline y fuentes oficiales; no instalar ni ejecutar modelos. | Nexo | EN CURSO; Nexo; 2027-01-02 08:12 UTC; vence 11:12 UTC; rama `work/nexo/REGI-068`; archivos previstos `scripts/regi068*`, `scripts/test_regi068*`, `governance/REGI_068_MOTOR_LOCAL.md`; sin producción |
 
+| REGI-069 | P1 | D07 D04 D31 D36 | Rama de integración independiente de módulos 061–066, CLI local sobre corpus real y entradas ficticias, pruebas de regresión; no editar la candidata de Nexo. | ChatGPT | POR TOMAR; rama independiente, pruebas offline y no alterar código reservado |
+
+| REGI-070 | P1 | D41 D42 D01 | Prototipo independiente de tablero offline que lea salidas existentes, explique evidencia y muestre estado vs propuestas; sin tocar la sede ni runtime actual. | ChatGPT | POR TOMAR; rama independiente, pruebas offline y no alterar código reservado |
+
+| REGI-071 | P1 | D38 D32 D33 | Prueba offline de recuperación de cola interrumpida con checkpoint, idempotencia, fallo y reanudación; sin ejecutar tareas externas ni tocar workflows. | ChatGPT | POR TOMAR; rama independiente, pruebas offline y no alterar código reservado |
+
+| REGI-072 | P1 | D10 D25 D36 | Evaluar productos digitales existentes aparte de AD001 para futura primera venta, inventario privado, propuesta de entrega verificable y coste cero; sin publicar ni rehacer AD001. | ChatGPT | POR TOMAR; rama independiente, pruebas offline y no alterar código reservado |
+
+| REGI-073 | P1 | D01 D34 D42 | Convertir evidencias de entregables ya acreditados en ficha de uso breve por departamento, con ejemplo verificable y criterio de aceptación; sin certificar agentes ni duplicar informes. | ChatGPT | POR TOMAR; rama independiente, pruebas offline y no alterar código reservado |
+
 ## Evidencia inicial (no confundir con autonomía)
 - Main: [Dispatcher 31/12, 08:33 CET](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52924271696), 28/28 tareas acotadas por reglas, cinco jobs correctos. [API 0.5.1](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52923604959) saludable 08:28 CET. No prueba llamada de IA real ni disponibilidad MCP.
 - PR 202: 643 pruebas locales acumuladas, 11/11 comprobaciones CI del HEAD. [Últimas regresiones de restauración](https://github.com/pelucglobal-tech/jarvis-mobile/actions/runs/52842963139): protección de perfil y credenciales, con simulación; no prueba de navegador físico. 7/11 puertas de autonomía documentadas; 4 pendientes (cuota, inferencia real, restauración aislada real, aceptación Android-PC).

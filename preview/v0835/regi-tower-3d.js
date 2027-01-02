@@ -261,30 +261,56 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     }
     batchFloorArchitecture(urban);
 
-    // Tall continuous glass core, with a recognizable bilateral brain above the sixth floor.
+    // Central architectural brain: two sculpted lobes inside the existing glass
+    // shaft, with a bright blue/violet identity and magenta floor rings.
+    // These are static design elements, not indicators of agent activity.
     const bottom=BASE_Y+.45, crown=floorY(LEVELS-1)+5.5;
     const towerCore=new THREE.Group();towerCore.name='REGI central brain core';scene.add(towerCore);
     towerCore.add(cylinder(3.0,3.5,.38,bottom,metal,16),hoop(3.05,bottom+.25,purple,.085),hoop(2.69,bottom+.29,cyan,.06));
-    towerCore.add(cylinder(2.78,2.78,crown-bottom,(crown+bottom)/2,new THREE.MeshStandardMaterial({color:0x459be0,transparent:true,opacity:.13,metalness:.12,roughness:.12,depthWrite:false,side:THREE.DoubleSide}),20));
-    towerCore.add(cylinder(2.55,2.55,.22,crown,metal,16));
-    const beacon=cylinder(.32,.44,crown-bottom-1,(crown+bottom)/2,glow(0x2aabdf,.9),10);towerCore.add(beacon);
-    for(let i=0;i<LEVELS;i++){const y=floorY(i)+1.2;towerCore.add(hoop(2.45,y,cyan,.065),hoop(1.85,y+1.65,edgeBlue,.045));}towerCore.add(hoop(2.45,crown-.30,purple,.08));
+    const glassShaft=cylinder(2.78,2.78,crown-bottom,(crown+bottom)/2,new THREE.MeshStandardMaterial({color:0x459be0,transparent:true,opacity:.10,metalness:.12,roughness:.12,depthWrite:false,side:THREE.DoubleSide}),20);
+    glassShaft.name='REGI cilindro transparente';towerCore.add(glassShaft);
+    // Outline instead of the former opaque roof disc: the brain stays visible
+    // from above, inside the unchanged envelope.
+    towerCore.add(hoop(2.55,crown,cyan,.065));
+    const beacon=cylinder(.32,.44,crown-bottom-4.1,(crown+bottom-3.1)/2,glow(0x2aabdf,.9),10);towerCore.add(beacon);
+    const magentaRing=glow(0xee46f8,1.35);
+    for(let i=0;i<LEVELS;i++){
+      const y=floorY(i)+1.2;
+      const outer=hoop(2.45,y,magentaRing,.100),inner=hoop(1.98,y+.30,cyan,.055);
+      outer.name='REGI anillo magenta planta '+(i+1);
+      inner.name='REGI anillo azul planta '+(i+1);
+      towerCore.add(outer,inner);
+    }
+    towerCore.add(hoop(2.45,crown-.30,purple,.08));
     function brainHemisphere(side){
       const shellGeometry=new THREE.SphereGeometry(1,26,18), positions=shellGeometry.attributes.position;
-      for(let i=0;i<positions.count;i++){const x=positions.getX(i),y=positions.getY(i),z=positions.getZ(i);const ripple=1+.09*Math.sin(x*11+y*8)*Math.cos(z*10-y*5)+.035*Math.cos(z*19+x*7);positions.setXYZ(i,x*.78*ripple,y*1.05*ripple,z*1.30*ripple);}
+      const group=new THREE.Group();group.position.x=side*1.08;group.name=side===-1?'REGI hemisferio azul':'REGI hemisferio violeta';
+      // Broad lobes with visible scalloped cortex; use the same deformation
+      // for sulcus highlights so lines lie on, not behind, the tissue.
+      function corticalPoint(x,y,z,offset=0){
+        const ripple=1+.075*Math.sin(x*11+y*8+side*.4)*Math.cos(z*10-y*5)+.035*Math.cos(z*19+x*7+side*.8)+offset;
+        return new THREE.Vector3(x*.96*ripple,y*1.35*ripple,z*1.39*ripple);
+      }
+      for(let i=0;i<positions.count;i++){
+        const point=corticalPoint(positions.getX(i),positions.getY(i),positions.getZ(i));positions.setXYZ(i,point.x,point.y,point.z);
+      }
       shellGeometry.computeVertexNormals();
-      const group=new THREE.Group();group.position.x=side*.79;
-      const tissue=add(shellGeometry,glow(side===-1?0x348bff:0x884aef,.34),group);
+      const tissue=add(shellGeometry,glow(side===-1?0x1750c9:0x7029b9,.65),group);tissue.name='REGI corteza';
       for(let j=0;j<7;j++){
-        const points=[];for(let k=0;k<=25;k++){const a=-Math.PI*.82+k/25*Math.PI*1.64,phi=.24+j*.34+.13*Math.sin(a*4+j);points.push(new THREE.Vector3(.82*Math.sin(phi)*Math.cos(a),1.10*Math.cos(phi),1.35*Math.sin(phi)*Math.sin(a)));}
-        add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),25,.045,5,false),side===-1?cyan:purple,group);
+        const points=[];for(let k=0;k<=25;k++){
+          const a=-Math.PI*.91+k/25*Math.PI*1.82;
+          const phi=.28+j*.40+.16*Math.sin(a*4+j*.83+side*.5)+.045*Math.sin(a*9-j);
+          points.push(corticalPoint(Math.sin(phi)*Math.cos(a),Math.cos(phi),Math.sin(phi)*Math.sin(a),.035));
+        }
+        const ridge=add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),25,.065,5,false),side===-1?cyan:magentaRing,group);
+        ridge.name='REGI surco cortical '+(j+1);
       }return group;
     }
-    const core=new THREE.Group();core.position.set(0,crown-2.0,0);core.add(brainHemisphere(-1),brainHemisphere(1));towerCore.add(core);
+    const core=new THREE.Group();core.name='REGI cerebro bilateral';core.position.set(0,crown-2.0,0);core.add(brainHemisphere(-1),brainHemisphere(1));towerCore.add(core);
     // A front-facing crown plate remains above the transparent central brain.
     box(5.5,1.35,.20,0,crown+.65,1.60,metal,towerCore);
     identitySign(towerCore,'REGI',5.28,1.16,0,crown+.65,1.72);
-    const shell=add(new THREE.SphereGeometry(1.94,16,12),new THREE.MeshBasicMaterial({color:0x6badff,transparent:true,opacity:.055,wireframe:true}));shell.position.copy(core.position);towerCore.add(shell);
+    const pedestal=hoop(2.38,crown-3.72,magentaRing,.12);pedestal.name='REGI halo cerebral';towerCore.add(pedestal);
     const drones=pods.filter((_,i)=>i%8===0).map((pod,i)=>({group:add(new THREE.SphereGeometry(.10,6,6),cyan),pod,phase:i*.7}));
 
     const panel=document.createElement('div');

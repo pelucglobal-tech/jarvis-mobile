@@ -102,6 +102,23 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   const regiSign=state.scene.getObjectByName('Identidad arquitectónica · REGI');
   assert.equal(pelucSign.parent.name,'REGI floor 1');assert.equal(regiSign.parent.name,'REGI central brain core');
   for(const sign of [pelucSign,regiSign]){assert.equal(sign.geometry.type,'PlaneGeometry');assert.equal(sign.material.map.image.width,512);assert.equal(sign.material.map.image.height,128);assert.equal(sign.material.toneMapped,false);}
+  const brain=state.scene.getObjectByName('REGI cerebro bilateral');
+  assert.equal(brain.children.length,2);
+  assert.deepEqual(brain.children.map(o=>o.name),['REGI hemisferio azul','REGI hemisferio violeta']);
+  const brainBounds=new real.Box3().setFromObject(brain),brainSize=brainBounds.getSize(new real.Vector3());
+  assert.ok(brainSize.x>4&&brainSize.x<4.7&&brainSize.y>2.65&&brainSize.y<3.2,'cortex prominence remains in glass shaft');
+  for(const [i,lobe] of brain.children.entries()){
+    assert.equal(lobe.children.length,8,'one shell and seven cortical paths per lobe');
+    assert.equal(lobe.getObjectByName('REGI corteza').material.color.getHex(),i===0?0x1750c9:0x7029b9);
+    assert.ok(lobe.children.slice(1).every(o=>o.geometry.type==='TubeGeometry'&&o.geometry.parameters.radius===.065));
+  }
+  for(let i=1;i<=6;i++){
+    const ring=state.scene.getObjectByName('REGI anillo magenta planta '+i);
+    assert.equal(ring.geometry.parameters.radius,2.45);assert.equal(ring.material.color.getHex(),0xee46f8);
+    assert.ok(state.scene.getObjectByName('REGI anillo azul planta '+i));
+  }
+  assert.equal(state.scene.getObjectByName('REGI cilindro transparente').material.opacity,.10);
+  assert.equal(state.scene.getObjectByName('REGI halo cerebral').geometry.parameters.radius,2.38);
   assert.equal(pickable,42);assert.equal(furniture,36);assert.equal(landscapeInstances,36);
   const campus=state.scene.getObjectByName('REGI campus exterior');
   assert.ok(campus.visible);

@@ -222,7 +222,9 @@ class HQ:
             button.click()
             assert button.get_attribute("aria-pressed")=="true"
             assert self.panel.locator(".regi-hq-view-buttons button[aria-pressed=true]").count()==1
-            self.p.wait_for_function(f"window.__qa042Counts().drawCalls>{before}")
+            # Mobile controls are below the canvas; offscreen rendering is intentionally suspended.
+            self.p.locator(CANVAS).scroll_into_view_if_needed()
+            self.p.wait_for_function("(before)=>window.__qa042Counts().drawCalls>before",arg=before,timeout=20000)
             screenshot_dir=os.environ.get("HQ_SCREENSHOTS")
             if screenshot_dir:
                 self.p.locator(CANVAS).screenshot(path=str(Path(screenshot_dir)/(

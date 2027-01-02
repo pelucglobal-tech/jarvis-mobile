@@ -282,6 +282,17 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       box(7.0,.38,3.8,x,ground+.30,16.75,metal,campus);
       box(6.65,.06,3.45,x,ground+.50,16.75,poolMat,campus);
       for(const z of [15.05,18.45])box(6.62,.042,.08,x,ground+.56,z,softWhite,campus);
+      // A low open pergola frames each seating area, with the pool clearly
+      // visible below; scale cues only, not additional facilities.
+      const pavilionZ=14.0;
+      for(const dx of [-2.7,2.7]){
+        box(.17,1.95,.17,x+dx,ground+1.10,pavilionZ,silver,campus);
+        box(.17,1.95,.17,x+dx,ground+1.10,pavilionZ-1.6,silver,campus);
+        box(.19,.12,1.82,x+dx,ground+2.12,pavilionZ-.8,metal,campus);
+      }
+      for(const dz of [0,-.8,-1.6])box(5.58,.12,.19,x,ground+2.12,pavilionZ+dz,metal,campus);
+      box(4.35,.15,.65,x,ground+.61,pavilionZ-.70,deskMat,campus);
+      for(const dx of [-1.6,1.6])box(.25,.37,.53,x+dx,ground+.36,pavilionZ-.70,metal,campus);
       // Three static ripples highlight still water; no reflection pass or animation.
       for(let i=0;i<3;i++)box(3.0+i*.8,.02,.025,x,ground+.54,16.12+i*.63,edgeBlue,campus);
     }
@@ -345,12 +356,19 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       box(w,h,d,x,streetY+.26+h/2,z,facadeMat,urban);
       box(w+.22,.18,d+.22,x,streetY+.26+h+.09,z,roofMat,urban);
       box(w*.50,.42,d*.48,x,streetY+.26+h+.39,z,roofMat,urban);
+      // Narrow rooftop edges and vertical fins provide scale without new materials.
+      for(const dx of [-w*.42,w*.42])box(.11,h*.88,.12,x+dx,streetY+.28+h*.45,z+d/2+.065,roofMat,urban);
+      box(w*.38,.10,.08,x,streetY+.26+h+.19,z+d/2+.09,windowMat,urban);
       for(let y=1.1;y<h-.25;y+=1.3){
         for(let j=0;j<5;j++)box(w*.116,.45,.055,x+(j-2)*w*.15,streetY+.26+y,z+d/2+.028,windowMat,urban);
         for(let j=0;j<4;j++)box(.055,.46,d*.14,x+(x<0?w/2+.028:-w/2-.028),streetY+.26+y,z+(j-1.5)*d*.19,windowMat,urban);
         box(w*.94,.08,.08,x,streetY+.26+y-.48,z+d/2+.045,roofMat,urban);
       }
     }
+    // Keep individual extents for exact orbit framing before grouping the boxes
+    // into six render batches. The combined urban AABB includes large empty
+    // corners which used to force the campus unnecessarily far away.
+    const urbanFitBoxes=urban.children.map(mesh=>new THREE.Box3().setFromObject(mesh));
     batchFloorArchitecture(urban);
 
     // Central architectural brain: two sculpted lobes inside the existing glass
@@ -449,28 +467,49 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     // are solved analytically for each corner's radial distance and elevation.
     const towerBounds=new THREE.Box3();
     for(const group of [...floorGroups,towerCore])towerBounds.union(new THREE.Box3().setFromObject(group));
-    const surroundingsBounds=new THREE.Box3().setFromObject(campus).union(new THREE.Box3().setFromObject(urban));
+    const campusBounds=new THREE.Box3().setFromObject(campus);
+    const surroundingsBounds=campusBounds.clone().union(new THREE.Box3().setFromObject(urban));
     const panoramaBounds=towerBounds.clone().union(surroundingsBounds);
-    const overviewDirection=new THREE.Vector3(46,27,59).normalize();
+    const towerDirection=new THREE.Vector3(46,27,59).normalize();
+    const campusDirection=new THREE.Vector3(46,31,59).normalize();
     let overviewFramed=false;
     function frameOverview(){
       overviewFramed=true;
       const panoramic=visibleFloor===-2;
-      const bounds=panoramic?[towerBounds,surroundingsBounds]:[towerBounds];
+      const bounds=panoramic?[towerBounds,campusBounds,...urbanFitBoxes]:[towerBounds];
       const target=(panoramic?panoramaBounds:towerBounds).getCenter(new THREE.Vector3());
-      const vertical=Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*.91;
+      const direction=panoramic?campusDirection:towerDirection;
+      // Use real occupied extents, with a 6% screen inset across a complete
+      // automatic orbit. Solve the vertical centering once per layout change.
+      const vertical=Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*(panoramic?.94:.91);
       const horizontal=vertical*camera.aspect;
-      const up=overviewDirection.y, flat=Math.sqrt(1-up*up);
-      let distance=controls.minDistance;
+      const up=direction.y, flat=Math.sqrt(1-up*up);
+      const radialH=Math.hypot(flat,1/horizontal),radialTop=Math.abs(flat-up/vertical),radialBottom=Math.abs(flat+up/vertical);
+      const vertTop=up+flat/vertical,vertBottom=up-flat/vertical;
+      let hBound=-Infinity,topBound=-Infinity,bottomBound=-Infinity;
       for(const b of bounds)for(const x of [b.min.x,b.max.x])for(const y of [b.min.y,b.max.y])for(const z of [b.min.z,b.max.z]){
         const r=Math.hypot(x-target.x,z-target.z), h=y-target.y;
-        distance=Math.max(distance,
-          r*Math.hypot(flat,1/horizontal)+h*up,
-          r*Math.abs(flat-up/vertical)+h*(up+flat/vertical),
-          r*Math.abs(flat+up/vertical)+h*(up-flat/vertical));
+        hBound=Math.max(hBound,r*radialH+h*up);
+        topBound=Math.max(topBound,r*radialTop+h*vertTop);
+        bottomBound=Math.max(bottomBound,r*radialBottom+h*vertBottom);
       }
+      // The three required-distance inequalities are linear in the target
+      // height. Their envelope is minimized at a pairwise intersection or
+      // within the bounded search range; no frame-by-frame fitting.
+      const lift=panoramic?8:0, candidates=[0,-lift,lift];
+      const lines=[[hBound,up],[topBound,vertTop],[bottomBound,vertBottom]];
+      for(let i=0;i<lines.length;i++)for(let j=i+1;j<lines.length;j++){
+        const d=lines[i][1]-lines[j][1];if(Math.abs(d)<1e-8)continue;
+        candidates.push(THREE.MathUtils.clamp((lines[i][0]-lines[j][0])/d,-lift,lift));
+      }
+      let distance=Infinity,best=0;
+      for(const offset of candidates){
+        const needed=Math.max(controls.minDistance,...lines.map(([bound,slope])=>bound-offset*slope));
+        if(needed<distance){distance=needed;best=offset;}
+      }
+      target.y+=best;
       controls.target.copy(target);
-      camera.position.copy(target).addScaledVector(overviewDirection,Math.min(controls.maxDistance,distance));
+      camera.position.copy(target).addScaledVector(direction,Math.min(controls.maxDistance,distance));
     }
     function selectFloor(floor){
       focusedRoom=null;

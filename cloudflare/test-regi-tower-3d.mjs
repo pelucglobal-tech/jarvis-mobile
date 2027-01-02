@@ -65,7 +65,7 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   const document={querySelector:()=>host,getElementById:id=>id==='regi-tower-3d'?canvas:status,createElement:make,head:{appendChild(){}},addEventListener(){},hidden:false};
   const window={WebGLRenderingContext:function(){},matchMedia:()=>({matches:false}),devicePixelRatio:3,REGI_HQ_DIRECTORY:{summarize:d=>d.map(r=>({...r,pending:[]}))},addEventListener:(name,fn)=>listeners.set(name,fn),dispatchEvent:e=>listeners.get(e.type)?.(e)};
   class Renderer {constructor(){this.shadowMap={};}setPixelRatio(value){state.pixelRatio=value}setSize(){}setAnimationLoop(fn){state.loop=fn;if(fn)fn(200)}render(scene,camera){state.camera=camera;state.scene=scene;state.renders++;scene.updateMatrixWorld(true)}}
-  class Controls {constructor(camera){this.camera=camera;this.target=new real.Vector3()}update(){this.camera.lookAt(this.target);this.camera.updateMatrixWorld(true)}addEventListener(){}}
+  class Controls {constructor(camera){this.camera=camera;this.target=new real.Vector3();state.controls=this}update(){this.camera.lookAt(this.target);this.camera.updateMatrixWorld(true)}addEventListener(){}}
   class Observer {constructor(){}observe(){}}
   class Event {constructor(type,values={}){this.type=type;this.detail=values.detail}}
   const departments=Array.from({length:42},(_,i)=>({id:`D${String(i+1).padStart(2,'0')}`,name:`D${i+1}`,purpose:'test'}));
@@ -173,7 +173,7 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   const actualTower=new real.Box3();for(const obj of [...floors,state.scene.getObjectByName('REGI central brain core')])actualTower.union(new real.Box3().setFromObject(obj));
   const surroundings=envelope.clone().union(contextBounds),combined=actualTower.clone().union(surroundings);
   function orbitFit(targetBounds,boundsList){
-    const target=targetBounds.getCenter(new real.Vector3()),original=state.camera.position.clone(),offset=original.clone().sub(target),distance=offset.length();
+    const target=state.controls.target.clone(),original=state.camera.position.clone(),offset=original.clone().sub(target),distance=offset.length();
     const oldSphere=targetBounds.getBoundingSphere(new real.Sphere());
     const vertical=real.MathUtils.degToRad(state.camera.fov/2),horizontal=Math.atan(Math.tan(vertical)*state.camera.aspect);
     const oldDistance=oldSphere.radius*1.08/Math.sin(Math.min(vertical,horizontal));
@@ -182,7 +182,15 @@ test("the local model constructs six floors, forty-two selectable suites and a b
     state.camera.position.copy(original);state.camera.lookAt(target);state.camera.updateMatrixWorld(true);
     console.log('HQ overview distance '+distance.toFixed(2)+' vs old sphere '+oldDistance.toFixed(2));
   }
-  fit(surroundings);orbitFit(combined,[actualTower,surroundings]);buttons()[1].onclick();assert.ok(floors.every(f=>f.visible));assert.equal(campus.visible,false);assert.equal(urban.visible,false);assert.ok(state.camera.position.length()<panoramicDistance);orbitFit(actualTower,[actualTower]);
+  // Reconstruct ALL actual urban instance bounds independently of the camera
+  // calculation; phantom corners of the combined AABB are not visible geometry.
+  const realUrbanBoxes=[];
+  urban.traverse(o=>{if(o.isInstancedMesh){const m=new real.Matrix4(),world=new real.Matrix4();o.geometry.computeBoundingBox();for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);world.multiplyMatrices(o.matrixWorld,m);realUrbanBoxes.push(o.geometry.boundingBox.clone().applyMatrix4(world));}}else if(o.isMesh){realUrbanBoxes.push(new real.Box3().setFromObject(o));}});
+  assert.equal(realUrbanBoxes.length,contextBoxes);
+  for(const b of realUrbanBoxes)fit(b);
+  orbitFit(combined,[actualTower,envelope,...realUrbanBoxes]);
+  assert.ok(state.camera.position.distanceTo(state.controls.target)<112.04*.97,'campus must improve actual .97 framing by at least 3%');
+  buttons()[1].onclick();assert.ok(floors.every(f=>f.visible));assert.equal(campus.visible,false);assert.equal(urban.visible,false);assert.ok(state.camera.position.length()<panoramicDistance);orbitFit(actualTower,[actualTower]);
   assert.equal(buttons().filter(b=>b['aria-pressed']==='true').length,1);buttons()[0].onclick();assert.equal(campus.visible,true);assert.equal(urban.visible,true);
   const motion=()=>state.panel.children.find(n=>n.tagName==='BUTTON'&&/movimiento/i.test(n.textContent));
   motion().onclick();assert.equal(state.loop,null);assert.equal(frames.size,1);

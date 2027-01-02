@@ -725,7 +725,7 @@ class CycleDeliveryEvidenceTests(unittest.TestCase):
 
 
 class ProfileReviewExecutionTests(unittest.TestCase):
-    def test_complete_real_cycle_executes_thirteen_named_bounded_reviewers(self):
+    def test_complete_real_cycle_executes_fourteen_named_bounded_reviewers(self):
         import os
         from regi_profile_reviewers import PROFILES
         from regi_internal_executor import ROOT
@@ -738,8 +738,8 @@ class ProfileReviewExecutionTests(unittest.TestCase):
             os.chdir(cwd)
         reviewers=report["profile_review_execution"]
         self.assertEqual(report["tasks_completed"],28)
-        self.assertEqual(reviewers["unique_profile_review_jobs_executed"],13)
-        self.assertEqual(reviewers["review_jobs_passed"],13)
+        self.assertEqual(reviewers["unique_profile_review_jobs_executed"],14)
+        self.assertEqual(reviewers["review_jobs_passed"],14)
         self.assertEqual({r["profile_id"] for r in reviewers["results"]},set(PROFILES))
         self.assertEqual(reviewers["autonomous_agents_activated"],0)
         product=next(r for r in reviewers["results"] if r["profile_id"]=="A044")
@@ -759,6 +759,13 @@ class ProfileReviewExecutionTests(unittest.TestCase):
         self.assertEqual(ux["review_details"]["department_count"],42)
         self.assertFalse(ux["review_details"]["wcag_compliance_verified"])
         self.assertFalse(ux["review_details"]["physical_device_verified"])
+        permissions=next(r for r in reviewers["results"] if r["profile_id"]=="A033")
+        self.assertEqual(permissions["department_id"],"D11")
+        self.assertEqual(permissions["input_task_ids"],["REGI-INT-001","REGI-INT-027"])
+        self.assertEqual(permissions["review_details"]["profiles_checked"],66)
+        self.assertEqual(permissions["review_details"]["legacy_missing_permission_cells"],15)
+        self.assertFalse(permissions["review_details"]["live_account_permissions_verified"])
+        self.assertFalse(permissions["review_details"]["execution_authorized"])
         for row in reviewers["results"]:
             self.assertTrue(row["checks"])
             self.assertTrue(row["input_task_ids"])

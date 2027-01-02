@@ -20,7 +20,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 230);
     const LEVELS=6, ROOMS_PER_LEVEL=7, FLOOR_SPACING=5.1, BASE_Y=-12.75;
     const floorY=level=>BASE_Y+level*FLOOR_SPACING;
-    const home = new THREE.Vector3(40, 30, 52);
+    const home = new THREE.Vector3(46, 34, 59);
     const center = new THREE.Vector3(0, 1.6, 0);
     camera.position.copy(home);
     const controls = new OrbitControls(camera, canvas);
@@ -157,6 +157,58 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       for(const x of [-5.1,5.1]){box(.90,.36,.90,x,y+.42,-2.9,metal,floor);const plant=add(new THREE.IcosahedronGeometry(.57,1),material(0x2d8464,.15,.78),floor);plant.position.set(x,y+.92,-2.9);}
       batchFloorArchitecture(floor);
     }
+    // Exterior campus: architectural scenery only, never additional departments or agent activity.
+    // Keep terrain and trees below the tower, outside the pickable room graph.
+    const campus=new THREE.Group();campus.name='REGI campus exterior';scene.add(campus);
+    const ground=BASE_Y-.77, gardenMat=material(0x244e46,.08,.92),
+      pathMat=material(0x52667a,.28,.62), poolMat=material(0x12526c,.65,.16),
+      leafMat=material(0x2d8464,.08,.88), trunkMat=material(0x423e37,.18,.84),
+      pathLight=glow(0xe1e6cd,.85);
+    // Raised landscaped base, contiguous promenade and entrance path connected to the existing stairs.
+    box(48,.30,40,0,ground,2,deck,campus);
+    for(const x of [-23.8,23.8])box(.12,.06,39.6,x,ground+.17,2,edgeBlue,campus);
+    for(const z of [-17.8,21.8])box(47.6,.06,.12,0,ground+.17,z,edgeBlue,campus);
+    box(4.5,.10,6.8,0,ground+.20,18.3,pathMat,campus);
+    for(const x of [-17,17]){
+      box(2.5,.10,31.8,x,ground+.2,1.65,pathMat,campus);
+      box(.09,.045,31.8,x+(x<0?1.12:-1.12),ground+.28,1.65,pathLight,campus);
+    }
+    for(const z of [-13.9,19.65])box(34.5,.10,1.85,0,ground+.2,z,pathMat,campus);
+    // Garden beds flanking the circulation, with low perimeter walls and illuminated pools.
+    const treePositions=[];
+    for(const x of [-21,21]){
+      for(const z of [-8.0,5.8,15.2]){
+        box(4.45,.38,6.0,x,ground+.30,z,metal,campus);
+        box(4.08,.12,5.65,x,ground+.55,z,gardenMat,campus);
+        treePositions.push([x-.74,z-1.42],[x+.75,z+1.25]);
+      }
+    }
+    for(const x of [-10.7,10.7]){
+      box(7.0,.38,3.8,x,ground+.30,16.75,metal,campus);
+      box(6.65,.06,3.45,x,ground+.50,16.75,poolMat,campus);
+      for(const z of [15.05,18.45])box(6.62,.042,.08,x,ground+.56,z,softWhite,campus);
+      // Three static ripples highlight still water; no reflection pass or animation.
+      for(let i=0;i<3;i++)box(3.0+i*.8,.02,.025,x,ground+.54,16.12+i*.63,edgeBlue,campus);
+    }
+    // Trees share two geometry/material batches, and path lighting shares the opaque box batch.
+    const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.13,.21,1.55,7),trunkMat,treePositions.length);
+    trunks.name='Campus · troncos';
+    const crowns=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),leafMat,treePositions.length*2);
+    crowns.name='Campus · copas';
+    const treeBase=ground+.61;
+    quat.identity();
+    treePositions.forEach(([x,z],i)=>{
+      pos.set(x,treeBase+.77,z);scale.set(1,1,1);matrix.compose(pos,quat,scale);trunks.setMatrixAt(i,matrix);
+      pos.set(x,treeBase+1.80,z);scale.set(1.0,1.05,.90);matrix.compose(pos,quat,scale);crowns.setMatrixAt(i*2,matrix);
+      pos.set(x+.17,treeBase+2.32,z-.16);scale.set(.63,.78,.70);matrix.compose(pos,quat,scale);crowns.setMatrixAt(i*2+1,matrix);
+    });
+    trunks.computeBoundingSphere();crowns.computeBoundingSphere();campus.add(trunks,crowns);
+    for(const x of [-15.65,15.65])for(const z of [-10.3,-1.7,7.1,15.0]){
+      box(.18,1.80,.18,x,ground+1.10,z,silver,campus);
+      box(.76,.12,.43,x,ground+2.0,z,pathLight,campus);
+    }
+    batchFloorArchitecture(campus);
+
     // Tall continuous glass core, with a recognizable bilateral brain above the sixth floor.
     const bottom=BASE_Y+.45, crown=floorY(LEVELS-1)+5.5;
     const towerCore=new THREE.Group();towerCore.name='REGI central brain core';scene.add(towerCore);
@@ -202,7 +254,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       return button;
     }
     function selectFloor(floor){
-      visibleFloor=floor;floorGroups.forEach((group,i)=>group.visible=floor<0||i===floor);towerCore.visible=floor<0||floor===LEVELS-1;
+      visibleFloor=floor;floorGroups.forEach((group,i)=>group.visible=floor<0||i===floor);towerCore.visible=floor<0||floor===LEVELS-1;campus.visible=floor<0;
       if(floor<0){camera.position.copy(home);controls.target.copy(center);}
       else {const y=floorY(floor);camera.position.set(21,y+15,28);controls.target.set(0,y+.9,-.6);}
       // Focus the selected floor instead of leaving the camera looking at the whole building.
@@ -221,7 +273,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       const rows=pods.map(p=>p.row).filter(Boolean);
       const total=rows.reduce((sum,row)=>sum+row.pending.length,0);
       if (!selected || !selected.row) {
-        panel.replaceChildren(el('strong','REGI TOWER · CONSTELACIÓN'), el('div', rows.length+' departamentos · '+LEVELS+' plantas de '+ROOMS_PER_LEVEL+' salas · '+total+' tareas pendientes. Arrastra para girar o elige una planta.'), el('div','Violeta: ejecución interna reciente registrada · Ámbar: tareas pendientes · Verde: completadas · Azul: sin pendientes registrados'),toggleMotionButton(),viewButtons());
+        panel.replaceChildren(el('strong','REGI TOWER · CONSTELACIÓN'), el('div', rows.length+' departamentos · '+LEVELS+' plantas de '+ROOMS_PER_LEVEL+' salas · '+total+' tareas pendientes. Campus exterior ilustrativo: jardines y paseos. Arrastra para girar o elige una planta.'), el('div','Violeta: ejecución interna reciente registrada · Ámbar: tareas pendientes · Verde: completadas · Azul: sin pendientes registrados'),toggleMotionButton(),viewButtons());
         return;
       }
       const row=selected.row;
@@ -273,7 +325,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       renderer.setPixelRatio(Math.max(1,dpr*adaptiveRatio));
       renderer.setSize(width,height,false);
       camera.aspect=width/height;
-      camera.fov=width<height?61:48;
+      camera.fov=width<height?61:52;
       camera.updateProjectionMatrix();
       invalidate();
     }

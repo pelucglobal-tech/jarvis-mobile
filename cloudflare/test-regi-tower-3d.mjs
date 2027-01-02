@@ -75,7 +75,7 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   assert.equal(state.errors.length,0,JSON.stringify(state.errors));
   assert.ok(classSet.has('regi-3d-ready'));assert.ok(state.renders>0);
   assert.equal(state.pixelRatio,1.45);assert.equal(status.textContent,'3D REAL · REGI TOWER');
-  let pickable=0,furniture=0,architecture=0,originalBoxes=0,plaza=false;
+  let pickable=0,furniture=0,architecture=0,originalBoxes=0,plaza=false,landscapeInstances=0;
   state.scene.traverse(obj=>{
     if(obj.isMesh&&obj.material?.visible===false)pickable++;
     if(obj.isInstancedMesh){
@@ -89,10 +89,19 @@ test("the local model constructs six floors, forty-two selectable suites and a b
           assert.ok(scale.x>0&&scale.y>0&&scale.z>0);
           if(obj.parent.name==='REGI floor 1'&&v.z>10&&scale.x>28)plaza=true;
         }
-      } else furniture++;
+      } else if(obj.name.startsWith('Campus · '))landscapeInstances+=obj.count;else furniture++;
     }
   });
-  assert.equal(pickable,42);assert.equal(furniture,36);
+  assert.equal(pickable,42);assert.equal(furniture,36);assert.equal(landscapeInstances,36);
+  const campus=state.scene.getObjectByName('REGI campus exterior');
+  assert.ok(campus.visible);
+  const envelope=new real.Box3().setFromObject(campus);
+  assert.ok(envelope.max.x>=23.9&&envelope.min.x<=-23.9);
+  assert.ok(envelope.max.z>=21.9&&envelope.min.z<=-17.9);
+  assert.ok(campus.children.length<=15, 'campus draw groups should remain bounded');
+  assert.equal(campus.getObjectByName('Campus · troncos').count,12);
+  assert.equal(campus.getObjectByName('Campus · copas').count,24);
+  console.log('HQ campus envelope '+JSON.stringify(envelope.getSize(new real.Vector3()).toArray())+'; '+campus.children.length+' mesh groups; 12 trees, 2 crowns each.');
   assert.ok(architecture>=18);assert.ok(originalBoxes>=architecture*3);assert.ok(plaza);
   console.log('HQ architecture: '+originalBoxes+' static opaque boxes grouped into '+architecture+' instanced meshes');assert.ok(state.panel.children[0].textContent.includes('REGI TOWER'));
   assert.ok(state.panel.children[1].textContent.includes('42 departamentos · 6 plantas de 7 salas'));
@@ -101,10 +110,10 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   for(const floor of floors){let count=0;floor.traverse(o=>{if(o.isMesh&&o.material?.visible===false)count++});assert.equal(count,7);}
   const buttons=()=>state.panel.children.at(-1).children;
   assert.equal(buttons().length,9);assert.equal(buttons()[0]['aria-pressed'],'true');
-  buttons()[6].onclick();assert.deepEqual(floors.map(f=>f.visible),[false,false,false,false,false,true]);assert.equal(buttons()[6]['aria-pressed'],'true');
+  buttons()[6].onclick();assert.deepEqual(floors.map(f=>f.visible),[false,false,false,false,false,true]);assert.equal(campus.visible,false);assert.equal(buttons()[6]['aria-pressed'],'true');
   window.dispatchEvent(new Event('regi:hq-selected',{detail:{id:'D08',source:'directory'}}));
-  assert.deepEqual(floors.map(f=>f.visible),[false,true,false,false,false,false]);assert.equal(state.panel.children[0].textContent,'D8');assert.equal(state.panel.children[1].textContent,'Planta 2 · Sala 1');
-  buttons()[0].onclick();assert.ok(floors.every(f=>f.visible));
+  assert.deepEqual(floors.map(f=>f.visible),[false,true,false,false,false,false]);assert.equal(campus.visible,false);assert.equal(state.panel.children[0].textContent,'D8');assert.equal(state.panel.children[1].textContent,'Planta 2 · Sala 1');
+  buttons()[0].onclick();assert.ok(floors.every(f=>f.visible));assert.equal(campus.visible,true);
   const motion=()=>state.panel.children.find(n=>n.tagName==='BUTTON'&&/movimiento/i.test(n.textContent));
   motion().onclick();assert.equal(state.loop,null);assert.equal(frames.size,1);
   flushFrames();const pausedRenders=state.renders;assert.equal(frames.size,0);

@@ -94,10 +94,12 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   });
   const lights=state.scene.children.filter(c=>c.isLight);
   assert.equal(lights.length,4,'no additional lights or shadow passes');
-  assert.equal(state.scene.getObjectByName('Luz general REGI').intensity,2.75);
-  assert.equal(state.scene.getObjectByName('Luz principal REGI').color.getHex(),0xfff0dc);
+  assert.equal(state.scene.getObjectByName('Luz general REGI').intensity,1.65);
+  assert.equal(state.scene.getObjectByName('Luz principal REGI').color.getHex(),0xffe6be);
+  assert.equal(state.scene.getObjectByName('Luz de contorno REGI').color.getHex(),0xa88dff);
+  assert.equal(state.scene.getObjectByName('Luz de acceso REGI').color.getHex(),0xffc894);
   assert.equal(state.scene.getObjectByName('Luz de acceso REGI').position.z,18);
-  assert.equal(state.scene.fog.color.getHex(),0x081323);
+  assert.equal(state.scene.fog.color.getHex(),0x070d20);
   const pelucSign=state.scene.getObjectByName('Identidad arquitectónica · PELUC GLOBAL GROUP');
   const regiSign=state.scene.getObjectByName('Identidad arquitectónica · REGI');
   assert.equal(pelucSign.parent.name,'REGI floor 1');assert.equal(regiSign.parent.name,'REGI central brain core');
@@ -140,7 +142,12 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   assert.ok(contextBoxes>60);
   console.log('HQ urban context: '+urban.children.length+' mesh groups, '+contextBoxes+' grouped static pieces; height '+(contextBounds.max.y-contextBounds.min.y).toFixed(2));
   console.log('HQ campus envelope '+JSON.stringify(envelope.getSize(new real.Vector3()).toArray())+'; '+campus.children.length+' mesh groups; 12 trees, 3 crowns each, 36 shrubs.');
-  assert.ok(architecture>=18&&architecture<=80);assert.ok(originalBoxes>=architecture*3);assert.ok(plaza);
+  assert.ok(architecture>=18&&architecture<=80);
+  for(const floor of state.scene.children.filter(c=>c.name.startsWith('REGI floor '))){
+    const violet=floor.children.find(c=>c.isInstancedMesh&&c.material.emissive?.getHex()===0xc15bf4);
+    const warm=floor.children.find(c=>c.isInstancedMesh&&c.material.emissive?.getHex()===0xffd4a0);
+    assert.ok(violet?.count>=7&&warm?.count===14);
+  }assert.ok(originalBoxes>=architecture*3);assert.ok(plaza);
   console.log('HQ architecture: '+originalBoxes+' static opaque boxes grouped into '+architecture+' instanced meshes');assert.ok(state.panel.children[0].textContent.includes('REGI TOWER'));
   assert.ok(state.panel.children[1].textContent.includes('42 departamentos · 6 plantas de 7 salas'));
   const floors=state.scene.children.filter(x=>x.name.startsWith('REGI floor '));

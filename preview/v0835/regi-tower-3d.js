@@ -12,11 +12,11 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
   try {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const renderer = new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power',alpha:false});
-    renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.46;
+    renderer.outputColorSpace=THREE.SRGBColorSpace; renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.38;
     renderer.shadowMap.enabled=false;
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x081323);
-    scene.fog = new THREE.FogExp2(0x081323, 0.0040);
+    scene.background = new THREE.Color(0x070d20);
+    scene.fog = new THREE.FogExp2(0x070d20, 0.0040);
     const camera = new THREE.PerspectiveCamera(43, 1, 0.1, 340);
     const LEVELS=6, ROOMS_PER_LEVEL=7, FLOOR_SPACING=5.1, BASE_Y=-12.75;
     const floorY=level=>BASE_Y+level*FLOOR_SPACING;
@@ -28,14 +28,14 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     controls.minDistance=13; controls.maxDistance=240; controls.minPolarAngle=.20; controls.maxPolarAngle=1.62;
     controls.autoRotate=!reducedMotion; controls.autoRotateSpeed=0.32;
     controls.update();
-    const sky=new THREE.HemisphereLight(0xd4eaff, 0x596877, 2.75);sky.name='Luz general REGI';scene.add(sky);
-    const keyLight=new THREE.DirectionalLight(0xfff0dc, 3.25);keyLight.name='Luz principal REGI';keyLight.position.set(13,20,15);scene.add(keyLight);
-    const rimLight=new THREE.DirectionalLight(0x7cb6ed, 1.65);rimLight.name='Luz de contorno REGI';rimLight.position.set(-14,6,-13);scene.add(rimLight);
-    const warmLight=new THREE.DirectionalLight(0xffd5a5,1.05);warmLight.name='Luz de acceso REGI';warmLight.position.set(-12,7,18);scene.add(warmLight);
+    const sky=new THREE.HemisphereLight(0xb6cbff, 0x5c4772, 1.65);sky.name='Luz general REGI';scene.add(sky);
+    const keyLight=new THREE.DirectionalLight(0xffe6be, 2.55);keyLight.name='Luz principal REGI';keyLight.position.set(13,20,15);scene.add(keyLight);
+    const rimLight=new THREE.DirectionalLight(0xa88dff, 2.25);rimLight.name='Luz de contorno REGI';rimLight.position.set(-14,6,-13);scene.add(rimLight);
+    const warmLight=new THREE.DirectionalLight(0xffc894,1.65);warmLight.name='Luz de acceso REGI';warmLight.position.set(-12,7,18);scene.add(warmLight);
     const material=(color,metalness=.6,roughness=.38)=>new THREE.MeshStandardMaterial({color,metalness,roughness});
     const glow=(color,intensity=.9)=>new THREE.MeshStandardMaterial({color,emissive:color,emissiveIntensity:intensity,roughness:.36,metalness:.18});
-    const metal=material(0x26415d,.48,.40), deck=material(0x455b70,.28,.46), glass=material(0x183a54,.40,.22), dark=material(0x263344,.12,.92), silver=material(0xacc5d5,.56,.27);
-    const cyan=glow(0x36dfff,1.8), amber=glow(0xffbf78,1.55), edgeBlue=glow(0x337ecb,.62);
+    const metal=material(0x172b53,.58,.34), deck=material(0x354968,.30,.42), glass=material(0x183a54,.40,.22), dark=material(0x263344,.12,.92), silver=material(0x9cb8da,.52,.24);
+    const cyan=glow(0x36dfff,2.1), amber=glow(0xffbf78,1.55), edgeBlue=glow(0x337ecb,.62);
     const add = (geometry, mat, parent=scene) => {const mesh=new THREE.Mesh(geometry,mat);parent.add(mesh);return mesh;};
     const cylinder=(r1,r2,h,y,mat,segments=12)=>{const mesh=add(new THREE.CylinderGeometry(r1,r2,h,segments),mat);mesh.position.y=y;return mesh;};
     const hoop=(r,y,mat,t=.045)=>{const mesh=add(new THREE.TorusGeometry(r,t,5,64),mat);mesh.rotation.x=Math.PI/2;mesh.position.y=y;return mesh;};
@@ -51,7 +51,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     const terrainTex=new THREE.CanvasTexture(terrainCanvas);terrainTex.colorSpace=THREE.SRGBColorSpace;terrainTex.wrapS=terrainTex.wrapT=THREE.RepeatWrapping;terrainTex.repeat.set(28,28);
     floorPlane.material=new THREE.MeshStandardMaterial({map:terrainTex,color:0x9ca9aa,roughness:.96});floorPlane.name='Terreno continuo ilustrativo';
     const box=(w,h,d,x,y,z,mat,parent=scene)=>{const mesh=add(new THREE.BoxGeometry(w,h,d),mat,parent);mesh.position.set(x,y,z);return mesh;};
-    const purple=glow(0xaa5bfa,1.3), softWhite=glow(0xbde7ff,.55);
+    const purple=glow(0xc15bf4,1.95), softWhite=glow(0xbde7ff,.55);
     // One tiny procedural texture shared by all screens, avoiding remote images and heavy shaders.
     const screenCanvas=document.createElement('canvas');screenCanvas.width=128;screenCanvas.height=64;
     const ctx=screenCanvas.getContext('2d');const screenGradient=ctx.createLinearGradient(0,0,128,64);screenGradient.addColorStop(0,'#061b36');screenGradient.addColorStop(1,'#0c4875');ctx.fillStyle=screenGradient;ctx.fillRect(0,0,128,64);ctx.strokeStyle='#3987af';ctx.lineWidth=.5;
@@ -73,7 +73,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       const sign=add(new THREE.PlaneGeometry(width,height),mat,parent);sign.position.set(x,y,z);
       sign.name='Identidad arquitectónica · '+label;
     }
-    const wallGlass=new THREE.MeshStandardMaterial({color:0x528eb4,transparent:true,opacity:.18,metalness:.1,roughness:.14,depthWrite:false});
+    const wallGlass=new THREE.MeshStandardMaterial({color:0x4e77b5,transparent:true,opacity:.23,metalness:.1,roughness:.14,depthWrite:false});
     const displayGlass=material(0x102e4c,.55,.18), deskMat=material(0xa6c0cd,.28,.45), chairMat=material(0x182744,.15,.65);
     // Static opaque architectural pieces can share one instanced draw per material per floor.
     // Keep transparent glass and interactive room groups separate for sorting and selection.
@@ -105,13 +105,14 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     const glassPane=new THREE.BoxGeometry(1,1,1); const proxyMat=new THREE.MeshBasicMaterial({visible:false,transparent:true,opacity:0,depthWrite:false});
     function platform(group,w,d,y,x,z){
       box(w,.50,d,x,y,z,metal,group);box(w-.08,.08,d-.08,x,y+.29,z,deck,group);
-      box(w,.05,.06,x,y+.13,z+d/2,cyan,group);box(w,.09,.07,x,y-.08,z+d/2+.015,silver,group);box(w,.05,.06,x,y+.13,z-d/2,purple,group);
-      box(.06,.05,d,x-w/2,y+.13,z,cyan,group);box(.06,.05,d,x+w/2,y+.13,z,purple,group);
+      box(w,.10,.10,x,y+.13,z+d/2,cyan,group);box(w,.12,.08,x,y-.08,z+d/2+.015,metal,group);box(w,.10,.10,x,y+.13,z-d/2,purple,group);
+      box(w*.95,.075,.09,x,y-.22,z+d/2+.012,purple,group);
+      box(.09,.10,d,x-w/2,y+.13,z,cyan,group);box(.09,.10,d,x+w/2,y+.13,z,purple,group);
     }
     // Five illustrative suite layouts, using the same six batches on each
     // floor. No mapping to actual staff or work activity is implied.
     const furnitureTop=material(0xffffff,.13,.50), furnitureSeat=material(0xffffff,.10,.65);
-    const furnitureBox=new THREE.BoxGeometry(1,1,1), readingLight=glow(0xffe6c1,.42);
+    const furnitureBox=new THREE.BoxGeometry(1,1,1), readingLight=glow(0xffd4a0,1.2);
     const furnitureVariants=['estaciones','reunión','laboratorio','descanso','biblioteca','reunión','laboratorio'];
     function buildFurniture(group, y, level) {
       const items=Array.from({length:6},()=>[]);
@@ -199,6 +200,15 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       box(26.5,.18,.17,0,y+3.27,-9.08,silver,floor);box(26.5,.12,.17,0,y+.61,-9.08,silver,floor);
       for(let i=0;i<7;i++)box(.10,2.80,.11,-13.1+i*4.38,y+1.90,-9.08,silver,floor);
       for(const x of [-13.25,13.25])for(let i=0;i<5;i++)box(.11,2.80,.10,x,y+1.90,-8.9+i*4.35,silver,floor);
+      // Dark reinforced structural corners and paired violet/cyan architectural ribs.
+      // No enclosing front wall: the cutaway still exposes all seven suites.
+      for(const x of [-12.95,12.95]){
+        for(const z of [-8.80,7.88]){
+          box(.32,4.52,.32,x,y+2.10,z,metal,floor);
+          box(.08,3.98,.09,x+(x<0?.12:-.12),y+2.12,z+.19,purple,floor);
+        }
+      }
+      if(level>0)for(const x of [-6.91,6.91]){box(.10,.10,11.75,x,y+1.26,2.40,cyan,floor);box(.10,.065,11.6,x,y+.43,2.4,purple,floor);for(const z of [-3.35,.4,4.2,8.15])box(.12,.89,.12,x,y+.83,z,silver,floor);}
       // Warm-white ceiling ribbons reveal the scale of the circulation gallery.
       box(25.5,.075,.11,0,y+3.42,-6.55,softWhite,floor);
       for(const x of [-11.8,11.8])box(.11,.075,10.5,x,y+3.42,2.48,softWhite,floor);
@@ -218,7 +228,9 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
         }
         // Static reading/desk light strips and overhead frame, no additional lights or shadows.
         box(3.55,.10,.28,0,2.68,-.08,silver,group);
-        box(3.35,.04,.16,0,2.61,-.08,readingLight,group);
+        box(3.35,.07,.29,0,2.61,-.08,readingLight,group);
+        // Recessed desk-side light bar adds warm interiors contrasted against the cool facade.
+        box(2.42,.09,.10,0,2.24,-1.47,readingLight,group);
         // Flatten only opaque static trims into the existing floor batches.
         // Leave glass, invisible pick proxies and status markers in each room.
         for(const child of group.children.slice()){
@@ -240,9 +252,9 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     // Keep terrain and trees below the tower, outside the pickable room graph.
     const campus=new THREE.Group();campus.name='REGI campus exterior';scene.add(campus);
     const ground=BASE_Y-.77, gardenMat=material(0x316949,.04,.88),
-      pathMat=material(0xc0ad8e,.10,.65), poolMat=material(0x247f9e,.28,.24),
+      pathMat=material(0x8c817d,.10,.65), poolMat=material(0x245d92,.28,.22),
       leafMat=material(0xffffff,.04,.88), trunkMat=material(0x423e37,.18,.84),
-      pathLight=glow(0xffdfaa,.86), lawnMat=material(0x45674f,.02,.94);
+      pathLight=glow(0xffce97,1.38), lawnMat=material(0x314d47,.02,.94);
     // Raised landscaped base, contiguous promenade and entrance path connected to the existing stairs.
     box(48,.30,40,0,ground,2,lawnMat,campus);
     for(const x of [-23.8,23.8])box(.18,.10,39.6,x,ground+.17,2,silver,campus);
@@ -329,9 +341,9 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     // A restrained urban context gives the campus scale, without introducing real facilities.
     // The muted buildings are illustrative silhouettes, lower than two HQ floors and outside its footprint.
     const urban=new THREE.Group();urban.name='REGI entorno urbano ilustrativo';scene.add(urban);
-    const streetMat=material(0x28394a,.10,.89), curbMat=material(0x5c7080,.10,.70),
-      facadeMat=material(0x36536a,.18,.60), roofMat=material(0x45657a,.22,.56),
-      windowMat=glow(0xc69b72,.28), roadMark=material(0x8caaad,.10,.65);
+    const streetMat=material(0x1d2b45,.10,.89), curbMat=material(0x54637b,.10,.70),
+      facadeMat=material(0x2a385d,.18,.60), roofMat=material(0x414c75,.22,.56),
+      windowMat=glow(0xffc58a,.66), roadMark=material(0x8caaad,.10,.65);
     const streetY=ground-.16;
     // Streets follow the campus terrace; crossings connect the pedestrian approach.
     for(const z of [-20.65,24.65]){
@@ -471,7 +483,7 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     const surroundingsBounds=campusBounds.clone().union(new THREE.Box3().setFromObject(urban));
     const panoramaBounds=towerBounds.clone().union(surroundingsBounds);
     const towerDirection=new THREE.Vector3(46,27,59).normalize();
-    const campusDirection=new THREE.Vector3(46,31,59).normalize();
+    const campusDirection=new THREE.Vector3(46,36,59).normalize();
     let overviewFramed=false;
     function frameOverview(){
       overviewFramed=true;

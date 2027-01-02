@@ -42,7 +42,14 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     const towerRailMat=glow(0x356fa5,.45);
     // Six open architectural floors, seven separate department suites per level. Status lights reflect local tasks only.
     const floorPlane=add(new THREE.PlaneGeometry(140,140),dark);floorPlane.rotation.x=-Math.PI/2;floorPlane.position.y=BASE_Y-1.0;
-    const grid=new THREE.GridHelper(90,36,0x263e63,0x10213d);grid.position.y=BASE_Y-.97;scene.add(grid);
+    // The surrounding terrain is a continuous matte surface, not a wire-grid diorama.
+    // Tiny deterministic texture; no image fetches, extra draws, or animation.
+    const terrainCanvas=document.createElement('canvas');terrainCanvas.width=128;terrainCanvas.height=128;
+    const terrainCtx=terrainCanvas.getContext('2d');terrainCtx.fillStyle='#243338';terrainCtx.fillRect(0,0,128,128);
+    let terrainSeed=187;
+    for(let i=0;i<1400;i++){terrainSeed=(Math.imul(1664525,terrainSeed)+1013904223)>>>0;const x=terrainSeed%128;terrainSeed=(Math.imul(1664525,terrainSeed)+1013904223)>>>0;const z=(terrainSeed>>>16)%128;terrainCtx.fillStyle=['#27373b','#223035','#2b3a3e','#273438'][i%4];terrainCtx.fillRect(x,z,1+(i%3),1+(i%2));}
+    const terrainTex=new THREE.CanvasTexture(terrainCanvas);terrainTex.colorSpace=THREE.SRGBColorSpace;terrainTex.wrapS=terrainTex.wrapT=THREE.RepeatWrapping;terrainTex.repeat.set(28,28);
+    floorPlane.material=new THREE.MeshStandardMaterial({map:terrainTex,color:0x9ca9aa,roughness:.96});floorPlane.name='Terreno continuo ilustrativo';
     const box=(w,h,d,x,y,z,mat,parent=scene)=>{const mesh=add(new THREE.BoxGeometry(w,h,d),mat,parent);mesh.position.set(x,y,z);return mesh;};
     const purple=glow(0xaa5bfa,1.3), softWhite=glow(0xbde7ff,.55);
     // One tiny procedural texture shared by all screens, avoiding remote images and heavy shaders.
@@ -235,11 +242,11 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     const ground=BASE_Y-.77, gardenMat=material(0x316949,.04,.88),
       pathMat=material(0xc0ad8e,.10,.65), poolMat=material(0x247f9e,.28,.24),
       leafMat=material(0xffffff,.04,.88), trunkMat=material(0x423e37,.18,.84),
-      pathLight=glow(0xffdfaa,1.08);
+      pathLight=glow(0xffdfaa,.86), lawnMat=material(0x45674f,.02,.94);
     // Raised landscaped base, contiguous promenade and entrance path connected to the existing stairs.
-    box(48,.30,40,0,ground,2,deck,campus);
-    for(const x of [-23.8,23.8])box(.12,.06,39.6,x,ground+.17,2,edgeBlue,campus);
-    for(const z of [-17.8,21.8])box(47.6,.06,.12,0,ground+.17,z,edgeBlue,campus);
+    box(48,.30,40,0,ground,2,lawnMat,campus);
+    for(const x of [-23.8,23.8])box(.18,.10,39.6,x,ground+.17,2,silver,campus);
+    for(const z of [-17.8,21.8])box(47.6,.10,.18,0,ground+.17,z,silver,campus);
     box(4.5,.10,6.8,0,ground+.20,18.3,pathMat,campus);
     for(const z of [16.00,17.35,18.70,20.05,21.40])box(4.21,.025,.08,0,ground+.265,z,metal,campus);
     for(const x of [-2.08,2.08])box(.075,.035,6.8,x,ground+.28,18.3,pathLight,campus);
@@ -248,6 +255,8 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       box(.09,.045,31.8,x+(x<0?1.12:-1.12),ground+.28,1.65,pathLight,campus);
     }
     for(const z of [-13.9,19.65])box(34.5,.10,1.85,0,ground+.2,z,pathMat,campus);
+    for(const x of [-15.0,15.0])for(const z of [-7.0,4.0,10.75])box(3.0,.10,1.45,x,ground+.20,z,pathMat,campus);
+    for(const x of [-17,17])for(let i=0;i<14;i++)box(2.42,.022,.035,x,ground+.26,-13.1+i*2.15,metal,campus);
     for(const x of [-4.25,4.25]){
       box(2.4,.32,4.6,x,ground+.30,18.55,metal,campus);
       box(2.20,.12,4.37,x,ground+.52,18.55,gardenMat,campus);
@@ -279,18 +288,26 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
     // Trees share two geometry/material batches, and path lighting shares the opaque box batch.
     const trunks=new THREE.InstancedMesh(new THREE.CylinderGeometry(.13,.21,1.55,7),trunkMat,treePositions.length);
     trunks.name='Campus · troncos';
-    const crowns=new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1,1),leafMat,treePositions.length*2);
+    const crowns=new THREE.InstancedMesh(new THREE.SphereGeometry(1,9,7),leafMat,treePositions.length*3);
     crowns.name='Campus · copas';
     const treeBase=ground+.61;
     quat.identity();
     treePositions.forEach(([x,z],i)=>{
       pos.set(x,treeBase+.77,z);scale.set(1,1,1);matrix.compose(pos,quat,scale);trunks.setMatrixAt(i,matrix);
-      const fullness=[1.0,.90,1.08][i%3];
-      pos.set(x,treeBase+1.80,z);scale.set(fullness,1.05*fullness,.90*fullness);matrix.compose(pos,quat,scale);crowns.setMatrixAt(i*2,matrix);
-      pos.set(x+.17,treeBase+2.32,z-.16);scale.set(.63,.78,.70);matrix.compose(pos,quat,scale);crowns.setMatrixAt(i*2+1,matrix);
-      crowns.setColorAt(i*2,new THREE.Color([0x367757,0x437f60,0x3e746b][i%3]));
-      crowns.setColorAt(i*2+1,new THREE.Color([0x68ad77,0x80ae69,0x61a59b][i%3]));
+      const fullness=[1.0,.85,1.12][i%3],height=[1.0,1.24,.89][i%3];
+      const index=i*3;
+      pos.set(x,treeBase+1.75,z);scale.set(fullness,1.02*height,.86*fullness);matrix.compose(pos,quat,scale);crowns.setMatrixAt(index,matrix);
+      pos.set(x+.38,treeBase+2.18,z-.24);scale.set(.64*fullness,.74*height,.66);matrix.compose(pos,quat,scale);crowns.setMatrixAt(index+1,matrix);
+      pos.set(x-.40,treeBase+1.92,z+.28);scale.set(.58*fullness,.62*height,.62);matrix.compose(pos,quat,scale);crowns.setMatrixAt(index+2,matrix);
+      for(let part=0;part<3;part++)crowns.setColorAt(index+part,new THREE.Color([[0x305b43,0x508761,0x426e4e],[0x3e6652,0x82a66b,0x638962],[0x2d6960,0x66a68b,0x478d76]][i%3][part]));
     });
+    const shrubs=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,5),leafMat,36);shrubs.name='Campus · arbustos';
+    let shrubIndex=0;
+    for(const x of [-21,21])for(const z of [-8,5.8,15.2])for(const dx of [-1.25,1.25])for(const dz of [-2.15,0,2.15]){
+      pos.set(x+dx,ground+.91,z+dz);scale.set(.53,.43,.58);matrix.compose(pos,quat,scale);shrubs.setMatrixAt(shrubIndex,matrix);
+      shrubs.setColorAt(shrubIndex++,new THREE.Color([0x4c8050,0x5d9360,0x357456][shrubIndex%3]));
+    }
+    shrubs.computeBoundingSphere();campus.add(shrubs);
     trunks.computeBoundingSphere();crowns.computeBoundingSphere();campus.add(trunks,crowns);
     for(const x of [-15.65,15.65])for(const z of [-10.3,-1.7,7.1,15.0]){
       box(.18,1.80,.18,x,ground+1.10,z,silver,campus);
@@ -329,8 +346,9 @@ import { THREE, OrbitControls } from './vendor/three-regi-0.187.0.js';
       box(w+.22,.18,d+.22,x,streetY+.26+h+.09,z,roofMat,urban);
       box(w*.50,.42,d*.48,x,streetY+.26+h+.39,z,roofMat,urban);
       for(let y=1.1;y<h-.25;y+=1.3){
-        box(w*.76,.24,.055,x,streetY+.26+y,z+d/2+.028,windowMat,urban);
-        box(.055,.24,d*.70,x+(x<0?w/2+.028:-w/2-.028),streetY+.26+y,z,windowMat,urban);
+        for(let j=0;j<5;j++)box(w*.116,.45,.055,x+(j-2)*w*.15,streetY+.26+y,z+d/2+.028,windowMat,urban);
+        for(let j=0;j<4;j++)box(.055,.46,d*.14,x+(x<0?w/2+.028:-w/2-.028),streetY+.26+y,z+(j-1.5)*d*.19,windowMat,urban);
+        box(w*.94,.08,.08,x,streetY+.26+y-.48,z+d/2+.045,roofMat,urban);
       }
     }
     batchFloorArchitecture(urban);

@@ -120,7 +120,8 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   }
   assert.equal(state.scene.getObjectByName('REGI cilindro transparente').material.opacity,.10);
   assert.equal(state.scene.getObjectByName('REGI halo cerebral').geometry.parameters.radius,2.38);
-  assert.equal(pickable,42);assert.equal(furniture,36);assert.equal(landscapeInstances,36);
+  assert.equal(pickable,42);assert.equal(furniture,36);assert.equal(landscapeInstances,84);
+  assert.ok(state.scene.getObjectByName('Terreno continuo ilustrativo').material.map);assert.equal(state.scene.children.filter(c=>c.type==='GridHelper').length,0);
   const campus=state.scene.getObjectByName('REGI campus exterior');
   assert.ok(campus.visible);
   const envelope=new real.Box3().setFromObject(campus);
@@ -128,8 +129,8 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   assert.ok(envelope.max.z>=21.9&&envelope.min.z<=-17.9);
   assert.ok(campus.children.length<=15, 'campus draw groups should remain bounded');
   assert.equal(campus.getObjectByName('Campus · troncos').count,12);
-  assert.equal(campus.getObjectByName('Campus · copas').count,24);
-  const foliage=campus.getObjectByName('Campus · copas'),leafA=new real.Color(),leafB=new real.Color();foliage.getColorAt(0,leafA);foliage.getColorAt(2,leafB);assert.notEqual(leafA.getHex(),leafB.getHex());
+  assert.equal(campus.getObjectByName('Campus · copas').count,36);assert.equal(campus.getObjectByName('Campus · arbustos').count,36);
+  const foliage=campus.getObjectByName('Campus · copas'),leafA=new real.Color(),leafB=new real.Color();foliage.getColorAt(0,leafA);foliage.getColorAt(3,leafB);assert.notEqual(leafA.getHex(),leafB.getHex());
   const urban=state.scene.getObjectByName('REGI entorno urbano ilustrativo');
   assert.ok(urban.visible&&urban.children.length<=12);
   const contextBounds=new real.Box3().setFromObject(urban);
@@ -138,7 +139,7 @@ test("the local model constructs six floors, forty-two selectable suites and a b
   let contextBoxes=0;urban.traverse(o=>{if(o.isInstancedMesh)contextBoxes+=o.count});
   assert.ok(contextBoxes>60);
   console.log('HQ urban context: '+urban.children.length+' mesh groups, '+contextBoxes+' grouped static pieces; height '+(contextBounds.max.y-contextBounds.min.y).toFixed(2));
-  console.log('HQ campus envelope '+JSON.stringify(envelope.getSize(new real.Vector3()).toArray())+'; '+campus.children.length+' mesh groups; 12 trees, 2 crowns each.');
+  console.log('HQ campus envelope '+JSON.stringify(envelope.getSize(new real.Vector3()).toArray())+'; '+campus.children.length+' mesh groups; 12 trees, 3 crowns each, 36 shrubs.');
   assert.ok(architecture>=18&&architecture<=80);assert.ok(originalBoxes>=architecture*3);assert.ok(plaza);
   console.log('HQ architecture: '+originalBoxes+' static opaque boxes grouped into '+architecture+' instanced meshes');assert.ok(state.panel.children[0].textContent.includes('REGI TOWER'));
   assert.ok(state.panel.children[1].textContent.includes('42 departamentos · 6 plantas de 7 salas'));

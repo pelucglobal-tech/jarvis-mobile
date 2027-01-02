@@ -8,8 +8,8 @@
  let ready=false,busy=false,interactive=false,staticMode='concept';
  const STATIC={
    concept:{src:'./regi-hq-tower-v2.webp',label:'VISTA ARQUITECTURA · ILUSTRACIÓN DE DISEÑO',alt:'Ilustración isométrica del diseño de REGI: seis niveles de oficinas acristaladas y cerebro holográfico, sin actividad en directo'},
-   tower:{src:'./regi-hq-static-tower.webp',label:'VISTA TORRE REAL · CAPTURA DEL MODELO v0.8.89',alt:'Captura del modelo REGI v0.8.89 de seis plantas y cerebro central, sin actividad en directo'},
-   campus:{src:'./regi-hq-static-campus.webp',label:'VISTA CAMPUS · CAPTURA DEL MODELO v0.8.89',alt:'Captura del modelo REGI v0.8.89 con campus y entorno ilustrativo, sin actividad en directo'}
+   tower:{src:'./regi-hq-static-tower.webp',label:'VISTA TORRE REAL · CAPTURA DEL MODELO v0.8.96',alt:'Captura del modelo REGI v0.8.96 de seis plantas y cerebro central, sin actividad en directo'},
+   campus:{src:'./regi-hq-static-campus.webp',label:'VISTA CAMPUS · CAPTURA DEL MODELO v0.8.96',alt:'Captura del modelo REGI v0.8.96 con campus y entorno ilustrativo, sin actividad en directo'}
  };
  const frameButton=document.getElementById('regiHQFrame'), nav=document.getElementById('nav'), view=document.getElementById('sede3d');
  // Measure only when layout changes or the user requests explicit framing.
